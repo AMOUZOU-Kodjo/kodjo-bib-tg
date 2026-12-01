@@ -9,6 +9,7 @@ import { sendEmail } from "../services/email.service.js";
 import { deleteAvatar, deleteRaw, deletePreview, getDocumentThumbnailUrl, uploadAttachment } from "../services/cloudinary.service.js";
 import { reviewCreditOrder } from "../services/creditOrders.service.js";
 import { createCategory, deleteCategory, ensureCategoriesSchema, getCategoryTree, updateCategory } from "../services/categories.service.js";
+import { createPayout, verifyPayout } from "../services/saspay.service.js";
 import { uploadAttachmentsMultiple } from "../middlewares/upload.js";
 
 const router = express.Router();
@@ -978,6 +979,117 @@ router.patch("/sellers/:id", async (req, res, next) => {
     }
     await audit(req, "seller.update", "seller", result.rows[0].user_id, { status });
     res.json({ seller: result.rows[0] });
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.get("/seller-payouts", async (req, res, next) => {
+  try {
+    await ensureFeatureSchema();
+    const result = await query(
+      `SELECT sp.id, sp.seller_id, sp.amount, sp.status, sp.failure_reason, sp.created_at, sp.paid_at,
+              u.email, u.display_name
+       FROM seller_payouts sp
+       JOIN users u ON u.id = sp.seller_id
+       ORDER BY sp.created_at DESC`
+    );
+    res.json({ payouts: result.rows });
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.patch("/seller-payouts/:id", async (req, res, next) => {
+  try {
+    await ensureFeatureSchema();
+    if (!UUID_RE.test(req.params.id)) {
+      return res.status(400).json({ error: { code: "INVALID_ID", message: "Identifiant invalide" } });
+    }
+    const status = String(req.body?.status || "").trim().toLowerCase();
+    if (!["approved", "cancelled"].includes(status)) {
+      return res.status(400).json({ error: { code: "INVALID_STATUS", message: "Statut invalide" } });
+    }
+
+    const payoutRes = await query("SELECT * FROM seller_payouts WHERE id = $1", [req.params.id]);
+    if (payoutRes.rows.length === 0) {
+      return res.status(404).json({ error: { code: "NOT_FOUND", message: "Retrait introuvable" } });
+    }
+    const payout = payoutRes.rows[0];
+    if (payout.status !== "requested" && payout.status !== "approved") {
+      return res.status(409).json({ error: { code: "INVALID_STATUS", message: "Ce retrait ne peut plus être modifié" } });
+    }
+
+    if (status === "cancelled") {
+      const result = await query(
+        "UPDATE seller_payouts SET status = 'cancelled' WHERE id = $1 RETURNING *",
+        [req.params.id]
+      );
+      await audit(req, "seller_payout.cancel", "seller_payout", payout.id, { amount: payout.amount });
+      return res.json({ payout: result.rows[0] });
+    }
+
+    const profileRes = await query("SELECT * FROM seller_profiles WHERE user_id = $1", [payout.seller_id]);
+    const profile = profileRes.rows[0];
+    if (!profile || !profile.msisdn || !profile.network) {
+      return res.status(400).json({ error: { code: "MISSING_PAYOUT_DETAILS", message: "Coordonnées de retrait manquantes" } });
+    }
+
+    await query("UPDATE seller_payouts SET status = 'processing' WHERE id = $1", [req.params.id]);
+
+    try {
+      const payoutResult = await createPayout({
+        amount: payout.amount,
+        currency: "XOF",
+        country: profile.country || "TG",
+        customer: {
+          email: null,
+          first_name: "Vendeur",
+          last_name: "Archivia",
+          phone: profile.msisdn
+        },
+        method: profile.network,
+        recipient: { msisdn: profile.msisdn },
+        idempotencyKey: payout.idempotency_key
+      });
+      await query("UPDATE seller_payouts SET provider_payout_id = $2 WHERE id = $1", [req.params.id, payoutResult.payoutId]);
+
+      const verified = await verifyPayout(payoutResult.payoutId);
+      if (verified?.status === "SUCCESS") {
+        const client = await pool.connect();
+        try {
+          await client.query("BEGIN");
+          await client.query(
+            "INSERT INTO seller_ledger (seller_id, payout_id, amount, entry_type) VALUES ($1,$2,$3,'debit')",
+            [payout.seller_id, payout.id, payout.amount]
+          );
+          await client.query(
+            "UPDATE seller_payouts SET status = 'paid', paid_at = now() WHERE id = $1",
+            [req.params.id]
+          );
+          await client.query("COMMIT");
+        } catch (err) {
+          await client.query("ROLLBACK");
+          throw err;
+        } finally {
+          client.release();
+        }
+      } else {
+        await query(
+          "UPDATE seller_payouts SET status = 'failed', failure_reason = $2 WHERE id = $1",
+          [req.params.id, verified?.status || "UNKNOWN"]
+        );
+      }
+    } catch (err) {
+      await query(
+        "UPDATE seller_payouts SET status = 'failed', failure_reason = $2 WHERE id = $1",
+        [req.params.id, err.message || "Erreur SasPay"]
+      );
+    }
+
+    const updated = await query("SELECT * FROM seller_payouts WHERE id = $1", [req.params.id]);
+    await audit(req, "seller_payout.process", "seller_payout", payout.id, { amount: payout.amount, status: updated.rows[0]?.status });
+    res.json({ payout: updated.rows[0] });
   } catch (err) {
     next(err);
   }

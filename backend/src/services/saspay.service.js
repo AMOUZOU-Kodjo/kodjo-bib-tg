@@ -319,6 +319,44 @@ export async function verifyPayment(paymentId) {
   };
 }
 
+export async function createPayout({ amount, currency, country, customer, method, recipient, idempotencyKey }) {
+  const payload = unwrapPayload(await saspayRequest("/payouts/initialize/", {
+    method: "POST",
+    idempotencyKey,
+    body: {
+      amount: decimalAmount(amount),
+      currency: currency || config.saspay.currency,
+      country: country || config.saspay.country,
+      customer,
+      method,
+      recipient,
+      fee_charge_mode: config.saspay.defaultFeeMode
+    }
+  }));
+  const payoutId = pickValue(payload?.id, payload?.payout_id, payload?.payoutId, payload?.data?.id, payload?.data?.payout_id);
+  if (!payoutId) {
+    const err = new Error("Réponse SasPay incomplète pour le retrait");
+    err.code = "SASPAY_INVALID_RESPONSE";
+    err.data = payload;
+    throw err;
+  }
+  return {
+    payoutId,
+    status: String(payload.status || "").toUpperCase(),
+    raw: payload
+  };
+}
+
+export async function verifyPayout(payoutId) {
+  if (!payoutId) return null;
+  const data = unwrapPayload(await saspayRequest(`/payouts/${encodeURIComponent(payoutId)}/verify/`));
+  return {
+    id: pickValue(data?.id, data?.payout_id, data?.payoutId) || String(payoutId),
+    status: String(data.status || "").toUpperCase(),
+    raw: data
+  };
+}
+
 export function verifyWebhookSignature(rawBody, signature, timestamp) {
   const secret = webhookSecret();
   if (!secret) {
