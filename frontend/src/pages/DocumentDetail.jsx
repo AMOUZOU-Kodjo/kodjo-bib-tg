@@ -4,12 +4,12 @@ import { useTranslation } from "react-i18next";
 import {
   getDocument, viewDocument, downloadDocument, likeDocument, getDocuments,
   getDocumentViewFile, fetchDocumentViewBlob, getDocumentShareLink, createDocumentShareLink,
-  toggleFavorite
+  toggleFavorite, purchaseDocument, getDocumentPurchaseStatus
 } from "../api/documents";
 import { summarizeDocument, translateText } from "../api/ai";
 import { useAuth } from "../context/AuthContext";
 import toast from "react-hot-toast";
-import { FileText, Heart, Eye, Download, Calendar, User, ChevronRight, Share2, Maximize2, Mail, Lock, Shield, Bookmark, Flag, Sparkles, Loader2, Languages, MessageCircle } from "lucide-react";
+import { FileText, Heart, Eye, Download, Calendar, User, ChevronRight, Share2, Maximize2, Mail, Lock, Shield, Bookmark, Flag, Sparkles, Loader2, Languages, MessageCircle, CreditCard } from "lucide-react";
 import { formatSize, formatDate } from "../utils/format";
 import { ReadingProgress } from "../components/ui";
 import ContactModal from "../components/contact/ContactModal";
@@ -48,6 +48,8 @@ export default function DocumentDetail() {
   const [translation, setTranslation] = useState("");
   const [translationLang, setTranslationLang] = useState("");
   const [translationLoading, setTranslationLoading] = useState(false);
+  const [purchased, setPurchased] = useState(false);
+  const [purchasing, setPurchasing] = useState(false);
   const autoPreviewDocRef = useRef(null);
   const liveVersionRef = useRef(0);
   const documentsVersion = useLiveVersion("documents");
@@ -205,6 +207,46 @@ export default function DocumentDetail() {
   }, [id, previewBlobUrl, promptLogin, simplePreviewDoc, t, user]);
 
   useEffect(() => {
+    const paid = SALES_ENABLED && Number(doc?.price) > 0;
+    if (!doc?.id || !user || !paid) {
+      setPurchased(false);
+      return;
+    }
+    let active = true;
+    getDocumentPurchaseStatus(doc.id)
+      .then((res) => {
+        if (active) setPurchased(Boolean(res.data?.purchased));
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [doc?.id, user?.id]);
+
+  useEffect(() => {
+    const params = new URLSearchParams(location.search);
+    if (params.get("provider") !== "saspay") return;
+    let active = true;
+    let attempts = 0;
+    const poll = async () => {
+      if (!active) return;
+      attempts += 1;
+      try {
+        const res = await getDocumentPurchaseStatus(id);
+        if (res.data?.purchased) {
+          setPurchased(true);
+          return;
+        }
+      } catch {}
+      if (attempts < 10) window.setTimeout(poll, 2000);
+    };
+    poll();
+    return () => {
+      active = false;
+    };
+  }, [location.search, id]);
+
+  useEffect(() => {
     if (!doc?.id || !user?.email_verified) return;
     const previewKey = `${doc.id}:${user.id || "anon"}`;
     if (autoPreviewDocRef.current === previewKey) return;
@@ -213,7 +255,7 @@ export default function DocumentDetail() {
   }, [doc?.id, loadPreview, user?.email_verified, user?.id]);
 
   const download = async () => {
-    if (isPaid && !doc.isOwner && user?.role !== "admin") {
+    if (isPaid && !doc.isOwner && user?.role !== "admin" && !purchased) {
       toast.error(t("document.paidDownloadBlocked"));
       return;
     }
@@ -374,7 +416,7 @@ export default function DocumentDetail() {
   const showViewCount = doc.visibility !== "private" && !doc.isOwner;
   const isPdfDoc = doc.mime_type === "application/pdf" || doc.original_filename?.toLowerCase().endsWith(".pdf");
   const isPaid = SALES_ENABLED && Number(doc.price) > 0;
-  const canDownloadPaid = !isPaid || doc.isOwner || user?.role === "admin";
+  const canDownloadPaid = !isPaid || doc.isOwner || user?.role === "admin" || purchased;
 
   return (
     <div>
@@ -440,6 +482,38 @@ export default function DocumentDetail() {
             <button onClick={download} className="w-full flex items-center justify-center gap-2 bg-white dark:bg-slate-800 text-gray-700 dark:text-slate-300 px-6 py-3 rounded-xl font-medium hover:bg-gray-50 dark:hover:bg-slate-900 border border-gray-200 dark:border-slate-700 transition-colors mb-3">
               <Download className="w-5 h-5" />
               {t("common.download")}
+            </button>
+          ) : isPaid && user && !user?.email_verified ? (
+            <div className="mb-3 rounded-xl border border-amber-200 bg-amber-50 p-3 text-center text-sm text-amber-900 dark:border-amber-900/50 dark:bg-amber-950/30 dark:text-amber-200">
+              {t("document.verifyEmail")}
+            </div>
+          ) : isPaid && user ? (
+            <button
+              onClick={async () => {
+                setPurchasing(true);
+                try {
+                  const res = await purchaseDocument(id, { method: "checkout" });
+                  if (res.data.checkoutUrl) window.location.assign(res.data.checkoutUrl);
+                  else toast.success(t("creditsPage.checkoutReady"));
+                } catch (err) {
+                  toast.error(err.response?.data?.error?.message || t("creditsPage.checkoutError"));
+                } finally {
+                  setPurchasing(false);
+                }
+              }}
+              disabled={purchasing}
+              className="w-full flex items-center justify-center gap-2 bg-teal-700 text-white px-6 py-3 rounded-xl font-medium hover:bg-teal-800 transition-colors mb-3 disabled:opacity-50"
+            >
+              <CreditCard className="w-5 h-5" />
+              {purchasing ? t("common.loading") : `${t("document.order")} · ${Number(doc.price).toLocaleString("fr-FR")} FCFA`}
+            </button>
+          ) : isPaid && !user ? (
+            <button
+              onClick={() => promptLogin(t("document.loginToDownload"))}
+              className="w-full flex items-center justify-center gap-2 bg-teal-700 text-white px-6 py-3 rounded-xl font-medium hover:bg-teal-800 transition-colors mb-3"
+            >
+              <CreditCard className="w-5 h-5" />
+              {t("document.order")} · {Number(doc.price).toLocaleString("fr-FR")} FCFA
             </button>
           ) : doc.seller_whatsapp ? (
             <a

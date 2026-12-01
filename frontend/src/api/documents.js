@@ -32,6 +32,8 @@ export const viewDocument = (id) => client.post(`/documents/${id}/view`);
 export const likeDocument = (id) => client.post(`/documents/${id}/like`);
 export const toggleFavorite = (id) => client.post(`/documents/${id}/favorite`);
 export const downloadDocument = (id) => client.post(`/documents/${id}/download`);
+export const purchaseDocument = (id, data = {}) => client.post(`/documents/${id}/purchase`, data);
+export const getDocumentPurchaseStatus = (id) => client.get(`/documents/${id}/purchase-status`);
 export const contactAuthor = (id, data) => client.post(`/documents/${id}/contact`, data);
 export const getDocumentShareLink = (id) => client.get(`/documents/${id}/share`);
 export const createDocumentShareLink = (id, rotate = false) => client.post(`/documents/${id}/share`, { rotate });
