@@ -333,11 +333,20 @@ export default function Home() {
             ) : (
               <div className="relative -mx-4 overflow-hidden px-4 sm:mx-0 sm:px-0">
                 <div className="home-news-marquee flex w-max gap-4 pb-2">
-                  {[...recentDocs, ...recentDocs].map((doc, index) => (
-                    <div key={`${doc.id}-${index}`} className="w-64 shrink-0 sm:w-72">
-                      <DocumentCard doc={doc} />
-                    </div>
-                  ))}
+                  <div className="flex shrink-0 gap-4">
+                    {recentDocs.map((doc) => (
+                      <div key={`recent-${doc.id}`} className="w-64 shrink-0 sm:w-72">
+                        <DocumentCard doc={doc} />
+                      </div>
+                    ))}
+                  </div>
+                  <div className="flex shrink-0 gap-4" aria-hidden="true">
+                    {recentDocs.map((doc) => (
+                      <div key={`recent-copy-${doc.id}`} className="w-64 shrink-0 sm:w-72">
+                        <DocumentCard doc={doc} />
+                      </div>
+                    ))}
+                  </div>
                 </div>
               </div>
             )}

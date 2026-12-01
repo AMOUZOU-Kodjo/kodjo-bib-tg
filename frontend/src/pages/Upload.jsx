@@ -105,7 +105,7 @@ export default function Upload({ selling = false }) {
         category: category || undefined
       });
       if (res.data?.description) {
-        setDescription(res.data.description.trim());
+        setDescription(String(res.data.description).trim());
         toast.success(t("upload.toastDescDone"));
       }
     } catch (err) {
