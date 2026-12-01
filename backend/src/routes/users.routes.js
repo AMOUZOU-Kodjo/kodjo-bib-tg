@@ -269,7 +269,7 @@ router.post("/me/credit-orders/:id/saspay-checkout", authRequired, requireVerifi
       return res.json({ order: currentOrder, checkoutUrl: order.checkout_url, paymentId: order.saspay_payment_id });
     }
 
-    const userRes = await query("SELECT id, email, display_name, displayName FROM users WHERE id = $1", [req.user.id]);
+    const userRes = await query("SELECT id, email, display_name FROM users WHERE id = $1", [req.user.id]);
     if (userRes.rows.length === 0) {
       return res.status(404).json({ error: { code: "USER_NOT_FOUND", message: "Utilisateur introuvable" } });
     }
@@ -355,7 +355,7 @@ router.post("/me/credit-orders/:id/saspay-softpay", authRequired, requireVerifie
       });
     }
 
-    const userRes = await query("SELECT id, email, display_name, displayName FROM users WHERE id = $1", [req.user.id]);
+    const userRes = await query("SELECT id, email, display_name FROM users WHERE id = $1", [req.user.id]);
     if (userRes.rows.length === 0) {
       return res.status(404).json({ error: { code: "USER_NOT_FOUND", message: "Utilisateur introuvable" } });
     }
