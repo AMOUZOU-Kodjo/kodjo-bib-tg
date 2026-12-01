@@ -20,6 +20,7 @@ const DocumentDetail = lazy(() => import("./pages/DocumentDetail"));
 const Author = lazy(() => import("./pages/Author"));
 const SharedDocument = lazy(() => import("./pages/SharedDocument"));
 const Upload = lazy(() => import("./pages/Upload"));
+const SellerDashboard = lazy(() => import("./pages/SellerDashboard"));
 const Profile = lazy(() => import("./pages/Profile"));
 const BuyCredits = lazy(() => import("./pages/BuyCredits"));
 const Favorites = lazy(() => import("./pages/Favorites"));
@@ -70,6 +71,7 @@ export default function App() {
           <Route path="/reset-password" element={<ResetPassword />} />
           <Route path="/upload" element={<ProtectedRoute requireVerified={false}><Upload /></ProtectedRoute>} />
             {SALES_ENABLED && <Route path="/vendre" element={<ProtectedRoute requireVerified={false}><Upload selling /></ProtectedRoute>} />}
+            {SALES_ENABLED && <Route path="/vendeur" element={<ProtectedRoute requireVerified={false}><SellerDashboard /></ProtectedRoute>} />}
           <Route path="/profile" element={<ProtectedRoute requireVerified={false}><Profile /></ProtectedRoute>} />
           <Route path="/credits" element={<ProtectedRoute requireVerified={false}><BuyCredits /></ProtectedRoute>} />
           <Route path="/favorites" element={<ProtectedRoute requireVerified={false}><Favorites /></ProtectedRoute>} />
