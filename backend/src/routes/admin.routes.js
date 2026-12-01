@@ -938,6 +938,51 @@ router.post("/broadcast", uploadAttachmentsMultiple("attachments", 10), async (r
   }
 });
 
+router.get("/sellers", async (req, res, next) => {
+  try {
+    await ensureFeatureSchema();
+    const result = await query(
+      `SELECT sp.user_id, sp.status, sp.msisdn, sp.network, sp.country, sp.kyc_status, sp.approved_at, sp.created_at, sp.updated_at,
+              u.email, u.display_name
+       FROM seller_profiles sp
+       JOIN users u ON u.id = sp.user_id
+       ORDER BY sp.created_at DESC`
+    );
+    res.json({ sellers: result.rows });
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.patch("/sellers/:id", async (req, res, next) => {
+  try {
+    await ensureFeatureSchema();
+    if (!UUID_RE.test(req.params.id)) {
+      return res.status(400).json({ error: { code: "INVALID_ID", message: "Identifiant invalide" } });
+    }
+    const status = String(req.body?.status || "").trim().toLowerCase();
+    if (!["approved", "rejected", "pending"].includes(status)) {
+      return res.status(400).json({ error: { code: "INVALID_STATUS", message: "Statut invalide" } });
+    }
+    const result = await query(
+      `UPDATE seller_profiles
+       SET status = $2,
+           approved_at = CASE WHEN $2 = 'approved' THEN now() ELSE approved_at END,
+           updated_at = now()
+       WHERE user_id = $1
+       RETURNING user_id, status, msisdn, network, country, kyc_status, approved_at, created_at, updated_at`,
+      [req.params.id, status]
+    );
+    if (result.rows.length === 0) {
+      return res.status(404).json({ error: { code: "NOT_FOUND", message: "Vendeur introuvable" } });
+    }
+    await audit(req, "seller.update", "seller", result.rows[0].user_id, { status });
+    res.json({ seller: result.rows[0] });
+  } catch (err) {
+    next(err);
+  }
+});
+
 function escapeHtml(value = "") {
   return String(value).replace(/[&<>"']/g, (char) => ({
     "&": "&amp;",

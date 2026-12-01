@@ -14,6 +14,7 @@ import notificationsRoutes from "./routes/notifications.routes.js";
 import aiRoutes from "./routes/ai.routes.js";
 import eventsRoutes from "./routes/events.routes.js";
 import saspayWebhookRoutes from "./routes/saspay.routes.js";
+import sellersRoutes from "./routes/sellers.routes.js";
 import { globalLimiter } from "./middlewares/rateLimit.js";
 
 export function setupRoutes(app) {
@@ -24,6 +25,7 @@ export function setupRoutes(app) {
   });
   app.use("/api/events", eventsRoutes);
   app.use("/api/webhooks/saspay", saspayWebhookRoutes);
+  app.use("/api/sellers", sellersRoutes);
   app.use("/api/auth", authRoutes);
   app.use("/api/categories", categoriesRoutes);
   app.use("/api/documents", documentsRoutes);
