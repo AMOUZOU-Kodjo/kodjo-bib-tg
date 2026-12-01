@@ -331,23 +331,10 @@ export default function Home() {
                 {Array.from({ length: 6 }).map((_, i) => <SkeletonCard key={i} />)}
               </div>
             ) : (
-              <div className="relative -mx-4 overflow-hidden px-4 sm:mx-0 sm:px-0">
-                <div className="home-news-marquee flex w-max gap-4 pb-2">
-                  <div className="flex shrink-0 gap-4">
-                    {recentDocs.map((doc) => (
-                      <div key={`recent-${doc.id}`} className="w-64 shrink-0 sm:w-72">
-                        <DocumentCard doc={doc} />
-                      </div>
-                    ))}
-                  </div>
-                  <div className="flex shrink-0 gap-4" aria-hidden="true">
-                    {recentDocs.map((doc) => (
-                      <div key={`recent-copy-${doc.id}`} className="w-64 shrink-0 sm:w-72">
-                        <DocumentCard doc={doc} />
-                      </div>
-                    ))}
-                  </div>
-                </div>
+              <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
+                {recentDocs.map((doc) => (
+                  <DocumentCard key={doc.id} doc={doc} />
+                ))}
               </div>
             )}
           </section>
