@@ -15,6 +15,7 @@ import { ReadingProgress } from "../components/ui";
 import ContactModal from "../components/contact/ContactModal";
 import CommentsSection from "../components/comments/CommentsSection";
 import { DocumentCard } from "../components/documents/DocumentCard";
+import SimplePreview, { supportsSimplePreview } from "../components/documents/SimplePreview";
 import WhatsAppPublishButton from "../components/documents/WhatsAppPublishButton";
 import ReportModal from "../components/reports/ReportModal";
 import ShareModal from "../components/documents/ShareModal";
@@ -51,6 +52,7 @@ export default function DocumentDetail() {
   const liveVersionRef = useRef(0);
   const documentsVersion = useLiveVersion("documents");
   const { user, setUser } = useAuth();
+  const simplePreviewDoc = supportsSimplePreview(doc?.mime_type, doc?.original_filename);
 
   const seoOrigin = typeof window !== "undefined" ? window.location.origin : "https://biblio-archivia.me";
   useSeo({
@@ -179,6 +181,11 @@ export default function DocumentDetail() {
       toast.error(t("document.verifyToPreview"));
       return;
     }
+    if (simplePreviewDoc) {
+      setPreviewLoading(false);
+      setShowPreview(true);
+      return;
+    }
     if (previewBlobUrl) {
       URL.revokeObjectURL(previewBlobUrl);
       setPreviewBlobUrl(null);
@@ -195,7 +202,7 @@ export default function DocumentDetail() {
     } finally {
       setPreviewLoading(false);
     }
-  }, [id, previewBlobUrl, promptLogin, t, user]);
+  }, [id, previewBlobUrl, promptLogin, simplePreviewDoc, t, user]);
 
   useEffect(() => {
     if (!doc?.id || !user?.email_verified) return;
@@ -664,14 +671,16 @@ export default function DocumentDetail() {
             </div>
             {showPreview ? (
               <div className={previewSrc && isPdfDoc ? "relative" : "relative overflow-hidden rounded-xl border border-gray-200 dark:border-slate-700 bg-white dark:bg-slate-800"}>
-                {!previewSrc && doc.thumbnail && (
+                {!previewSrc && !simplePreviewDoc && doc.thumbnail && (
                   <img
                     src={doc.thumbnail}
                     alt={doc.title}
                     className="h-[65vh] min-h-[380px] w-full object-cover object-top md:h-[900px]"
                   />
                 )}
-                {previewSrc ? (
+                {simplePreviewDoc ? (
+                  <SimplePreview doc={doc} enabled={showPreview} />
+                ) : previewSrc ? (
                   isPdfDoc ? (
                     <Suspense fallback={(
                       <div className="flex min-h-[320px] flex-col items-center justify-center gap-2 rounded-xl border border-gray-200 bg-gray-50 text-sm text-gray-600 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-400">

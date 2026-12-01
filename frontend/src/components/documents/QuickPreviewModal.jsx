@@ -7,6 +7,7 @@ import { useAuth } from "../../context/AuthContext";
 import { formatCategoryName, getCategoryColor } from "../../utils/document";
 import { formatDate, formatSize } from "../../utils/format";
 import PdfPreview from "./PdfPreview";
+import SimplePreview, { supportsSimplePreview } from "./SimplePreview";
 
 function PreviewContent({ mimeType, url, title, compact }) {
   const { t } = useTranslation();
@@ -39,9 +40,10 @@ export default function QuickPreviewModal({ doc, onClose }) {
   const [error, setError] = useState(false);
   const canFetchFull = Boolean(user?.email_verified);
   const isPublic = doc.visibility === "public";
+  const simplePreview = supportsSimplePreview(doc.mime_type, doc.original_filename);
 
   useEffect(() => {
-    if (!canFetchFull) return;
+    if (!canFetchFull || simplePreview) return;
     let active = true;
     let url = null;
     setBlobUrl(null);
@@ -73,7 +75,7 @@ export default function QuickPreviewModal({ doc, onClose }) {
       clearTimeout(slowTimer);
       if (url) URL.revokeObjectURL(url);
     };
-  }, [doc.id, canFetchFull]);
+  }, [doc.id, canFetchFull, simplePreview]);
 
   useEffect(() => {
     const onKeyDown = (event) => {
@@ -134,7 +136,11 @@ export default function QuickPreviewModal({ doc, onClose }) {
         </header>
 
         <div className="relative min-h-[240px] min-w-0 flex-1 overflow-hidden bg-gray-50 dark:bg-slate-950">
-          {blobUrl ? (
+          {simplePreview && canFetchFull ? (
+            <div className="h-[58vh] max-h-[640px] min-h-0 min-w-0">
+              <SimplePreview doc={doc} enabled={canFetchFull} compact />
+            </div>
+          ) : blobUrl ? (
             <div className="h-[58vh] max-h-[640px] min-h-0 min-w-0">
               <PreviewContent mimeType={doc.mime_type} url={blobUrl} title={doc.title} compact />
             </div>

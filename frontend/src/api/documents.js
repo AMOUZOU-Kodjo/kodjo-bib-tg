@@ -6,6 +6,7 @@ export const getDocumentCategories = () => client.get("/documents/meta/categorie
 export const getDocumentStats = () => client.get("/documents/meta/stats");
 export const suggestDocumentCategory = (filename) => client.post("/documents/suggest-category", { filename });
 export const getDocumentPreview = (id) => client.get(`/documents/${id}/preview`);
+export const getDocumentPreviewContent = (id) => client.get(`/documents/${id}/preview-content`);
 export const getDocumentViewFile = (id) => {
   const base = import.meta.env.VITE_API_URL || "http://localhost:4000/api";
   return `${base}/documents/${id}/view-file`;

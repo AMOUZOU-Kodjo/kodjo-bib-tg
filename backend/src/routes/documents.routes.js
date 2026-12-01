@@ -14,7 +14,7 @@ import { isR2Configured } from "../services/r2.service.js";
 import { notifyDocumentUpload } from "../services/notifications.service.js";
 import { notifyFollowersNewDocument } from "../services/notificationCenter.service.js";
 import { sendFirstPublicationThanks } from "../services/welcome.service.js";
-import { streamDocumentFile } from "../services/documentStream.service.js";
+import { getDocumentPreviewContent, streamDocumentFile } from "../services/documentStream.service.js";
 import { createDocumentShareToken, getDocumentShareUrl } from "../services/share.service.js";
 import { config } from "../config/env.js";
 import { getSettings } from "../services/settings.service.js";
@@ -846,6 +846,33 @@ router.get("/:id/preview", authRequired, requireVerified, async (req, res, next)
     const url = await getSignedViewUrl(doc.cloudinary_public_id, doc.original_filename, doc.cloudinary_resource_type);
     res.json({ url, mimeType: doc.mime_type, fileName: doc.original_filename });
   } catch (err) {
+    next(err);
+  }
+});
+
+router.get("/:id/preview-content", authRequired, requireVerified, async (req, res, next) => {
+  try {
+    const docRes = await query("SELECT id, owner_id, visibility, cloudinary_public_id, cloudinary_resource_type, original_filename, mime_type FROM documents WHERE id = $1", [req.params.id]);
+    if (docRes.rows.length === 0) return res.status(404).json({ error: { code: "NOT_FOUND", message: "Document introuvable" } });
+    const doc = docRes.rows[0];
+    if (!canAccessDocument(doc, req.user)) {
+      return res.status(404).json({ error: { code: "NOT_FOUND", message: "Document introuvable" } });
+    }
+    const preview = await getDocumentPreviewContent(doc);
+    if (!preview) {
+      return res.status(415).json({
+        error: { code: "PREVIEW_UNSUPPORTED", message: "Ce format ne peut pas être prévisualisé en ligne." }
+      });
+    }
+    res.setHeader("Cache-Control", "private, max-age=300");
+    res.json(preview);
+  } catch (err) {
+    if (err.code === "PREVIEW_TOO_LARGE") {
+      return res.status(413).json({ error: { code: err.code, message: err.message } });
+    }
+    if (typeof err.code === "string" && err.code.startsWith("PREVIEW_")) {
+      return res.status(422).json({ error: { code: err.code, message: err.message } });
+    }
     next(err);
   }
 });
