@@ -18,6 +18,8 @@ import { getDocumentPreviewContent, streamDocumentFile } from "../services/docum
 import { createDocumentShareToken, getDocumentShareUrl } from "../services/share.service.js";
 import { config } from "../config/env.js";
 import { getSettings } from "../services/settings.service.js";
+import { createCheckoutSession, createSoftPayPayment, softPayNetworkForOperator, verifyPayment, getCheckoutSessionStatus, getPayinRates } from "../services/saspay.service.js";
+import { createDocumentOrder, attachDocumentCheckout, attachDocumentSoftPay, getDocumentOrder, getDocumentPurchase, settleDocumentPayment } from "../services/documentSales.service.js";
 import { suggestCategory } from "../services/categoryClassifier.js";
 import {
   ensureCategoriesSchema,
@@ -790,11 +792,22 @@ router.post("/:id/download", authRequired, requireVerified, async (req, res, nex
       return res.json({ url, credits: userRes.rows[0].credits + userRes.rows[0].paid_credits, charged: false });
     }
     if (config.salesEnabled && Number(doc.price) > 0) {
+      const purchaseRes = await client.query(
+        "SELECT 1 FROM document_purchases WHERE buyer_id = $1 AND document_id = $2",
+        [req.user.id, req.params.id]
+      );
+      if (purchaseRes.rows.length > 0) {
+        const url = await getSignedDownloadUrl(doc.cloudinary_public_id, doc.original_filename, doc.cloudinary_resource_type);
+        await client.query("INSERT INTO downloads (user_id, document_id) VALUES ($1, $2) ON CONFLICT (user_id, document_id) DO NOTHING", [req.user.id, req.params.id]);
+        await client.query("UPDATE documents SET download_count = download_count + 1 WHERE id = $1", [req.params.id]);
+        await client.query("COMMIT");
+        return res.json({ url, credits: userRes.rows[0].credits + userRes.rows[0].paid_credits, charged: false });
+      }
       await client.query("ROLLBACK");
       return res.status(403).json({
         error: {
           code: "PAID_DOCUMENT",
-          message: "Ce document est en vente. Le téléchargement est possible uniquement via le lien fourni par le vendeur."
+          message: "Ce document est en vente. Achetez-le pour pouvoir le télécharger."
         }
       });
     }
@@ -944,6 +957,188 @@ router.post("/:id/contact", authRequired, requireVerified, contactLimiter, async
     }
     await query("INSERT INTO contact_messages (from_user_id, to_user_id, document_id, subject) VALUES ($1,$2,$3,$4)", [req.user.id, doc.owner_id, req.params.id, safeSubject]);
     res.json({ ok: true });
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.post("/:id/purchase", authRequired, requireVerified, async (req, res, next) => {
+  try {
+    await ensureFeatureSchema();
+    if (!config.salesEnabled) {
+      return res.status(404).json({ error: { code: "SALES_DISABLED", message: "La vente de documents est désactivée" } });
+    }
+    const docRes = await query(
+      "SELECT id, owner_id, visibility, price FROM documents WHERE id = $1",
+      [req.params.id]
+    );
+    if (docRes.rows.length === 0) {
+      return res.status(404).json({ error: { code: "NOT_FOUND", message: "Document introuvable" } });
+    }
+    const doc = docRes.rows[0];
+    if (doc.visibility !== "public") {
+      return res.status(404).json({ error: { code: "NOT_FOUND", message: "Document introuvable" } });
+    }
+    if (Number(doc.price) <= 0) {
+      return res.status(400).json({ error: { code: "NOT_FOR_SALE", message: "Ce document n'est pas en vente" } });
+    }
+    if (doc.owner_id === req.user.id) {
+      return res.status(400).json({ error: { code: "OWN_DOCUMENT", message: "Vous êtes déjà propriétaire de ce document" } });
+    }
+
+    const existingPurchase = await getDocumentPurchase(req.user.id, req.params.id);
+    if (existingPurchase) {
+      return res.status(409).json({ error: { code: "ALREADY_PURCHASED", message: "Vous avez déjà acheté ce document" } });
+    }
+
+    const userRes = await query("SELECT id, email, display_name FROM users WHERE id = $1", [req.user.id]);
+    if (userRes.rows.length === 0) {
+      return res.status(404).json({ error: { code: "USER_NOT_FOUND", message: "Utilisateur introuvable" } });
+    }
+    const user = userRes.rows[0];
+    const order = await createDocumentOrder({ document: doc, buyer: user });
+
+    const method = String(req.body?.method || "checkout").toLowerCase() === "softpay" ? "softpay" : "checkout";
+    const idempotencyKey = `doc-order-${order.id}`;
+
+    if (method === "checkout") {
+      await query("UPDATE document_orders SET status = 'processing', idempotency_key = $2 WHERE id = $1", [order.id, idempotencyKey]);
+      const session = await createCheckoutSession({
+        order: { ...order, idempotency_key: idempotencyKey, fee_charge_mode: "ADD_ON" },
+        user
+      });
+      const updated = await attachDocumentCheckout(order.id, {
+        sessionId: session.sessionId,
+        checkoutUrl: session.checkoutUrl,
+        paymentId: session.paymentId,
+        idempotencyKey,
+        feeMode: session.feeMode
+      });
+      return res.status(201).json({ order: updated, checkoutUrl: session.checkoutUrl, paymentId: session.paymentId });
+    }
+
+    const phone = String(req.body?.phone || "").trim();
+    const operator = String(req.body?.operator || "tmoney").trim().toLowerCase();
+    const network = softPayNetworkForOperator(operator);
+    if (!network) {
+      return res.status(400).json({ error: { code: "INVALID_OPERATOR", message: "Opérateur SasPay invalide" } });
+    }
+    if (!phone) {
+      return res.status(400).json({ error: { code: "INVALID_PHONE", message: "Numéro mobile money invalide" } });
+    }
+
+    const rates = await getPayinRates();
+    const rate = rates.find((item) => item.network_code === network && item.payin?.available !== false);
+    const otp = String(req.body?.otp || "").trim();
+    if (rate?.payin?.otp_required && !otp) {
+      return res.status(422).json({
+        error: {
+          code: "PREPAYMENT_OTP_REQUIRED",
+          message: rate.payin.otp_instructions || "Un code OTP pré-paiement est requis pour cet opérateur",
+          otpRequired: true
+        }
+      });
+    }
+
+    await query(
+      "UPDATE document_orders SET status = 'processing', idempotency_key = $2, saspay_network = $3, customer_phone = $4 WHERE id = $1",
+      [order.id, idempotencyKey, network, phone]
+    );
+    const payment = await createSoftPayPayment({
+      order: { ...order, idempotency_key: idempotencyKey, fee_charge_mode: "ADD_ON" },
+      user,
+      phone,
+      network,
+      otp,
+      idempotencyKey
+    });
+    const updated = await attachDocumentSoftPay(order.id, {
+      paymentId: payment.paymentId,
+      network,
+      phone,
+      checkoutUrl: payment.checkoutUrl,
+      instructions: rate?.payin?.otp_instructions || payment.instructions,
+      idempotencyKey,
+      feeMode: payment.feeMode,
+      status: payment.status || "PENDING"
+    });
+    const verified = await verifyPayment(payment.paymentId);
+    const settled = await settleDocumentPayment({ orderId: order.id, payment: verified });
+    return res.status(201).json({
+      order: settled.order || updated,
+      paymentId: payment.paymentId,
+      checkoutUrl: payment.checkoutUrl,
+      instructions: rate?.payin?.otp_instructions || payment.instructions,
+      status: verified?.status || payment.status
+    });
+  } catch (err) {
+    if (err.code === "SASPAY_NOT_CONFIGURED") {
+      return res.status(503).json({ error: { code: err.code, message: err.message } });
+    }
+    if (err.status === 409 || err.code === "SASPAY_CONFLICT") {
+      return res.status(409).json({ error: { code: "PAYMENT_CONFLICT", message: "Une tentative de paiement est déjà en cours" } });
+    }
+    if (err.status === 401) {
+      return res.status(502).json({ error: { code: "PAYMENT_PROVIDER_ERROR", message: "Clé SasPay invalide pour cet environnement" } });
+    }
+    if (err.status === 403) {
+      return res.status(502).json({ error: { code: "PAYMENT_PROVIDER_ERROR", message: err.message || "Accès SasPay refusé (scope PAYIN requis)" } });
+    }
+    if (err.status === 422 || err.status === 400 || err.status === 404) {
+      return res.status(502).json({ error: { code: "PAYMENT_REJECTED", message: err.message } });
+    }
+    if (err.status === 429 || err.status >= 500 || err.code?.startsWith?.("SASPAY_")) {
+      return res.status(502).json({ error: { code: "PAYMENT_PROVIDER_ERROR", message: "SasPay est temporairement indisponible" } });
+    }
+    next(err);
+  }
+});
+
+router.get("/:id/purchase-status", authRequired, async (req, res, next) => {
+  res.set("Cache-Control", "no-store");
+  try {
+    await ensureFeatureSchema();
+    const orderRes = await query(
+      "SELECT * FROM document_orders WHERE buyer_id = $1 AND document_id = $2 ORDER BY created_at DESC LIMIT 1",
+      [req.user.id, req.params.id]
+    );
+    if (orderRes.rows.length === 0) {
+      const purchase = await getDocumentPurchase(req.user.id, req.params.id);
+      return res.json({ purchased: Boolean(purchase), order: null, status: purchase ? "SUCCESS" : null });
+    }
+    const order = orderRes.rows[0];
+    let paymentId = order.saspay_payment_id;
+    if (!paymentId && order.checkout_session_id) {
+      try {
+        const statusPayload = await getCheckoutSessionStatus(order.checkout_session_id);
+        paymentId =
+          statusPayload?.payment_id ||
+          statusPayload?.paymentId ||
+          statusPayload?.payment?.id ||
+          statusPayload?.data?.payment_id ||
+          null;
+        if (paymentId) {
+          await query("UPDATE document_orders SET saspay_payment_id = $2 WHERE id = $1", [order.id, paymentId]);
+        }
+      } catch {
+        paymentId = null;
+      }
+    }
+    if (paymentId) {
+      try {
+        const payment = await verifyPayment(paymentId);
+        await settleDocumentPayment({ orderId: order.id, payment });
+      } catch {
+        // ignore transient provider errors
+      }
+    }
+    const updatedOrder = await getDocumentOrder(order.id);
+    const purchase = await getDocumentPurchase(req.user.id, req.params.id);
+    return res.json({
+      purchased: Boolean(purchase),
+      order: updatedOrder,
+      status: purchase ? "SUCCESS" : updatedOrder?.provider_status || updatedOrder?.status
+    });
   } catch (err) {
     next(err);
   }

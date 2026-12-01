@@ -8,6 +8,7 @@ import {
   verifyPayment,
   verifyWebhookSignature
 } from "../services/saspay.service.js";
+import { settleDocumentPayment } from "../services/documentSales.service.js";
 
 const router = express.Router();
 
@@ -107,8 +108,48 @@ router.post("/", async (req, res, next) => {
     );
     const order = orderRes.rows[0];
     if (!order) {
-      await markWebhookProcessed(recorded.id, "ignored:no-order");
-      return res.status(200).json({ received: true, ignored: true });
+      const docOrderRes = await query(
+        `SELECT id, buyer_id, seller_id, document_id, saspay_payment_id, checkout_session_id
+         FROM document_orders
+         WHERE (${conditions.join(" OR ")})
+         ORDER BY created_at DESC
+         LIMIT 1`,
+        params
+      );
+      const docOrder = docOrderRes.rows[0];
+      if (!docOrder) {
+        await markWebhookProcessed(recorded.id, "ignored:no-order");
+        return res.status(200).json({ received: true, ignored: true });
+      }
+
+      await query("UPDATE document_orders SET webhook_received_at = now() WHERE id = $1", [docOrder.id]);
+
+      let docPaymentId = paymentId || docOrder.saspay_payment_id;
+      if (!docPaymentId && (checkoutSessionId || docOrder.checkout_session_id)) {
+        const statusPayload = await getCheckoutSessionStatus(checkoutSessionId || docOrder.checkout_session_id);
+        docPaymentId =
+          statusPayload?.payment_id ||
+          statusPayload?.paymentId ||
+          statusPayload?.payment?.id ||
+          statusPayload?.data?.payment_id ||
+          null;
+        if (docPaymentId) {
+          await query("UPDATE document_orders SET saspay_payment_id = $2 WHERE id = $1", [docOrder.id, docPaymentId]);
+        }
+      }
+      if (docPaymentId) {
+        const verified = await verifyPayment(docPaymentId);
+        if (verified) {
+          const result = await settleDocumentPayment({ orderId: docOrder.id, payment: verified });
+          await markWebhookProcessed(recorded.id, result.error || result.order?.status || "processed");
+        } else {
+          await markWebhookProcessed(recorded.id, "pending:no-payment");
+        }
+      } else {
+        await markWebhookProcessed(recorded.id, "pending:no-payment-id");
+      }
+
+      return res.status(200).json({ received: true, processed: Boolean(docPaymentId) });
     }
 
     await query("UPDATE credit_orders SET webhook_received_at = now() WHERE id = $1", [order.id]);
