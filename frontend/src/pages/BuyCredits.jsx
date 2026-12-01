@@ -225,7 +225,7 @@ export default function BuyCredits() {
     setCreating(true);
     try {
       if (paymentMethod === "saspay" || paymentMethod === "softpay") {
-        if (!user?.emailVerified) {
+        if (!user?.email_verified) {
           toast.error(t("creditsPage.verifyForOnline"));
           return;
         }
@@ -748,7 +748,7 @@ export default function BuyCredits() {
                   );
                 })}
               </div>
-              {paymentMethod !== "manual" && !user?.emailVerified && (
+              {paymentMethod !== "manual" && !user?.email_verified && (
                 <p className="mt-2 text-xs text-amber-700 dark:text-amber-300">{t("creditsPage.verifyForOnline")}</p>
               )}
             </div>
@@ -823,7 +823,7 @@ export default function BuyCredits() {
               disabled={
                 creating ||
                 !selectedPack ||
-                ((paymentMethod === "saspay" || paymentMethod === "softpay") && !user?.emailVerified) ||
+                ((paymentMethod === "saspay" || paymentMethod === "softpay") && !user?.email_verified) ||
                 (paymentMethod === "manual" && !number) ||
                 (paymentMethod === "softpay" && (!phone || (selectedRate?.otpRequired && !prepaymentOtp)))
               }
