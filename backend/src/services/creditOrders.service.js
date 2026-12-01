@@ -66,7 +66,15 @@ export async function cancelCreditOrder({ userId, orderId }) {
   const result = await query(
     `UPDATE credit_orders
      SET status = 'cancelled'
-     WHERE id = $1 AND user_id = $2 AND status = 'awaiting_payment'
+     WHERE id = $1 AND user_id = $2
+       AND (
+         status = 'awaiting_payment'
+         OR (
+           status = 'processing'
+           AND payment_provider = 'saspay'
+           AND UPPER(COALESCE(provider_status, '')) NOT IN ('SUCCESS', 'APPROVED')
+         )
+       )
      RETURNING id, reference, status`,
     [orderId, userId]
   );

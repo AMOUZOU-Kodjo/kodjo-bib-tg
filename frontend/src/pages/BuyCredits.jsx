@@ -593,15 +593,25 @@ export default function BuyCredits() {
                   </a>
                 )}
                 {["awaiting_payment", "processing"].includes(activeOrder.status) ? (
-                  <button
-                    type="button"
-                    onClick={refreshPaymentStatus}
-                    disabled={checkoutLoading}
-                    className="mt-3 inline-flex w-full items-center justify-center rounded-xl border border-teal-200 px-4 py-2.5 text-sm font-medium text-teal-700 hover:bg-teal-50 disabled:opacity-50 dark:border-teal-800 dark:text-teal-300 dark:hover:bg-teal-500/10"
-                  >
-                    <RefreshCw className={`mr-2 h-4 w-4 ${checkoutLoading ? "animate-spin" : ""}`} />
-                    {checkoutLoading ? t("creditsPage.checkingPayment") : t("creditsPage.checkPayment")}
-                  </button>
+                  <div className="mt-3 space-y-2">
+                    <button
+                      type="button"
+                      onClick={refreshPaymentStatus}
+                      disabled={checkoutLoading}
+                      className="inline-flex w-full items-center justify-center rounded-xl border border-teal-200 px-4 py-2.5 text-sm font-medium text-teal-700 hover:bg-teal-50 disabled:opacity-50 dark:border-teal-800 dark:text-teal-300 dark:hover:bg-teal-500/10"
+                    >
+                      <RefreshCw className={`mr-2 h-4 w-4 ${checkoutLoading ? "animate-spin" : ""}`} />
+                      {checkoutLoading ? t("creditsPage.checkingPayment") : t("creditsPage.checkPayment")}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={cancelActiveOrder}
+                      disabled={cancelling}
+                      className="w-full text-center text-xs font-medium text-red-600 hover:text-red-700 disabled:opacity-50 dark:text-red-400 dark:hover:text-red-300"
+                    >
+                      {cancelling ? t("creditsPage.cancelling") : t("creditsPage.cancelOrder")}
+                    </button>
+                  </div>
                 ) : (
                   <button
                     type="button"
