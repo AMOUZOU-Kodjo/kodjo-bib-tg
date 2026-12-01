@@ -22,14 +22,15 @@ function buildReference() {
   return `AC-${time}-${random}`;
 }
 
-export async function createCreditOrder({ userId, pack, operator }) {
+export async function createCreditOrder({ userId, pack, operator, paymentProvider = "manual" }) {
   for (let attempt = 0; attempt < 5; attempt += 1) {
     try {
       const result = await query(
-        `INSERT INTO credit_orders (user_id, reference, pack_id, pack_label, credits, amount, operator)
-         VALUES ($1,$2,$3,$4,$5,$6,$7)
-         RETURNING id, reference, pack_id, pack_label, credits, amount, currency, operator, status, created_at`,
-        [userId, buildReference(), pack.id, pack.label, pack.credits, pack.price, operator]
+        `INSERT INTO credit_orders (user_id, reference, pack_id, pack_label, credits, amount, operator, payment_provider)
+         VALUES ($1,$2,$3,$4,$5,$6,$7,$8)
+         RETURNING id, reference, pack_id, pack_label, credits, amount, currency, operator,
+                   payer_name, transaction_id, status, payment_provider, created_at`,
+        [userId, buildReference(), pack.id, pack.label, pack.credits, pack.price, operator, paymentProvider]
       );
       return result.rows[0];
     } catch (err) {

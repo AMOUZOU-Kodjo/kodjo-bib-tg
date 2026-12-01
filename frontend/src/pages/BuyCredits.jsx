@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Link, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import toast from "react-hot-toast";
 import {
@@ -7,6 +7,8 @@ import {
   Clock,
   Coins,
   Copy,
+  CreditCard,
+  Loader2,
   RefreshCw,
   ShieldCheck,
   Smartphone,
@@ -15,12 +17,25 @@ import {
 import { Card, Button, Input } from "../components/ui";
 import { useAuth } from "../context/AuthContext";
 import { useSiteSettings } from "../context/SiteSettingsContext";
-import { cancelCreditOrder, createCreditOrder, getMyCreditOrders, getMyCredits, submitCreditOrder } from "../api/users";
+import {
+  cancelCreditOrder,
+  confirmSasPayOtp,
+  createCreditOrder,
+  createSasPayCheckout,
+  createSasPaySoftPay,
+  getMyCreditOrders,
+  getMyCredits,
+  getSasPayPaymentStatus,
+  getSasPayRates,
+  retrySasPayPayment,
+  submitCreditOrder
+} from "../api/users";
 import { formatDate } from "../utils/format";
 import useSeo from "../hooks/useSeo";
 
 const statusStyles = {
   awaiting_payment: "bg-amber-50 text-amber-700 dark:bg-amber-500/10 dark:text-amber-300",
+  processing: "bg-blue-50 text-blue-700 dark:bg-blue-500/10 dark:text-blue-300",
   pending: "bg-blue-50 text-blue-700 dark:bg-blue-500/10 dark:text-blue-300",
   approved: "bg-emerald-50 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-300",
   rejected: "bg-red-50 text-red-700 dark:bg-red-500/10 dark:text-red-300",
@@ -29,6 +44,7 @@ const statusStyles = {
 
 const statusIcons = {
   awaiting_payment: Clock,
+  processing: Loader2,
   pending: Clock,
   approved: Check,
   rejected: XCircle,
@@ -50,6 +66,15 @@ export default function BuyCredits() {
   const [creating, setCreating] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [cancelling, setCancelling] = useState(false);
+  const [searchParams] = useSearchParams();
+  const [paymentMethod, setPaymentMethod] = useState("saspay");
+  const [checkoutLoading, setCheckoutLoading] = useState(false);
+  const [phone, setPhone] = useState("");
+  const [prepaymentOtp, setPrepaymentOtp] = useState("");
+  const [postOtp, setPostOtp] = useState("");
+  const [saspayRates, setSaspayRates] = useState([]);
+  const [softpayLoading, setSoftpayLoading] = useState(false);
+  const pollRef = useRef(null);
 
   useSeo({
     title: t("creditsPage.title"),
@@ -63,6 +88,17 @@ export default function BuyCredits() {
     [packs, selectedPackId]
   );
   const number = operator === "tmoney" ? tMoneyNumber : moovNumber;
+  const isOnlineOrder = activeOrder?.payment_provider === "saspay";
+  const isCheckoutOrder = isOnlineOrder && Boolean(activeOrder.checkout_session_id);
+  const isSoftPayOrder = isOnlineOrder && Boolean(activeOrder.saspay_payment_id) && !activeOrder.checkout_session_id;
+  const activeRate = saspayRates.find((rate) => rate.network === activeOrder?.saspay_network);
+  const selectedRate = saspayRates.find((rate) => rate.network === (operator === "tmoney" ? "togocel" : "moov_tg"));
+  const howKeys =
+    paymentMethod === "saspay"
+      ? ["onlineHow1", "onlineHow2", "onlineHow3"]
+      : paymentMethod === "softpay"
+        ? ["softpayHow1", "softpayHow2", "softpayHow3", "softpayHow4"]
+        : ["how1", "how2", "how3", "how4"];
   const currency = i18n.resolvedLanguage === "en" ? "en-US" : "fr-FR";
   const formatPrice = (value) => `${new Intl.NumberFormat(currency).format(Number(value) || 0)} FCFA`;
 
@@ -80,7 +116,16 @@ export default function BuyCredits() {
     loadOrders()
       .then((list) => {
         if (!active) return;
-        const resumable = list.find((order) => order.status === "awaiting_payment");
+        const returnedId = searchParams.get("order");
+        const returned = returnedId
+          ? list.find((order) => order.id === returnedId && order.payment_provider === "saspay")
+          : null;
+        const resumable = returned || list.find((order) =>
+          order.payment_provider === "saspay"
+            ? ["awaiting_payment", "processing"].includes(order.status) ||
+              (Boolean(order.saspay_network) && order.status === "rejected")
+            : order.status === "awaiting_payment"
+        );
         if (resumable) {
           setActiveOrder(resumable);
           setOperator(resumable.operator);
@@ -106,6 +151,53 @@ export default function BuyCredits() {
     if (!tMoneyNumber && moovNumber) setOperator("moov");
   }, [tMoneyNumber, moovNumber]);
 
+  useEffect(() => {
+    if (paymentMethod !== "softpay" && !isSoftPayOrder) return undefined;
+    let active = true;
+    getSasPayRates()
+      .then((response) => {
+        if (active) setSaspayRates(response.data.rates || []);
+      })
+      .catch(() => {
+        if (active) toast.error(t("creditsPage.ratesError"));
+      });
+    return () => {
+      active = false;
+    };
+  }, [paymentMethod, isSoftPayOrder]);
+
+  useEffect(() => {
+    if (pollRef.current) clearInterval(pollRef.current);
+    const isOnline = activeOrder?.payment_provider === "saspay";
+    if (!isOnline || !["awaiting_payment", "processing"].includes(activeOrder.status)) return undefined;
+    let active = true;
+    const poll = async () => {
+      try {
+        const response = await getSasPayPaymentStatus(activeOrder.id);
+        if (!active) return;
+        const updated = response.data.order;
+        setActiveOrder(updated);
+        await loadOrders();
+        if (["approved", "rejected", "cancelled"].includes(updated.status)) {
+          toast.success(
+            updated.status === "approved"
+              ? t("creditsPage.paymentSuccess", { credits: updated.credits })
+              : t("creditsPage.paymentFailed")
+          );
+          if (pollRef.current) clearInterval(pollRef.current);
+        }
+      } catch {
+        if (active) toast.error(t("creditsPage.paymentCheckError"));
+      }
+    };
+    pollRef.current = setInterval(poll, 5000);
+    poll();
+    return () => {
+      active = false;
+      if (pollRef.current) clearInterval(pollRef.current);
+    };
+  }, [activeOrder?.id, activeOrder?.status, activeOrder?.payment_provider]);
+
   const copyReference = async () => {
     if (!activeOrder) return;
     try {
@@ -121,21 +213,149 @@ export default function BuyCredits() {
       toast.error(t("creditsPage.packRequired"));
       return;
     }
-    if (!number) {
+    if (paymentMethod === "manual" && !number) {
       toast.error(t("creditsPage.operatorUnavailable"));
       return;
     }
+    if (paymentMethod === "softpay" && !phone) {
+      toast.error(t("creditsPage.phoneRequired"));
+      return;
+    }
+    let createdOrder = null;
     setCreating(true);
     try {
-      const res = await createCreditOrder({ packId: selectedPack.id, operator });
-      setActiveOrder(res.data.order);
-      setTransactionId("");
-      toast.success(t("creditsPage.orderCreated"));
-      await loadOrders();
+      if (paymentMethod === "saspay" || paymentMethod === "softpay") {
+        if (!user?.emailVerified) {
+          toast.error(t("creditsPage.verifyForOnline"));
+          return;
+        }
+        createdOrder = (await createCreditOrder({
+          packId: selectedPack.id,
+          operator,
+          paymentProvider: "saspay"
+        })).data.order;
+
+        if (paymentMethod === "saspay") {
+          const checkout = await createSasPayCheckout(createdOrder.id, { feeChargeMode: "ADD_ON" });
+          setActiveOrder(checkout.data.order || createdOrder);
+          toast.success(t("creditsPage.checkoutReady"));
+          if (checkout.data.checkoutUrl) window.location.assign(checkout.data.checkoutUrl);
+        } else {
+          const softpay = await createSasPaySoftPay(createdOrder.id, {
+            phone,
+            operator,
+            otp: prepaymentOtp,
+            feeChargeMode: "ADD_ON"
+          });
+          setActiveOrder(softpay.data.order || createdOrder);
+          setPhone(softpay.data.order?.customer_phone || phone);
+          toast.success(softpay.data.checkoutUrl ? t("creditsPage.softpayRedirect") : t("creditsPage.softpaySent"));
+          if (softpay.data.checkoutUrl) window.location.assign(softpay.data.checkoutUrl);
+        }
+        setTransactionId("");
+        setPostOtp("");
+        await loadOrders();
+      } else {
+        const res = await createCreditOrder({ packId: selectedPack.id, operator });
+        setActiveOrder(res.data.order);
+        setTransactionId("");
+        toast.success(t("creditsPage.orderCreated"));
+        await loadOrders();
+      }
     } catch (err) {
-      toast.error(err.response?.data?.error?.message || t("creditsPage.orderError"));
+      const details = err.response?.data?.error;
+      if (createdOrder && paymentMethod === "softpay") {
+        setActiveOrder(createdOrder);
+        await loadOrders().catch(() => {});
+      }
+      toast.error(details?.message || t("creditsPage.orderError"));
     } finally {
       setCreating(false);
+    }
+  };
+
+  const refreshPaymentStatus = async () => {
+    if (!activeOrder) return;
+    setCheckoutLoading(true);
+    try {
+      const response = await getSasPayPaymentStatus(activeOrder.id);
+      setActiveOrder(response.data.order);
+      await loadOrders();
+    } catch (err) {
+      toast.error(err.response?.data?.error?.message || t("creditsPage.paymentCheckError"));
+    } finally {
+      setCheckoutLoading(false);
+    }
+  };
+
+  const resumeOrder = async (order) => {
+    setActiveOrder(order);
+    setOperator(order.operator);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    if (
+      order.payment_provider !== "saspay" ||
+      !order.checkout_session_id ||
+      !["awaiting_payment", "processing"].includes(order.status)
+    ) return;
+    try {
+      const response = await createSasPayCheckout(order.id);
+      if (response.data.checkoutUrl) window.location.assign(response.data.checkoutUrl);
+    } catch (err) {
+      toast.error(err.response?.data?.error?.message || t("creditsPage.checkoutError"));
+    }
+  };
+
+  const resumeSoftPay = async (otp) => {
+    if (!activeOrder) return;
+    setSoftpayLoading(true);
+    try {
+      const response = await createSasPaySoftPay(activeOrder.id, {
+        phone: activeOrder.customer_phone || phone,
+        operator: activeOrder.operator,
+        otp,
+        feeChargeMode: "ADD_ON"
+      });
+      setActiveOrder(response.data.order);
+      toast.success(response.data.checkoutUrl ? t("creditsPage.softpayRedirect") : t("creditsPage.softpaySent"));
+      await loadOrders();
+      if (response.data.checkoutUrl) window.location.assign(response.data.checkoutUrl);
+    } catch (err) {
+      toast.error(err.response?.data?.error?.message || t("creditsPage.softpayError"));
+    } finally {
+      setSoftpayLoading(false);
+    }
+  };
+
+  const confirmOtp = async (event) => {
+    event.preventDefault();
+    if (!activeOrder) return;
+    setSoftpayLoading(true);
+    try {
+      const response = await confirmSasPayOtp(activeOrder.id, postOtp);
+      setActiveOrder(response.data.order);
+      setPostOtp("");
+      toast.success(t("creditsPage.otpConfirmed"));
+      await loadOrders();
+    } catch (err) {
+      toast.error(err.response?.data?.error?.message || t("creditsPage.otpError"));
+    } finally {
+      setSoftpayLoading(false);
+    }
+  };
+
+  const retryOnlinePayment = async () => {
+    if (!activeOrder) return;
+    setSoftpayLoading(true);
+    try {
+      const response = await retrySasPayPayment(activeOrder.id);
+      setActiveOrder(response.data.order);
+      toast.success(t("creditsPage.paymentRetried"));
+      await loadOrders();
+      if (response.data.checkoutUrl) window.location.assign(response.data.checkoutUrl);
+    } catch (err) {
+      toast.error(err.response?.data?.error?.message || t("creditsPage.retryError"));
+    } finally {
+      setSoftpayLoading(false);
     }
   };
 
@@ -219,35 +439,180 @@ export default function BuyCredits() {
                   </p>
                 </div>
               </li>
-              <li className="flex gap-3">
-                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-teal-700 text-xs font-bold text-white">2</span>
-                <div className="min-w-0">
-                  <p className="text-sm font-medium text-gray-900 dark:text-slate-100">{t("creditsPage.sendTo")}</p>
-                  <p className="mt-1 flex items-center gap-2 text-lg font-semibold text-gray-900 dark:text-slate-100">
-                    <Smartphone className="h-4 w-4 text-teal-700 dark:text-teal-300" />
-                    {activeOrder.operator === "tmoney" ? "T-Money" : "Moov Money"} · {activeOrder.operator === "tmoney" ? tMoneyNumber : moovNumber}
-                  </p>
-                  {beneficiaryName && <p className="mt-1 text-sm text-gray-600 dark:text-slate-400">{beneficiaryName}</p>}
-                </div>
-              </li>
-              <li className="flex gap-3">
-                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-teal-700 text-xs font-bold text-white">3</span>
-                <div className="min-w-0 flex-1">
-                  <p className="text-sm font-medium text-gray-900 dark:text-slate-100">{t("creditsPage.referenceLabel")}</p>
-                  <div className="mt-2 flex items-center gap-2 rounded-xl border border-dashed border-teal-300 bg-teal-50/60 px-3 py-2 dark:border-teal-700 dark:bg-teal-500/10">
-                    <code className="min-w-0 flex-1 break-all font-mono text-sm font-semibold text-teal-800 dark:text-teal-200">{activeOrder.reference}</code>
-                    <button type="button" onClick={copyReference} className="rounded-lg p-1.5 text-teal-700 hover:bg-teal-100 dark:text-teal-300 dark:hover:bg-teal-500/20" aria-label={t("creditsPage.copyReference")}>
-                      <Copy className="h-4 w-4" />
-                    </button>
+              {isOnlineOrder ? (
+                <li className="flex gap-3">
+                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-teal-700 text-xs font-bold text-white">2</span>
+                  <div className="min-w-0">
+                    <p className="text-sm font-medium text-gray-900 dark:text-slate-100">
+                      {isSoftPayOrder ? t("creditsPage.softpayStepTitle") : t("creditsPage.onlineStepTitle")}
+                    </p>
+                    <p className="mt-1 text-sm leading-6 text-gray-600 dark:text-slate-400">
+                      {isSoftPayOrder ? t("creditsPage.softpayStepDesc") : t("creditsPage.onlineStepDesc")}
+                    </p>
+                    {isSoftPayOrder && (
+                      <p className="mt-2 flex items-center gap-2 text-sm font-medium text-gray-900 dark:text-slate-100">
+                        <Smartphone className="h-4 w-4 text-teal-700 dark:text-teal-300" />
+                        {activeOrder.saspay_network === "togocel" ? "Togocel Money" : "Moov Money"} · {activeOrder.customer_phone || phone}
+                      </p>
+                    )}
+                    {activeOrder.provider_instructions && (
+                      <p className="mt-2 rounded-lg bg-amber-50 px-3 py-2 text-xs leading-5 text-amber-800 dark:bg-amber-500/10 dark:text-amber-200">
+                        {activeOrder.provider_instructions}
+                      </p>
+                    )}
+                    {activeOrder.checkout_url && (
+                      <a
+                        href={activeOrder.checkout_url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="mt-3 inline-flex items-center gap-2 rounded-lg bg-teal-700 px-3 py-2 text-sm font-medium text-white hover:bg-teal-800"
+                      >
+                        <CreditCard className="h-4 w-4" />
+                        {t("creditsPage.openCheckout")}
+                      </a>
+                    )}
+                    {activeOrder.provider_status && (
+                      <p className="mt-2 text-xs text-gray-500 dark:text-slate-400">
+                        {t(`creditsPage.providerStatus.${activeOrder.provider_status}`, { defaultValue: activeOrder.provider_status })}
+                      </p>
+                    )}
                   </div>
-                  <p className="mt-2 text-xs text-gray-500 dark:text-slate-400">{t("creditsPage.referenceHint")}</p>
-                </div>
-              </li>
+                </li>
+              ) : (
+                <>
+                  <li className="flex gap-3">
+                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-teal-700 text-xs font-bold text-white">2</span>
+                    <div className="min-w-0">
+                      <p className="text-sm font-medium text-gray-900 dark:text-slate-100">{t("creditsPage.sendTo")}</p>
+                      <p className="mt-1 flex items-center gap-2 text-lg font-semibold text-gray-900 dark:text-slate-100">
+                        <Smartphone className="h-4 w-4 text-teal-700 dark:text-teal-300" />
+                        {activeOrder.operator === "tmoney" ? "T-Money" : "Moov Money"} · {activeOrder.operator === "tmoney" ? tMoneyNumber : moovNumber}
+                      </p>
+                      {beneficiaryName && <p className="mt-1 text-sm text-gray-600 dark:text-slate-400">{beneficiaryName}</p>}
+                    </div>
+                  </li>
+                  <li className="flex gap-3">
+                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-teal-700 text-xs font-bold text-white">3</span>
+                    <div className="min-w-0 flex-1">
+                      <p className="text-sm font-medium text-gray-900 dark:text-slate-100">{t("creditsPage.referenceLabel")}</p>
+                      <div className="mt-2 flex items-center gap-2 rounded-xl border border-dashed border-teal-300 bg-teal-50/60 px-3 py-2 dark:border-teal-700 dark:bg-teal-500/10">
+                        <code className="min-w-0 flex-1 break-all font-mono text-sm font-semibold text-teal-800 dark:text-teal-200">{activeOrder.reference}</code>
+                        <button type="button" onClick={copyReference} className="rounded-lg p-1.5 text-teal-700 hover:bg-teal-100 dark:text-teal-300 dark:hover:bg-teal-500/20" aria-label={t("creditsPage.copyReference")}>
+                          <Copy className="h-4 w-4" />
+                        </button>
+                      </div>
+                      <p className="mt-2 text-xs text-gray-500 dark:text-slate-400">{t("creditsPage.referenceHint")}</p>
+                    </div>
+                  </li>
+                </>
+              )}
             </ol>
           </Card>
 
           <Card className="p-5 sm:p-6">
-            {activeOrder.status === "awaiting_payment" ? (
+            {isOnlineOrder ? (
+              <div>
+                <div className="flex h-12 w-12 items-center justify-center rounded-full bg-blue-50 text-blue-700 dark:bg-blue-500/10 dark:text-blue-300">
+                  {activeOrder.status === "approved" ? <Check className="h-6 w-6" /> : ["rejected", "cancelled"].includes(activeOrder.status) ? <XCircle className="h-6 w-6" /> : <Loader2 className="h-6 w-6 animate-spin" />}
+                </div>
+                <h2 className="mt-4 text-lg font-semibold text-gray-900 dark:text-slate-100">
+                  {t(`creditsPage.state.${activeOrder.status}`, { defaultValue: t("creditsPage.state.pending") })}
+                </h2>
+                <p className="mt-2 text-sm leading-6 text-gray-600 dark:text-slate-400">
+                  {activeOrder.status === "approved"
+                    ? t("creditsPage.paymentSuccess", { credits: activeOrder.credits })
+                    : ["rejected", "cancelled"].includes(activeOrder.status)
+                      ? t("creditsPage.paymentFailed")
+                      : t("creditsPage.paymentPending")}
+                </p>
+                {activeOrder.admin_note && (
+                  <p className="mt-3 rounded-xl bg-gray-50 px-3 py-2 text-sm text-gray-600 dark:bg-slate-900/60 dark:text-slate-300">
+                    {activeOrder.admin_note}
+                  </p>
+                )}
+                {isSoftPayOrder && !activeOrder.saspay_payment_id && (
+                  <form onSubmit={(event) => { event.preventDefault(); resumeSoftPay(prepaymentOtp); }} className="mt-4 space-y-3">
+                    <label htmlFor="prepayment-otp" className="block text-sm font-medium text-gray-700 dark:text-slate-300">
+                      {t("creditsPage.prepaymentOtpLabel")}
+                    </label>
+                    <Input
+                      id="prepayment-otp"
+                      value={prepaymentOtp}
+                      onChange={(event) => setPrepaymentOtp(event.target.value)}
+                      placeholder={t("creditsPage.otpPlaceholder")}
+                      inputMode="numeric"
+                      maxLength={12}
+                      required
+                    />
+                    <Button type="submit" disabled={softpayLoading} className="w-full">
+                      {softpayLoading ? t("creditsPage.sendingPayment") : t("creditsPage.resendSoftpay")}
+                    </Button>
+                  </form>
+                )}
+                {isSoftPayOrder && activeOrder.saspay_payment_id && ["awaiting_payment", "processing"].includes(activeOrder.status) && (
+                  <form onSubmit={confirmOtp} className="mt-4 space-y-3">
+                    <label htmlFor="post-otp" className="block text-sm font-medium text-gray-700 dark:text-slate-300">
+                      {t("creditsPage.postOtpLabel")}
+                    </label>
+                    <Input
+                      id="post-otp"
+                      value={postOtp}
+                      onChange={(event) => setPostOtp(event.target.value)}
+                      placeholder={t("creditsPage.otpPlaceholder")}
+                      inputMode="numeric"
+                      pattern="\d{4,8}"
+                      minLength={4}
+                      maxLength={8}
+                      required
+                    />
+                    <Button type="submit" disabled={softpayLoading} className="w-full">
+                      {softpayLoading ? t("creditsPage.confirmingOtp") : t("creditsPage.confirmOtp")}
+                    </Button>
+                  </form>
+                )}
+                {isSoftPayOrder && (activeOrder.provider_status === "FAILED" || activeOrder.status === "rejected") && (
+                  <button
+                    type="button"
+                    onClick={retryOnlinePayment}
+                    disabled={softpayLoading}
+                    className="mt-3 inline-flex w-full items-center justify-center rounded-xl border border-amber-200 px-4 py-2.5 text-sm font-medium text-amber-800 hover:bg-amber-50 disabled:opacity-50 dark:border-amber-700 dark:text-amber-200 dark:hover:bg-amber-500/10"
+                  >
+                    <RefreshCw className={`mr-2 h-4 w-4 ${softpayLoading ? "animate-spin" : ""}`} />
+                    {softpayLoading ? t("creditsPage.retryingPayment") : t("creditsPage.retryPayment")}
+                  </button>
+                )}
+                {activeOrder.checkout_url && ["awaiting_payment", "processing"].includes(activeOrder.status) && (
+                  <a
+                    href={activeOrder.checkout_url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="mt-5 inline-flex w-full items-center justify-center rounded-xl bg-teal-700 px-4 py-2.5 text-sm font-medium text-white hover:bg-teal-800"
+                  >
+                    <CreditCard className="mr-2 h-4 w-4" />
+                    {t("creditsPage.openCheckout")}
+                  </a>
+                )}
+                {["awaiting_payment", "processing"].includes(activeOrder.status) ? (
+                  <button
+                    type="button"
+                    onClick={refreshPaymentStatus}
+                    disabled={checkoutLoading}
+                    className="mt-3 inline-flex w-full items-center justify-center rounded-xl border border-teal-200 px-4 py-2.5 text-sm font-medium text-teal-700 hover:bg-teal-50 disabled:opacity-50 dark:border-teal-800 dark:text-teal-300 dark:hover:bg-teal-500/10"
+                  >
+                    <RefreshCw className={`mr-2 h-4 w-4 ${checkoutLoading ? "animate-spin" : ""}`} />
+                    {checkoutLoading ? t("creditsPage.checkingPayment") : t("creditsPage.checkPayment")}
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => { setActiveOrder(null); setTransactionId(""); }}
+                    className="mt-5 inline-flex w-full items-center justify-center rounded-xl bg-teal-700 px-4 py-2.5 text-sm font-medium text-white hover:bg-teal-800"
+                  >
+                    {t("creditsPage.newOrder")}
+                  </button>
+                )}
+              </div>
+            ) : activeOrder.status === "awaiting_payment" ? (
               <form onSubmit={confirmPayment} className="space-y-4">
                 <div>
                   <h2 className="text-lg font-semibold text-gray-900 dark:text-slate-100">{t("creditsPage.confirmTitle")}</h2>
@@ -360,32 +725,108 @@ export default function BuyCredits() {
             )}
 
             <div className="mt-6">
-              <p className="mb-2 text-sm font-medium text-gray-700 dark:text-slate-300">{t("creditsPage.operatorLabel")}</p>
-              <div className="grid gap-3 sm:grid-cols-2">
-                {["tmoney", "moov"].map((value) => {
-                  const configured = value === "tmoney" ? Boolean(tMoneyNumber) : Boolean(moovNumber);
-                  const active = operator === value;
+              <p className="mb-2 text-sm font-medium text-gray-700 dark:text-slate-300">{t("creditsPage.paymentMethodLabel")}</p>
+              <div className="grid gap-3 sm:grid-cols-3">
+                {[
+                  { value: "saspay", label: t("creditsPage.checkoutBadge"), icon: CreditCard },
+                  { value: "softpay", label: t("creditsPage.softpayBadge"), icon: Smartphone },
+                  { value: "manual", label: t("creditsPage.manualBadge"), icon: Clock }
+                ].map(({ value, label, icon: Icon }) => {
+                  const active = paymentMethod === value;
                   return (
                     <button
                       key={value}
                       type="button"
-                      disabled={!configured}
-                      onClick={() => setOperator(value)}
-                      className={`rounded-xl border px-4 py-3 text-left text-sm transition disabled:cursor-not-allowed disabled:opacity-40 ${active
+                      onClick={() => setPaymentMethod(value)}
+                      className={`flex items-center gap-2 rounded-xl border px-3 py-3 text-left text-sm transition ${active
                         ? "border-teal-500 bg-teal-50 font-semibold text-teal-800 dark:border-teal-400 dark:bg-teal-500/10 dark:text-teal-200"
                         : "border-gray-200 text-gray-700 hover:border-teal-300 dark:border-slate-700 dark:text-slate-300"}`}
                     >
-                      {value === "tmoney" ? "T-Money" : "Moov Money"}
+                      <Icon className="h-4 w-4 shrink-0" />
+                      {label}
                     </button>
                   );
                 })}
               </div>
+              {paymentMethod !== "manual" && !user?.emailVerified && (
+                <p className="mt-2 text-xs text-amber-700 dark:text-amber-300">{t("creditsPage.verifyForOnline")}</p>
+              )}
             </div>
+
+            {paymentMethod !== "saspay" && (
+              <div className="mt-6">
+                <p className="mb-2 text-sm font-medium text-gray-700 dark:text-slate-300">{t("creditsPage.operatorLabel")}</p>
+                <div className="grid gap-3 sm:grid-cols-2">
+                  {["tmoney", "moov"].map((value) => {
+                    const configured = paymentMethod === "manual" && (value === "tmoney" ? Boolean(tMoneyNumber) : Boolean(moovNumber));
+                    const active = operator === value;
+                    return (
+                      <button
+                        key={value}
+                        type="button"
+                        disabled={configured === false && paymentMethod === "manual"}
+                        onClick={() => setOperator(value)}
+                        className={`rounded-xl border px-4 py-3 text-left text-sm transition disabled:cursor-not-allowed disabled:opacity-40 ${active
+                          ? "border-teal-500 bg-teal-50 font-semibold text-teal-800 dark:border-teal-400 dark:bg-teal-500/10 dark:text-teal-200"
+                          : "border-gray-200 text-gray-700 hover:border-teal-300 dark:border-slate-700 dark:text-slate-300"}`}
+                      >
+                        {value === "tmoney" ? "T-Money / Togocel" : "Moov Money"}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
+            {paymentMethod === "softpay" && (
+              <div className="mt-6 space-y-3">
+                <div>
+                  <label htmlFor="softpay-phone" className="mb-1 block text-sm font-medium text-gray-700 dark:text-slate-300">
+                    {t("creditsPage.phoneLabel")}
+                  </label>
+                  <Input
+                    id="softpay-phone"
+                    value={phone}
+                    onChange={(event) => setPhone(event.target.value)}
+                    placeholder={t("creditsPage.phonePlaceholder")}
+                    inputMode="tel"
+                    maxLength={20}
+                    required
+                  />
+                  <p className="mt-1 text-xs text-gray-500 dark:text-slate-400">{t("creditsPage.phoneHint")}</p>
+                </div>
+                {selectedRate?.otpRequired && (
+                  <div>
+                    <label htmlFor="softpay-prepayment-otp" className="mb-1 block text-sm font-medium text-gray-700 dark:text-slate-300">
+                      {t("creditsPage.prepaymentOtpLabel")}
+                    </label>
+                    <Input
+                      id="softpay-prepayment-otp"
+                      value={prepaymentOtp}
+                      onChange={(event) => setPrepaymentOtp(event.target.value)}
+                      placeholder={t("creditsPage.otpPlaceholder")}
+                      inputMode="numeric"
+                      maxLength={12}
+                      required
+                    />
+                    {selectedRate.otpInstructions && (
+                      <p className="mt-1 text-xs text-amber-700 dark:text-amber-300">{selectedRate.otpInstructions}</p>
+                    )}
+                  </div>
+                )}
+              </div>
+            )}
 
             <Button
               type="button"
               onClick={startOrder}
-              disabled={creating || !selectedPack || !number}
+              disabled={
+                creating ||
+                !selectedPack ||
+                ((paymentMethod === "saspay" || paymentMethod === "softpay") && !user?.emailVerified) ||
+                (paymentMethod === "manual" && !number) ||
+                (paymentMethod === "softpay" && (!phone || (selectedRate?.otpRequired && !prepaymentOtp)))
+              }
               className="mt-6 w-full"
             >
               {creating ? t("creditsPage.creating") : t("creditsPage.continue")}
@@ -398,14 +839,14 @@ export default function BuyCredits() {
               {t("creditsPage.howItWorks")}
             </h2>
             <ol className="mt-4 space-y-4 text-sm text-gray-600 dark:text-slate-400">
-              {["how1", "how2", "how3", "how4"].map((key, index) => (
+              {howKeys.map((key, index) => (
                 <li key={key} className="flex gap-3">
                   <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-gray-100 text-xs font-bold text-gray-700 dark:bg-slate-700 dark:text-slate-200">{index + 1}</span>
                   <span>{t(`creditsPage.${key}`)}</span>
                 </li>
               ))}
             </ol>
-            {beneficiaryName && (
+            {paymentMethod === "manual" && beneficiaryName && (
               <p className="mt-5 rounded-xl bg-gray-50 px-3 py-2 text-xs text-gray-600 dark:bg-slate-900/60 dark:text-slate-400">
                 {t("creditsPage.beneficiary", { name: beneficiaryName })}
               </p>
@@ -444,14 +885,19 @@ export default function BuyCredits() {
                       {order.pack_label} · {order.credits} {t("creditsPage.credits")} · {formatPrice(order.amount)}
                     </p>
                     <p className="text-xs text-gray-500 dark:text-slate-400">
-                      {order.operator === "tmoney" ? "T-Money" : "Moov Money"} · {formatDate(order.created_at)}
+                      {order.payment_provider === "saspay"
+                        ? t(order.checkout_session_id ? "creditsPage.checkoutBadge" : "creditsPage.softpayBadge")
+                        : order.operator === "tmoney" ? "T-Money" : "Moov Money"}{" "}
+                      · {formatDate(order.created_at)}
                     </p>
                     {order.admin_note && <p className="mt-1 text-xs text-gray-500 dark:text-slate-400">{order.admin_note}</p>}
                   </div>
-                  {order.status === "awaiting_payment" && (
+                  {(order.status === "awaiting_payment" ||
+                    (order.payment_provider === "saspay" && order.status === "processing") ||
+                    (order.payment_provider === "saspay" && Boolean(order.saspay_network) && order.status === "rejected")) && (
                     <button
                       type="button"
-                      onClick={() => { setActiveOrder(order); setOperator(order.operator); window.scrollTo({ top: 0, behavior: "smooth" }); }}
+                      onClick={() => resumeOrder(order)}
                       className="shrink-0 rounded-lg border border-teal-200 px-3 py-1.5 text-xs font-medium text-teal-700 hover:bg-teal-50 dark:border-teal-800 dark:text-teal-300 dark:hover:bg-teal-500/10"
                     >
                       {t("creditsPage.resume")}

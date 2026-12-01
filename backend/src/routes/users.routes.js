@@ -1,4 +1,5 @@
 import express from "express";
+import crypto from "crypto";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import { ensureFeatureSchema, ensureSecuritySchema, query } from "../config/db.js";
@@ -17,9 +18,44 @@ import {
   normalizeOperator,
   submitCreditOrder
 } from "../services/creditOrders.service.js";
+import {
+  attachCheckoutSession,
+  attachSoftPayPayment,
+  confirmPaymentOtp,
+  createCheckoutSession,
+  createSoftPayPayment,
+  getCheckoutSessionStatus,
+  getPayinRates,
+  retryPayment,
+  settleSasPayPayment,
+  softPayNetworkForOperator,
+  updatePaymentCheck,
+  verifyPayment
+} from "../services/saspay.service.js";
 
 const router = express.Router();
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
+function normalizePhone(value) {
+  const phone = String(value || "").replace(/[\s().-]/g, "");
+  return /^\+?\d{8,15}$/.test(phone) ? phone : null;
+}
+
+function saspayErrorResponse(res, err) {
+  if (err.code === "SASPAY_NOT_CONFIGURED") {
+    return res.status(503).json({ error: { code: err.code, message: err.message } });
+  }
+  if (err.status === 409 || err.code?.startsWith?.("idempotency")) {
+    return res.status(409).json({ error: { code: "PAYMENT_CONFLICT", message: "Une tentative de paiement est déjà en cours" } });
+  }
+  if (err.status === 422 || err.status === 400 || err.status === 404) {
+    return res.status(502).json({ error: { code: "PAYMENT_REJECTED", message: err.message } });
+  }
+  if (err.status === 429 || err.status >= 500 || err.code?.startsWith?.("SASPAY_")) {
+    return res.status(502).json({ error: { code: "PAYMENT_PROVIDER_ERROR", message: err.message } });
+  }
+  return res.status(500).json({ error: { code: "PAYMENT_ERROR", message: err.message || "Erreur de paiement" } });
+}
 
 router.param("id", (req, res, next, id) => {
   if (!UUID_RE.test(id)) {
@@ -129,12 +165,39 @@ router.get("/me/credits", authRequired, async (req, res, next) => {
   }
 });
 
+router.get("/me/saspay-rates", authRequired, async (req, res, next) => {
+  try {
+    const rates = await getPayinRates();
+    const supported = new Set(["moov_tg", "togocel"]);
+    res.json({
+      rates: rates
+        .filter((rate) => supported.has(rate.network_code) && rate.payin?.available !== false)
+        .map((rate) => ({
+          network: rate.network_code,
+          name: rate.network_name,
+          country: rate.country_code,
+          currency: rate.currency,
+          otpRequired: Boolean(rate.payin?.otp_required),
+          otpInstructions: rate.payin?.otp_instructions || ""
+        }))
+    });
+  } catch (err) {
+    if (err.code === "SASPAY_NOT_CONFIGURED") {
+      return res.status(503).json({ error: { code: err.code, message: err.message } });
+    }
+    next(err);
+  }
+});
+
 router.get("/me/credit-orders", authRequired, async (req, res, next) => {
   try {
     await ensureFeatureSchema();
     const ordersRes = await query(
       `SELECT id, reference, pack_id, pack_label, credits, amount, currency, operator,
-              payer_name, transaction_id, status, admin_note, created_at, submitted_at, reviewed_at
+              payer_name, transaction_id, status, admin_note, created_at, submitted_at, reviewed_at,
+              payment_provider, saspay_payment_id, checkout_session_id, checkout_url, provider_status,
+              fee_charge_mode, charged_amount, net_amount, fee_amount, paid_at, verified_at,
+              saspay_network, customer_phone, provider_instructions, provider_data
        FROM credit_orders
        WHERE user_id = $1
        ORDER BY created_at DESC
@@ -151,32 +214,306 @@ router.get("/me/credit-orders", authRequired, async (req, res, next) => {
 router.post("/me/credit-orders", authRequired, async (req, res, next) => {
   try {
     await ensureFeatureSchema();
-    const operator = normalizeOperator(req.body.operator);
-    if (!operator) {
-      return res.status(400).json({ error: { code: "INVALID_OPERATOR", message: "Opérateur Mobile Money invalide" } });
-    }
+    const operator = normalizeOperator(req.body.operator) || "tmoney";
+    const paymentProvider = String(req.body.paymentProvider || "manual") === "saspay" ? "saspay" : "manual";
     const { creditPacks = [], tMoneyNumber, moovNumber } = await getSettings();
     const pack = creditPacks.find((item) => item.id === String(req.body.packId ?? ""));
     if (!pack) {
       return res.status(400).json({ error: { code: "INVALID_PACK", message: "Pack de crédits introuvable" } });
     }
-    const number = operator === "tmoney" ? tMoneyNumber : moovNumber;
-    if (!number) {
-      return res.status(400).json({ error: { code: "MOBILE_MONEY_UNAVAILABLE", message: "Cet opérateur n'est pas configuré" } });
+    if (paymentProvider === "manual") {
+      const number = operator === "tmoney" ? tMoneyNumber : moovNumber;
+      if (!number) {
+        return res.status(400).json({ error: { code: "MOBILE_MONEY_UNAVAILABLE", message: "Cet opérateur n'est pas configuré" } });
+      }
     }
 
     const activeRes = await query(
       `SELECT COUNT(*)::int AS total FROM credit_orders
-       WHERE user_id = $1 AND status IN ('awaiting_payment','pending')`,
+       WHERE user_id = $1 AND status IN ('awaiting_payment','pending','processing')`,
       [req.user.id]
     );
     if (activeRes.rows[0].total >= 3) {
       return res.status(429).json({ error: { code: "TOO_MANY_ORDERS", message: "Vous avez déjà plusieurs commandes en cours" } });
     }
 
-    const order = await createCreditOrder({ userId: req.user.id, pack, operator });
+    const order = await createCreditOrder({ userId: req.user.id, pack, operator, paymentProvider });
     res.status(201).json({ order });
   } catch (err) {
+    next(err);
+  }
+});
+
+router.post("/me/credit-orders/:id/saspay-checkout", authRequired, requireVerified, async (req, res, next) => {
+  try {
+    await ensureFeatureSchema();
+    const orderRes = await query("SELECT * FROM credit_orders WHERE id = $1 AND user_id = $2", [req.params.id, req.user.id]);
+    if (orderRes.rows.length === 0) {
+      return res.status(404).json({ error: { code: "NOT_FOUND", message: "Commande introuvable" } });
+    }
+    const order = orderRes.rows[0];
+    if (order.payment_provider !== "saspay") {
+      return res.status(400).json({ error: { code: "INVALID_PROVIDER", message: "Cette commande n'utilise pas SasPay" } });
+    }
+    if (["approved", "rejected", "cancelled"].includes(order.status)) {
+      return res.status(409).json({ error: { code: "INVALID_STATUS", message: "Cette commande ne peut plus être payée" } });
+    }
+
+    if (order.status === "processing" && order.checkout_url) {
+      let currentOrder = order;
+      if (order.saspay_payment_id) {
+        const payment = await verifyPayment(order.saspay_payment_id);
+        const settled = await settleSasPayPayment({ orderId: order.id, payment });
+        currentOrder = settled.order || order;
+      }
+      return res.json({ order: currentOrder, checkoutUrl: order.checkout_url, paymentId: order.saspay_payment_id });
+    }
+
+    const userRes = await query("SELECT id, email, display_name, displayName FROM users WHERE id = $1", [req.user.id]);
+    if (userRes.rows.length === 0) {
+      return res.status(404).json({ error: { code: "USER_NOT_FOUND", message: "Utilisateur introuvable" } });
+    }
+
+    const feeChargeMode = ["ADD_ON", "DEDUCTED"].includes(String(req.body.feeChargeMode || ""))
+      ? String(req.body.feeChargeMode)
+      : order.fee_charge_mode;
+    const idempotencyKey = order.idempotency_key || `credit-order-${order.id}`;
+    await query(
+      "UPDATE credit_orders SET status = 'processing', provider_status = 'INITIALIZING', idempotency_key = $2, fee_charge_mode = $3 WHERE id = $1",
+      [order.id, idempotencyKey, feeChargeMode]
+    );
+
+    const session = await createCheckoutSession({
+      order: { ...order, idempotencyKey, fee_charge_mode: feeChargeMode },
+      user: userRes.rows[0]
+    });
+    const updated = await attachCheckoutSession({
+      orderId: order.id,
+      sessionId: session.sessionId,
+      checkoutUrl: session.checkoutUrl,
+      paymentId: session.paymentId,
+      idempotencyKey,
+      feeMode: session.feeMode
+    });
+
+    return res.json({ order: updated, checkoutUrl: session.checkoutUrl, paymentId: session.paymentId });
+  } catch (err) {
+    if (err.code === "SASPAY_NOT_CONFIGURED") {
+      return res.status(503).json({ error: { code: err.code, message: err.message } });
+    }
+    if (err.status === 409 || err.code === "SASPAY_CONFLICT") {
+      return res.status(409).json({ error: { code: "PAYMENT_CONFLICT", message: "Une tentative de paiement est déjà en cours" } });
+    }
+    if (err.status || err.code?.startsWith?.("SASPAY_")) {
+      return res.status(502).json({ error: { code: "PAYMENT_PROVIDER_ERROR", message: err.message } });
+    }
+    next(err);
+  }
+});
+
+router.post("/me/credit-orders/:id/saspay-softpay", authRequired, requireVerified, async (req, res, next) => {
+  try {
+    await ensureFeatureSchema();
+    const orderRes = await query("SELECT * FROM credit_orders WHERE id = $1 AND user_id = $2", [req.params.id, req.user.id]);
+    if (orderRes.rows.length === 0) {
+      return res.status(404).json({ error: { code: "NOT_FOUND", message: "Commande introuvable" } });
+    }
+    const order = orderRes.rows[0];
+    if (order.payment_provider !== "saspay") {
+      return res.status(400).json({ error: { code: "INVALID_PROVIDER", message: "Cette commande n'utilise pas SasPay" } });
+    }
+    if (["approved", "rejected", "cancelled"].includes(order.status)) {
+      return res.status(409).json({ error: { code: "INVALID_STATUS", message: "Cette commande ne peut plus être payée" } });
+    }
+    if (order.checkout_session_id) {
+      return res.status(409).json({ error: { code: "WRONG_FLOW", message: "Cette commande utilise déjà la page de paiement SasPay" } });
+    }
+
+    const network = softPayNetworkForOperator(req.body.operator || order.operator);
+    if (!network) {
+      return res.status(400).json({ error: { code: "INVALID_OPERATOR", message: "Opérateur SasPay invalide" } });
+    }
+    const phone = normalizePhone(req.body.phone || order.customer_phone);
+    if (!phone) {
+      return res.status(400).json({ error: { code: "INVALID_PHONE", message: "Numéro mobile money invalide" } });
+    }
+
+    const rates = await getPayinRates();
+    const rate = rates.find((item) => item.network_code === network && item.payin?.available !== false);
+    const otp = String(req.body.otp || "").trim();
+    if (rate?.payin?.otp_required && !otp) {
+      await query("UPDATE credit_orders SET prepayment_otp_required = true, provider_instructions = $2 WHERE id = $1", [
+        order.id,
+        rate.payin.otp_instructions || ""
+      ]);
+      return res.status(422).json({
+        error: {
+          code: "PREPAYMENT_OTP_REQUIRED",
+          message: rate.payin.otp_instructions || "Un code OTP pré-paiement est requis pour cet opérateur",
+          otpRequired: true
+        }
+      });
+    }
+
+    const userRes = await query("SELECT id, email, display_name, displayName FROM users WHERE id = $1", [req.user.id]);
+    if (userRes.rows.length === 0) {
+      return res.status(404).json({ error: { code: "USER_NOT_FOUND", message: "Utilisateur introuvable" } });
+    }
+
+    const idempotencyKey = order.saspay_payment_id ? order.idempotency_key : `softpay-${order.id}`;
+    const feeMode = ["ADD_ON", "DEDUCTED"].includes(String(req.body.feeChargeMode || ""))
+      ? String(req.body.feeChargeMode)
+      : order.fee_charge_mode || config.saspay.defaultFeeMode;
+    await query(
+      "UPDATE credit_orders SET status = 'processing', provider_status = 'INITIALIZING', idempotency_key = $2, fee_charge_mode = $3, prepayment_otp_required = $4, saspay_network = $5, customer_phone = $6 WHERE id = $1",
+      [order.id, idempotencyKey, feeMode, Boolean(rate?.payin?.otp_required || otp), network, phone]
+    );
+
+    const payment = await createSoftPayPayment({
+      order: { ...order, idempotencyKey, fee_charge_mode: feeMode },
+      user: userRes.rows[0],
+      phone,
+      network,
+      otp,
+      idempotencyKey
+    });
+    const updated = await attachSoftPayPayment({
+      orderId: order.id,
+      paymentId: payment.paymentId,
+      network,
+      phone,
+      checkoutUrl: payment.checkoutUrl,
+      instructions: rate?.payin?.otp_instructions || payment.instructions,
+      bankTransfer: payment.bankTransfer,
+      idempotencyKey,
+      feeMode: payment.feeMode,
+      status: payment.status || "PENDING"
+    });
+
+    const verified = await verifyPayment(payment.paymentId);
+    const settled = await settleSasPayPayment({ orderId: order.id, payment: verified });
+    return res.json({
+      order: settled.order || updated,
+      paymentId: payment.paymentId,
+      checkoutUrl: payment.checkoutUrl,
+      instructions: rate?.payin?.otp_instructions || payment.instructions,
+      bankTransfer: payment.bankTransfer,
+      status: verified?.status || payment.status
+    });
+  } catch (err) {
+    return saspayErrorResponse(res, err);
+  }
+});
+
+router.post("/me/credit-orders/:id/saspay-confirm-otp", authRequired, requireVerified, async (req, res, next) => {
+  try {
+    await ensureFeatureSchema();
+    const orderRes = await query("SELECT * FROM credit_orders WHERE id = $1 AND user_id = $2", [req.params.id, req.user.id]);
+    if (orderRes.rows.length === 0) {
+      return res.status(404).json({ error: { code: "NOT_FOUND", message: "Commande introuvable" } });
+    }
+    const order = orderRes.rows[0];
+    if (order.payment_provider !== "saspay" || !order.saspay_payment_id) {
+      return res.status(400).json({ error: { code: "NO_PAYMENT", message: "Aucun paiement SasPay à confirmer" } });
+    }
+    if (["approved", "rejected", "cancelled"].includes(order.status)) {
+      return res.status(409).json({ error: { code: "INVALID_STATUS", message: "Ce paiement ne peut plus être confirmé" } });
+    }
+    const otp = String(req.body.otp || "").trim();
+    if (!/^\d{4,8}$/.test(otp)) {
+      return res.status(400).json({ error: { code: "INVALID_OTP", message: "Code OTP invalide (4 à 8 chiffres)" } });
+    }
+
+    await confirmPaymentOtp(order.saspay_payment_id, otp, `otp-${order.saspay_payment_id}-${crypto.randomUUID()}`);
+    const verified = await verifyPayment(order.saspay_payment_id);
+    const settled = await settleSasPayPayment({ orderId: order.id, payment: verified });
+    return res.json({ order: settled.order, status: verified?.status || order.provider_status });
+  } catch (err) {
+    return saspayErrorResponse(res, err);
+  }
+});
+
+router.post("/me/credit-orders/:id/saspay-retry", authRequired, requireVerified, async (req, res, next) => {
+  try {
+    await ensureFeatureSchema();
+    const orderRes = await query("SELECT * FROM credit_orders WHERE id = $1 AND user_id = $2", [req.params.id, req.user.id]);
+    if (orderRes.rows.length === 0) {
+      return res.status(404).json({ error: { code: "NOT_FOUND", message: "Commande introuvable" } });
+    }
+    const order = orderRes.rows[0];
+    if (order.payment_provider !== "saspay" || !order.saspay_payment_id) {
+      return res.status(400).json({ error: { code: "NO_PAYMENT", message: "Aucun paiement SasPay à relancer" } });
+    }
+    if (order.status === "approved") {
+      return res.status(409).json({ error: { code: "INVALID_STATUS", message: "Ce paiement est déjà confirmé" } });
+    }
+
+    const network = order.saspay_network || softPayNetworkForOperator(order.operator);
+    if (!network || !order.customer_phone) {
+      return res.status(400).json({ error: { code: "MISSING_SOFTPAY_DATA", message: "Données de paiement direct manquantes" } });
+    }
+    const retryKey = order.retry_idempotency_key || `retry-${order.saspay_payment_id}-${crypto.randomUUID()}`;
+    await query("UPDATE credit_orders SET retry_idempotency_key = $2, status = 'processing' WHERE id = $1", [order.id, retryKey]);
+
+    const retried = await retryPayment(order.saspay_payment_id, {
+      network,
+      customer: { phone: order.customer_phone },
+      idempotencyKey: retryKey
+    });
+    await query(
+      "UPDATE credit_orders SET provider_status = $2, last_provider_check_at = now(), checkout_url = NULLIF($3, '') WHERE id = $1",
+      [order.id, retried?.status || "PENDING", retried?.checkoutUrl || null]
+    );
+    const verified = await verifyPayment(order.saspay_payment_id);
+    const settled = await settleSasPayPayment({ orderId: order.id, payment: verified });
+    return res.json({
+      order: settled.order,
+      checkoutUrl: retried?.checkoutUrl || "",
+      instructions: retried?.instructions || order.provider_instructions,
+      status: verified?.status || retried?.status
+    });
+  } catch (err) {
+    return saspayErrorResponse(res, err);
+  }
+});
+
+router.get("/me/credit-orders/:id/payment-status", authRequired, async (req, res, next) => {
+  try {
+    await ensureFeatureSchema();
+    const orderRes = await query("SELECT * FROM credit_orders WHERE id = $1 AND user_id = $2", [req.params.id, req.user.id]);
+    if (orderRes.rows.length === 0) {
+      return res.status(404).json({ error: { code: "NOT_FOUND", message: "Commande introuvable" } });
+    }
+    const order = orderRes.rows[0];
+    if (order.payment_provider !== "saspay") {
+      return res.status(400).json({ error: { code: "INVALID_PROVIDER", message: "Cette commande n'utilise pas SasPay" } });
+    }
+
+    let paymentId = order.saspay_payment_id;
+    if (!paymentId && order.checkout_session_id) {
+      const statusPayload = await getCheckoutSessionStatus(order.checkout_session_id);
+      paymentId =
+        statusPayload?.payment_id ||
+        statusPayload?.paymentId ||
+        statusPayload?.payment?.id ||
+        statusPayload?.data?.payment_id ||
+        null;
+    }
+    if (!paymentId) {
+      return res.json({ order, status: order.provider_status || "PENDING" });
+    }
+
+    const payment = await verifyPayment(paymentId);
+    const settled = await settleSasPayPayment({ orderId: order.id, payment });
+    const updated = settled.order || await updatePaymentCheck(order.id, payment);
+    return res.json({ order: updated, status: payment.status });
+  } catch (err) {
+    if (err.code === "SASPAY_NOT_CONFIGURED") {
+      return res.status(503).json({ error: { code: err.code, message: err.message } });
+    }
+    if (err.status === 429 || err.status >= 500) {
+      return res.status(502).json({ error: { code: "PAYMENT_PROVIDER_ERROR", message: "SasPay est temporairement indisponible" } });
+    }
     next(err);
   }
 });

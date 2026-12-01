@@ -58,7 +58,18 @@ export const config = {
   creditsInitiaux: nonNegativeInt(process.env.CREDITS_INITIAUX, 0),
   creditsParUpload: nonNegativeInt(process.env.CREDITS_PAR_UPLOAD, 2),
   publicBrowsing: process.env.PUBLIC_BROWSING !== "false",
-  salesEnabled: process.env.SALES_ENABLED === "true"
+  salesEnabled: process.env.SALES_ENABLED === "true",
+  saspay: {
+    apiKey: process.env.SASPAY_API_KEY || "",
+    webhookSecret: process.env.SASPAY_WEBHOOK_SECRET || "",
+    baseUrl: process.env.SASPAY_BASE_URL || "https://api.saspay.me/api/v1",
+    country: process.env.SASPAY_COUNTRY || "BJ",
+    currency: process.env.SASPAY_CURRENCY || "XOF",
+    defaultFeeMode: process.env.SASPAY_DEFAULT_FEE_MODE || "ADD_ON",
+    webhookToleranceSeconds: nonNegativeInt(process.env.SASPAY_WEBHOOK_TOLERANCE_SECONDS, 300),
+    timeoutMs: positiveNumber(process.env.SASPAY_REQUEST_TIMEOUT_MS, 15000),
+    maxRetries: nonNegativeInt(process.env.SASPAY_MAX_RETRIES, 2)
+  }
 };
 
 if (!config.databaseUrl) {

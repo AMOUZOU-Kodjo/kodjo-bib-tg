@@ -20,6 +20,10 @@ try {
 } catch {
   frontendOrigin = null;
 }
+function captureRawBody(req, res, buf) {
+  req.rawBody = Buffer.from(buf);
+}
+
 const frameAncestors = frontendOrigin ? ["'self'", frontendOrigin] : ["'self'"];
 const allowedOrigins = new Set(
   [config.frontendUrl, ...(process.env.FRONTEND_ORIGINS || "").split(",")]
@@ -50,8 +54,8 @@ app.use(cors({
   credentials: true
 }));
 app.use(originGuard);
-app.use(express.json());
-app.use(express.urlencoded({ extended: true }));
+app.use(express.json({ verify: captureRawBody }));
+app.use(express.urlencoded({ extended: true, verify: captureRawBody }));
 app.use(cookieParser());
 app.use(morgan("dev", { skip: (req) => req.originalUrl.startsWith("/api/share/") || req.originalUrl.startsWith("/share/") }));
 app.use(liveUpdates);

@@ -38,7 +38,7 @@ export function ensureSecuritySchema() {
       ALTER TABLE users ADD COLUMN IF NOT EXISTS avatar_public_id TEXT;
       ALTER TABLE users ADD COLUMN IF NOT EXISTS whatsapp TEXT;
       ALTER TABLE credit_transactions DROP CONSTRAINT IF EXISTS credit_transactions_reason_check;
-      ALTER TABLE credit_transactions ADD CONSTRAINT credit_transactions_reason_check CHECK (reason IN ('initial','upload','download','admin','purchase'));
+      ALTER TABLE credit_transactions ADD CONSTRAINT credit_transactions_reason_check CHECK (reason IN ('initial','upload','download','admin','purchase','purchase_saspay'));
     `).catch((err) => {
       securitySchemaReady = null;
       throw err;
@@ -66,7 +66,7 @@ export function ensureFeatureSchema() {
         operator TEXT NOT NULL CHECK (operator IN ('tmoney','moov')),
         payer_name TEXT,
         transaction_id TEXT,
-        status TEXT NOT NULL DEFAULT 'awaiting_payment' CHECK (status IN ('awaiting_payment','pending','approved','rejected','cancelled')),
+        status TEXT NOT NULL DEFAULT 'awaiting_payment',
         admin_note TEXT,
         reviewed_by UUID REFERENCES users(id) ON DELETE SET NULL,
         reviewed_at TIMESTAMPTZ,
@@ -75,9 +75,59 @@ export function ensureFeatureSchema() {
         UNIQUE (operator, transaction_id)
       );
       ALTER TABLE credit_orders ADD COLUMN IF NOT EXISTS submitted_at TIMESTAMPTZ;
+      ALTER TABLE credit_orders ADD COLUMN IF NOT EXISTS payment_provider TEXT NOT NULL DEFAULT 'manual';
+      ALTER TABLE credit_orders ADD COLUMN IF NOT EXISTS saspay_payment_id TEXT;
+      ALTER TABLE credit_orders ADD COLUMN IF NOT EXISTS checkout_session_id TEXT;
+      ALTER TABLE credit_orders ADD COLUMN IF NOT EXISTS checkout_url TEXT;
+      ALTER TABLE credit_orders ADD COLUMN IF NOT EXISTS idempotency_key TEXT;
+      ALTER TABLE credit_orders ADD COLUMN IF NOT EXISTS provider_status TEXT;
+      ALTER TABLE credit_orders ADD COLUMN IF NOT EXISTS fee_charge_mode TEXT;
+      ALTER TABLE credit_orders ADD COLUMN IF NOT EXISTS charged_amount NUMERIC(12,2);
+      ALTER TABLE credit_orders ADD COLUMN IF NOT EXISTS net_amount NUMERIC(12,2);
+      ALTER TABLE credit_orders ADD COLUMN IF NOT EXISTS fee_amount NUMERIC(12,2);
+      ALTER TABLE credit_orders ADD COLUMN IF NOT EXISTS paid_at TIMESTAMPTZ;
+      ALTER TABLE credit_orders ADD COLUMN IF NOT EXISTS verified_at TIMESTAMPTZ;
+      ALTER TABLE credit_orders ADD COLUMN IF NOT EXISTS last_provider_check_at TIMESTAMPTZ;
+      ALTER TABLE credit_orders ADD COLUMN IF NOT EXISTS webhook_received_at TIMESTAMPTZ;
+      ALTER TABLE credit_orders ADD COLUMN IF NOT EXISTS saspay_network TEXT;
+      ALTER TABLE credit_orders ADD COLUMN IF NOT EXISTS customer_phone TEXT;
+      ALTER TABLE credit_orders ADD COLUMN IF NOT EXISTS prepayment_otp_required BOOLEAN NOT NULL DEFAULT false;
+      ALTER TABLE credit_orders ADD COLUMN IF NOT EXISTS provider_instructions TEXT;
+      ALTER TABLE credit_orders ADD COLUMN IF NOT EXISTS provider_data JSONB NOT NULL DEFAULT '{}'::jsonb;
+      ALTER TABLE credit_orders ADD COLUMN IF NOT EXISTS retry_idempotency_key TEXT;
+      DO $$
+      DECLARE status_constraint text;
+      BEGIN
+        FOR status_constraint IN
+          SELECT conname FROM pg_constraint
+          WHERE conrelid = 'credit_orders'::regclass
+            AND contype = 'c'
+            AND pg_get_constraintdef(oid) LIKE '%status%'
+        LOOP
+          EXECUTE format('ALTER TABLE credit_orders DROP CONSTRAINT %I', status_constraint);
+        END LOOP;
+      END
+      $$;
+      ALTER TABLE credit_orders ADD CONSTRAINT credit_orders_status_check CHECK (status IN ('awaiting_payment','pending','processing','approved','rejected','cancelled'));
+      CREATE UNIQUE INDEX IF NOT EXISTS idx_credit_orders_saspay_payment ON credit_orders (saspay_payment_id) WHERE saspay_payment_id IS NOT NULL;
+      CREATE UNIQUE INDEX IF NOT EXISTS idx_credit_orders_saspay_session ON credit_orders (checkout_session_id) WHERE checkout_session_id IS NOT NULL;
       CREATE INDEX IF NOT EXISTS idx_credit_orders_status_created ON credit_orders (status, created_at DESC);
       CREATE INDEX IF NOT EXISTS idx_credit_orders_user_created ON credit_orders (user_id, created_at DESC);
       ALTER TABLE credit_transactions ADD COLUMN IF NOT EXISTS order_id UUID REFERENCES credit_orders(id) ON DELETE SET NULL;
+
+      CREATE TABLE IF NOT EXISTS saspay_webhook_events (
+        id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+        event TEXT NOT NULL,
+        payment_id TEXT,
+        checkout_session_id TEXT,
+        provider_timestamp TEXT,
+        payload JSONB NOT NULL,
+        payload_hash TEXT NOT NULL UNIQUE,
+        signature_valid BOOLEAN NOT NULL DEFAULT true,
+        received_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+        processed_at TIMESTAMPTZ,
+        result TEXT
+      );
 
       CREATE TABLE IF NOT EXISTS favorites (
         user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
