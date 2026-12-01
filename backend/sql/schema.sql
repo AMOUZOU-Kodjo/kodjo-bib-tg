@@ -252,3 +252,95 @@ CREATE TABLE IF NOT EXISTS admin_audit_log (
 );
 CREATE INDEX IF NOT EXISTS idx_admin_audit_created ON admin_audit_log (created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_admin_audit_admin ON admin_audit_log (admin_id, created_at DESC);
+
+-- Marketplace (documents payants)
+ALTER TABLE documents ADD COLUMN IF NOT EXISTS status TEXT NOT NULL DEFAULT 'approved';
+ALTER TABLE documents ADD COLUMN IF NOT EXISTS seller_id UUID REFERENCES users(id) ON DELETE SET NULL;
+CREATE INDEX IF NOT EXISTS idx_documents_seller ON documents (seller_id, created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_documents_status ON documents (status, created_at DESC);
+
+CREATE TABLE IF NOT EXISTS seller_profiles (
+  user_id UUID PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+  status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending','approved','rejected')),
+  msisdn TEXT,
+  network TEXT CHECK (network IN ('togocel','moov_tg')),
+  country TEXT NOT NULL DEFAULT 'TG',
+  kyc_status TEXT NOT NULL DEFAULT 'none',
+  approved_at TIMESTAMPTZ,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE TABLE IF NOT EXISTS document_orders (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  document_id UUID NOT NULL REFERENCES documents(id) ON DELETE CASCADE,
+  buyer_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  seller_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  amount_xof NUMERIC(12,2) NOT NULL CHECK (amount_xof >= 0),
+  platform_fee_xof NUMERIC(12,2) NOT NULL DEFAULT 0 CHECK (platform_fee_xof >= 0),
+  seller_share_xof NUMERIC(12,2) NOT NULL DEFAULT 0 CHECK (seller_share_xof >= 0),
+  currency TEXT NOT NULL DEFAULT 'XOF',
+  status TEXT NOT NULL DEFAULT 'awaiting_payment' CHECK (status IN ('awaiting_payment','processing','approved','rejected','cancelled')),
+  payment_provider TEXT NOT NULL DEFAULT 'saspay',
+  saspay_payment_id TEXT,
+  checkout_session_id TEXT,
+  checkout_url TEXT,
+  idempotency_key TEXT,
+  provider_status TEXT,
+  fee_charge_mode TEXT,
+  charged_amount NUMERIC(12,2),
+  net_amount NUMERIC(12,2),
+  fee_amount NUMERIC(12,2),
+  paid_at TIMESTAMPTZ,
+  verified_at TIMESTAMPTZ,
+  last_provider_check_at TIMESTAMPTZ,
+  webhook_received_at TIMESTAMPTZ,
+  saspay_network TEXT,
+  customer_phone TEXT,
+  provider_instructions TEXT,
+  provider_data JSONB NOT NULL DEFAULT '{}'::jsonb,
+  retry_idempotency_key TEXT,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  UNIQUE (saspay_payment_id),
+  UNIQUE (checkout_session_id)
+);
+CREATE INDEX IF NOT EXISTS idx_document_orders_buyer_created ON document_orders (buyer_id, created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_document_orders_seller_created ON document_orders (seller_id, created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_document_orders_document_created ON document_orders (document_id, created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_document_orders_status_created ON document_orders (status, created_at DESC);
+
+CREATE TABLE IF NOT EXISTS document_purchases (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  buyer_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  document_id UUID NOT NULL REFERENCES documents(id) ON DELETE CASCADE,
+  order_id UUID NOT NULL REFERENCES document_orders(id) ON DELETE CASCADE,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  UNIQUE (buyer_id, document_id)
+);
+CREATE INDEX IF NOT EXISTS idx_document_purchases_buyer ON document_purchases (buyer_id, created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_document_purchases_document ON document_purchases (document_id, created_at DESC);
+
+CREATE TABLE IF NOT EXISTS seller_ledger (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  seller_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  order_id UUID REFERENCES document_orders(id) ON DELETE SET NULL,
+  payout_id UUID,
+  amount NUMERIC(12,2) NOT NULL,
+  entry_type TEXT NOT NULL CHECK (entry_type IN ('credit','debit')),
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS idx_seller_ledger_seller_created ON seller_ledger (seller_id, created_at DESC);
+
+CREATE TABLE IF NOT EXISTS seller_payouts (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  seller_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  amount NUMERIC(12,2) NOT NULL CHECK (amount >= 0),
+  status TEXT NOT NULL DEFAULT 'requested' CHECK (status IN ('requested','approved','processing','paid','failed','cancelled')),
+  idempotency_key TEXT NOT NULL UNIQUE,
+  provider_payout_id TEXT,
+  failure_reason TEXT,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  paid_at TIMESTAMPTZ
+);
+CREATE INDEX IF NOT EXISTS idx_seller_payouts_seller_created ON seller_payouts (seller_id, created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_seller_payouts_status_created ON seller_payouts (status, created_at DESC);
