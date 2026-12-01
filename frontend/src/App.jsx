@@ -49,11 +49,6 @@ export default function App() {
   // Retour en haut + animation légère à chaque changement de route
   useEffect(() => {
     window.scrollTo(0, 0);
-    document.documentElement.classList.add("page-transition");
-    const timer = setTimeout(() => {
-      document.documentElement.classList.remove("page-transition");
-    }, 300);
-    return () => clearTimeout(timer);
   }, [location.key, location.pathname]);
 
   return (
