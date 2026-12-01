@@ -45,6 +45,12 @@ function saspayErrorResponse(res, err) {
   if (err.code === "SASPAY_NOT_CONFIGURED") {
     return res.status(503).json({ error: { code: err.code, message: err.message } });
   }
+  if (err.status === 401) {
+    return res.status(502).json({ error: { code: "PAYMENT_PROVIDER_ERROR", message: "Clé SasPay invalide pour cet environnement" } });
+  }
+  if (err.status === 403) {
+    return res.status(502).json({ error: { code: "PAYMENT_PROVIDER_ERROR", message: err.message || "Accès SasPay refusé (scope PAYIN requis)" } });
+  }
   if (err.status === 409 || err.code?.startsWith?.("idempotency")) {
     return res.status(409).json({ error: { code: "PAYMENT_CONFLICT", message: "Une tentative de paiement est déjà en cours" } });
   }
@@ -478,6 +484,7 @@ router.post("/me/credit-orders/:id/saspay-retry", authRequired, requireVerified,
 });
 
 router.get("/me/credit-orders/:id/payment-status", authRequired, async (req, res, next) => {
+  res.set("Cache-Control", "no-store");
   try {
     await ensureFeatureSchema();
     const orderRes = await query("SELECT * FROM credit_orders WHERE id = $1 AND user_id = $2", [req.params.id, req.user.id]);
