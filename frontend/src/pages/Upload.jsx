@@ -260,9 +260,20 @@ export default function Upload({ selling = false }) {
 
   return (
     <div className="max-w-3xl mx-auto pb-4 sm:pb-8">
-      <div className="mb-6 sm:mb-8">
-        <h1 className="mb-2 text-2xl font-bold text-gray-900 dark:text-slate-100 sm:text-3xl md:text-4xl">{selling ? t("upload.sellTitle") : t("upload.title")}</h1>
-        <p className="text-sm text-gray-600 dark:text-slate-400 sm:text-base">{selling ? t("upload.sellSubtitle") : t("upload.subtitle")}</p>
+      <div className="mb-6 flex flex-col gap-3 sm:mb-8 sm:flex-row sm:items-start sm:justify-between">
+        <div>
+          <h1 className="mb-2 text-2xl font-bold text-gray-900 dark:text-slate-100 sm:text-3xl md:text-4xl">{selling ? t("upload.sellTitle") : t("upload.title")}</h1>
+          <p className="text-sm text-gray-600 dark:text-slate-400 sm:text-base">{selling ? t("upload.sellSubtitle") : t("upload.subtitle")}</p>
+        </div>
+        {selling && (
+          <Link
+            to="/vendeur"
+            className="inline-flex shrink-0 items-center justify-center gap-2 rounded-lg border border-teal-200 bg-teal-50 px-4 py-2 text-sm font-medium text-teal-700 transition-colors hover:bg-teal-100 dark:border-teal-900/50 dark:bg-teal-950/30 dark:text-teal-300 dark:hover:bg-teal-900/40"
+          >
+            {t("upload.sellerDashboardLink")}
+            <ArrowRight className="h-4 w-4" />
+          </Link>
+        )}
       </div>
 
       {createdDoc && (

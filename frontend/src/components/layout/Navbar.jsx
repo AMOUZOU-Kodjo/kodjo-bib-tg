@@ -8,7 +8,7 @@ import { logout } from "../../api/auth";
 import { SALES_ENABLED } from "../../config/features";
 import NotificationBell from "../notifications/NotificationBell";
 import {
-  DollarSign, Upload, User, LogOut, LogIn, UserPlus, Shield, BookOpen, Mail, Menu, X, Search, Heart, Download, Languages, Coins, Newspaper, ShoppingBag, Receipt, ChevronDown
+  DollarSign, Upload, User, LogOut, LogIn, UserPlus, Shield, BookOpen, Mail, Menu, X, Search, Heart, Download, Languages, Coins, Newspaper, ShoppingBag, Receipt, ChevronDown, Store
 } from "lucide-react";
 import { Moon, Sun } from "lucide-react";
 
@@ -140,6 +140,12 @@ export default function Navbar() {
                             <Link to="/vendre" onClick={closeMenu} className={mobileLink} role="menuitem">
                               <DollarSign className="h-4 w-4 shrink-0" />
                               {t("nav.sell")}
+                            </Link>
+                          )}
+                          {SALES_ENABLED && (
+                            <Link to="/vendeur" onClick={closeMenu} className={mobileLink} role="menuitem">
+                              <Store className="h-4 w-4 shrink-0" />
+                              {t("nav.sellerDashboard")}
                             </Link>
                           )}
                           <Link to="/favorites" onClick={closeMenu} className={mobileLink} role="menuitem">
@@ -289,6 +295,12 @@ export default function Navbar() {
                               {t("nav.sellDoc")}
                             </Link>
                           )}
+                          {SALES_ENABLED && (
+                            <Link to="/vendeur" onClick={closeMenu} className={mobileLink}>
+                              <Store className="h-4 w-4 shrink-0" />
+                              {t("nav.sellerDashboard")}
+                            </Link>
+                          )}
                           <Link to="/favorites" onClick={closeMenu} className={mobileLink}>
                             <Heart className="h-4 w-4 shrink-0" />
                             {t("nav.favorites")}
@@ -339,6 +351,12 @@ export default function Navbar() {
                             <Link to="/mes-achats" onClick={closeMenu} className={mobileLink}>
                               <Receipt className="h-4 w-4 shrink-0" />
                               {t("nav.purchases")}
+                            </Link>
+                          )}
+                          {SALES_ENABLED && (
+                            <Link to="/vendeur" onClick={closeMenu} className={mobileLink}>
+                              <Store className="h-4 w-4 shrink-0" />
+                              {t("nav.sellerDashboard")}
                             </Link>
                           )}
                         </>

@@ -42,17 +42,25 @@ router.post("/apply", authRequired, requireVerified, async (req, res, next) => {
     }
 
     const existing = await query("SELECT user_id, status FROM seller_profiles WHERE user_id = $1", [req.user.id]);
-    if (existing.rows.length > 0) {
+    if (existing.rows.length > 0 && existing.rows[0].status !== "rejected") {
       return res.status(409).json({ error: { code: "ALREADY_APPLIED", message: "Demande déjà envoyée" }, seller: existing.rows[0] });
     }
 
     const result = await query(
       `INSERT INTO seller_profiles (user_id, status, msisdn, network, country, kyc_status)
        VALUES ($1, 'pending', $2, $3, $4, 'none')
+       ON CONFLICT (user_id) DO UPDATE
+       SET status = 'pending',
+           msisdn = EXCLUDED.msisdn,
+           network = EXCLUDED.network,
+           country = EXCLUDED.country,
+           kyc_status = 'none',
+           approved_at = NULL,
+           updated_at = now()
        RETURNING user_id, status, msisdn, network, country, kyc_status, approved_at, created_at, updated_at`,
       [req.user.id, msisdn, network, country]
     );
-    res.status(201).json({ seller: result.rows[0] });
+    res.status(existing.rows.length > 0 ? 200 : 201).json({ seller: result.rows[0] });
   } catch (err) {
     next(err);
   }

@@ -1,10 +1,23 @@
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
-import { getSellerDashboard, requestSellerPayout } from "../api/sellers";
+import { applySeller, getSellerDashboard, requestSellerPayout } from "../api/sellers";
 import { useTranslation } from "react-i18next";
-import { Wallet, Download, Coins } from "lucide-react";
-import { Button, Input } from "../components/ui";
+import { Wallet, Download, Coins, ShieldCheck, Clock, XCircle, ArrowRight, Store } from "lucide-react";
+import { Button, Input, Select } from "../components/ui";
 import { toast } from "react-hot-toast";
+import { formatDate } from "../utils/format";
+
+const NETWORKS = [
+  { value: "togocel", labelKey: "seller.networkTogocel" },
+  { value: "moov_tg", labelKey: "seller.networkMoov" }
+];
+
+const STATUS_META = {
+  pending: { titleKey: "seller.pendingTitle", descKey: "seller.pendingDesc", icon: Clock, tone: "border-amber-200 bg-amber-50 text-amber-900 dark:border-amber-900/50 dark:bg-amber-950/30 dark:text-amber-200" },
+  rejected: { titleKey: "seller.rejectedTitle", descKey: "seller.rejectedDesc", icon: XCircle, tone: "border-red-200 bg-red-50 text-red-900 dark:border-red-900/50 dark:bg-red-950/30 dark:text-red-200" },
+  approved: { titleKey: "seller.approvedTitle", descKey: "seller.approvedDesc", icon: ShieldCheck, tone: "border-teal-200 bg-teal-50 text-teal-900 dark:border-teal-900/50 dark:bg-teal-950/30 dark:text-teal-200" }
+};
 
 export default function SellerDashboard() {
   const { user } = useAuth();
@@ -13,12 +26,21 @@ export default function SellerDashboard() {
   const [loading, setLoading] = useState(true);
   const [amount, setAmount] = useState("");
   const [requesting, setRequesting] = useState(false);
+  const [network, setNetwork] = useState("togocel");
+  const [msisdn, setMsisdn] = useState("");
+  const [country, setCountry] = useState("TG");
+  const [applying, setApplying] = useState(false);
 
   const load = async () => {
     setLoading(true);
     try {
       const res = await getSellerDashboard();
       setData(res.data);
+      if (res.data.seller) {
+        setNetwork(res.data.seller.network || "togocel");
+        setMsisdn(res.data.seller.msisdn || "");
+        setCountry(res.data.seller.country || "TG");
+      }
     } catch (err) {
       toast.error(err.response?.data?.error?.message || t("common.error"));
     } finally {
@@ -30,16 +52,34 @@ export default function SellerDashboard() {
     load();
   }, []);
 
+  const submitApplication = async (event) => {
+    event.preventDefault();
+    setApplying(true);
+    try {
+      await applySeller({
+        network,
+        msisdn: msisdn.trim(),
+        country: country.trim().toUpperCase()
+      });
+      toast.success(t("seller.applySuccess"));
+      await load();
+    } catch (err) {
+      toast.error(err.response?.data?.error?.message || t("seller.applyError"));
+    } finally {
+      setApplying(false);
+    }
+  };
+
   const requestPayout = async () => {
     const value = Number(amount);
     if (!Number.isFinite(value) || value <= 0) {
-      toast.error(t("common.invalidAmount") || "Montant invalide");
+      toast.error(t("seller.invalidAmount"));
       return;
     }
     setRequesting(true);
     try {
       await requestSellerPayout({ amount: value });
-      toast.success("Demande de retrait envoyée");
+      toast.success(t("seller.payoutSuccess"));
       setAmount("");
       await load();
     } catch (err) {
@@ -52,56 +92,161 @@ export default function SellerDashboard() {
   if (loading) return <div className="p-8 text-center">{t("common.loading")}</div>;
   if (!data) return <div className="p-8 text-center">{t("common.error")}</div>;
 
+  const seller = data.seller;
+  const isApproved = seller?.status === "approved";
+  const isRejected = seller?.status === "rejected";
+  const statusMeta = seller ? STATUS_META[seller.status] : null;
+  const StatusIcon = statusMeta?.icon;
+  const canApply = (!seller || isRejected) && user?.email_verified;
+  const networkLabel = seller?.network === "moov_tg" ? t("seller.networkMoov") : t("seller.networkTogocel");
+  const statusLabel = seller?.status === "approved"
+    ? t("seller.statusApproved")
+    : seller?.status === "rejected"
+      ? t("seller.statusRejected")
+      : t("seller.statusPending");
+
   return (
     <div className="mx-auto max-w-5xl px-4 py-8 space-y-6">
-      <h1 className="text-2xl font-bold">Tableau de bord vendeur</h1>
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+        <div>
+          <h1 className="text-2xl font-bold">{t("seller.title")}</h1>
+          <p className="mt-1 text-sm text-gray-500 dark:text-slate-400">{t("seller.subtitle")}</p>
+        </div>
+        <Link
+          to="/vendre"
+          className="inline-flex items-center justify-center gap-2 rounded-lg border border-teal-200 bg-teal-50 px-4 py-2 text-sm font-medium text-teal-700 transition-colors hover:bg-teal-100 dark:border-teal-900/50 dark:bg-teal-950/30 dark:text-teal-300 dark:hover:bg-teal-900/40"
+        >
+          <Store className="h-4 w-4" />
+          {t("seller.sellDocument")}
+          <ArrowRight className="h-4 w-4" />
+        </Link>
+      </div>
+
+      {!user?.email_verified && (
+        <div className="rounded-2xl border border-amber-200 bg-amber-50 p-5 text-amber-900 dark:border-amber-900/50 dark:bg-amber-950/30 dark:text-amber-200">
+          <h2 className="font-semibold">{t("seller.verifyEmailTitle")}</h2>
+          <p className="mt-1 text-sm">{t("seller.verifyEmailDesc")}</p>
+          <Link
+            to="/verify-email"
+            state={{ email: user?.email }}
+            className="mt-3 inline-flex items-center gap-2 rounded-lg bg-amber-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-amber-700"
+          >
+            {t("seller.verifyEmailAction")}
+          </Link>
+        </div>
+      )}
+
+      {canApply && (
+        <form onSubmit={submitApplication} className="rounded-2xl border border-gray-100 bg-white p-5 shadow-sm dark:border-slate-700 dark:bg-slate-800">
+          <h2 className="text-lg font-semibold">{isRejected ? t("seller.resubmit") : t("seller.onboardingTitle")}</h2>
+          <p className="mt-1 text-sm text-gray-500 dark:text-slate-400">{t("seller.onboardingDesc")}</p>
+          <div className="mt-4 grid gap-4 sm:grid-cols-2">
+            <div>
+              <label className="mb-2 block text-sm font-semibold text-gray-900 dark:text-slate-100">{t("seller.network")}</label>
+              <Select value={network} onChange={(event) => setNetwork(event.target.value)} required>
+                {NETWORKS.map((item) => (
+                  <option key={item.value} value={item.value}>{t(item.labelKey)}</option>
+                ))}
+              </Select>
+            </div>
+            <div>
+              <label className="mb-2 block text-sm font-semibold text-gray-900 dark:text-slate-100">{t("seller.msisdn")}</label>
+              <Input
+                type="tel"
+                value={msisdn}
+                onChange={(event) => setMsisdn(event.target.value)}
+                placeholder={t("seller.msisdnPlaceholder")}
+                required
+              />
+            </div>
+          </div>
+          <div className="mt-4 max-w-[10rem]">
+            <label className="mb-2 block text-sm font-semibold text-gray-900 dark:text-slate-100">{t("seller.country")}</label>
+            <Input
+              value={country}
+              onChange={(event) => setCountry(event.target.value)}
+              maxLength={2}
+              required
+            />
+          </div>
+          <Button type="submit" className="mt-4" disabled={applying}>
+            {applying ? t("seller.applying") : t("seller.apply")}
+          </Button>
+        </form>
+      )}
+
+      {seller && statusMeta && (
+        <div className={`rounded-2xl border p-5 ${statusMeta.tone}`}>
+          <div className="flex items-start gap-3">
+            <StatusIcon className="mt-0.5 h-5 w-5 shrink-0" />
+            <div className="min-w-0">
+              <h2 className="font-semibold">{t(statusMeta.titleKey)}</h2>
+              <p className="mt-1 text-sm">{t(statusMeta.descKey)}</p>
+              <p className="mt-2 text-sm">
+                {t("seller.payoutDetails")} : {networkLabel} · <span className="font-mono">{seller.msisdn}</span> · {seller.country}
+              </p>
+              <p className="mt-1 text-xs opacity-80">
+                {t("seller.status")} : {statusLabel} · {formatDate(seller.updated_at || seller.created_at)}
+              </p>
+            </div>
+          </div>
+        </div>
+      )}
 
       <div className="grid gap-4 sm:grid-cols-3">
-        <div className="rounded-xl border p-4">
-          <div className="flex items-center gap-2 text-sm text-gray-500"><Wallet className="h-4 w-4" /> Solde disponible</div>
+        <div className="rounded-xl border p-4 dark:border-slate-700">
+          <div className="flex items-center gap-2 text-sm text-gray-500 dark:text-slate-400"><Wallet className="h-4 w-4" /> {t("seller.balance")}</div>
           <div className="mt-2 text-2xl font-bold">{Number(data.balance || 0).toLocaleString("fr-FR")} FCFA</div>
         </div>
-        <div className="rounded-xl border p-4">
-          <div className="flex items-center gap-2 text-sm text-gray-500"><Download className="h-4 w-4" /> Ventes</div>
+        <div className="rounded-xl border p-4 dark:border-slate-700">
+          <div className="flex items-center gap-2 text-sm text-gray-500 dark:text-slate-400"><Download className="h-4 w-4" /> {t("seller.sales")}</div>
           <div className="mt-2 text-2xl font-bold">{data.sales?.length || 0}</div>
         </div>
-        <div className="rounded-xl border p-4">
-          <div className="flex items-center gap-2 text-sm text-gray-500"><Coins className="h-4 w-4" /> Retraits</div>
+        <div className="rounded-xl border p-4 dark:border-slate-700">
+          <div className="flex items-center gap-2 text-sm text-gray-500 dark:text-slate-400"><Coins className="h-4 w-4" /> {t("seller.payouts")}</div>
           <div className="mt-2 text-2xl font-bold">{data.payouts?.length || 0}</div>
         </div>
       </div>
 
-      <div className="rounded-xl border p-4 space-y-3">
-        <h2 className="text-lg font-semibold">Demander un retrait</h2>
-        <div className="flex gap-2">
-          <Input value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="Montant en FCFA" inputMode="numeric" />
-          <Button onClick={requestPayout} disabled={requesting}>{requesting ? "Envoi..." : "Demander"}</Button>
+      {isApproved ? (
+        <div className="rounded-xl border p-4 space-y-3 dark:border-slate-700">
+          <h2 className="text-lg font-semibold">{t("seller.payoutTitle")}</h2>
+          <div className="flex flex-col gap-2 sm:flex-row">
+            <Input value={amount} onChange={(event) => setAmount(event.target.value)} placeholder={t("seller.payoutAmount")} inputMode="numeric" />
+            <Button onClick={requestPayout} disabled={requesting}>
+              {requesting ? t("seller.payoutRequesting") : t("seller.payoutRequest")}
+            </Button>
+          </div>
         </div>
-      </div>
+      ) : seller ? (
+        <p className="rounded-xl border border-dashed border-gray-200 p-4 text-sm text-gray-500 dark:border-slate-700 dark:text-slate-400">
+          {t("seller.payoutUnavailable")}
+        </p>
+      ) : null}
 
-      <div className="rounded-xl border p-4">
-        <h2 className="text-lg font-semibold mb-3">Ventes récentes</h2>
+      <div className="rounded-xl border p-4 dark:border-slate-700">
+        <h2 className="text-lg font-semibold mb-3">{t("seller.recentSales")}</h2>
         <div className="space-y-2 text-sm">
           {(data.sales || []).map((sale) => (
-            <div key={sale.id} className="flex justify-between border-b pb-2">
-              <span>{sale.title}</span>
-              <span>{Number(sale.seller_share_xof).toLocaleString("fr-FR")} FCFA</span>
+            <div key={sale.id} className="flex justify-between gap-3 border-b pb-2 dark:border-slate-700">
+              <span className="min-w-0 truncate">{sale.title}</span>
+              <span className="shrink-0">{Number(sale.seller_share_xof).toLocaleString("fr-FR")} FCFA</span>
             </div>
           ))}
-          {(!data.sales || data.sales.length === 0) && <p className="text-gray-500">Aucune vente pour le moment.</p>}
+          {(!data.sales || data.sales.length === 0) && <p className="text-gray-500 dark:text-slate-400">{t("seller.noSales")}</p>}
         </div>
       </div>
 
-      <div className="rounded-xl border p-4">
-        <h2 className="text-lg font-semibold mb-3">Retraits</h2>
+      <div className="rounded-xl border p-4 dark:border-slate-700">
+        <h2 className="text-lg font-semibold mb-3">{t("seller.recentPayouts")}</h2>
         <div className="space-y-2 text-sm">
           {(data.payouts || []).map((payout) => (
-            <div key={payout.id} className="flex justify-between border-b pb-2">
+            <div key={payout.id} className="flex justify-between gap-3 border-b pb-2 dark:border-slate-700">
               <span>{Number(payout.amount).toLocaleString("fr-FR")} FCFA</span>
               <span>{payout.status}</span>
             </div>
           ))}
-          {(!data.payouts || data.payouts.length === 0) && <p className="text-gray-500">Aucun retrait pour le moment.</p>}
+          {(!data.payouts || data.payouts.length === 0) && <p className="text-gray-500 dark:text-slate-400">{t("seller.noPayouts")}</p>}
         </div>
       </div>
     </div>
