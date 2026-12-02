@@ -882,7 +882,7 @@ export default function Profile() {
         </aside>
 
         <div id="profile-content" className="min-w-0 space-y-6 lg:col-start-2">
-          <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-teal-950 via-teal-800 to-emerald-700 px-5 py-6 text-white shadow-xl shadow-teal-950/10 sm:px-8 sm:py-8">
+          <section aria-labelledby="profile-hero-title" className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-teal-950 via-teal-800 to-emerald-700 px-5 py-6 text-white shadow-xl shadow-teal-950/10 sm:px-8 sm:py-8">
             <div className="pointer-events-none absolute -right-20 -top-24 h-64 w-64 rounded-full bg-white/10 blur-3xl" />
             <div className="pointer-events-none absolute -bottom-28 left-1/3 h-56 w-56 rounded-full bg-emerald-300/10 blur-3xl" />
             <div className="relative flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
@@ -919,7 +919,7 @@ export default function Profile() {
 
                 <div className="min-w-0">
                   <p className="text-xs font-semibold uppercase tracking-[0.18em] text-teal-100/75">{t("profile.myAccount")}</p>
-                  <h1 className="mt-1 truncate text-2xl font-bold sm:text-3xl">{user?.display_name || t("profile.title")}</h1>
+                  <h1 id="profile-hero-title" className="mt-1 truncate text-2xl font-bold sm:text-3xl">{user?.display_name || t("profile.title")}</h1>
                   <p className="mt-1 truncate text-sm text-teal-50/85">{user?.email}</p>
                   <div className="mt-3 flex flex-wrap items-center gap-2 text-xs">
                     <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 font-medium ${user?.email_verified ? "bg-emerald-400/15 text-emerald-100" : "bg-amber-300/15 text-amber-100"}`}>
@@ -930,6 +930,16 @@ export default function Profile() {
                       <Shield className="h-3.5 w-3.5" />
                       {user?.role === "admin" ? t("profile.roleAdmin") : t("profile.roleUser")}
                     </span>
+                    {SALES_ENABLED && sellerStatusLabel && (
+                      <button
+                        type="button"
+                        onClick={() => selectTab("seller")}
+                        className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-2.5 py-1 font-medium text-teal-50 transition-colors hover:bg-white/20"
+                      >
+                        <Store className="h-3.5 w-3.5" />
+                        {sellerStatusLabel}
+                      </button>
+                    )}
                     {user?.created_at && (
                       <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-2.5 py-1 text-teal-50/90">
                         <CalendarDays className="h-3.5 w-3.5" />
@@ -958,22 +968,63 @@ export default function Profile() {
                     )}
                     <span>{t("profile.avatarHint")}</span>
                   </div>
+                  <div className="mt-4 flex flex-wrap items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => selectTab("settings")}
+                      className="inline-flex items-center gap-1.5 rounded-lg bg-white px-3 py-2 text-xs font-semibold text-teal-800 shadow-sm transition-colors hover:bg-teal-50"
+                    >
+                      <Settings2 className="h-4 w-4" />
+                      {t("profile.editProfile")}
+                    </button>
+                    <Link
+                      to="/upload"
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-white/20 bg-white/10 px-3 py-2 text-xs font-semibold text-white transition-colors hover:bg-white/15"
+                    >
+                      <Upload className="h-4 w-4" />
+                      {t("nav.upload")}
+                    </Link>
+                    {SALES_ENABLED && (
+                      <Link
+                        to="/vendeur"
+                        className="inline-flex items-center gap-1.5 rounded-lg border border-white/20 bg-white/10 px-3 py-2 text-xs font-semibold text-white transition-colors hover:bg-white/15"
+                      >
+                        <Store className="h-4 w-4" />
+                        {t("profile.quickSeller")}
+                      </Link>
+                    )}
+                  </div>
                 </div>
               </div>
 
               <div className="grid grid-cols-3 gap-2 sm:min-w-[320px] sm:gap-3">
-                <div className="rounded-2xl bg-white/10 px-3 py-3 text-center backdrop-blur">
+                <button
+                  type="button"
+                  onClick={() => selectTab("documents")}
+                  aria-label={t("profile.statDocumentsAria")}
+                  className="rounded-2xl bg-white/10 px-3 py-3 text-center backdrop-blur transition-colors hover:bg-white/20"
+                >
                   <p className="text-xl font-bold sm:text-2xl">{docs.length}</p>
                   <p className="mt-0.5 text-[11px] font-medium uppercase tracking-wide text-teal-100/70">{t("profile.documentsStat")}</p>
-                </div>
-                <div className="rounded-2xl bg-white/10 px-3 py-3 text-center backdrop-blur">
+                </button>
+                <button
+                  type="button"
+                  onClick={() => selectTab("favorites")}
+                  aria-label={t("profile.statFavoritesAria")}
+                  className="rounded-2xl bg-white/10 px-3 py-3 text-center backdrop-blur transition-colors hover:bg-white/20"
+                >
                   <p className="text-xl font-bold sm:text-2xl">{favoritesTotal}</p>
                   <p className="mt-0.5 text-[11px] font-medium uppercase tracking-wide text-teal-100/70">{t("profile.favoritesStat")}</p>
-                </div>
-                <div className="rounded-2xl bg-white/10 px-3 py-3 text-center backdrop-blur">
+                </button>
+                <button
+                  type="button"
+                  onClick={() => selectTab("credits")}
+                  aria-label={t("profile.statCreditsAria")}
+                  className="rounded-2xl bg-white/10 px-3 py-3 text-center backdrop-blur transition-colors hover:bg-white/20"
+                >
                   <p className="text-xl font-bold sm:text-2xl">{credits}</p>
                   <p className="mt-0.5 text-[11px] font-medium uppercase tracking-wide text-teal-100/70">{t("profile.creditsStat")}</p>
-                </div>
+                </button>
               </div>
             </div>
           </section>
