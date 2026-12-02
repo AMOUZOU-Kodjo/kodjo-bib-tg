@@ -775,6 +775,7 @@ export default function Profile() {
 
   const selectTab = (id) => {
     setActiveTab(id);
+    if (!window.matchMedia("(min-width: 1024px)").matches) return;
     const target = document.getElementById("profile-content");
     if (!target) return;
     const top = target.getBoundingClientRect().top + window.scrollY - 120;
@@ -803,104 +804,8 @@ export default function Profile() {
 
   return (
     <div className="mx-auto max-w-7xl pb-6">
-      <section className="relative mb-6 overflow-hidden rounded-3xl bg-gradient-to-br from-teal-950 via-teal-800 to-emerald-700 px-5 py-6 text-white shadow-xl shadow-teal-950/10 sm:px-8 sm:py-8">
-        <div className="pointer-events-none absolute -right-20 -top-24 h-64 w-64 rounded-full bg-white/10 blur-3xl" />
-        <div className="pointer-events-none absolute -bottom-28 left-1/3 h-56 w-56 rounded-full bg-emerald-300/10 blur-3xl" />
-        <div className="relative flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
-          <div className="flex min-w-0 items-center gap-4 sm:gap-5">
-            <div className="relative shrink-0">
-              <div className="flex h-20 w-20 items-center justify-center overflow-hidden rounded-2xl border-4 border-white/25 bg-white/15 text-2xl font-bold shadow-lg backdrop-blur sm:h-24 sm:w-24 sm:text-3xl">
-                {user?.avatar_url ? (
-                  <img
-                    src={user.avatar_url}
-                    alt={t("profile.avatarAlt", { name: user?.display_name || "" })}
-                    className="h-full w-full object-cover"
-                  />
-                ) : (
-                  (user?.display_name || user?.email || "?").charAt(0).toUpperCase()
-                )}
-              </div>
-              <button
-                type="button"
-                onClick={() => avatarInputRef.current?.click()}
-                disabled={avatarBusy}
-                className="absolute -bottom-2 -right-2 inline-flex h-9 w-9 items-center justify-center rounded-full border-2 border-teal-900 bg-white text-teal-800 shadow-lg transition hover:bg-teal-50 disabled:opacity-60"
-                aria-label={t("profile.changePhoto")}
-              >
-                {avatarBusy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Camera className="h-4 w-4" />}
-              </button>
-              <input
-                ref={avatarInputRef}
-                type="file"
-                accept="image/jpeg,image/jpg,image/png,image/webp"
-                className="hidden"
-                onChange={onAvatarSelected}
-              />
-            </div>
-
-            <div className="min-w-0">
-              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-teal-100/75">{t("profile.myAccount")}</p>
-              <h1 className="mt-1 truncate text-2xl font-bold sm:text-3xl">{user?.display_name || t("profile.title")}</h1>
-              <p className="mt-1 truncate text-sm text-teal-50/85">{user?.email}</p>
-              <div className="mt-3 flex flex-wrap items-center gap-2 text-xs">
-                <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 font-medium ${user?.email_verified ? "bg-emerald-400/15 text-emerald-100" : "bg-amber-300/15 text-amber-100"}`}>
-                  {user?.email_verified ? <CheckCircle2 className="h-3.5 w-3.5" /> : <AlertCircle className="h-3.5 w-3.5" />}
-                  {user?.email_verified ? t("profile.verified") : t("profile.unverified")}
-                </span>
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-2.5 py-1 font-medium text-teal-50">
-                  <Shield className="h-3.5 w-3.5" />
-                  {user?.role === "admin" ? t("profile.roleAdmin") : t("profile.roleUser")}
-                </span>
-                {user?.created_at && (
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-2.5 py-1 text-teal-50/90">
-                    <CalendarDays className="h-3.5 w-3.5" />
-                    {t("profile.memberSince", { date: formatDate(user.created_at) })}
-                  </span>
-                )}
-              </div>
-              <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-teal-100/80">
-                <button
-                  type="button"
-                  onClick={() => avatarInputRef.current?.click()}
-                  disabled={avatarBusy}
-                  className="font-medium text-white underline-offset-4 hover:underline disabled:opacity-60"
-                >
-                  {user?.avatar_url ? t("profile.changePhoto") : t("profile.uploadPhoto")}
-                </button>
-                {user?.avatar_url && (
-                  <button
-                    type="button"
-                    onClick={removeAvatar}
-                    disabled={avatarBusy}
-                    className="font-medium text-red-100 underline-offset-4 hover:underline disabled:opacity-60"
-                  >
-                    {t("profile.removePhoto")}
-                  </button>
-                )}
-                <span>{t("profile.avatarHint")}</span>
-              </div>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-3 gap-2 sm:min-w-[320px] sm:gap-3">
-            <div className="rounded-2xl bg-white/10 px-3 py-3 text-center backdrop-blur">
-              <p className="text-xl font-bold sm:text-2xl">{docs.length}</p>
-              <p className="mt-0.5 text-[11px] font-medium uppercase tracking-wide text-teal-100/70">{t("profile.documentsStat")}</p>
-            </div>
-            <div className="rounded-2xl bg-white/10 px-3 py-3 text-center backdrop-blur">
-              <p className="text-xl font-bold sm:text-2xl">{favoritesTotal}</p>
-              <p className="mt-0.5 text-[11px] font-medium uppercase tracking-wide text-teal-100/70">{t("profile.favoritesStat")}</p>
-            </div>
-            <div className="rounded-2xl bg-white/10 px-3 py-3 text-center backdrop-blur">
-              <p className="text-xl font-bold sm:text-2xl">{credits}</p>
-              <p className="mt-0.5 text-[11px] font-medium uppercase tracking-wide text-teal-100/70">{t("profile.creditsStat")}</p>
-            </div>
-          </div>
-        </div>
-      </section>
-
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[260px_minmax(0,1fr)] lg:items-start">
-        <aside className="overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm dark:border-slate-700 dark:bg-slate-800 lg:sticky lg:top-[125px] lg:max-h-[calc(100vh-140px)] lg:overflow-y-auto">
+        <aside className="hidden overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm dark:border-slate-700 dark:bg-slate-800 lg:sticky lg:top-[125px] lg:block lg:max-h-[calc(100vh-140px)] lg:overflow-y-auto">
           <div className="border-b border-gray-100 p-4 dark:border-slate-700">
             <div className="flex items-center gap-3">
               <div className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-teal-50 text-base font-bold text-teal-800 dark:bg-teal-950/40 dark:text-teal-200">
@@ -951,6 +856,102 @@ export default function Profile() {
         </aside>
 
         <div id="profile-content" className="min-w-0 space-y-6">
+          <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-teal-950 via-teal-800 to-emerald-700 px-5 py-6 text-white shadow-xl shadow-teal-950/10 sm:px-8 sm:py-8 lg:sticky lg:top-[125px] lg:z-20">
+            <div className="pointer-events-none absolute -right-20 -top-24 h-64 w-64 rounded-full bg-white/10 blur-3xl" />
+            <div className="pointer-events-none absolute -bottom-28 left-1/3 h-56 w-56 rounded-full bg-emerald-300/10 blur-3xl" />
+            <div className="relative flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
+              <div className="flex min-w-0 items-center gap-4 sm:gap-5">
+                <div className="relative shrink-0">
+                  <div className="flex h-20 w-20 items-center justify-center overflow-hidden rounded-2xl border-4 border-white/25 bg-white/15 text-2xl font-bold shadow-lg backdrop-blur sm:h-24 sm:w-24 sm:text-3xl">
+                    {user?.avatar_url ? (
+                      <img
+                        src={user.avatar_url}
+                        alt={t("profile.avatarAlt", { name: user?.display_name || "" })}
+                        className="h-full w-full object-cover"
+                      />
+                    ) : (
+                      (user?.display_name || user?.email || "?").charAt(0).toUpperCase()
+                    )}
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => avatarInputRef.current?.click()}
+                    disabled={avatarBusy}
+                    className="absolute -bottom-2 -right-2 inline-flex h-9 w-9 items-center justify-center rounded-full border-2 border-teal-900 bg-white text-teal-800 shadow-lg transition hover:bg-teal-50 disabled:opacity-60"
+                    aria-label={t("profile.changePhoto")}
+                  >
+                    {avatarBusy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Camera className="h-4 w-4" />}
+                  </button>
+                  <input
+                    ref={avatarInputRef}
+                    type="file"
+                    accept="image/jpeg,image/jpg,image/png,image/webp"
+                    className="hidden"
+                    onChange={onAvatarSelected}
+                  />
+                </div>
+
+                <div className="min-w-0">
+                  <p className="text-xs font-semibold uppercase tracking-[0.18em] text-teal-100/75">{t("profile.myAccount")}</p>
+                  <h1 className="mt-1 truncate text-2xl font-bold sm:text-3xl">{user?.display_name || t("profile.title")}</h1>
+                  <p className="mt-1 truncate text-sm text-teal-50/85">{user?.email}</p>
+                  <div className="mt-3 flex flex-wrap items-center gap-2 text-xs">
+                    <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 font-medium ${user?.email_verified ? "bg-emerald-400/15 text-emerald-100" : "bg-amber-300/15 text-amber-100"}`}>
+                      {user?.email_verified ? <CheckCircle2 className="h-3.5 w-3.5" /> : <AlertCircle className="h-3.5 w-3.5" />}
+                      {user?.email_verified ? t("profile.verified") : t("profile.unverified")}
+                    </span>
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-2.5 py-1 font-medium text-teal-50">
+                      <Shield className="h-3.5 w-3.5" />
+                      {user?.role === "admin" ? t("profile.roleAdmin") : t("profile.roleUser")}
+                    </span>
+                    {user?.created_at && (
+                      <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-2.5 py-1 text-teal-50/90">
+                        <CalendarDays className="h-3.5 w-3.5" />
+                        {t("profile.memberSince", { date: formatDate(user.created_at) })}
+                      </span>
+                    )}
+                  </div>
+                  <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-teal-100/80">
+                    <button
+                      type="button"
+                      onClick={() => avatarInputRef.current?.click()}
+                      disabled={avatarBusy}
+                      className="font-medium text-white underline-offset-4 hover:underline disabled:opacity-60"
+                    >
+                      {user?.avatar_url ? t("profile.changePhoto") : t("profile.uploadPhoto")}
+                    </button>
+                    {user?.avatar_url && (
+                      <button
+                        type="button"
+                        onClick={removeAvatar}
+                        disabled={avatarBusy}
+                        className="font-medium text-red-100 underline-offset-4 hover:underline disabled:opacity-60"
+                      >
+                        {t("profile.removePhoto")}
+                      </button>
+                    )}
+                    <span>{t("profile.avatarHint")}</span>
+                  </div>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-3 gap-2 sm:min-w-[320px] sm:gap-3">
+                <div className="rounded-2xl bg-white/10 px-3 py-3 text-center backdrop-blur">
+                  <p className="text-xl font-bold sm:text-2xl">{docs.length}</p>
+                  <p className="mt-0.5 text-[11px] font-medium uppercase tracking-wide text-teal-100/70">{t("profile.documentsStat")}</p>
+                </div>
+                <div className="rounded-2xl bg-white/10 px-3 py-3 text-center backdrop-blur">
+                  <p className="text-xl font-bold sm:text-2xl">{favoritesTotal}</p>
+                  <p className="mt-0.5 text-[11px] font-medium uppercase tracking-wide text-teal-100/70">{t("profile.favoritesStat")}</p>
+                </div>
+                <div className="rounded-2xl bg-white/10 px-3 py-3 text-center backdrop-blur">
+                  <p className="text-xl font-bold sm:text-2xl">{credits}</p>
+                  <p className="mt-0.5 text-[11px] font-medium uppercase tracking-wide text-teal-100/70">{t("profile.creditsStat")}</p>
+                </div>
+              </div>
+            </div>
+          </section>
+
           <nav
             aria-label={t("profile.sectionNav")}
             className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 lg:hidden"
