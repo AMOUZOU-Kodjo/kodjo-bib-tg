@@ -29,7 +29,7 @@ export default function Footer() {
   };
 
   return (
-    <footer className="mt-20 border-t border-white/10 bg-slate-950 text-white">
+    <footer className="mt-20 border-t border-white/10 bg-gradient-to-b from-teal-700 to-teal-800 text-white">
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8 lg:py-14">
         <div className="grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-12">
           <div className="sm:col-span-2 lg:col-span-4">
