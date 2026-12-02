@@ -1,6 +1,7 @@
 {
   "nav": {
     "search": "Rechercher",
+    "mySpace": "Mon espace",
     "login": "Connexion",
     "register": "Inscription",
     "registerFree": "Inscription gratuite",
@@ -350,7 +351,8 @@
     "order": "Commander",
     "forSale": "À vendre",
     "paidDownloadBlocked": "Document en vente : téléchargement réservé au lien partagé par le propriétaire.",
-    "shareDownloadLink": "Lien de téléchargement"
+    "shareDownloadLink": "Lien de téléchargement",
+    "previewLimited": "Aperçu limité aux 2 premières pages. Achetez ce document pour lire la suite."
   },
   "footer": {
     "tagline": "Plateforme collaborative gratuite d'archivage et de partage de documents.",

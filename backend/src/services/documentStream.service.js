@@ -76,7 +76,7 @@ function formatCellValue(value) {
   return String(value);
 }
 
-async function fetchDocumentBuffer(doc) {
+export async function fetchDocumentBuffer(doc) {
   const url = await getSignedViewUrl(
     doc.cloudinary_public_id,
     doc.original_filename,
@@ -226,10 +226,46 @@ export async function extractPreviewContent(buffer, mimeType = "", filename = ""
   }
 }
 
-export async function getDocumentPreviewContent(doc) {
+function limitPreviewContent(preview, maxPages) {
+  const pages = Math.max(1, Number(maxPages) || 1);
+  if (preview.kind === "text") {
+    const maxChars = pages * 4000;
+    const text = String(preview.text || "");
+    if (text.length <= maxChars) return preview;
+    return {
+      ...preview,
+      text: text.slice(0, maxChars),
+      truncated: true
+    };
+  }
+  if (preview.kind === "table") {
+    const maxRows = pages * 20;
+    const rows = Array.isArray(preview.rows) ? preview.rows : [];
+    if (rows.length <= maxRows) return preview;
+    return {
+      ...preview,
+      rows: rows.slice(0, maxRows),
+      truncated: true
+    };
+  }
+  if (preview.kind === "slides") {
+    const slides = Array.isArray(preview.slides) ? preview.slides : [];
+    if (slides.length <= pages) return preview;
+    return {
+      ...preview,
+      slides: slides.slice(0, pages),
+      truncated: true
+    };
+  }
+  return preview;
+}
+
+export async function getDocumentPreviewContent(doc, { maxPages = null } = {}) {
   if (!supportsSimplePreview(doc.mime_type, doc.original_filename)) return null;
   const buffer = await fetchDocumentBuffer(doc);
-  return extractPreviewContent(buffer, doc.mime_type, doc.original_filename);
+  const preview = await extractPreviewContent(buffer, doc.mime_type, doc.original_filename);
+  if (!preview || !maxPages) return preview;
+  return limitPreviewContent(preview, maxPages);
 }
 
 export function inlineContentDisposition(filename) {

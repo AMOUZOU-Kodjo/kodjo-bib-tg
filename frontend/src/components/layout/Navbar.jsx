@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useAuth } from "../../context/AuthContext";
@@ -8,7 +8,7 @@ import { logout } from "../../api/auth";
 import { SALES_ENABLED } from "../../config/features";
 import NotificationBell from "../notifications/NotificationBell";
 import {
-  DollarSign, Upload, User, LogOut, LogIn, UserPlus, Shield, BookOpen, Mail, Menu, X, Search, Heart, Download, Languages, Coins, Newspaper, ShoppingBag, Receipt
+  DollarSign, Upload, User, LogOut, LogIn, UserPlus, Shield, BookOpen, Mail, Menu, X, Search, Heart, Download, Languages, Coins, Newspaper, ShoppingBag, Receipt, ChevronDown
 } from "lucide-react";
 import { Moon, Sun } from "lucide-react";
 
@@ -26,14 +26,36 @@ export default function Navbar() {
   const { t, i18n } = useTranslation();
   const location = useLocation();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [accountOpen, setAccountOpen] = useState(false);
+  const accountMenuRef = useRef(null);
   const currentLang = (i18n.resolvedLanguage || i18n.language || "fr").startsWith("en") ? "en" : "fr";
   const isAdminPage = location.pathname.startsWith("/admin");
 
   useEffect(() => {
     setMenuOpen(false);
+    setAccountOpen(false);
   }, [location.pathname]);
 
-  const closeMenu = () => setMenuOpen(false);
+  useEffect(() => {
+    if (!accountOpen) return undefined;
+    const onPointerDown = (event) => {
+      if (accountMenuRef.current && !accountMenuRef.current.contains(event.target)) setAccountOpen(false);
+    };
+    const onKeyDown = (event) => {
+      if (event.key === "Escape") setAccountOpen(false);
+    };
+    document.addEventListener("mousedown", onPointerDown);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", onPointerDown);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [accountOpen]);
+
+  const closeMenu = () => {
+    setMenuOpen(false);
+    setAccountOpen(false);
+  };
 
   const handleLogout = async () => {
     closeMenu();
@@ -76,94 +98,91 @@ export default function Navbar() {
                 </Link>
               </>
             )}
+            {user?.email_verified && !isAdminPage && (
+              <Link to="/upload" className={desktopLink} title={t("nav.upload")}>
+                <Upload className="h-4 w-4 shrink-0" />
+                <span className="hidden xl:inline">{t("nav.upload")}</span>
+              </Link>
+            )}
             {user ? (
-              <>
-                {user.role === "admin" && (
-                  <Link to="/admin" className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg bg-red-50 px-2.5 py-2 text-sm font-medium text-red-600 transition-colors hover:bg-red-100 dark:bg-red-500/10 dark:text-red-400 dark:hover:bg-red-500/20" title={t("nav.admin")}>
-                    <Shield className="h-4 w-4 shrink-0" />
-                    <span className="hidden 2xl:inline">{t("nav.admin")}</span>
-                  </Link>
-                )}
-                {user.email_verified ? (
-                  <>
-                {!isAdminPage && (
-                  <>
-                    <Link to="/upload" className={desktopLink} title={t("nav.upload")}>
-                      <Upload className="h-4 w-4 shrink-0" />
-                      <span className="hidden 2xl:inline">{t("nav.upload")}</span>
-                    </Link>
-                    {SALES_ENABLED && (
-                      <Link to="/vendre" className={desktopLink} title={t("nav.sell")}>
-                        <DollarSign className="h-4 w-4 shrink-0" />
-                        <span className="hidden 2xl:inline">{t("nav.sell")}</span>
-                      </Link>
-                    )}
-                    <Link to="/favorites" className={desktopLink} title={t("nav.favorites")}>
-                      <Heart className="h-4 w-4 shrink-0" />
-                      <span className="hidden 2xl:inline">{t("nav.favorites")}</span>
-                    </Link>
-                    <Link to="/downloads" className={desktopLink} title={t("nav.downloads")}>
-                      <Download className="h-4 w-4 shrink-0" />
-                      <span className="hidden 2xl:inline">{t("nav.downloads")}</span>
-                    </Link>
-                    {SALES_ENABLED && (
-                      <Link to="/mes-achats" className={desktopLink} title={t("nav.purchases")}>
-                        <Receipt className="h-4 w-4 shrink-0" />
-                        <span className="hidden 2xl:inline">{t("nav.purchases")}</span>
-                      </Link>
-                    )}
-                    <Link to="/credits" className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg bg-teal-600 px-3 py-2 text-sm font-medium text-white transition-colors hover:bg-teal-700" title={t("nav.buyCredits")}>
-                      <Coins className="h-4 w-4 shrink-0" />
-                      <span className="hidden 2xl:inline">{t("nav.buyCredits")}</span>
-                    </Link>
-                  </>
-                )}
-                <Link to="/profile" className={desktopLink}>
-                  <User className="h-4 w-4 shrink-0" />
-                  <span className="hidden 2xl:inline">{t("nav.myProfile")} ({t("nav.credits", { count: user.credits })})</span>
-                  <span className="2xl:hidden">{t("nav.profile")}</span>
-                </Link>
-                  </>
-                ) : (
-                  <>
-                    <Link to="/verify-email" state={{ email: user.email }} className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg bg-amber-50 px-2.5 py-2 text-sm font-medium text-amber-700 transition-colors hover:bg-amber-100 dark:bg-amber-500/10 dark:text-amber-300 dark:hover:bg-amber-500/20">
-                      <Mail className="h-4 w-4 shrink-0" />
-                      <span className="hidden xl:inline">{t("nav.verifyEmail")}</span>
-                    </Link>
-                {!isAdminPage && (
-                  <>
-                    <Link to="/favorites" className={desktopLink} title={t("nav.favorites")}>
-                      <Heart className="h-4 w-4 shrink-0" />
-                      <span className="hidden 2xl:inline">{t("nav.favorites")}</span>
-                    </Link>
-                    <Link to="/downloads" className={desktopLink} title={t("nav.downloads")}>
-                      <Download className="h-4 w-4 shrink-0" />
-                      <span className="hidden 2xl:inline">{t("nav.downloads")}</span>
-                    </Link>
-                    {SALES_ENABLED && (
-                      <Link to="/mes-achats" className={desktopLink} title={t("nav.purchases")}>
-                        <Receipt className="h-4 w-4 shrink-0" />
-                        <span className="hidden 2xl:inline">{t("nav.purchases")}</span>
-                      </Link>
-                    )}
-                    <Link to="/credits" className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg bg-teal-600 px-3 py-2 text-sm font-medium text-white transition-colors hover:bg-teal-700" title={t("nav.buyCredits")}>
-                      <Coins className="h-4 w-4 shrink-0" />
-                      <span className="hidden 2xl:inline">{t("nav.buyCredits")}</span>
-                    </Link>
-                  </>
-                )}
-                <Link to="/profile" className={desktopLink}>
-                  <User className="h-4 w-4 shrink-0" />
-                  <span className="hidden 2xl:inline">{t("nav.myProfile")}</span>
-                  <span className="2xl:hidden">{t("nav.profile")}</span>
-                </Link>
-                  </>
-                )}
-                <button onClick={handleLogout} className={desktopLink} title={t("nav.logout")}>
-                  <LogOut className="h-4 w-4 shrink-0" />
-                  <span className="hidden 2xl:inline">{t("nav.logout")}</span>
+              <div ref={accountMenuRef} className="relative">
+                <button
+                  type="button"
+                  onClick={() => setAccountOpen((open) => !open)}
+                  className={desktopLink}
+                  title={t("nav.mySpace")}
+                  aria-haspopup="menu"
+                  aria-expanded={accountOpen}
+                >
+                  <span className="relative inline-flex shrink-0">
+                    <User className="h-4 w-4" />
+                    {!user.email_verified && <span className="absolute -right-0.5 -top-0.5 h-2 w-2 rounded-full bg-amber-500 ring-2 ring-white dark:ring-slate-900" />}
+                  </span>
+                  <span className="hidden 2xl:inline">{t("nav.mySpace")}</span>
+                  <ChevronDown className={`h-3.5 w-3.5 shrink-0 transition-transform ${accountOpen ? "rotate-180" : ""}`} />
                 </button>
-              </>
+                {accountOpen && (
+                  <div role="menu" className="absolute right-0 top-full z-[70] mt-2 w-64 overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-2xl dark:border-slate-700 dark:bg-slate-800">
+                    <div className="border-b border-gray-100 px-4 py-3 dark:border-slate-700">
+                      <p className="truncate text-sm font-semibold text-gray-900 dark:text-slate-100">{user.name || user.email}</p>
+                      <p className="mt-0.5 text-xs text-gray-500 dark:text-slate-400">{t("nav.credits", { count: user.credits })}</p>
+                    </div>
+                    <div className="p-1.5">
+                      {!user.email_verified && (
+                        <Link to="/verify-email" state={{ email: user.email }} onClick={closeMenu} className={`${mobileLink} bg-amber-50 text-amber-700 hover:bg-amber-100 dark:bg-amber-500/10 dark:text-amber-300 dark:hover:bg-amber-500/20`} role="menuitem">
+                          <Mail className="h-4 w-4 shrink-0" />
+                          {t("nav.verifyEmail")}
+                        </Link>
+                      )}
+                      {!isAdminPage && (
+                        <>
+                          {user.email_verified && SALES_ENABLED && (
+                            <Link to="/vendre" onClick={closeMenu} className={mobileLink} role="menuitem">
+                              <DollarSign className="h-4 w-4 shrink-0" />
+                              {t("nav.sell")}
+                            </Link>
+                          )}
+                          <Link to="/favorites" onClick={closeMenu} className={mobileLink} role="menuitem">
+                            <Heart className="h-4 w-4 shrink-0" />
+                            {t("nav.favorites")}
+                          </Link>
+                          <Link to="/downloads" onClick={closeMenu} className={mobileLink} role="menuitem">
+                            <Download className="h-4 w-4 shrink-0" />
+                            {t("nav.downloads")}
+                          </Link>
+                          {SALES_ENABLED && (
+                            <Link to="/mes-achats" onClick={closeMenu} className={mobileLink} role="menuitem">
+                              <Receipt className="h-4 w-4 shrink-0" />
+                              {t("nav.purchases")}
+                            </Link>
+                          )}
+                          <Link to="/credits" onClick={closeMenu} className={mobileLink} role="menuitem">
+                            <Coins className="h-4 w-4 shrink-0" />
+                            {t("nav.buyCredits")}
+                          </Link>
+                        </>
+                      )}
+                      <Link to="/profile" onClick={closeMenu} className={mobileLink} role="menuitem">
+                        <User className="h-4 w-4 shrink-0" />
+                        {t("nav.myProfile")}
+                        <span className="ml-auto rounded-full bg-teal-50 px-2 py-0.5 text-xs font-semibold text-teal-700 dark:bg-teal-500/10 dark:text-teal-300">
+                          {t("nav.credits", { count: user.credits })}
+                        </span>
+                      </Link>
+                      {user.role === "admin" && (
+                        <Link to="/admin" onClick={closeMenu} className={`${mobileAccentLink} bg-red-50 text-red-600 hover:bg-red-100 dark:bg-red-500/10 dark:text-red-400 dark:hover:bg-red-500/20`} role="menuitem">
+                          <Shield className="h-4 w-4 shrink-0" />
+                          {t("nav.admin")}
+                        </Link>
+                      )}
+                      <button type="button" onClick={handleLogout} className={`${mobileAccentLink} w-full text-red-600 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-500/10`} role="menuitem">
+                        <LogOut className="h-4 w-4 shrink-0" />
+                        {t("nav.logout")}
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </div>
             ) : (
               <>
                 <Link to="/login" className={desktopLink}>
@@ -190,8 +209,8 @@ export default function Navbar() {
               aria-label={t("nav.search")}
             >
               <Search className="h-4 w-4" />
-              <span>{t("nav.search")}</span>
-              <kbd className="rounded border border-slate-300 px-1 text-[10px] uppercase dark:border-slate-600">⌘K</kbd>
+              <span className="hidden 2xl:inline">{t("nav.search")}</span>
+              <kbd className="hidden rounded border border-slate-300 px-1 text-[10px] uppercase 2xl:inline dark:border-slate-600">⌘K</kbd>
             </button>
             <button
               type="button"

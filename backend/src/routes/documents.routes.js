@@ -8,13 +8,13 @@ import { uploadRaw, uploadPreview, deleteRaw, deletePreview, getSignedDownloadUr
 import { addCreditsOnUpload } from "../services/credits.service.js";
 import { sendEmail } from "../services/email.service.js";
 import { buildContactEmail } from "../services/emailTemplates.js";
-import { createPdfFirstPagePreview, optimizeDocumentBuffer } from "../services/optimize.service.js";
+import { createPdfFirstPagePreview, createPdfPageRangePreview, optimizeDocumentBuffer } from "../services/optimize.service.js";
 import { enqueuePdfCompression } from "../services/pdfCompressionQueue.service.js";
 import { isR2Configured } from "../services/r2.service.js";
 import { notifyDocumentUpload } from "../services/notifications.service.js";
 import { notifyFollowersNewDocument } from "../services/notificationCenter.service.js";
 import { sendFirstPublicationThanks } from "../services/welcome.service.js";
-import { getDocumentPreviewContent, streamDocumentFile } from "../services/documentStream.service.js";
+import { fetchDocumentBuffer, getDocumentPreviewContent, inlineContentDisposition, streamDocumentFile } from "../services/documentStream.service.js";
 import { createDocumentShareToken, getDocumentShareUrl } from "../services/share.service.js";
 import { config } from "../config/env.js";
 import { getSettings } from "../services/settings.service.js";
@@ -114,6 +114,19 @@ function canAccessDocument(doc, user) {
 
 function isDocumentOwner(doc, user) {
   return Boolean(user && String(user.id) === String(doc.owner_id));
+}
+
+async function hasFullPreviewAccess(doc, user) {
+  if (!user) return false;
+  if (user.role === "admin") return true;
+  if (String(user.id) === String(doc.owner_id)) return true;
+  if (!config.salesEnabled || !(Number(doc.price) > 0)) return true;
+  await ensureFeatureSchema();
+  const purchase = await query(
+    "SELECT 1 FROM document_purchases WHERE buyer_id = $1 AND document_id = $2 LIMIT 1",
+    [user.id, doc.id]
+  );
+  return purchase.rows.length > 0;
 }
 
 router.get("/meta/stats", optionalAuth, async (req, res, next) => {
@@ -853,11 +866,21 @@ router.post("/:id/download", authRequired, requireVerified, async (req, res, nex
 
 router.get("/:id/preview", authRequired, requireVerified, async (req, res, next) => {
   try {
-    const docRes = await query("SELECT id, owner_id, visibility, cloudinary_public_id, cloudinary_resource_type, original_filename, mime_type FROM documents WHERE id = $1", [req.params.id]);
+    const docRes = await query("SELECT id, owner_id, visibility, price, cloudinary_public_id, cloudinary_resource_type, original_filename, mime_type FROM documents WHERE id = $1", [req.params.id]);
     if (docRes.rows.length === 0) return res.status(404).json({ error: { code: "NOT_FOUND", message: "Document introuvable" } });
     const doc = docRes.rows[0];
     if (!canAccessDocument(doc, req.user)) {
       return res.status(404).json({ error: { code: "NOT_FOUND", message: "Document introuvable" } });
+    }
+    const fullAccess = await hasFullPreviewAccess(doc, req.user);
+    if (!fullAccess) {
+      return res.json({
+        url: `${req.protocol}://${req.get("host")}${req.baseUrl}/${doc.id}/view-file`,
+        mimeType: doc.mime_type,
+        fileName: doc.original_filename,
+        limited: true,
+        maxPages: 2
+      });
     }
     const url = await getSignedViewUrl(doc.cloudinary_public_id, doc.original_filename, doc.cloudinary_resource_type);
     res.json({ url, mimeType: doc.mime_type, fileName: doc.original_filename });
@@ -868,20 +891,21 @@ router.get("/:id/preview", authRequired, requireVerified, async (req, res, next)
 
 router.get("/:id/preview-content", authRequired, requireVerified, async (req, res, next) => {
   try {
-    const docRes = await query("SELECT id, owner_id, visibility, cloudinary_public_id, cloudinary_resource_type, original_filename, mime_type FROM documents WHERE id = $1", [req.params.id]);
+    const docRes = await query("SELECT id, owner_id, visibility, price, cloudinary_public_id, cloudinary_resource_type, original_filename, mime_type FROM documents WHERE id = $1", [req.params.id]);
     if (docRes.rows.length === 0) return res.status(404).json({ error: { code: "NOT_FOUND", message: "Document introuvable" } });
     const doc = docRes.rows[0];
     if (!canAccessDocument(doc, req.user)) {
       return res.status(404).json({ error: { code: "NOT_FOUND", message: "Document introuvable" } });
     }
-    const preview = await getDocumentPreviewContent(doc);
+    const fullAccess = await hasFullPreviewAccess(doc, req.user);
+    const preview = await getDocumentPreviewContent(doc, { maxPages: fullAccess ? null : 2 });
     if (!preview) {
       return res.status(415).json({
         error: { code: "PREVIEW_UNSUPPORTED", message: "Ce format ne peut pas être prévisualisé en ligne." }
       });
     }
     res.setHeader("Cache-Control", "private, max-age=300");
-    res.json(preview);
+    res.json({ ...preview, limited: !fullAccess, maxPages: fullAccess ? null : 2 });
   } catch (err) {
     if (err.code === "PREVIEW_TOO_LARGE") {
       return res.status(413).json({ error: { code: err.code, message: err.message } });
@@ -895,17 +919,45 @@ router.get("/:id/preview-content", authRequired, requireVerified, async (req, re
 
 router.get("/:id/view-file", authRequired, requireVerified, async (req, res, next) => {
   try {
-    const docRes = await query("SELECT id, owner_id, visibility, cloudinary_public_id, cloudinary_resource_type, original_filename, mime_type FROM documents WHERE id = $1", [req.params.id]);
+    const docRes = await query("SELECT id, owner_id, visibility, price, cloudinary_public_id, cloudinary_resource_type, original_filename, mime_type FROM documents WHERE id = $1", [req.params.id]);
     if (docRes.rows.length === 0) return res.status(404).json({ error: { code: "NOT_FOUND", message: "Document introuvable" } });
     const doc = docRes.rows[0];
     if (!canAccessDocument(doc, req.user)) {
       return res.status(404).json({ error: { code: "NOT_FOUND", message: "Document introuvable" } });
+    }
+    const fullAccess = await hasFullPreviewAccess(doc, req.user);
+    if (!fullAccess) {
+      const extension = String(doc.original_filename || "").toLowerCase().split(".").pop();
+      const isPdf = doc.mime_type === "application/pdf" || extension === "pdf";
+      if (!isPdf) {
+        return res.status(403).json({
+          error: { code: "PREVIEW_LIMITED", message: "Aperçu limité. Achetez ce document pour le consulter en entier." }
+        });
+      }
+      const buffer = await fetchDocumentBuffer(doc);
+      const limited = await createPdfPageRangePreview(buffer, 2);
+      if (!limited) {
+        return res.status(422).json({
+          error: { code: "PREVIEW_FAILED", message: "Impossible de générer l'aperçu limité du document." }
+        });
+      }
+      res.setHeader("Content-Type", "application/pdf");
+      res.setHeader("Content-Disposition", inlineContentDisposition(doc.original_filename));
+      res.setHeader("X-Content-Type-Options", "nosniff");
+      res.setHeader("Cache-Control", "private, max-age=300");
+      return res.status(200).send(limited);
     }
     await streamDocumentFile(doc, req, res);
   } catch (err) {
     if (res.headersSent) {
       res.destroy();
       return;
+    }
+    if (err.code === "PREVIEW_TOO_LARGE") {
+      return res.status(413).json({ error: { code: err.code, message: err.message } });
+    }
+    if (typeof err.code === "string" && err.code.startsWith("PREVIEW_")) {
+      return res.status(422).json({ error: { code: err.code, message: err.message } });
     }
     next(err);
   }

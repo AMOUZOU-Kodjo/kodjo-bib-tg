@@ -743,6 +743,11 @@ export default function DocumentDetail() {
                 </a>
               )}
             </div>
+            {showPreview && isPaid && !canDownloadPaid && (
+              <p className="mb-3 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900 dark:border-amber-900/50 dark:bg-amber-950/30 dark:text-amber-200">
+                {t("document.previewLimited")}
+              </p>
+            )}
             {showPreview ? (
               <div className={previewSrc && isPdfDoc ? "relative" : "relative overflow-hidden rounded-xl border border-gray-200 dark:border-slate-700 bg-white dark:bg-slate-800"}>
                 {!previewSrc && !simplePreviewDoc && doc.thumbnail && (

@@ -1,6 +1,7 @@
 {
   "nav": {
     "search": "Search",
+    "mySpace": "My space",
     "login": "Log in",
     "register": "Sign up",
     "registerFree": "Sign up for free",
@@ -350,7 +351,8 @@
     "order": "Order",
     "forSale": "For sale",
     "paidDownloadBlocked": "Document for sale: download is restricted to the link shared by the owner.",
-    "shareDownloadLink": "Download link"
+    "shareDownloadLink": "Download link",
+    "previewLimited": "Preview limited to the first 2 pages. Buy this document to read the rest."
   },
   "footer": {
     "tagline": "Free collaborative platform for archiving and sharing documents.",

@@ -217,6 +217,23 @@ export async function createPdfFirstPagePreview(buffer) {
   }
 }
 
+export async function createPdfPageRangePreview(buffer, maxPages = 2) {
+  if (!isPdf(buffer)) return null;
+  const pages = Math.max(1, Number(maxPages) || 2);
+  try {
+    const result = await runGhostscript("pdfwrite", buffer, [
+      "-dSAFER",
+      "-dCompatibilityLevel=1.5",
+      "-dFirstPage=1",
+      `-dLastPage=${pages}`
+    ]);
+    return result && result.length > 0 ? result : null;
+  } catch (err) {
+    console.warn(`Génération de l'aperçu PDF limité ignorée: ${err.message}`);
+    return null;
+  }
+}
+
 function entryCompression(entry) {
   return entry._data?.compression?.magic === "\x00\x00" ? "STORE" : "DEFLATE";
 }
