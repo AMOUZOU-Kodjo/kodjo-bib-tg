@@ -7,7 +7,7 @@ import {
   Upload, X, Check, History, Copy, Globe2, Link2, Lock,
   RotateCw, Share2, Bookmark, Bell, Trash2, Sparkles, Loader2,
   Camera, CalendarDays, CheckCircle2, Settings2, Download, ShoppingBag,
-  Store, ChevronDown, ChevronRight
+  Store, ChevronDown, ChevronRight, LayoutDashboard
 } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { useSiteSettings } from "../context/SiteSettingsContext";
@@ -477,6 +477,7 @@ export default function Profile() {
   const [deletingAccount, setDeletingAccount] = useState(false);
   const [avatarBusy, setAvatarBusy] = useState(false);
   const [seller, setSeller] = useState(null);
+  const [activeTab, setActiveTab] = useState("overview");
   const avatarInputRef = useRef(null);
 
   useSeo({
@@ -772,16 +773,13 @@ export default function Profile() {
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
-  const scrollToSection = (id) => {
-    document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
+  const selectTab = (id) => {
+    setActiveTab(id);
+    const target = document.getElementById("profile-content");
+    if (!target) return;
+    const top = target.getBoundingClientRect().top + window.scrollY - 120;
+    window.scrollTo({ top: Math.max(0, top), behavior: "smooth" });
   };
-
-  const sections = [
-    { id: "profile-documents", label: t("profile.myDocs") },
-    { id: "profile-reading-list", label: t("profile.readingList") },
-    { id: "profile-settings", label: t("profile.accountSettings") },
-    { id: "profile-credits", label: t("profile.credits") }
-  ];
 
   const sellerStatus = seller?.status || null;
   const sellerStatusLabel = sellerStatus === "approved"
@@ -792,8 +790,19 @@ export default function Profile() {
         ? t("seller.statusRejected")
         : null;
 
+  const tabs = [
+    { id: "overview", label: t("profile.tabOverview"), icon: LayoutDashboard },
+    { id: "documents", label: t("profile.myDocs"), icon: FileText, badge: docs.length },
+    { id: "favorites", label: t("profile.readingList"), icon: Bookmark, badge: favoritesTotal },
+    { id: "settings", label: t("profile.accountSettings"), icon: Settings2 },
+    { id: "notifications", label: t("profile.notifications"), icon: Bell },
+    { id: "credits", label: t("profile.credits"), icon: Coins },
+    ...(SALES_ENABLED ? [{ id: "seller", label: t("profile.sellerCardTitle"), icon: Store }] : []),
+    { id: "danger", label: t("profile.dangerZone"), icon: Trash2 }
+  ];
+
   return (
-    <div className="mx-auto max-w-5xl">
+    <div className="mx-auto max-w-7xl pb-6">
       <section className="relative mb-6 overflow-hidden rounded-3xl bg-gradient-to-br from-teal-950 via-teal-800 to-emerald-700 px-5 py-6 text-white shadow-xl shadow-teal-950/10 sm:px-8 sm:py-8">
         <div className="pointer-events-none absolute -right-20 -top-24 h-64 w-64 rounded-full bg-white/10 blur-3xl" />
         <div className="pointer-events-none absolute -bottom-28 left-1/3 h-56 w-56 rounded-full bg-emerald-300/10 blur-3xl" />
@@ -890,49 +899,165 @@ export default function Profile() {
         </div>
       </section>
 
-      <div className="mb-5 flex flex-wrap gap-2">
-        <Link to="/downloads" className="inline-flex items-center gap-2 rounded-full border border-gray-200 bg-white px-3.5 py-2 text-sm font-medium text-gray-700 shadow-sm transition-colors hover:border-teal-300 hover:text-teal-800 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:border-teal-700 dark:hover:text-teal-200">
-          <Download className="h-4 w-4 text-teal-700 dark:text-teal-300" />
-          {t("profile.quickDownloads")}
-        </Link>
-        {SALES_ENABLED && (
-          <Link to="/mes-achats" className="inline-flex items-center gap-2 rounded-full border border-gray-200 bg-white px-3.5 py-2 text-sm font-medium text-gray-700 shadow-sm transition-colors hover:border-teal-300 hover:text-teal-800 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:border-teal-700 dark:hover:text-teal-200">
-            <ShoppingBag className="h-4 w-4 text-teal-700 dark:text-teal-300" />
-            {t("profile.quickPurchases")}
-          </Link>
-        )}
-        {SALES_ENABLED && (
-          <Link to="/vendeur" className="inline-flex items-center gap-2 rounded-full border border-gray-200 bg-white px-3.5 py-2 text-sm font-medium text-gray-700 shadow-sm transition-colors hover:border-teal-300 hover:text-teal-800 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:border-teal-700 dark:hover:text-teal-200">
-            <Store className="h-4 w-4 text-teal-700 dark:text-teal-300" />
-            {t("profile.quickSeller")}
-          </Link>
-        )}
-        <Link to="/credits" className="inline-flex items-center gap-2 rounded-full border border-gray-200 bg-white px-3.5 py-2 text-sm font-medium text-gray-700 shadow-sm transition-colors hover:border-teal-300 hover:text-teal-800 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:border-teal-700 dark:hover:text-teal-200">
-          <Coins className="h-4 w-4 text-teal-700 dark:text-teal-300" />
-          {t("profile.quickCredits")}
-        </Link>
-      </div>
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[260px_minmax(0,1fr)] lg:items-start">
+        <aside className="overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm dark:border-slate-700 dark:bg-slate-800 lg:sticky lg:top-[125px] lg:max-h-[calc(100vh-140px)] lg:overflow-y-auto">
+          <div className="border-b border-gray-100 p-4 dark:border-slate-700">
+            <div className="flex items-center gap-3">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-teal-50 text-base font-bold text-teal-800 dark:bg-teal-950/40 dark:text-teal-200">
+                {user?.avatar_url ? (
+                  <img src={user.avatar_url} alt="" className="h-full w-full object-cover" />
+                ) : (
+                  (user?.display_name || user?.email || "?").charAt(0).toUpperCase()
+                )}
+              </div>
+              <div className="min-w-0">
+                <p className="truncate text-sm font-semibold text-gray-900 dark:text-slate-100">{user?.display_name || t("profile.title")}</p>
+                <p className="truncate text-xs text-gray-500 dark:text-slate-400">{user?.email}</p>
+              </div>
+            </div>
+          </div>
+          <nav className="space-y-1 p-2" aria-label={t("profile.sectionNav")}>
+            {tabs.map((tab) => {
+              const active = activeTab === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => selectTab(tab.id)}
+                  aria-current={active ? "page" : undefined}
+                  className={`flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-sm font-medium transition-colors ${
+                    active
+                      ? "bg-teal-700 text-white shadow-sm"
+                      : "text-gray-600 hover:bg-gray-50 hover:text-gray-900 dark:text-slate-300 dark:hover:bg-slate-900 dark:hover:text-slate-100"
+                  }`}
+                >
+                  <tab.icon className="h-4 w-4 shrink-0" />
+                  <span className="min-w-0 flex-1 truncate">{tab.label}</span>
+                  {typeof tab.badge === "number" && tab.badge > 0 && (
+                    <span className={`rounded-full px-1.5 py-0.5 text-[10px] font-bold leading-none ${active ? "bg-white/20 text-white" : "bg-gray-100 text-gray-600 dark:bg-slate-700 dark:text-slate-200"}`}>
+                      {tab.badge}
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </nav>
+          <div className="border-t border-gray-100 p-3 dark:border-slate-700">
+            <Link to="/upload" className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-teal-700 px-3 py-2.5 text-sm font-medium text-white transition-colors hover:bg-teal-800">
+              <Upload className="h-4 w-4" />
+              {t("nav.upload")}
+            </Link>
+          </div>
+        </aside>
 
-      <nav
-        aria-label={t("profile.sectionNav")}
-        className="sticky top-[120px] z-30 mb-6 overflow-x-auto rounded-2xl border border-gray-100 bg-white/95 p-1.5 shadow-sm backdrop-blur dark:border-slate-700 dark:bg-slate-800/95"
-      >
-        <div className="flex min-w-max gap-1">
-          {sections.map((section) => (
-            <button
-              key={section.id}
-              type="button"
-              onClick={() => scrollToSection(section.id)}
-              className="rounded-xl px-3.5 py-2 text-sm font-medium text-gray-600 transition-colors hover:bg-teal-50 hover:text-teal-800 dark:text-slate-300 dark:hover:bg-teal-950/40 dark:hover:text-teal-200"
-            >
-              {section.label}
-            </button>
-          ))}
-        </div>
-      </nav>
+        <div id="profile-content" className="min-w-0 space-y-6">
+          <nav
+            aria-label={t("profile.sectionNav")}
+            className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 lg:hidden"
+          >
+            {tabs.map((tab) => (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => selectTab(tab.id)}
+                aria-current={activeTab === tab.id ? "page" : undefined}
+                className={`flex shrink-0 items-center gap-2 whitespace-nowrap rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
+                  activeTab === tab.id
+                    ? "bg-teal-700 text-white shadow-sm"
+                    : "border border-gray-200 bg-white text-gray-700 hover:bg-gray-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-900"
+                }`}
+              >
+                <tab.icon className="h-4 w-4" />
+                {tab.label}
+              </button>
+            ))}
+          </nav>
 
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_340px]">
-        <div className="space-y-6">
+          {activeTab === "overview" && (
+            <div className="space-y-6">
+              <section className="rounded-2xl border border-gray-100 bg-white p-5 shadow-sm dark:border-slate-700 dark:bg-slate-800 sm:p-6">
+                <h2 className="flex items-center gap-2 text-lg font-bold text-gray-900 dark:text-slate-100">
+                  <LayoutDashboard className="h-4 w-4 text-teal-700 dark:text-teal-300" />
+                  {t("profile.quickAccess")}
+                </h2>
+                <p className="mt-1 text-sm text-gray-500 dark:text-slate-400">{t("profile.overviewDesc")}</p>
+                <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  <Link to="/downloads" className="group flex items-center gap-3 rounded-xl border border-gray-100 bg-gray-50/60 p-3.5 transition-colors hover:border-teal-200 hover:bg-teal-50/50 dark:border-slate-700 dark:bg-slate-900/60 dark:hover:border-teal-800 dark:hover:bg-teal-950/20">
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-white text-teal-700 shadow-sm dark:bg-slate-800 dark:text-teal-300">
+                      <Download className="h-4 w-4" />
+                    </span>
+                    <span className="min-w-0 flex-1 truncate text-sm font-medium text-gray-900 dark:text-slate-100">{t("profile.quickDownloads")}</span>
+                    <ChevronRight className="h-4 w-4 shrink-0 text-gray-400 transition-transform group-hover:translate-x-0.5" />
+                  </Link>
+                  {SALES_ENABLED && (
+                    <Link to="/mes-achats" className="group flex items-center gap-3 rounded-xl border border-gray-100 bg-gray-50/60 p-3.5 transition-colors hover:border-teal-200 hover:bg-teal-50/50 dark:border-slate-700 dark:bg-slate-900/60 dark:hover:border-teal-800 dark:hover:bg-teal-950/20">
+                      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-white text-teal-700 shadow-sm dark:bg-slate-800 dark:text-teal-300">
+                        <ShoppingBag className="h-4 w-4" />
+                      </span>
+                      <span className="min-w-0 flex-1 truncate text-sm font-medium text-gray-900 dark:text-slate-100">{t("profile.quickPurchases")}</span>
+                      <ChevronRight className="h-4 w-4 shrink-0 text-gray-400 transition-transform group-hover:translate-x-0.5" />
+                    </Link>
+                  )}
+                  {SALES_ENABLED && (
+                    <Link to="/vendeur" className="group flex items-center gap-3 rounded-xl border border-gray-100 bg-gray-50/60 p-3.5 transition-colors hover:border-teal-200 hover:bg-teal-50/50 dark:border-slate-700 dark:bg-slate-900/60 dark:hover:border-teal-800 dark:hover:bg-teal-950/20">
+                      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-white text-teal-700 shadow-sm dark:bg-slate-800 dark:text-teal-300">
+                        <Store className="h-4 w-4" />
+                      </span>
+                      <span className="min-w-0 flex-1 truncate text-sm font-medium text-gray-900 dark:text-slate-100">{t("profile.quickSeller")}</span>
+                      <ChevronRight className="h-4 w-4 shrink-0 text-gray-400 transition-transform group-hover:translate-x-0.5" />
+                    </Link>
+                  )}
+                  <Link to="/credits" className="group flex items-center gap-3 rounded-xl border border-gray-100 bg-gray-50/60 p-3.5 transition-colors hover:border-teal-200 hover:bg-teal-50/50 dark:border-slate-700 dark:bg-slate-900/60 dark:hover:border-teal-800 dark:hover:bg-teal-950/20">
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-white text-teal-700 shadow-sm dark:bg-slate-800 dark:text-teal-300">
+                      <Coins className="h-4 w-4" />
+                    </span>
+                    <span className="min-w-0 flex-1 truncate text-sm font-medium text-gray-900 dark:text-slate-100">{t("profile.quickCredits")}</span>
+                    <ChevronRight className="h-4 w-4 shrink-0 text-gray-400 transition-transform group-hover:translate-x-0.5" />
+                  </Link>
+                </div>
+              </section>
+
+              <section className="rounded-2xl border border-gray-100 bg-white p-5 shadow-sm dark:border-slate-700 dark:bg-slate-800 sm:p-6">
+                <h2 className="flex items-center gap-2 text-lg font-bold text-gray-900 dark:text-slate-100">
+                  <User className="h-4 w-4 text-teal-700 dark:text-teal-300" />
+                  {t("profile.accountSettings")}
+                </h2>
+                <div className="mt-4 space-y-3 text-sm">
+                  <div className="flex items-center justify-between gap-3">
+                    <span className="inline-flex items-center gap-2 text-gray-600 dark:text-slate-400"><Mail className="h-4 w-4" />{t("profile.email")}</span>
+                    <span className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${user?.email_verified ? "bg-green-50 text-green-700 dark:bg-green-950/40 dark:text-green-300" : "bg-amber-50 text-amber-700 dark:bg-amber-950/40 dark:text-amber-300"}`}>
+                      {user?.email_verified ? t("profile.verified") : t("profile.unverified")}
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between gap-3">
+                    <span className="inline-flex items-center gap-2 text-gray-600 dark:text-slate-400"><Shield className="h-4 w-4" />{t("profile.role")}</span>
+                    <span className="font-medium text-gray-900 dark:text-slate-100">{user?.role === "admin" ? t("profile.roleAdmin") : t("profile.roleUser")}</span>
+                  </div>
+                  {user?.created_at && (
+                    <div className="flex items-center justify-between gap-3">
+                      <span className="inline-flex items-center gap-2 text-gray-600 dark:text-slate-400"><CalendarDays className="h-4 w-4" />{t("profile.memberSince", { date: formatDate(user.created_at) })}</span>
+                    </div>
+                  )}
+                  {SALES_ENABLED && (
+                    <div className="flex items-center justify-between gap-3">
+                      <span className="inline-flex items-center gap-2 text-gray-600 dark:text-slate-400"><Store className="h-4 w-4" />{t("profile.sellerCardTitle")}</span>
+                      <span className="font-medium text-gray-900 dark:text-slate-100">{sellerStatusLabel || t("profile.sellerCardNone")}</span>
+                    </div>
+                  )}
+                </div>
+                <button
+                  type="button"
+                  onClick={() => selectTab("settings")}
+                  className="mt-5 inline-flex items-center gap-1.5 text-sm font-medium text-teal-700 hover:underline dark:text-teal-300"
+                >
+                  {t("profile.editProfile")}
+                  <ChevronRight className="h-4 w-4" />
+                </button>
+              </section>
+            </div>
+          )}
+
+          {activeTab === "documents" && (
           <section id="profile-documents" className="scroll-mt-36 bg-white dark:bg-slate-800 rounded-2xl border border-gray-100 dark:border-slate-700 shadow-sm p-5 sm:p-6">
             <div className="flex items-center justify-between gap-3 mb-5 sm:gap-4">
               <div className="min-w-0">
@@ -978,8 +1103,10 @@ export default function Profile() {
               </div>
             )}
           </section>
+          )}
 
-          <section id="profile-reading-list" className="scroll-mt-36 bg-white dark:bg-slate-800 rounded-2xl border border-gray-100 dark:border-slate-700 shadow-sm p-5 sm:p-6">
+          {activeTab === "favorites" && (
+          <section id="profile-reading-list" className="bg-white dark:bg-slate-800 rounded-2xl border border-gray-100 dark:border-slate-700 shadow-sm p-5 sm:p-6">
             <div className="mb-5 flex items-center justify-between gap-3">
               <div className="min-w-0">
                 <h2 className="flex items-center gap-2 text-lg font-bold text-gray-900 dark:text-slate-100">
@@ -1018,10 +1145,9 @@ export default function Profile() {
               </div>
             )}
           </section>
-        </div>
+          )}
 
-        <aside className="space-y-6">
-          {SALES_ENABLED && (
+          {activeTab === "seller" && SALES_ENABLED && (
             <section className="rounded-2xl border border-gray-100 bg-white p-5 shadow-sm dark:border-slate-700 dark:bg-slate-800 sm:p-6">
               <div className="flex items-start gap-3">
                 <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-50 text-amber-700 dark:bg-amber-950/40 dark:text-amber-300">
@@ -1060,7 +1186,8 @@ export default function Profile() {
             </section>
           )}
 
-          <section id="profile-settings" className="scroll-mt-36 bg-white dark:bg-slate-800 rounded-2xl border border-gray-100 dark:border-slate-700 shadow-sm p-5 sm:p-6">
+          {activeTab === "settings" && (
+          <section id="profile-settings" className="bg-white dark:bg-slate-800 rounded-2xl border border-gray-100 dark:border-slate-700 shadow-sm p-5 sm:p-6">
             <div className="mb-5 flex items-start gap-3">
               <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-teal-50 text-teal-700 dark:bg-teal-950/40 dark:text-teal-300">
                 <Settings2 className="h-4 w-4" />
@@ -1126,7 +1253,9 @@ export default function Profile() {
               </div>
             )}
           </section>
+          )}
 
+          {activeTab === "notifications" && (
           <section className="bg-white dark:bg-slate-800 rounded-2xl border border-gray-100 dark:border-slate-700 shadow-sm p-5 sm:p-6">
             <div className="mb-4">
               <h2 className="flex items-center gap-2 font-bold text-gray-900 dark:text-slate-100">
@@ -1177,8 +1306,10 @@ export default function Profile() {
               {savingPrefs ? t("common.loading") : t("profile.savePrefs")}
             </button>
           </section>
+          )}
 
-          <section id="profile-credits" className="scroll-mt-36 bg-white dark:bg-slate-800 rounded-2xl border border-gray-100 dark:border-slate-700 shadow-sm p-5 sm:p-6">
+          {activeTab === "credits" && (
+          <section id="profile-credits" className="bg-white dark:bg-slate-800 rounded-2xl border border-gray-100 dark:border-slate-700 shadow-sm p-5 sm:p-6">
             <div className="flex items-center justify-between mb-4">
               <h2 className="font-bold text-gray-900 dark:text-slate-100 flex items-center gap-2">
                 <History className="w-4 h-4 text-teal-700 dark:text-teal-300" />
@@ -1226,8 +1357,10 @@ export default function Profile() {
               </ul>
             )}
           </section>
+          )}
 
-          <details className="group rounded-2xl border border-red-100 bg-white p-5 shadow-sm dark:border-red-900 dark:bg-slate-800 sm:p-6">
+          {activeTab === "danger" && (
+          <details open className="group rounded-2xl border border-red-100 bg-white p-5 shadow-sm dark:border-red-900 dark:bg-slate-800 sm:p-6">
             <summary className="flex cursor-pointer list-none items-center justify-between gap-3 [&::-webkit-details-marker]:hidden">
               <span className="flex items-center gap-2 font-bold text-red-700 dark:text-red-300">
                 <Trash2 className="h-4 w-4" />
@@ -1263,7 +1396,8 @@ export default function Profile() {
               </button>
             </form>
           </details>
-        </aside>
+          )}
+        </div>
       </div>
 
       {editingDoc && (
