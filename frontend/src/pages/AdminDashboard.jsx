@@ -677,12 +677,14 @@ export default function AdminDashboard() {
         </Button>
       </div>
 
-      <div className="-mx-4 mb-6 flex gap-2 overflow-x-auto px-4 pb-1 sm:-mx-1 sm:px-1">
+      <div className="lg:flex lg:items-start lg:gap-6">
+        <aside className="mb-6 lg:sticky lg:top-20 lg:mb-0 lg:w-56 lg:shrink-0">
+          <nav className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:-mx-1 sm:px-1 lg:mx-0 lg:flex-col lg:overflow-visible lg:px-0 lg:pb-0">
         {tabs.map(tab => (
           <button
             key={tab.id}
             onClick={() => setActiveTab(tab.id)}
-            className={`flex items-center gap-2 rounded-lg px-3.5 py-2 text-sm font-medium transition-all whitespace-nowrap sm:px-4 ${
+            className={`flex items-center gap-2 rounded-lg px-3.5 py-2 text-sm font-medium transition-all whitespace-nowrap sm:px-4 lg:w-full lg:justify-start ${
               activeTab === tab.id 
                 ? "bg-primary-600 text-white" 
                 : "bg-white dark:bg-slate-800 text-gray-700 dark:text-slate-300 hover:bg-gray-50 dark:hover:bg-slate-900 border border-gray-200 dark:border-slate-700"
@@ -697,8 +699,10 @@ export default function AdminDashboard() {
             )}
           </button>
         ))}
-      </div>
+          </nav>
+        </aside>
 
+        <div className="min-w-0 flex-1">
       {activeTab === "overview" && (
         <>
           <div className="mb-8 grid grid-cols-1 gap-3 min-[480px]:grid-cols-2 sm:gap-6 lg:grid-cols-4">
@@ -2226,6 +2230,8 @@ export default function AdminDashboard() {
           </form>
         </div>
       )}
+        </div>
+      </div>
     </div>
   );
 }

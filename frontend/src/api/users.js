@@ -14,6 +14,7 @@ export const submitCreditOrder = (id, data) => client.patch(`/users/me/credit-or
 export const cancelCreditOrder = (id) => client.delete(`/users/me/credit-orders/${id}`);
 export const getMyFavorites = (params) => client.get("/users/me/favorites", { params });
 export const getMyDownloads = (params) => client.get("/users/me/downloads", { params });
+export const getMyPurchases = (params) => client.get("/users/me/purchases", { params });
 export const getAuthor = (id) => client.get(`/users/${id}/public`);
 export const getAuthorDocuments = (id, params) => client.get(`/users/${id}/documents`, { params });
 export const toggleFollow = (id) => client.post(`/users/${id}/follow`);

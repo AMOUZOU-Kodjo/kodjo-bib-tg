@@ -8,7 +8,7 @@ import { logout } from "../../api/auth";
 import { SALES_ENABLED } from "../../config/features";
 import NotificationBell from "../notifications/NotificationBell";
 import {
-  DollarSign, Upload, User, LogOut, LogIn, UserPlus, Shield, BookOpen, Mail, Menu, X, Search, Heart, Download, Languages, Coins, Newspaper, ShoppingBag
+  DollarSign, Upload, User, LogOut, LogIn, UserPlus, Shield, BookOpen, Mail, Menu, X, Search, Heart, Download, Languages, Coins, Newspaper, ShoppingBag, Receipt
 } from "lucide-react";
 import { Moon, Sun } from "lucide-react";
 
@@ -99,6 +99,12 @@ export default function Navbar() {
                   <Download className="h-4 w-4 shrink-0" />
                   <span className="hidden 2xl:inline">{t("nav.downloads")}</span>
                 </Link>
+                {SALES_ENABLED && (
+                  <Link to="/mes-achats" className={desktopLink} title={t("nav.purchases")}>
+                    <Receipt className="h-4 w-4 shrink-0" />
+                    <span className="hidden 2xl:inline">{t("nav.purchases")}</span>
+                  </Link>
+                )}
                 <Link to="/credits" className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg bg-teal-600 px-3 py-2 text-sm font-medium text-white transition-colors hover:bg-teal-700" title={t("nav.buyCredits")}>
                   <Coins className="h-4 w-4 shrink-0" />
                   <span className="hidden 2xl:inline">{t("nav.buyCredits")}</span>
@@ -123,6 +129,12 @@ export default function Navbar() {
                   <Download className="h-4 w-4 shrink-0" />
                   <span className="hidden 2xl:inline">{t("nav.downloads")}</span>
                 </Link>
+                {SALES_ENABLED && (
+                  <Link to="/mes-achats" className={desktopLink} title={t("nav.purchases")}>
+                    <Receipt className="h-4 w-4 shrink-0" />
+                    <span className="hidden 2xl:inline">{t("nav.purchases")}</span>
+                  </Link>
+                )}
                 <Link to="/credits" className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg bg-teal-600 px-3 py-2 text-sm font-medium text-white transition-colors hover:bg-teal-700" title={t("nav.buyCredits")}>
                   <Coins className="h-4 w-4 shrink-0" />
                   <span className="hidden 2xl:inline">{t("nav.buyCredits")}</span>
@@ -247,6 +259,12 @@ export default function Navbar() {
                         <Download className="h-4 w-4 shrink-0" />
                         {t("nav.downloads")}
                       </Link>
+                      {SALES_ENABLED && (
+                        <Link to="/mes-achats" onClick={closeMenu} className={mobileLink}>
+                          <Receipt className="h-4 w-4 shrink-0" />
+                          {t("nav.purchases")}
+                        </Link>
+                      )}
                       <Link to="/profile" onClick={closeMenu} className={mobileLink}>
                         <User className="h-4 w-4 shrink-0" />
                         {t("nav.myProfile")}
@@ -273,6 +291,12 @@ export default function Navbar() {
                         <Download className="h-4 w-4 shrink-0" />
                         {t("nav.downloads")}
                       </Link>
+                      {SALES_ENABLED && (
+                        <Link to="/mes-achats" onClick={closeMenu} className={mobileLink}>
+                          <Receipt className="h-4 w-4 shrink-0" />
+                          {t("nav.purchases")}
+                        </Link>
+                      )}
                       <Link to="/profile" onClick={closeMenu} className={mobileLink}>
                         <User className="h-4 w-4 shrink-0" />
                         {t("nav.myProfile")}

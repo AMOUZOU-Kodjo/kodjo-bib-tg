@@ -23,7 +23,8 @@
     "news": "Actualités",
     "sell": "Vendre",
     "sellDoc": "Vendre un document",
-    "onSale": "Documents en vente"
+    "onSale": "Documents en vente",
+    "purchases": "Mes achats"
   },
   "categoryBar": {
     "title": "Catégories",

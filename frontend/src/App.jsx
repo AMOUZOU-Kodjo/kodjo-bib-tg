@@ -25,6 +25,7 @@ const Profile = lazy(() => import("./pages/Profile"));
 const BuyCredits = lazy(() => import("./pages/BuyCredits"));
 const Favorites = lazy(() => import("./pages/Favorites"));
 const MyDownloads = lazy(() => import("./pages/MyDownloads"));
+const MyPurchases = lazy(() => import("./pages/MyPurchases"));
 const Notifications = lazy(() => import("./pages/Notifications"));
 const NotificationDetail = lazy(() => import("./pages/NotificationDetail"));
 const Contact = lazy(() => import("./pages/Contact"));
@@ -77,6 +78,7 @@ export default function App() {
           <Route path="/credits" element={<ProtectedRoute requireVerified={false}><BuyCredits /></ProtectedRoute>} />
           <Route path="/favorites" element={<ProtectedRoute requireVerified={false}><Favorites /></ProtectedRoute>} />
           <Route path="/downloads" element={<ProtectedRoute requireVerified={false}><MyDownloads /></ProtectedRoute>} />
+          {SALES_ENABLED && <Route path="/mes-achats" element={<ProtectedRoute requireVerified={false}><MyPurchases /></ProtectedRoute>} />}
           <Route path="/notifications" element={<ProtectedRoute requireVerified={false}><Notifications /></ProtectedRoute>} />
           <Route path="/notifications/:id" element={<ProtectedRoute requireVerified={false}><NotificationDetail /></ProtectedRoute>} />
           <Route path="/admin" element={<AdminRoute><AdminDashboard /></AdminRoute>} />

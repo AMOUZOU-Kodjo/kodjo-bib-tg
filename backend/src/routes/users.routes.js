@@ -858,4 +858,66 @@ router.get("/me/downloads", authRequired, async (req, res, next) => {
   }
 });
 
+router.get("/me/purchases", authRequired, async (req, res, next) => {
+  try {
+    await ensureFeatureSchema();
+    const pageNum = Math.max(1, Number(req.query.page) || 1);
+    const limitNum = Math.min(Math.max(1, Number(req.query.limit) || 12), 50);
+    const offset = (pageNum - 1) * limitNum;
+    const totalRes = await query("SELECT COUNT(*)::int AS total FROM document_purchases WHERE buyer_id = $1", [req.user.id]);
+    const { rows } = await query(
+      `SELECT p.id AS purchase_id, p.created_at AS purchased_at,
+              d.id, d.title, d.description, d.category, d.tags, d.visibility, d.original_filename, d.mime_type, d.price,
+              d.seller_whatsapp, d.cloudinary_public_id, d.preview_public_id, d.size_bytes, d.view_count, d.download_count,
+              d.like_count, d.comment_count, d.created_at,
+              u.display_name AS author_name, u.id AS owner_id,
+              o.id AS order_id, o.amount_xof, o.platform_fee_xof, o.seller_share_xof, o.currency,
+              o.status AS order_status, o.provider_status, o.paid_at, o.saspay_network
+       FROM document_purchases p
+       JOIN documents d ON d.id = p.document_id
+       JOIN document_orders o ON o.id = p.order_id
+       LEFT JOIN users u ON u.id = d.owner_id
+       WHERE p.buyer_id = $1
+       ORDER BY p.created_at DESC
+       LIMIT $2 OFFSET $3`,
+      [req.user.id, limitNum, offset]
+    );
+    const purchases = rows.map((row) => {
+      const {
+        purchase_id,
+        purchased_at,
+        order_id,
+        amount_xof,
+        platform_fee_xof,
+        seller_share_xof,
+        currency,
+        order_status,
+        provider_status,
+        paid_at,
+        saspay_network,
+        ...docRow
+      } = row;
+      return {
+        ...mapDocumentRow(docRow),
+        purchaseId: purchase_id,
+        purchasedAt: purchased_at,
+        order: {
+          id: order_id,
+          amount: amount_xof,
+          platformFee: platform_fee_xof,
+          sellerShare: seller_share_xof,
+          currency,
+          status: order_status,
+          providerStatus: provider_status,
+          paidAt: paid_at,
+          network: saspay_network
+        }
+      };
+    });
+    res.json({ purchases, total: totalRes.rows[0].total, page: pageNum, limit: limitNum });
+  } catch (error) {
+    next(error);
+  }
+});
+
 export default router;
