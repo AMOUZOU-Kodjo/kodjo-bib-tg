@@ -1,4 +1,16 @@
-const CACHE_NAME = "archivia-pwa-v4";
+const CACHE_NAME = "archivia-pwa-v5";
+
+function isCacheableAsset(response, destination) {
+  if (!response || response.status !== 200 || response.type === "opaque") return false;
+  const type = (response.headers.get("content-type") || "").toLowerCase();
+  if (destination === "script") return type.includes("javascript") || type.includes("ecmascript");
+  if (destination === "style") return type.includes("text/css");
+  if (destination === "image") return type.startsWith("image/");
+  if (destination === "font") {
+    return type.startsWith("font/") || type.includes("woff") || type.includes("truetype") || type.includes("opentype");
+  }
+  return false;
+}
 
 const APP_SHELL = [
   "/",
@@ -50,8 +62,10 @@ self.addEventListener("fetch", (event) => {
       (async () => {
         try {
           const response = await fetch(request);
-          const cache = await caches.open(CACHE_NAME);
-          cache.put("/index.html", response.clone());
+          if (response && response.ok) {
+            const cache = await caches.open(CACHE_NAME);
+            cache.put("/index.html", response.clone());
+          }
           return response;
         } catch {
           const cached = await caches.match("/index.html");
@@ -66,16 +80,18 @@ self.addEventListener("fetch", (event) => {
     event.respondWith(
       (async () => {
         const cached = await caches.match(request);
-        const network = fetch(request)
-          .then(async (response) => {
-            if (response && response.status === 200) {
-              const cache = await caches.open(CACHE_NAME);
-              cache.put(request, response.clone());
-            }
-            return response;
-          })
-          .catch(() => cached);
-        return cached || network;
+        if (isCacheableAsset(cached, request.destination)) return cached;
+
+        try {
+          const response = await fetch(request);
+          if (isCacheableAsset(response, request.destination)) {
+            const cache = await caches.open(CACHE_NAME);
+            cache.put(request, response.clone());
+          }
+          return response;
+        } catch {
+          return cached || Response.error();
+        }
       })()
     );
   }

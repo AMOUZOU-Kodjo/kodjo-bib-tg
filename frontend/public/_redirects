@@ -1,1 +1,4 @@
-/* /index.html 200
+# SPA deep links are handled by Cloudflare Pages' built-in index.html fallback.
+# Do not add a catch-all rewrite here: it would also rewrite missing /assets/*
+# requests to index.html with a 200, which breaks module/CSS loading.
+# Missing assets under /assets/ return a real 404 via /assets/404.html.
