@@ -86,11 +86,11 @@ router.get("/me/dashboard", authRequired, async (req, res, next) => {
     const balance = Number(balanceRes.rows[0]?.balance || 0);
 
     const salesRes = await query(
-      `SELECT do.id, do.document_id, d.title, do.amount_xof, do.platform_fee_xof, do.seller_share_xof, do.status, do.created_at, do.paid_at
-       FROM document_orders do
-       JOIN documents d ON d.id = do.document_id
-       WHERE do.seller_id = $1
-       ORDER BY do.created_at DESC
+      `SELECT o.id, o.document_id, d.title, o.amount_xof, o.platform_fee_xof, o.seller_share_xof, o.status, o.created_at, o.paid_at
+       FROM document_orders o
+       JOIN documents d ON d.id = o.document_id
+       WHERE o.seller_id = $1
+       ORDER BY o.created_at DESC
        LIMIT 50`,
       [req.user.id]
     );
