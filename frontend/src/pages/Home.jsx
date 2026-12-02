@@ -3,9 +3,11 @@ import { Link, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import {
   ArrowRight,
+  BadgeCheck,
   BookOpen,
   CheckCircle,
   Coins,
+  CreditCard,
   FileSearch,
   GraduationCap,
   Layers,
@@ -13,10 +15,12 @@ import {
   RefreshCw,
   Search,
   ShieldCheck,
+  ShoppingBag,
   Sparkles,
+  Store,
   Upload,
   Users,
-  WifiOff
+  Wallet
 } from "lucide-react";
 import heroImg from "../assets/hero.jpg";
 import { prefetchHandlers } from "../utils/prefetch";
@@ -29,6 +33,7 @@ import { useLiveVersion } from "../context/LiveUpdatesContext";
 import InstallBanner from "../components/layout/InstallBanner";
 import useSeo from "../hooks/useSeo";
 import useCategories from "../hooks/useCategories";
+import { SALES_ENABLED } from "../config/features";
 import { formatCategoryName } from "../utils/document";
 import { Reveal, Skeleton, SkeletonCard } from "../components/ui";
 
@@ -231,17 +236,59 @@ export default function Home() {
     { icon: Users, label: t("home.statsMembers"), value: formatStat(stats?.members) }
   ];
 
+  const pathItems = [
+    {
+      icon: BookOpen,
+      title: t("home.pathExploreTitle"),
+      desc: t("home.pathExploreDesc"),
+      to: "/documents",
+      cta: t("home.pathExploreCta")
+    },
+    ...(SALES_ENABLED
+      ? [
+          {
+            icon: ShoppingBag,
+            title: t("home.pathBuyTitle"),
+            desc: t("home.pathBuyDesc"),
+            to: "/en-vente",
+            cta: t("home.pathBuyCta")
+          },
+          {
+            icon: Store,
+            title: t("home.pathSellTitle"),
+            desc: t("home.pathSellDesc"),
+            to: "/vendre",
+            cta: t("home.pathSellCta")
+          }
+        ]
+      : [])
+  ];
+
+  const featureItems = [
+    { icon: FileSearch, title: t("home.featureLibraryTitle"), desc: t("home.featureLibraryDesc") },
+    { icon: Coins, title: t("home.featureCreditsTitle"), desc: t("home.featureCreditsDesc") },
+    ...(SALES_ENABLED
+      ? [
+          { icon: ShoppingBag, title: t("home.featureMarketTitle"), desc: t("home.featureMarketDesc") },
+          { icon: Wallet, title: t("home.featureSellerTitle"), desc: t("home.featureSellerDesc") }
+        ]
+      : []),
+    { icon: Sparkles, title: t("home.featureAiTitle"), desc: t("home.featureAiDesc") },
+    { icon: Newspaper, title: t("home.featureNewsTitle"), desc: t("home.featureNewsDesc") },
+    { icon: Users, title: t("home.featureCommunityTitle"), desc: t("home.featureCommunityDesc") }
+  ];
+
   const howSteps = [
-    { icon: Upload, title: t("home.howStep1Title"), desc: t("home.howStep1Desc"), step: "01" },
-    { icon: Coins, title: t("home.howStep2Title"), desc: t("home.howStep2Desc"), step: "02" },
-    { icon: FileSearch, title: t("home.howStep3Title"), desc: t("home.howStep3Desc"), step: "03" }
+    { icon: BadgeCheck, title: t("home.howStep1Title"), desc: t("home.howStep1Desc"), step: "01" },
+    { icon: BookOpen, title: t("home.howStep2Title"), desc: t("home.howStep2Desc"), step: "02" },
+    { icon: CreditCard, title: t("home.howStep3Title"), desc: t("home.howStep3Desc"), step: "03" }
   ];
 
   const whyItems = [
     { icon: ShieldCheck, title: t("home.whyFreeTitle"), desc: t("home.whyFreeDesc") },
     { icon: Coins, title: t("home.whyCreditsTitle"), desc: t("home.whyCreditsDesc") },
-    { icon: WifiOff, title: t("home.whyPwaTitle"), desc: t("home.whyPwaDesc") },
-    { icon: GraduationCap, title: t("home.whyExamTitle"), desc: t("home.whyExamDesc") }
+    { icon: CreditCard, title: t("home.whyPwaTitle"), desc: t("home.whyPwaDesc") },
+    { icon: Wallet, title: t("home.whyExamTitle"), desc: t("home.whyExamDesc") }
   ];
 
   return (
@@ -254,7 +301,7 @@ export default function Home() {
           <div className="max-w-3xl">
             <p className="mb-4 inline-flex items-center gap-2 rounded-full border border-teal-400/30 bg-teal-400/10 px-3 py-1 text-xs font-semibold uppercase tracking-[0.16em] text-teal-200">
               <GraduationCap className="h-3.5 w-3.5" />
-              {t("home.free")} · {t("home.noAds")}
+              {t("home.free")} · {SALES_ENABLED ? t("home.fairShare") : t("home.noAds")}
             </p>
             <h1 className="text-3xl font-bold leading-tight text-white sm:text-4xl md:text-5xl lg:text-[3.4rem]">
               {t("home.heroTitle")}
@@ -297,6 +344,15 @@ export default function Home() {
                 {t("home.secondaryCta")}
                 <ArrowRight className="h-4 w-4" />
               </Link>
+              {SALES_ENABLED && (
+                <Link
+                  to="/en-vente"
+                  className="inline-flex items-center justify-center gap-2 rounded-xl border border-teal-400/40 bg-teal-500/10 px-5 py-3 text-sm font-semibold text-teal-100 transition-all hover:bg-teal-500/20 sm:text-base"
+                >
+                  <ShoppingBag className="h-4 w-4" />
+                  {t("home.viewMarket")}
+                </Link>
+              )}
             </div>
 
             <p className="mt-4 flex items-start gap-2 text-sm text-slate-300">
@@ -305,7 +361,7 @@ export default function Home() {
             </p>
 
             <div className="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-xs text-slate-300 sm:text-sm">
-              {[t("home.free"), t("home.noAds"), t("home.fairShare")].map((item) => (
+              {[t("home.free"), t("home.noAds"), ...(SALES_ENABLED ? [t("home.fairShare")] : [])].map((item) => (
                 <span key={item} className="inline-flex items-center gap-1.5">
                   <CheckCircle className="h-4 w-4 text-teal-400" />
                   {item}
@@ -318,7 +374,28 @@ export default function Home() {
 
       <InstallBanner />
 
-      {/* 2. Recent documents */}
+      {/* 2. Paths */}
+      <Reveal>
+        <section className="py-12 sm:py-14">
+          <SectionHeading title={t("home.pathTitle")} description={t("home.pathDesc")} />
+          <div className={`mt-8 grid gap-5 ${pathItems.length > 1 ? "sm:grid-cols-2 lg:grid-cols-3" : ""}`}>
+            {pathItems.map(({ icon: Icon, title, desc, to, cta }) => (
+              <article key={title} className="flex flex-col rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition-shadow hover:shadow-md dark:border-slate-700 dark:bg-slate-800/80">
+                <span className="inline-flex h-12 w-12 items-center justify-center rounded-xl bg-teal-50 text-teal-700 dark:bg-teal-500/10 dark:text-teal-300">
+                  <Icon className="h-6 w-6" />
+                </span>
+                <h3 className="mt-4 text-lg font-semibold text-gray-900 dark:text-slate-100">{title}</h3>
+                <p className="mt-2 flex-1 text-sm leading-relaxed text-gray-600 dark:text-slate-400">{desc}</p>
+                <Link to={to} className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-teal-700 hover:underline dark:text-teal-300">
+                  {cta} <ArrowRight className="h-4 w-4" />
+                </Link>
+              </article>
+            ))}
+          </div>
+        </section>
+      </Reveal>
+
+      {/* 3. Recent documents */}
       {(recentLoading || recentDocs.length > 0) && (
         <Reveal>
           <section className="py-12 sm:py-14">
@@ -343,7 +420,27 @@ export default function Home() {
         </Reveal>
       )}
 
-      {/* 3. How it works */}
+      {/* 4. Features */}
+      <Reveal>
+        <section className="py-4 sm:py-6">
+          <div className="rounded-3xl border border-slate-200 bg-slate-50/70 p-6 dark:border-slate-700 dark:bg-slate-800/30 sm:p-8 lg:p-10">
+            <SectionHeading title={t("home.featuresTitle")} description={t("home.featuresDesc")} />
+            <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {featureItems.map(({ icon: Icon, title, desc }) => (
+                <article key={title} className="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200/70 dark:bg-slate-900/60 dark:ring-slate-700">
+                  <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-teal-700 text-white">
+                    <Icon className="h-5 w-5" />
+                  </span>
+                  <h3 className="mt-4 text-base font-semibold text-gray-900 dark:text-slate-100">{title}</h3>
+                  <p className="mt-2 text-sm leading-relaxed text-gray-600 dark:text-slate-400">{desc}</p>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+      </Reveal>
+
+      {/* 5. How it works */}
       <Reveal>
         <section className="py-14 sm:py-16">
           <SectionHeading align="center" eyebrow={t("home.howTitle")} title={t("home.howTitle")} description={t("home.howDesc")} />
@@ -364,7 +461,7 @@ export default function Home() {
         </section>
       </Reveal>
 
-      {/* 4. Why Archivia */}
+      {/* 6. Why Archivia */}
       <Reveal>
         <section className="py-4 sm:py-6">
           <div className="rounded-3xl border border-slate-200 bg-slate-50/70 p-6 dark:border-slate-700 dark:bg-slate-800/30 sm:p-8 lg:p-10">
@@ -384,7 +481,7 @@ export default function Home() {
         </section>
       </Reveal>
 
-      {/* 5. News & Discovery */}
+      {/* 7. News & Discovery */}
       <Reveal>
         <section className="py-14 sm:py-16">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
@@ -478,7 +575,7 @@ export default function Home() {
         </section>
       </Reveal>
 
-      {/* 6. Social proof / Stats */}
+      {/* 8. Social proof / Stats */}
       <Reveal>
         <section className="py-4 sm:py-6">
           <div className="rounded-3xl bg-slate-900 px-6 py-8 text-white dark:bg-slate-800/60 sm:px-8 sm:py-10">
@@ -512,7 +609,7 @@ export default function Home() {
         </section>
       </Reveal>
 
-      {/* 7. Final CTA */}
+      {/* 9. Final CTA */}
       <Reveal>
         <section className="py-14 sm:py-16">
           <div className="rounded-3xl border border-teal-200 bg-gradient-to-br from-teal-50 via-white to-slate-50 p-6 shadow-sm dark:border-teal-900/50 dark:from-teal-950/30 dark:via-slate-900 dark:to-slate-900 sm:p-8 lg:p-10">
@@ -536,6 +633,15 @@ export default function Home() {
                   >
                     <Upload className="h-4 w-4" />
                     {allowRegistrations ? t("home.finalDeposit") : t("home.viewCatalog")}
+                  </Link>
+                )}
+                {SALES_ENABLED && (
+                  <Link
+                    to={user ? "/vendeur" : "/en-vente"}
+                    className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-teal-200 bg-teal-50 px-5 py-3 text-sm font-semibold text-teal-800 transition-colors hover:bg-teal-100 dark:border-teal-900/60 dark:bg-teal-950/30 dark:text-teal-200 dark:hover:bg-teal-950/50 sm:w-auto sm:text-base"
+                  >
+                    <Store className="h-4 w-4" />
+                    {user ? t("nav.sellerDashboard") : t("home.viewMarket")}
                   </Link>
                 )}
               </div>

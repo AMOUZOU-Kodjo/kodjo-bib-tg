@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useNavigate, useLocation, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import toast from "react-hot-toast";
-import { ArrowRight, Calendar, Compass, Copy, Download, ExternalLink, FileText, Lock, MessageCircle, User } from "lucide-react";
+import { ArrowRight, Calendar, Compass, Copy, Download, ExternalLink, FileText, Lock, MessageCircle, ShoppingBag, User } from "lucide-react";
 import { getSharedDocument, downloadSharedDocument, getSharedFileUrl, getPublicShareUrl } from "../api/share";
 import { getDocuments } from "../api/documents";
 import { useAuth } from "../context/AuthContext";
@@ -176,6 +176,13 @@ export default function SharedDocument() {
               {doc.price != null && (
                 <p className="mt-2 text-lg font-bold">{Number(doc.price).toLocaleString("fr-FR")} FCFA</p>
               )}
+              <Link
+                to={`/documents/${doc.id}`}
+                className="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-teal-700 px-4 py-2.5 font-semibold text-white hover:bg-teal-800"
+              >
+                <ShoppingBag className="w-4 h-4" />
+                {t("share.buyOnSite")}
+              </Link>
               {doc.seller_whatsapp && (
                 <a
                   href={`https://wa.me/${String(doc.seller_whatsapp).replace(/[^0-9]/g, "")}?text=${encodeURIComponent(`Bonjour, je suis intéressé par "${doc.title}" au prix de ${Number(doc.price || 0).toLocaleString("fr-FR")} FCFA.\nAperçu: ${getPublicShareUrl(doc.id)}`)}`}

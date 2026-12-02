@@ -1,5 +1,5 @@
 import express from "express";
-import { query } from "../config/db.js";
+import { ensureFeatureSchema, query } from "../config/db.js";
 import { getDocumentThumbnailUrl, getSignedDownloadUrl } from "../services/cloudinary.service.js";
 import { streamDocumentFile } from "../services/documentStream.service.js";
 import { createDocumentShareToken, verifyDocumentShareToken } from "../services/share.service.js";
@@ -16,6 +16,19 @@ router.use((req, res, next) => {
   res.setHeader("Referrer-Policy", "no-referrer");
   next();
 });
+
+function isPaidDocument(doc) {
+  return config.salesEnabled && Number(doc.price) > 0;
+}
+
+async function hasDocumentPurchase(userId, documentId) {
+  await ensureFeatureSchema();
+  const purchase = await query(
+    "SELECT 1 FROM document_purchases WHERE buyer_id = $1 AND document_id = $2 LIMIT 1",
+    [userId, documentId]
+  );
+  return purchase.rows.length > 0;
+}
 
 function isPrivateHost(hostname = "") {
   const host = String(hostname).toLowerCase();
@@ -333,7 +346,12 @@ router.get("/public/:id", async (req, res, next) => {
 
     const accept = req.headers.accept || "";
     if (accept.includes("application/json")) {
-      return res.json({ document: serializeSharedDocument(doc) });
+      return res.json({
+        document: {
+          ...serializeSharedDocument(doc),
+          canDownload: !isPaidDocument(doc)
+        }
+      });
     }
 
     const frontendUrl = frontendBaseUrl();
@@ -371,11 +389,10 @@ router.get("/:token", async (req, res, next) => {
 
     const accept = req.headers.accept || "";
     if (accept.includes("application/json")) {
-      const isPaid = config.salesEnabled && Number(doc.price) > 0;
       return res.json({
         document: {
           ...serializeSharedDocument(doc),
-          canDownload: !isPaid || doc.__sharePayload?.allowDownload === true
+          canDownload: !isPaidDocument(doc)
         }
       });
     }
@@ -397,11 +414,11 @@ router.get("/:token/file", async (req, res, next) => {
   try {
     const doc = await loadSharedDocument(req.params.token);
     if (!doc) return res.status(404).json({ error: { code: "NOT_FOUND", message: "Lien de partage invalide ou expiré" } });
-    if (config.salesEnabled && Number(doc.price) > 0 && doc.__sharePayload?.allowDownload !== true) {
+    if (isPaidDocument(doc)) {
       return res.status(403).json({
         error: {
           code: "PAID_DOCUMENT",
-          message: "Ce document est en vente. Demandez au propriétaire son lien de téléchargement."
+          message: "Ce document est en vente. Achetez-le depuis sa fiche pour le télécharger."
         }
       });
     }
@@ -419,11 +436,11 @@ router.get("/:token/download", authRequired, async (req, res, next) => {
   try {
     const doc = await loadSharedDocument(req.params.token);
     if (!doc) return res.status(404).json({ error: { code: "NOT_FOUND", message: "Lien de partage invalide ou expiré" } });
-    if (config.salesEnabled && Number(doc.price) > 0 && doc.__sharePayload?.allowDownload !== true) {
+    if (isPaidDocument(doc) && !(await hasDocumentPurchase(req.user.id, doc.id))) {
       return res.status(403).json({
         error: {
           code: "PAID_DOCUMENT",
-          message: "Ce document est en vente. Demandez au propriétaire son lien de téléchargement."
+          message: "Ce document est en vente. Achetez-le depuis sa fiche pour le télécharger."
         }
       });
     }

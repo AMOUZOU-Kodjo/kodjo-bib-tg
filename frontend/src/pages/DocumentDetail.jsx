@@ -541,9 +541,7 @@ export default function DocumentDetail() {
             <Share2 className="w-4 h-4" />
             {doc.visibility !== "public" && user && !user.email_verified
               ? t("document.verifyToShare")
-              : isPaid && doc.isOwner
-                ? t("document.shareDownloadLink")
-                : t("document.shareLink")}
+              : t("document.shareLink")}
           </button>
           {doc.visibility === "public" && (
             <button

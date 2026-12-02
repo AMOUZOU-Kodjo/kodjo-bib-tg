@@ -629,10 +629,10 @@ router.get("/:id/share", authRequired, requireVerified, async (req, res, next) =
         [doc.id]
       );
       const up2 = await query("SELECT share_version FROM documents WHERE id = $1", [doc.id]);
-      const token = createDocumentShareToken(doc.id, up2.rows[0].share_version, { allowDownload: config.salesEnabled && Number(doc.price) > 0 });
+      const token = createDocumentShareToken(doc.id, up2.rows[0].share_version, { allowDownload: !(config.salesEnabled && Number(doc.price) > 0) });
       return res.json({ enabled: true, url: getDocumentShareUrl(token, req) });
     }
-    const token = createDocumentShareToken(doc.id, doc.share_version, { allowDownload: config.salesEnabled && Number(doc.price) > 0 });
+    const token = createDocumentShareToken(doc.id, doc.share_version, { allowDownload: !(config.salesEnabled && Number(doc.price) > 0) });
     res.json({ enabled: true, url: getDocumentShareUrl(token, req) });
   } catch (err) {
     next(err);
@@ -662,7 +662,7 @@ router.post("/:id/share", authRequired, requireVerified, async (req, res, next) 
        RETURNING share_version`,
       [rotate, doc.id]
     );
-    const token = createDocumentShareToken(doc.id, up.rows[0].share_version, { allowDownload: config.salesEnabled && Number(doc.price) > 0 });
+    const token = createDocumentShareToken(doc.id, up.rows[0].share_version, { allowDownload: !(config.salesEnabled && Number(doc.price) > 0) });
     res.json({ enabled: true, url: getDocumentShareUrl(token, req) });
   } catch (err) {
     next(err);
