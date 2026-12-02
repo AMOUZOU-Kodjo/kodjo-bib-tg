@@ -9,6 +9,7 @@ export default function Layout({ children }) {
   const [commandOpen, setCommandOpen] = useState(false);
   const location = useLocation();
   const isAdmin = location.pathname.startsWith("/admin");
+  const hideFooter = isAdmin || location.pathname.startsWith("/profile");
 
   useEffect(() => {
     const open = () => setCommandOpen(true);
@@ -35,7 +36,7 @@ export default function Layout({ children }) {
           {children}
         </div>
       </main>
-      {!isAdmin && <Footer />}
+      {!hideFooter && <Footer />}
       <CommandPalette open={commandOpen} onClose={() => setCommandOpen(false)} />
     </div>
   );
