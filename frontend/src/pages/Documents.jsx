@@ -15,7 +15,7 @@ import { useLiveVersion } from "../context/LiveUpdatesContext";
 
 const CATALOG_DOCUMENTS_PER_PAGE = 12;
 
-export default function Documents() {
+export default function Documents({ forSale = false }) {
   const [searchParams, setSearchParams] = useSearchParams();
   const { t } = useTranslation();
   const categoryParam = searchParams.get("category") || "";
@@ -36,9 +36,11 @@ export default function Documents() {
   const documentsVersion = useLiveVersion(["documents"]);
 
   useSeo({
-    title: t("documents.title"),
-    description: t("documents.seoDesc", { count: total }),
-    url: `${window.location.origin}/documents`
+    title: forSale ? t("documents.onSaleTitle") : t("documents.title"),
+    description: forSale
+      ? t("documents.onSaleSeoDesc", { count: total })
+      : t("documents.seoDesc", { count: total }),
+    url: `${window.location.origin}${forSale ? "/en-vente" : "/documents"}`
   });
 
   useEffect(() => {
@@ -55,14 +57,14 @@ export default function Documents() {
 
   useEffect(() => {
     setLoading(true);
-    getDocuments({ q: qParam || undefined, category: categoryParam || undefined, tag: tagParam || undefined, sort, page, limit: CATALOG_DOCUMENTS_PER_PAGE })
+    getDocuments({ q: qParam || undefined, category: categoryParam || undefined, tag: tagParam || undefined, sort, page, limit: CATALOG_DOCUMENTS_PER_PAGE, forSale: forSale ? true : undefined })
       .then((res) => {
         setDocs(res.data.documents || []);
         if (res.data.total !== undefined) setTotal(res.data.total);
       })
       .catch(() => setDocs([]))
       .finally(() => setLoading(false));
-  }, [qParam, categoryParam, tagParam, sort, page, documentsVersion]);
+  }, [qParam, categoryParam, tagParam, sort, page, documentsVersion, forSale]);
 
   const applySearchParam = (next) => {
     const trimmed = search.trim();
@@ -144,8 +146,12 @@ export default function Documents() {
   return (
     <div>
       <section className="mb-8">
-        <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold text-gray-900 dark:text-slate-100 mb-2">{t("documents.title")}</h1>
-        <p className="text-sm text-gray-600 dark:text-slate-400 mb-4 sm:text-base">{t("documents.count", { count: total })}</p>
+        <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold text-gray-900 dark:text-slate-100 mb-2">
+          {forSale ? t("documents.onSaleTitle") : t("documents.title")}
+        </h1>
+        <p className="text-sm text-gray-600 dark:text-slate-400 mb-4 sm:text-base">
+          {forSale ? t("documents.onSaleCount", { count: total }) : t("documents.count", { count: total })}
+        </p>
         <form onSubmit={handleSearchSubmit} className="mb-4 flex max-w-xl items-center gap-2">
           <div className="relative flex-1">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-5 h-5" />
@@ -218,7 +224,11 @@ export default function Documents() {
           {Array.from({ length: 12 }).map((_, index) => <SkeletonCard key={index} />)}
         </div>
       ) : docs.length === 0 ? (
-        <EmptyState icon={FileText} title={t("documents.none")} description={t("documents.noneDesc")} />
+        <EmptyState
+          icon={FileText}
+          title={forSale ? t("documents.onSaleNone") : t("documents.none")}
+          description={forSale ? t("documents.onSaleNoneDesc") : t("documents.noneDesc")}
+        />
       ) : (
         <>
           {page === 1 && featured.length > 0 && (

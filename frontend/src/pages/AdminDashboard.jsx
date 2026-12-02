@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
-import { getStats, getAdminAnalytics, getUsers, updateUser, deleteUserAdmin, getAllDocuments, deleteDocumentAdmin, bulkDeleteDocuments, bulkUpdateDocumentsVisibility, getAdminSettings, updateAdminSettings, getAdminReports, updateAdminReportStatus, getAdminAudit, exportAdminData, getAdminCreditOrders, reviewAdminCreditOrder, broadcastAdmin } from "../api/admin";
+import { getStats, getAdminAnalytics, getUsers, updateUser, deleteUserAdmin, getAllDocuments, deleteDocumentAdmin, bulkDeleteDocuments, bulkUpdateDocumentsVisibility, getAdminSettings, updateAdminSettings, getAdminReports, updateAdminReportStatus, getAdminAudit, exportAdminData, getAdminCreditOrders, reviewAdminCreditOrder, broadcastAdmin, getAdminSellers, updateAdminSeller, getAdminSellerPayouts, updateAdminSellerPayout } from "../api/admin";
 import { Users, FileText, Download, MessageCircle, Shield, Trash2, Search, Settings, BookOpen, MailCheck, MailX, RefreshCw, Lock, Globe2, Flag, Check, X, History, BarChart3, HardDrive, Pencil, Coins, Save, RotateCcw, Wallet, Plus, Smartphone, FolderTree, Mail, Loader2 } from "lucide-react";
 import { Card, Button, Input, Select, Pagination, Toggle, Skeleton } from "../components/ui";
 import CategoryManager from "../components/categories/CategoryManager";
@@ -51,6 +51,12 @@ export default function AdminDashboard() {
   const [reportsLoading, setReportsLoading] = useState(true);
   const [creditOrders, setCreditOrders] = useState([]);
   const [creditOrdersLoading, setCreditOrdersLoading] = useState(false);
+  const [sellers, setSellers] = useState([]);
+  const [sellersLoading, setSellersLoading] = useState(false);
+  const [sellerActionId, setSellerActionId] = useState(null);
+  const [sellerPayouts, setSellerPayouts] = useState([]);
+  const [sellerPayoutsLoading, setSellerPayoutsLoading] = useState(false);
+  const [payoutActionId, setPayoutActionId] = useState(null);
   const [creditOrdersFilter, setCreditOrdersFilter] = useState("pending");
   const [reviewingOrderId, setReviewingOrderId] = useState(null);
   const [docsPage, setDocsPage] = useState(1);
@@ -124,6 +130,61 @@ export default function AdminDashboard() {
       });
     return () => { cancelled = true; };
   }, [analyticsDays, analyticsRefresh, liveVersion]);
+
+  const loadSellers = async () => {
+    setSellersLoading(true);
+    try {
+      const res = await getAdminSellers();
+      setSellers(res.data.sellers || []);
+    } catch (err) {
+      toast.error(err.response?.data?.error?.message || t("admin.loadError"));
+    } finally {
+      setSellersLoading(false);
+    }
+  };
+
+  const loadSellerPayouts = async () => {
+    setSellerPayoutsLoading(true);
+    try {
+      const res = await getAdminSellerPayouts();
+      setSellerPayouts(res.data.payouts || []);
+    } catch (err) {
+      toast.error(err.response?.data?.error?.message || t("admin.loadError"));
+    } finally {
+      setSellerPayoutsLoading(false);
+    }
+  };
+
+  const handleSellerStatus = async (seller, status) => {
+    setSellerActionId(seller.user_id);
+    try {
+      const res = await updateAdminSeller(seller.user_id, { status });
+      setSellers((prev) => prev.map((item) => (item.user_id === seller.user_id ? { ...item, ...res.data.seller } : item)));
+      toast.success("Statut vendeur mis à jour");
+    } catch (err) {
+      toast.error(err.response?.data?.error?.message || t("admin.loadError"));
+    } finally {
+      setSellerActionId(null);
+    }
+  };
+
+  const handlePayoutStatus = async (payout, status) => {
+    setPayoutActionId(payout.id);
+    try {
+      const res = await updateAdminSellerPayout(payout.id, { status });
+      setSellerPayouts((prev) => prev.map((item) => (item.id === payout.id ? { ...item, ...res.data.payout } : item)));
+      toast.success(status === "approved" ? "Retrait approuvé" : "Retrait annulé");
+    } catch (err) {
+      toast.error(err.response?.data?.error?.message || t("admin.loadError"));
+    } finally {
+      setPayoutActionId(null);
+    }
+  };
+
+  useEffect(() => {
+    if (activeTab === "sellers") loadSellers();
+    if (activeTab === "sellerPayouts") loadSellerPayouts();
+  }, [activeTab]);
 
   const loadData = async () => {
     setLoading(true);
@@ -593,6 +654,8 @@ export default function AdminDashboard() {
     { id: "categories", label: t("admin.categories"), icon: FolderTree },
     { id: "reports", label: t("admin.reports"), icon: Flag },
     { id: "orders", label: t("admin.orders"), icon: Wallet },
+    { id: "sellers", label: "Vendeurs", icon: Users },
+    { id: "sellerPayouts", label: "Retraits vendeurs", icon: Coins },
     { id: "audit", label: t("admin.audit"), icon: History },
     { id: "settings", label: t("admin.settings"), icon: Settings },
     { id: "broadcast", label: "Message global", icon: Mail },
@@ -1536,6 +1599,171 @@ export default function AdminDashboard() {
                           >
                             <X className="h-3.5 w-3.5" />
                             {t("admin.orderReject")}
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          )}
+        </Card>
+      )}
+
+      {activeTab === "sellers" && (
+        <Card className="p-4 sm:p-6">
+          <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <h2 className="flex items-center gap-2 text-lg font-semibold sm:text-xl">
+                <Users className="h-5 w-5 text-teal-700 dark:text-teal-300" />
+                Vendeurs
+              </h2>
+              <p className="mt-1 text-sm text-gray-600 dark:text-slate-400">Validez les demandes et gérez les comptes vendeurs.</p>
+            </div>
+            <Button variant="secondary" onClick={loadSellers} disabled={sellersLoading}>
+              <RefreshCw className={`h-4 w-4 ${sellersLoading ? "animate-spin" : ""}`} />
+              {t("admin.refresh")}
+            </Button>
+          </div>
+
+          {sellersLoading ? (
+            <div className="py-12 text-center text-sm text-gray-500 dark:text-slate-400">{t("common.loading")}</div>
+          ) : sellers.length === 0 ? (
+            <div className="py-12 text-center text-sm text-gray-500 dark:text-slate-400">Aucun vendeur pour le moment.</div>
+          ) : (
+            <div className="space-y-3">
+              {sellers.map((seller) => {
+                const statusTone = seller.status === "approved"
+                  ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-300"
+                  : seller.status === "rejected"
+                    ? "bg-red-50 text-red-700 dark:bg-red-500/10 dark:text-red-300"
+                    : "bg-amber-50 text-amber-700 dark:bg-amber-500/10 dark:text-amber-300";
+                return (
+                  <article key={seller.user_id} className="rounded-xl border border-gray-100 bg-white p-4 dark:border-slate-700 dark:bg-slate-800">
+                    <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
+                      <div className="min-w-0">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${statusTone}`}>
+                            {seller.status || "pending"}
+                          </span>
+                          <span className="text-xs text-gray-400">{formatDate(seller.created_at)}</span>
+                        </div>
+                        <p className="mt-2 text-sm font-semibold text-gray-900 dark:text-slate-100">
+                          {seller.display_name} <span className="font-normal text-gray-500 dark:text-slate-400">({seller.email})</span>
+                        </p>
+                        <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-gray-600 dark:text-slate-400">
+                          <span>Mobile Money : <span className="font-mono font-medium text-gray-800 dark:text-slate-200">{seller.msisdn || "—"}</span></span>
+                          <span>Réseau : {seller.network || "—"}</span>
+                          <span>Pays : {seller.country || "—"}</span>
+                          <span>KYC : {seller.kyc_status || "—"}</span>
+                        </div>
+                      </div>
+                      <div className="flex shrink-0 flex-wrap items-center gap-2">
+                        {seller.status !== "approved" && (
+                          <button
+                            type="button"
+                            onClick={() => handleSellerStatus(seller, "approved")}
+                            disabled={sellerActionId === seller.user_id}
+                            className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-2 text-xs font-medium text-white hover:bg-emerald-700 disabled:opacity-50"
+                          >
+                            <Check className="h-3.5 w-3.5" />
+                            Approuver
+                          </button>
+                        )}
+                        {seller.status !== "rejected" && (
+                          <button
+                            type="button"
+                            onClick={() => handleSellerStatus(seller, "rejected")}
+                            disabled={sellerActionId === seller.user_id}
+                            className="inline-flex items-center gap-1.5 rounded-lg bg-red-600 px-3 py-2 text-xs font-medium text-white hover:bg-red-700 disabled:opacity-50"
+                          >
+                            <X className="h-3.5 w-3.5" />
+                            Rejeter
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          )}
+        </Card>
+      )}
+
+      {activeTab === "sellerPayouts" && (
+        <Card className="p-4 sm:p-6">
+          <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <h2 className="flex items-center gap-2 text-lg font-semibold sm:text-xl">
+                <Coins className="h-5 w-5 text-teal-700 dark:text-teal-300" />
+                Retraits vendeurs
+              </h2>
+              <p className="mt-1 text-sm text-gray-600 dark:text-slate-400">Approuvez ou annulez les demandes de retrait.</p>
+            </div>
+            <Button variant="secondary" onClick={loadSellerPayouts} disabled={sellerPayoutsLoading}>
+              <RefreshCw className={`h-4 w-4 ${sellerPayoutsLoading ? "animate-spin" : ""}`} />
+              {t("admin.refresh")}
+            </Button>
+          </div>
+
+          {sellerPayoutsLoading ? (
+            <div className="py-12 text-center text-sm text-gray-500 dark:text-slate-400">{t("common.loading")}</div>
+          ) : sellerPayouts.length === 0 ? (
+            <div className="py-12 text-center text-sm text-gray-500 dark:text-slate-400">Aucun retrait pour le moment.</div>
+          ) : (
+            <div className="space-y-3">
+              {sellerPayouts.map((payout) => {
+                const statusTone = payout.status === "paid"
+                  ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-300"
+                  : payout.status === "cancelled" || payout.status === "failed"
+                    ? "bg-red-50 text-red-700 dark:bg-red-500/10 dark:text-red-300"
+                    : payout.status === "processing" || payout.status === "approved"
+                      ? "bg-sky-50 text-sky-700 dark:bg-sky-500/10 dark:text-sky-300"
+                      : "bg-amber-50 text-amber-700 dark:bg-amber-500/10 dark:text-amber-300";
+                const actionable = payout.status === "requested" || payout.status === "approved";
+                return (
+                  <article key={payout.id} className="rounded-xl border border-gray-100 bg-white p-4 dark:border-slate-700 dark:bg-slate-800">
+                    <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
+                      <div className="min-w-0">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${statusTone}`}>
+                            {payout.status}
+                          </span>
+                          <span className="text-xs text-gray-400">{formatDate(payout.created_at)}</span>
+                        </div>
+                        <p className="mt-2 text-sm font-semibold text-gray-900 dark:text-slate-100">
+                          {new Intl.NumberFormat("fr-FR").format(payout.amount)} FCFA
+                        </p>
+                        <p className="mt-1 text-xs text-gray-500 dark:text-slate-400">
+                          {payout.display_name} ({payout.email})
+                        </p>
+                        <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-gray-600 dark:text-slate-400">
+                          <span>Référence : <span className="font-mono">{payout.id.slice(0, 8)}</span></span>
+                          {payout.paid_at && <span>Payé le : {formatDate(payout.paid_at)}</span>}
+                          {payout.failure_reason && <span>Motif : {payout.failure_reason}</span>}
+                        </div>
+                      </div>
+                      {actionable && (
+                        <div className="flex shrink-0 flex-wrap items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={() => handlePayoutStatus(payout, "approved")}
+                            disabled={payoutActionId === payout.id}
+                            className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-2 text-xs font-medium text-white hover:bg-emerald-700 disabled:opacity-50"
+                          >
+                            <Check className="h-3.5 w-3.5" />
+                            Approuver
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handlePayoutStatus(payout, "cancelled")}
+                            disabled={payoutActionId === payout.id}
+                            className="inline-flex items-center gap-1.5 rounded-lg bg-red-600 px-3 py-2 text-xs font-medium text-white hover:bg-red-700 disabled:opacity-50"
+                          >
+                            <X className="h-3.5 w-3.5" />
+                            Annuler
                           </button>
                         </div>
                       )}

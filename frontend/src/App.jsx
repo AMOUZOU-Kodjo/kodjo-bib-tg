@@ -61,6 +61,7 @@ export default function App() {
           <Route path="/actualites/article" element={<NewsArticle />} />
             <Route path="/actualites/article-utilisateur" element={<UserArticle />} />
           <Route path="/documents" element={<Documents />} />
+          {SALES_ENABLED && <Route path="/en-vente" element={<Documents forSale />} />}
           <Route path="/documents/:id" element={<DocumentDetail />} />
           <Route path="/authors/:id" element={<Author />} />
           <Route path="/share/:token" element={<SharedDocument />} />

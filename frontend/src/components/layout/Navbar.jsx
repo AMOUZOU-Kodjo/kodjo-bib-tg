@@ -8,7 +8,7 @@ import { logout } from "../../api/auth";
 import { SALES_ENABLED } from "../../config/features";
 import NotificationBell from "../notifications/NotificationBell";
 import {
-  DollarSign, Upload, User, LogOut, LogIn, UserPlus, Shield, BookOpen, Mail, Menu, X, Search, Heart, Download, Languages, Coins, Newspaper
+  DollarSign, Upload, User, LogOut, LogIn, UserPlus, Shield, BookOpen, Mail, Menu, X, Search, Heart, Download, Languages, Coins, Newspaper, ShoppingBag
 } from "lucide-react";
 import { Moon, Sun } from "lucide-react";
 
@@ -61,6 +61,12 @@ export default function Navbar() {
               <BookOpen className="h-4 w-4 shrink-0" />
               <span>{t("nav.catalog")}</span>
             </Link>
+            {SALES_ENABLED && (
+              <Link to="/en-vente" className={desktopLink} title={t("nav.onSale")}>
+                <ShoppingBag className="h-4 w-4 shrink-0" />
+                <span className="hidden xl:inline">{t("nav.onSale")}</span>
+              </Link>
+            )}
             <Link to="/actualites" className={desktopLink} title={t("nav.news")}>
               <Newspaper className="h-4 w-4 shrink-0" />
               <span className="hidden xl:inline">{t("nav.news")}</span>
@@ -201,6 +207,12 @@ export default function Navbar() {
                 <BookOpen className="h-4 w-4 shrink-0" />
                 {t("nav.catalog")}
               </Link>
+              {SALES_ENABLED && (
+                <Link to="/en-vente" onClick={closeMenu} className={mobileLink}>
+                  <ShoppingBag className="h-4 w-4 shrink-0" />
+                  {t("nav.onSale")}
+                </Link>
+              )}
               <Link to="/actualites" onClick={closeMenu} className={mobileLink}>
                 <Newspaper className="h-4 w-4 shrink-0" />
                 {t("nav.news")}

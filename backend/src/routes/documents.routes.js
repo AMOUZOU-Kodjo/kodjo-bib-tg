@@ -193,11 +193,14 @@ router.get("/", optionalAuth, async (req, res, next) => {
     }
     await ensureFeatureSchema();
     await ensureCategoriesSchema();
-    const { q, category, tag, sort = "recent", page = 1, limit = 12 } = req.query;
+    const { q, category, tag, sort = "recent", page = 1, limit = 12, forSale } = req.query;
     const pageNum = Math.min(Math.max(1, Number(page) || 1), 10000);
     const limitNum = Math.min(Math.max(1, Number(limit) || 12), 50);
     const offset = (pageNum - 1) * limitNum;
     let where = ["d.visibility = 'public'"];
+    if (forSale === "true" || forSale === "1") {
+      where.push("d.price IS NOT NULL AND d.price > 0");
+    }
     let params = [];
     let idx = 1;
     let rankParamIndex = null;

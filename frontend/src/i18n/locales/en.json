@@ -22,7 +22,8 @@
     "closeMenu": "Close menu",
     "news": "News",
     "sell": "Sell",
-    "sellDoc": "Sell a document"
+    "sellDoc": "Sell a document",
+    "onSale": "Documents for sale"
   },
   "categoryBar": {
     "title": "Categories",
@@ -156,7 +157,13 @@
     "sortRecent": "Most recent",
     "sortViews": "Most viewed",
     "sortDownloads": "Most downloaded",
-    "seoDesc": "{{count}} documents available to browse and download for free. Explore categories and new additions to the library."
+    "seoDesc": "{{count}} documents available to browse and download for free. Explore categories and new additions to the library.",
+    "onSaleTitle": "Documents for sale",
+    "onSaleCount": "{{count}} document for sale",
+    "onSaleCount_other": "{{count}} documents for sale",
+    "onSaleNone": "No documents for sale",
+    "onSaleNoneDesc": "Documents put up for sale will appear here.",
+    "onSaleSeoDesc": "{{count}} documents for sale. Buy and download securely."
   },
   "upload": {
     "suggestAi": "Suggest with AI",
