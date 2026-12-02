@@ -661,48 +661,70 @@ export default function AdminDashboard() {
     { id: "broadcast", label: "Message global", icon: Mail },
   ];
 
+  const renderTabButton = (tab) => (
+    <button
+      key={tab.id}
+      onClick={() => setActiveTab(tab.id)}
+      className={`flex shrink-0 items-center gap-2 rounded-lg px-3.5 py-2 text-sm font-medium transition-all whitespace-nowrap sm:px-4 lg:w-full lg:justify-start ${
+        activeTab === tab.id
+          ? "bg-primary-600 text-white shadow-sm"
+          : "bg-white dark:bg-slate-800 text-gray-700 dark:text-slate-300 hover:bg-gray-50 dark:hover:bg-slate-900 border border-gray-200 dark:border-slate-700"
+      }`}
+    >
+      <tab.icon className="w-4 h-4" />
+      {tab.label}
+      {((tab.id === "reports" && pendingReports > 0) || (tab.id === "orders" && pendingCreditOrders > 0)) && (
+        <span className="rounded-full bg-red-500 px-1.5 py-0.5 text-[10px] font-bold leading-none text-white">
+          {tab.id === "reports" ? pendingReports : pendingCreditOrders}
+        </span>
+      )}
+    </button>
+  );
+
   return (
-    <div>
-      <div className="mb-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div>
-          <div className="mb-2 flex items-center gap-2.5 sm:gap-3">
-            <Shield className="h-7 w-7 shrink-0 text-primary-600 dark:text-primary-100 sm:h-8 sm:w-8" />
-            <h1 className="text-2xl font-bold text-gray-900 dark:text-slate-100 sm:text-3xl">{t("admin.title")}</h1>
+    <div className="min-h-[calc(100vh-65px)] bg-gray-50 dark:bg-slate-950">
+      <aside className="fixed bottom-0 left-0 top-[65px] z-30 hidden w-64 flex-col border-r border-gray-200 bg-white dark:border-slate-700 dark:bg-slate-900 lg:flex">
+        <div className="border-b border-gray-200 p-4 dark:border-slate-700">
+          <div className="flex items-center gap-2.5">
+            <Shield className="h-6 w-6 shrink-0 text-primary-600 dark:text-primary-100" />
+            <div className="min-w-0">
+              <h1 className="truncate text-base font-bold text-gray-900 dark:text-slate-100">{t("admin.title")}</h1>
+              <p className="truncate text-xs text-gray-500 dark:text-slate-400">{t("admin.subtitle")}</p>
+            </div>
           </div>
-          <p className="text-sm text-gray-600 dark:text-slate-400 sm:text-base">{t("admin.subtitle")}</p>
         </div>
-        <Button variant="secondary" onClick={() => { loadData(); setAnalyticsRefresh((value) => value + 1); }} disabled={loading || analyticsLoading}>
-          <RefreshCw className={`w-4 h-4 ${loading || analyticsLoading ? "animate-spin" : ""}`} />
-          {t("admin.refresh")}
-        </Button>
-      </div>
+        <nav className="flex-1 space-y-1 overflow-y-auto p-3">
+          {tabs.map((tab) => renderTabButton(tab))}
+        </nav>
+        <div className="border-t border-gray-200 p-3 dark:border-slate-700">
+          <Button variant="secondary" className="w-full" onClick={() => { loadData(); setAnalyticsRefresh((value) => value + 1); }} disabled={loading || analyticsLoading}>
+            <RefreshCw className={`w-4 h-4 ${loading || analyticsLoading ? "animate-spin" : ""}`} />
+            {t("admin.refresh")}
+          </Button>
+        </div>
+      </aside>
 
-      <div className="lg:flex lg:items-start lg:gap-6">
-        <aside className="mb-6 lg:sticky lg:top-20 lg:mb-0 lg:w-56 lg:shrink-0">
-          <nav className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:-mx-1 sm:px-1 lg:mx-0 lg:flex-col lg:overflow-visible lg:px-0 lg:pb-0">
-        {tabs.map(tab => (
-          <button
-            key={tab.id}
-            onClick={() => setActiveTab(tab.id)}
-            className={`flex items-center gap-2 rounded-lg px-3.5 py-2 text-sm font-medium transition-all whitespace-nowrap sm:px-4 lg:w-full lg:justify-start ${
-              activeTab === tab.id 
-                ? "bg-primary-600 text-white" 
-                : "bg-white dark:bg-slate-800 text-gray-700 dark:text-slate-300 hover:bg-gray-50 dark:hover:bg-slate-900 border border-gray-200 dark:border-slate-700"
-            }`}
-          >
-            <tab.icon className="w-4 h-4" />
-            {tab.label}
-            {((tab.id === "reports" && pendingReports > 0) || (tab.id === "orders" && pendingCreditOrders > 0)) && (
-              <span className="rounded-full bg-red-500 px-1.5 py-0.5 text-[10px] font-bold leading-none text-white">
-                {tab.id === "reports" ? pendingReports : pendingCreditOrders}
-              </span>
-            )}
-          </button>
-        ))}
-          </nav>
-        </aside>
-
-        <div className="min-w-0 flex-1">
+      <div className="lg:pl-64">
+        <div className="h-[calc(100vh-65px)] overflow-y-auto">
+          <div className="mx-auto w-full max-w-7xl p-4 sm:p-6 lg:p-8">
+            <div className="mb-6 lg:hidden">
+              <div className="flex items-center justify-between gap-3">
+                <div className="min-w-0">
+                  <div className="flex items-center gap-2">
+                    <Shield className="h-5 w-5 shrink-0 text-primary-600 dark:text-primary-100" />
+                    <h1 className="truncate text-xl font-bold text-gray-900 dark:text-slate-100">{t("admin.title")}</h1>
+                  </div>
+                  <p className="mt-1 text-xs text-gray-500 dark:text-slate-400">{t("admin.subtitle")}</p>
+                </div>
+                <Button variant="secondary" onClick={() => { loadData(); setAnalyticsRefresh((value) => value + 1); }} disabled={loading || analyticsLoading}>
+                  <RefreshCw className={`w-4 h-4 ${loading || analyticsLoading ? "animate-spin" : ""}`} />
+                  {t("admin.refresh")}
+                </Button>
+              </div>
+              <nav className="-mx-4 mt-4 flex gap-2 overflow-x-auto px-4 pb-1">
+                {tabs.map((tab) => renderTabButton(tab))}
+              </nav>
+            </div>
       {activeTab === "overview" && (
         <>
           <div className="mb-8 grid grid-cols-1 gap-3 min-[480px]:grid-cols-2 sm:gap-6 lg:grid-cols-4">
@@ -2230,6 +2252,7 @@ export default function AdminDashboard() {
           </form>
         </div>
       )}
+          </div>
         </div>
       </div>
     </div>

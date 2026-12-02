@@ -27,6 +27,7 @@ export default function Navbar() {
   const location = useLocation();
   const [menuOpen, setMenuOpen] = useState(false);
   const currentLang = (i18n.resolvedLanguage || i18n.language || "fr").startsWith("en") ? "en" : "fr";
+  const isAdminPage = location.pathname.startsWith("/admin");
 
   useEffect(() => {
     setMenuOpen(false);
@@ -57,20 +58,24 @@ export default function Navbar() {
           </Link>
 
           <div className="hidden items-center gap-0 lg:flex xl:gap-0.5 2xl:gap-1 flex-shrink min-w-0">
-            <Link to="/documents" className={desktopLink}>
-              <BookOpen className="h-4 w-4 shrink-0" />
-              <span>{t("nav.catalog")}</span>
-            </Link>
-            {SALES_ENABLED && (
-              <Link to="/en-vente" className={desktopLink} title={t("nav.onSale")}>
-                <ShoppingBag className="h-4 w-4 shrink-0" />
-                <span className="hidden xl:inline">{t("nav.onSale")}</span>
-              </Link>
+            {!isAdminPage && (
+              <>
+                <Link to="/documents" className={desktopLink}>
+                  <BookOpen className="h-4 w-4 shrink-0" />
+                  <span>{t("nav.catalog")}</span>
+                </Link>
+                {SALES_ENABLED && (
+                  <Link to="/en-vente" className={desktopLink} title={t("nav.onSale")}>
+                    <ShoppingBag className="h-4 w-4 shrink-0" />
+                    <span className="hidden xl:inline">{t("nav.onSale")}</span>
+                  </Link>
+                )}
+                <Link to="/actualites" className={desktopLink} title={t("nav.news")}>
+                  <Newspaper className="h-4 w-4 shrink-0" />
+                  <span className="hidden xl:inline">{t("nav.news")}</span>
+                </Link>
+              </>
             )}
-            <Link to="/actualites" className={desktopLink} title={t("nav.news")}>
-              <Newspaper className="h-4 w-4 shrink-0" />
-              <span className="hidden xl:inline">{t("nav.news")}</span>
-            </Link>
             {user ? (
               <>
                 {user.role === "admin" && (
@@ -81,34 +86,38 @@ export default function Navbar() {
                 )}
                 {user.email_verified ? (
                   <>
-                <Link to="/upload" className={desktopLink} title={t("nav.upload")}>
-                  <Upload className="h-4 w-4 shrink-0" />
-                  <span className="hidden 2xl:inline">{t("nav.upload")}</span>
-                </Link>
-                {SALES_ENABLED && (
-                  <Link to="/vendre" className={desktopLink} title={t("nav.sell")}>
-                    <DollarSign className="h-4 w-4 shrink-0" />
-                    <span className="hidden 2xl:inline">{t("nav.sell")}</span>
-                  </Link>
+                {!isAdminPage && (
+                  <>
+                    <Link to="/upload" className={desktopLink} title={t("nav.upload")}>
+                      <Upload className="h-4 w-4 shrink-0" />
+                      <span className="hidden 2xl:inline">{t("nav.upload")}</span>
+                    </Link>
+                    {SALES_ENABLED && (
+                      <Link to="/vendre" className={desktopLink} title={t("nav.sell")}>
+                        <DollarSign className="h-4 w-4 shrink-0" />
+                        <span className="hidden 2xl:inline">{t("nav.sell")}</span>
+                      </Link>
+                    )}
+                    <Link to="/favorites" className={desktopLink} title={t("nav.favorites")}>
+                      <Heart className="h-4 w-4 shrink-0" />
+                      <span className="hidden 2xl:inline">{t("nav.favorites")}</span>
+                    </Link>
+                    <Link to="/downloads" className={desktopLink} title={t("nav.downloads")}>
+                      <Download className="h-4 w-4 shrink-0" />
+                      <span className="hidden 2xl:inline">{t("nav.downloads")}</span>
+                    </Link>
+                    {SALES_ENABLED && (
+                      <Link to="/mes-achats" className={desktopLink} title={t("nav.purchases")}>
+                        <Receipt className="h-4 w-4 shrink-0" />
+                        <span className="hidden 2xl:inline">{t("nav.purchases")}</span>
+                      </Link>
+                    )}
+                    <Link to="/credits" className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg bg-teal-600 px-3 py-2 text-sm font-medium text-white transition-colors hover:bg-teal-700" title={t("nav.buyCredits")}>
+                      <Coins className="h-4 w-4 shrink-0" />
+                      <span className="hidden 2xl:inline">{t("nav.buyCredits")}</span>
+                    </Link>
+                  </>
                 )}
-                <Link to="/favorites" className={desktopLink} title={t("nav.favorites")}>
-                  <Heart className="h-4 w-4 shrink-0" />
-                  <span className="hidden 2xl:inline">{t("nav.favorites")}</span>
-                </Link>
-                <Link to="/downloads" className={desktopLink} title={t("nav.downloads")}>
-                  <Download className="h-4 w-4 shrink-0" />
-                  <span className="hidden 2xl:inline">{t("nav.downloads")}</span>
-                </Link>
-                {SALES_ENABLED && (
-                  <Link to="/mes-achats" className={desktopLink} title={t("nav.purchases")}>
-                    <Receipt className="h-4 w-4 shrink-0" />
-                    <span className="hidden 2xl:inline">{t("nav.purchases")}</span>
-                  </Link>
-                )}
-                <Link to="/credits" className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg bg-teal-600 px-3 py-2 text-sm font-medium text-white transition-colors hover:bg-teal-700" title={t("nav.buyCredits")}>
-                  <Coins className="h-4 w-4 shrink-0" />
-                  <span className="hidden 2xl:inline">{t("nav.buyCredits")}</span>
-                </Link>
                 <Link to="/profile" className={desktopLink}>
                   <User className="h-4 w-4 shrink-0" />
                   <span className="hidden 2xl:inline">{t("nav.myProfile")} ({t("nav.credits", { count: user.credits })})</span>
@@ -121,24 +130,28 @@ export default function Navbar() {
                       <Mail className="h-4 w-4 shrink-0" />
                       <span className="hidden xl:inline">{t("nav.verifyEmail")}</span>
                     </Link>
-                <Link to="/favorites" className={desktopLink} title={t("nav.favorites")}>
-                  <Heart className="h-4 w-4 shrink-0" />
-                  <span className="hidden 2xl:inline">{t("nav.favorites")}</span>
-                </Link>
-                <Link to="/downloads" className={desktopLink} title={t("nav.downloads")}>
-                  <Download className="h-4 w-4 shrink-0" />
-                  <span className="hidden 2xl:inline">{t("nav.downloads")}</span>
-                </Link>
-                {SALES_ENABLED && (
-                  <Link to="/mes-achats" className={desktopLink} title={t("nav.purchases")}>
-                    <Receipt className="h-4 w-4 shrink-0" />
-                    <span className="hidden 2xl:inline">{t("nav.purchases")}</span>
-                  </Link>
+                {!isAdminPage && (
+                  <>
+                    <Link to="/favorites" className={desktopLink} title={t("nav.favorites")}>
+                      <Heart className="h-4 w-4 shrink-0" />
+                      <span className="hidden 2xl:inline">{t("nav.favorites")}</span>
+                    </Link>
+                    <Link to="/downloads" className={desktopLink} title={t("nav.downloads")}>
+                      <Download className="h-4 w-4 shrink-0" />
+                      <span className="hidden 2xl:inline">{t("nav.downloads")}</span>
+                    </Link>
+                    {SALES_ENABLED && (
+                      <Link to="/mes-achats" className={desktopLink} title={t("nav.purchases")}>
+                        <Receipt className="h-4 w-4 shrink-0" />
+                        <span className="hidden 2xl:inline">{t("nav.purchases")}</span>
+                      </Link>
+                    )}
+                    <Link to="/credits" className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg bg-teal-600 px-3 py-2 text-sm font-medium text-white transition-colors hover:bg-teal-700" title={t("nav.buyCredits")}>
+                      <Coins className="h-4 w-4 shrink-0" />
+                      <span className="hidden 2xl:inline">{t("nav.buyCredits")}</span>
+                    </Link>
+                  </>
                 )}
-                <Link to="/credits" className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg bg-teal-600 px-3 py-2 text-sm font-medium text-white transition-colors hover:bg-teal-700" title={t("nav.buyCredits")}>
-                  <Coins className="h-4 w-4 shrink-0" />
-                  <span className="hidden 2xl:inline">{t("nav.buyCredits")}</span>
-                </Link>
                 <Link to="/profile" className={desktopLink}>
                   <User className="h-4 w-4 shrink-0" />
                   <span className="hidden 2xl:inline">{t("nav.myProfile")}</span>
@@ -215,20 +228,24 @@ export default function Navbar() {
         {menuOpen && (
           <div id="mobile-menu" className="max-h-[calc(100dvh-4.5rem)] overflow-y-auto border-t border-slate-200 pb-3 lg:hidden dark:border-slate-700">
             <div className="flex flex-col gap-1 pt-3">
-              <Link to="/documents" onClick={closeMenu} className={mobileLink}>
-                <BookOpen className="h-4 w-4 shrink-0" />
-                {t("nav.catalog")}
-              </Link>
-              {SALES_ENABLED && (
-                <Link to="/en-vente" onClick={closeMenu} className={mobileLink}>
-                  <ShoppingBag className="h-4 w-4 shrink-0" />
-                  {t("nav.onSale")}
-                </Link>
+              {!isAdminPage && (
+                <>
+                  <Link to="/documents" onClick={closeMenu} className={mobileLink}>
+                    <BookOpen className="h-4 w-4 shrink-0" />
+                    {t("nav.catalog")}
+                  </Link>
+                  {SALES_ENABLED && (
+                    <Link to="/en-vente" onClick={closeMenu} className={mobileLink}>
+                      <ShoppingBag className="h-4 w-4 shrink-0" />
+                      {t("nav.onSale")}
+                    </Link>
+                  )}
+                  <Link to="/actualites" onClick={closeMenu} className={mobileLink}>
+                    <Newspaper className="h-4 w-4 shrink-0" />
+                    {t("nav.news")}
+                  </Link>
+                </>
               )}
-              <Link to="/actualites" onClick={closeMenu} className={mobileLink}>
-                <Newspaper className="h-4 w-4 shrink-0" />
-                {t("nav.news")}
-              </Link>
 
               {user ? (
                 <>
@@ -241,29 +258,33 @@ export default function Navbar() {
 
                   {user.email_verified ? (
                     <>
-                      <Link to="/upload" onClick={closeMenu} className={mobileLink}>
-                        <Upload className="h-4 w-4 shrink-0" />
-                        {t("nav.uploadDoc")}
-                      </Link>
-                      {SALES_ENABLED && (
-                        <Link to="/vendre" onClick={closeMenu} className={mobileLink}>
-                          <DollarSign className="h-4 w-4 shrink-0" />
-                          {t("nav.sellDoc")}
-                        </Link>
-                      )}
-                      <Link to="/favorites" onClick={closeMenu} className={mobileLink}>
-                        <Heart className="h-4 w-4 shrink-0" />
-                        {t("nav.favorites")}
-                      </Link>
-                      <Link to="/downloads" onClick={closeMenu} className={mobileLink}>
-                        <Download className="h-4 w-4 shrink-0" />
-                        {t("nav.downloads")}
-                      </Link>
-                      {SALES_ENABLED && (
-                        <Link to="/mes-achats" onClick={closeMenu} className={mobileLink}>
-                          <Receipt className="h-4 w-4 shrink-0" />
-                          {t("nav.purchases")}
-                        </Link>
+                      {!isAdminPage && (
+                        <>
+                          <Link to="/upload" onClick={closeMenu} className={mobileLink}>
+                            <Upload className="h-4 w-4 shrink-0" />
+                            {t("nav.uploadDoc")}
+                          </Link>
+                          {SALES_ENABLED && (
+                            <Link to="/vendre" onClick={closeMenu} className={mobileLink}>
+                              <DollarSign className="h-4 w-4 shrink-0" />
+                              {t("nav.sellDoc")}
+                            </Link>
+                          )}
+                          <Link to="/favorites" onClick={closeMenu} className={mobileLink}>
+                            <Heart className="h-4 w-4 shrink-0" />
+                            {t("nav.favorites")}
+                          </Link>
+                          <Link to="/downloads" onClick={closeMenu} className={mobileLink}>
+                            <Download className="h-4 w-4 shrink-0" />
+                            {t("nav.downloads")}
+                          </Link>
+                          {SALES_ENABLED && (
+                            <Link to="/mes-achats" onClick={closeMenu} className={mobileLink}>
+                              <Receipt className="h-4 w-4 shrink-0" />
+                              {t("nav.purchases")}
+                            </Link>
+                          )}
+                        </>
                       )}
                       <Link to="/profile" onClick={closeMenu} className={mobileLink}>
                         <User className="h-4 w-4 shrink-0" />
@@ -272,10 +293,12 @@ export default function Navbar() {
                           {t("nav.credits", { count: user.credits })}
                         </span>
                       </Link>
-                      <Link to="/credits" onClick={closeMenu} className={mobileLink}>
-                        <Coins className="h-4 w-4 shrink-0" />
-                        {t("nav.buyCredits")}
-                      </Link>
+                      {!isAdminPage && (
+                        <Link to="/credits" onClick={closeMenu} className={mobileLink}>
+                          <Coins className="h-4 w-4 shrink-0" />
+                          {t("nav.buyCredits")}
+                        </Link>
+                      )}
                     </>
                   ) : (
                     <>
@@ -283,28 +306,34 @@ export default function Navbar() {
                         <Mail className="h-4 w-4 shrink-0" />
                         {t("nav.verifyEmail")}
                       </Link>
-                      <Link to="/favorites" onClick={closeMenu} className={mobileLink}>
-                        <Heart className="h-4 w-4 shrink-0" />
-                        {t("nav.favorites")}
-                      </Link>
-                      <Link to="/downloads" onClick={closeMenu} className={mobileLink}>
-                        <Download className="h-4 w-4 shrink-0" />
-                        {t("nav.downloads")}
-                      </Link>
-                      {SALES_ENABLED && (
-                        <Link to="/mes-achats" onClick={closeMenu} className={mobileLink}>
-                          <Receipt className="h-4 w-4 shrink-0" />
-                          {t("nav.purchases")}
-                        </Link>
+                      {!isAdminPage && (
+                        <>
+                          <Link to="/favorites" onClick={closeMenu} className={mobileLink}>
+                            <Heart className="h-4 w-4 shrink-0" />
+                            {t("nav.favorites")}
+                          </Link>
+                          <Link to="/downloads" onClick={closeMenu} className={mobileLink}>
+                            <Download className="h-4 w-4 shrink-0" />
+                            {t("nav.downloads")}
+                          </Link>
+                          {SALES_ENABLED && (
+                            <Link to="/mes-achats" onClick={closeMenu} className={mobileLink}>
+                              <Receipt className="h-4 w-4 shrink-0" />
+                              {t("nav.purchases")}
+                            </Link>
+                          )}
+                        </>
                       )}
                       <Link to="/profile" onClick={closeMenu} className={mobileLink}>
                         <User className="h-4 w-4 shrink-0" />
                         {t("nav.myProfile")}
                       </Link>
-                      <Link to="/credits" onClick={closeMenu} className={mobileLink}>
-                        <Coins className="h-4 w-4 shrink-0" />
-                        {t("nav.buyCredits")}
-                      </Link>
+                      {!isAdminPage && (
+                        <Link to="/credits" onClick={closeMenu} className={mobileLink}>
+                          <Coins className="h-4 w-4 shrink-0" />
+                          {t("nav.buyCredits")}
+                        </Link>
+                      )}
                     </>
                   )}
 

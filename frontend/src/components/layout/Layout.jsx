@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useLocation } from "react-router-dom";
 import Navbar from "./Navbar";
 import CategoryBar from "./CategoryBar";
 import Footer from "./Footer";
@@ -6,6 +7,8 @@ import CommandPalette from "./CommandPalette";
 
 export default function Layout({ children }) {
   const [commandOpen, setCommandOpen] = useState(false);
+  const location = useLocation();
+  const isAdmin = location.pathname.startsWith("/admin");
 
   useEffect(() => {
     const open = () => setCommandOpen(true);
@@ -27,12 +30,12 @@ export default function Layout({ children }) {
     <div className="flex min-h-screen w-full flex-col overflow-x-hidden bg-white text-gray-900 transition-colors dark:bg-slate-900 dark:text-slate-100">
       <Navbar />
       <main className="flex-1 w-full pt-[65px] sm:pt-[69px] lg:pt-[65px]">
-        <CategoryBar />
-        <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
+        {!isAdmin && <CategoryBar />}
+        <div className={isAdmin ? "w-full" : "mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8"}>
           {children}
         </div>
       </main>
-      <Footer />
+      {!isAdmin && <Footer />}
       <CommandPalette open={commandOpen} onClose={() => setCommandOpen(false)} />
     </div>
   );
