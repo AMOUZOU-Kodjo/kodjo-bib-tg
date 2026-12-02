@@ -10,8 +10,10 @@ import { formatDate, formatSize } from "../utils/format";
 import { useTranslation } from "react-i18next";
 import { useSiteSettings } from "../context/SiteSettingsContext";
 import { useAuth } from "../context/AuthContext";
+import { useConfirm } from "../context/ConfirmContext";
 import { DOCUMENTS_PER_PAGE } from "../utils/pagination";
 import useSeo from "../hooks/useSeo";
+import useDialog from "../hooks/useDialog";
 import { useLiveVersion } from "../context/LiveUpdatesContext";
 
 const AUDIT_PER_PAGE = 30;
@@ -36,6 +38,7 @@ const settingsKey = (value) => JSON.stringify({
 
 export default function AdminDashboard() {
   const { t } = useTranslation();
+  const confirm = useConfirm();
   const { refreshSettings } = useSiteSettings();
   const { user: currentUser } = useAuth();
   const [stats, setStats] = useState({ users: 0, documents: 0, downloads: 0, comments: 0 });
@@ -236,6 +239,7 @@ export default function AdminDashboard() {
     if (editSaving) return;
     setEditUserId(null);
   };
+  const editUserDialogRef = useDialog(closeEditUser, Boolean(editUserId));
 
   const handleSubmitEditUser = async (e) => {
     e.preventDefault();
@@ -263,7 +267,7 @@ export default function AdminDashboard() {
       toast.error(t("admin.cannotDeleteSelf"));
       return;
     }
-    if (!confirm(t("admin.deleteUserConfirm", { name: target.display_name }))) return;
+    if (!(await confirm({ message: t("admin.deleteUserConfirm", { name: target.display_name }), confirmLabel: t("common.delete") }))) return;
     try {
       await deleteUserAdmin(target.id);
       if (editUserId === target.id) setEditUserId(null);
@@ -289,7 +293,7 @@ export default function AdminDashboard() {
     if (status === "rejected") {
       note = window.prompt(t("admin.orderRejectPrompt"), "");
       if (note === null) return;
-    } else if (!window.confirm(t("admin.orderApproveConfirm", { reference: order.reference, credits: order.credits }))) {
+    } else if (!(await confirm({ message: t("admin.orderApproveConfirm", { reference: order.reference, credits: order.credits }), confirmLabel: t("common.confirm"), tone: "primary" }))) {
       return;
     }
     setReviewingOrderId(order.id);
@@ -385,7 +389,7 @@ export default function AdminDashboard() {
   };
 
   const handleDeleteDoc = async (doc) => {
-    if (!confirm(t("admin.deleteDocConfirm", { title: doc.title }))) return;
+    if (!(await confirm({ message: t("admin.deleteDocConfirm", { title: doc.title }), confirmLabel: t("common.delete") }))) return;
     try {
       await deleteDocumentAdmin(doc.id);
       toast.success(t("admin.docDeleted"));
@@ -416,7 +420,7 @@ export default function AdminDashboard() {
 
   const handleBulkDelete = async () => {
     if (selectedDocIds.length === 0) return;
-    if (!confirm(t("admin.bulkDeleteConfirm", { count: selectedDocIds.length }))) return;
+    if (!(await confirm({ message: t("admin.bulkDeleteConfirm", { count: selectedDocIds.length }), confirmLabel: t("common.delete") }))) return;
     setBulkBusy(true);
     try {
       const res = await bulkDeleteDocuments(selectedDocIds);
@@ -1161,12 +1165,16 @@ export default function AdminDashboard() {
           {editUserId && (
             <div
               className="fixed inset-0 z-[60] flex items-end justify-center bg-slate-950/60 p-0 backdrop-blur-sm sm:items-center sm:p-4"
-              role="dialog"
-              aria-modal="true"
-              aria-labelledby="edit-user-title"
               onMouseDown={(e) => { if (e.target === e.currentTarget) closeEditUser(); }}
             >
-              <div className="max-h-[92dvh] w-full max-w-lg overflow-y-auto rounded-t-2xl bg-white p-5 shadow-2xl dark:bg-slate-800 sm:rounded-2xl sm:p-6">
+              <div
+                ref={editUserDialogRef}
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="edit-user-title"
+                tabIndex={-1}
+                className="max-h-[92dvh] w-full max-w-lg overflow-y-auto rounded-t-2xl bg-white p-5 shadow-2xl focus:outline-none dark:bg-slate-800 sm:rounded-2xl sm:p-6"
+              >
                 <div className="flex items-start justify-between gap-3">
                   <div>
                     <h3 id="edit-user-title" className="text-lg font-semibold text-gray-900 dark:text-slate-100">{t("admin.editUser")}</h3>

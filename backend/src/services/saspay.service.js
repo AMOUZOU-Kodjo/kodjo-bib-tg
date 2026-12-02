@@ -170,18 +170,19 @@ async function saspayRequest(path, { method = "GET", body, idempotencyKey } = {}
 
 export async function createCheckoutSession({ order, user }) {
   const feeMode = FEATURE_MODES.has(order.fee_charge_mode) ? order.fee_charge_mode : config.saspay.defaultFeeMode;
+  const amount = order.amount ?? order.amount_xof;
   const payload = unwrapPayload(await saspayRequest("/checkout-sessions/", {
     method: "POST",
     idempotencyKey: order.idempotency_key || `credit-order-${order.id}`,
     body: {
-      amount: decimalAmount(order.amount),
+      amount: decimalAmount(amount),
       currency: order.currency || config.saspay.currency,
       country: config.saspay.country,
       customer_email: user.email,
       customer_name: user.display_name || user.displayName || user.email,
-      return_url: `${String(config.frontendUrl).replace(/\/+$/, "")}/credits?provider=saspay&order=${order.id}`,
+      return_url: order.return_url || `${String(config.frontendUrl).replace(/\/+$/, "")}/credits?provider=saspay&order=${order.id}`,
       fee_charge_mode: feeMode,
-      metadata: {
+      metadata: order.metadata || {
         credit_order_id: order.id,
         reference: order.reference,
         user_id: order.user_id,
@@ -225,24 +226,25 @@ export async function getPayinRates() {
 export async function createSoftPayPayment({ order, user, phone, network, otp, idempotencyKey }) {
   const feeMode = FEATURE_MODES.has(order.fee_charge_mode) ? order.fee_charge_mode : config.saspay.defaultFeeMode;
   const name = splitName(user.display_name || user.displayName);
+  const amount = order.amount ?? order.amount_xof;
   const payload = unwrapPayload(await saspayRequest("/payments/softpay/", {
     method: "POST",
     idempotencyKey,
     body: {
-      amount: decimalAmount(order.amount),
+      amount: decimalAmount(amount),
       currency: order.currency || config.saspay.currency,
       country: countryForNetwork(network),
       network,
-      description: `${order.pack_label || "Crédits Archivia"} - ${order.reference}`,
+      description: order.description || `${order.pack_label || "Crédits Archivia"} - ${order.reference}`,
       customer: {
         email: user.email,
         first_name: name.firstName,
         last_name: name.lastName,
         phone: String(phone).trim()
       },
-      return_url: `${String(config.frontendUrl).replace(/\/+$/, "")}/credits?provider=saspay&order=${order.id}`,
+      return_url: order.return_url || `${String(config.frontendUrl).replace(/\/+$/, "")}/credits?provider=saspay&order=${order.id}`,
       fee_charge_mode: feeMode,
-      metadata: {
+      metadata: order.metadata || {
         credit_order_id: order.id,
         reference: order.reference,
         user_id: order.user_id,

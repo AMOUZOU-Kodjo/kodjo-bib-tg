@@ -21,6 +21,7 @@ import ReportModal from "../components/reports/ReportModal";
 import ShareModal from "../components/documents/ShareModal";
 import { getCategoryColor, formatCategoryName } from "../utils/document";
 import useSeo from "../hooks/useSeo";
+import useDialog from "../hooks/useDialog";
 import { getPublicShareUrl } from "../api/share";
 import { SALES_ENABLED } from "../config/features";
 import { useLiveVersion } from "../context/LiveUpdatesContext";
@@ -43,6 +44,7 @@ export default function DocumentDetail() {
   const [shareOpen, setShareOpen] = useState(false);
   const [thumbnailFailed, setThumbnailFailed] = useState(false);
   const [creditsOpen, setCreditsOpen] = useState(false);
+  const creditsDialogRef = useDialog(() => setCreditsOpen(false), creditsOpen);
   const [summary, setSummary] = useState("");
   const [summaryLoading, setSummaryLoading] = useState(false);
   const [translation, setTranslation] = useState("");
@@ -446,6 +448,7 @@ export default function DocumentDetail() {
                   src={doc.thumbnail}
                   alt={doc.title}
                   className="w-full h-full object-cover object-top"
+                  decoding="async"
                   onError={() => setThumbnailFailed(true)}
                 />
               ) : (
@@ -858,8 +861,15 @@ export default function DocumentDetail() {
       )}
 
       {creditsOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" role="dialog" aria-modal="true" aria-labelledby="credits-dialog-title">
-          <div className="w-full max-w-md rounded-2xl bg-white dark:bg-slate-800 p-6 shadow-xl">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+          <div
+            ref={creditsDialogRef}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="credits-dialog-title"
+            tabIndex={-1}
+            className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl focus:outline-none dark:bg-slate-800"
+          >
             <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-full bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300">
               <Download className="h-5 w-5" />
             </div>

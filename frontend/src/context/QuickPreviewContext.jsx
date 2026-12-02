@@ -1,5 +1,6 @@
-import { createContext, useCallback, useContext, useState } from "react";
-import QuickPreviewModal from "../components/documents/QuickPreviewModal";
+import { createContext, lazy, Suspense, useCallback, useContext, useState } from "react";
+
+const QuickPreviewModal = lazy(() => import("../components/documents/QuickPreviewModal"));
 
 const QuickPreviewContext = createContext(null);
 
@@ -18,7 +19,11 @@ export function QuickPreviewProvider({ children }) {
   return (
     <QuickPreviewContext.Provider value={{ preview, openPreview, closePreview }}>
       {children}
-      {preview && <QuickPreviewModal doc={preview} onClose={closePreview} />}
+      {preview && (
+        <Suspense fallback={null}>
+          <QuickPreviewModal doc={preview} onClose={closePreview} />
+        </Suspense>
+      )}
     </QuickPreviewContext.Provider>
   );
 }

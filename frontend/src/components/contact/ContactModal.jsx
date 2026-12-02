@@ -3,9 +3,11 @@ import { X, Mail, Send } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import toast from "react-hot-toast";
 import { contactAuthor } from "../../api/documents";
+import useDialog from "../../hooks/useDialog";
 
 export default function ContactModal({ open, onClose, documentId, documentTitle, authorName }) {
   const { t } = useTranslation();
+  const dialogRef = useDialog(onClose, open);
   const [subject, setSubject] = useState("");
   const [message, setMessage] = useState("");
   const [sending, setSending] = useState(false);
@@ -15,13 +17,6 @@ export default function ContactModal({ open, onClose, documentId, documentTitle,
     setSubject(t("contactModal.aboutSubject", { title: documentTitle }));
     setMessage("");
   }, [open, documentTitle, t]);
-
-  useEffect(() => {
-    if (!open) return;
-    const onKeyDown = (e) => { if (e.key === "Escape") onClose(); };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [open, onClose]);
 
   if (!open) return null;
 
@@ -46,14 +41,21 @@ export default function ContactModal({ open, onClose, documentId, documentTitle,
   return (
     <div className="fixed inset-0 z-[60] flex items-end sm:items-center justify-center p-0 sm:p-4">
       <div className="absolute inset-0 bg-gray-900/60 backdrop-blur-sm" onClick={onClose} />
-      <div className="relative w-full sm:max-w-lg bg-white dark:bg-slate-800 rounded-t-2xl sm:rounded-2xl shadow-2xl p-5 sm:p-7 max-h-[90dvh] overflow-y-auto">
+      <div
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="contact-modal-title"
+        tabIndex={-1}
+        className="relative w-full sm:max-w-lg bg-white dark:bg-slate-800 rounded-t-2xl sm:rounded-2xl shadow-2xl p-5 sm:p-7 max-h-[90dvh] overflow-y-auto focus:outline-none"
+      >
         <div className="flex items-start justify-between gap-3 mb-5">
           <div className="flex min-w-0 items-center gap-3">
             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-teal-50 dark:bg-teal-950/40">
               <Mail className="w-5 h-5 text-teal-700 dark:text-teal-300" />
             </div>
             <div className="min-w-0">
-              <h2 className="text-lg font-bold text-gray-900 dark:text-slate-100">{t("contactModal.title")}</h2>
+              <h2 id="contact-modal-title" className="text-lg font-bold text-gray-900 dark:text-slate-100">{t("contactModal.title")}</h2>
               <p className="truncate text-sm text-gray-500 dark:text-slate-400">{authorName}</p>
             </div>
           </div>

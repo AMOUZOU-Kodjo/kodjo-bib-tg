@@ -3,17 +3,13 @@ import { useTranslation } from "react-i18next";
 import QRCode from "qrcode";
 import toast from "react-hot-toast";
 import { Copy, Download, Facebook, Linkedin, Mail, MessageCircle, QrCode, Send, Share2, Twitter, X } from "lucide-react";
+import useDialog from "../../hooks/useDialog";
 
 export default function ShareModal({ url, title, description, onClose }) {
   const { t } = useTranslation();
+  const dialogRef = useDialog(onClose);
   const [qrCode, setQrCode] = useState("");
   const [qrError, setQrError] = useState(false);
-
-  useEffect(() => {
-    const onKeyDown = (e) => { if (e.key === "Escape") onClose(); };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [onClose]);
 
   useEffect(() => {
     let active = true;
@@ -45,12 +41,19 @@ export default function ShareModal({ url, title, description, onClose }) {
   return (
     <div className="fixed inset-0 z-[60] flex items-end justify-center p-0 sm:items-center sm:p-4">
       <div className="absolute inset-0 bg-gray-900/60 backdrop-blur-sm" onClick={onClose} />
-      <div className="relative max-h-[90dvh] w-full overflow-y-auto rounded-t-2xl bg-white dark:bg-slate-800 p-5 shadow-2xl sm:max-w-lg sm:rounded-2xl sm:p-6">
+      <div
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="share-modal-title"
+        tabIndex={-1}
+        className="relative max-h-[90dvh] w-full overflow-y-auto rounded-t-2xl bg-white dark:bg-slate-800 p-5 shadow-2xl sm:max-w-lg sm:rounded-2xl sm:p-6 focus:outline-none"
+      >
         <div className="mb-5 flex items-start justify-between gap-4">
           <div className="flex min-w-0 items-start gap-3">
             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-teal-50 dark:bg-teal-950/40"><Share2 className="h-5 w-5 text-teal-700 dark:text-teal-300" /></div>
             <div className="min-w-0">
-              <h2 className="text-lg font-bold text-gray-900 dark:text-slate-100">{t("shareModal.title")}</h2>
+              <h2 id="share-modal-title" className="text-lg font-bold text-gray-900 dark:text-slate-100">{t("shareModal.title")}</h2>
               <p className="line-clamp-1 text-sm text-gray-500 dark:text-slate-400">{title}</p>
             </div>
           </div>

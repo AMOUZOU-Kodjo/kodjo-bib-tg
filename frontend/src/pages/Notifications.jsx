@@ -5,7 +5,7 @@ import toast from "react-hot-toast";
 import { Bell, CheckCheck, FileText, MessageCircle, UserPlus, Flag, Inbox, ChevronRight, Paperclip } from "lucide-react";
 import { getNotifications, markAllNotificationsRead, markNotificationRead } from "../api/notifications";
 import { formatDate } from "../utils/format";
-import { Spinner, EmptyState, Pagination } from "../components/ui";
+import { Skeleton, EmptyState, Pagination } from "../components/ui";
 import useSeo from "../hooks/useSeo";
 import { useLiveVersion } from "../context/LiveUpdatesContext";
 
@@ -98,7 +98,18 @@ export default function Notifications() {
       </header>
 
       {loading ? (
-        <div className="flex justify-center py-12"><Spinner size="lg" /></div>
+        <div className="space-y-2" aria-busy="true">
+          {[0, 1, 2, 3].map((key) => (
+            <div key={key} className="flex items-start gap-3 rounded-2xl border border-gray-100 p-4 dark:border-slate-700">
+              <Skeleton className="h-10 w-10 shrink-0 rounded-full" />
+              <div className="min-w-0 flex-1 space-y-2">
+                <Skeleton className="h-4 w-2/3" />
+                <Skeleton className="h-3 w-full" />
+                <Skeleton className="h-3 w-1/3" />
+              </div>
+            </div>
+          ))}
+        </div>
       ) : notifications.length === 0 ? (
         <EmptyState message={t("notifications.empty")} icon={Inbox} />
       ) : (

@@ -34,6 +34,20 @@ function seoAssetsPlugin(env) {
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '')
   return {
-    plugins: [react(), seoAssetsPlugin(env)]
+    plugins: [react(), seoAssetsPlugin(env)],
+    build: {
+      rolldownOptions: {
+        output: {
+          manualChunks(id) {
+            if (!id.includes('node_modules')) return undefined
+            if (id.includes('react-router')) return 'router'
+            if (id.includes('i18next') || id.includes('react-i18next')) return 'i18n'
+            if (id.includes('lucide-react')) return 'icons'
+            if (id.includes('react-dom') || id.includes('/react/') || id.includes('scheduler')) return 'react-vendor'
+            return undefined
+          }
+        }
+      }
+    }
   }
 })

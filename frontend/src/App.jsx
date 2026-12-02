@@ -1,9 +1,9 @@
-import { lazy, Suspense } from "react";
-import { Routes, Route, useLocation } from "react-router-dom";
+import { lazy, Suspense, useEffect } from "react";
+import { Routes, Route, useLocation, useNavigationType } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import Layout from "./components/layout/Layout";
 import ProtectedRoute from "./routes/ProtectedRoute";
 import AdminRoute from "./routes/AdminRoute";
-import { useEffect } from "react";
 import { SALES_ENABLED } from "./config/features";
 
 const Home = lazy(() => import("./pages/Home"));
@@ -37,21 +37,29 @@ const NotFound = lazy(() => import("./pages/NotFound"));
 const AdminDashboard = lazy(() => import("./pages/AdminDashboard"));
 
 function PageFallback() {
+  const { t } = useTranslation();
   return (
-    <div className="flex min-h-[40vh] items-center justify-center gap-3 text-sm text-gray-500 dark:text-slate-400">
-      <span className="h-5 w-5 animate-spin rounded-full border-2 border-teal-600 border-t-transparent" />
-      Chargement...
+    <div className="animate-pulse" aria-busy="true" aria-label={t("common.loading")}>
+      <div className="h-8 w-56 max-w-full rounded-lg bg-gray-200 dark:bg-slate-700" />
+      <div className="mt-3 h-4 w-80 max-w-full rounded bg-gray-200 dark:bg-slate-700" />
+      <div className="mt-6 grid grid-cols-1 gap-4 min-[360px]:grid-cols-2 sm:grid-cols-3 lg:grid-cols-4">
+        {Array.from({ length: 8 }).map((_, index) => (
+          <div key={index} className="h-44 rounded-2xl bg-gray-100 dark:bg-slate-800" />
+        ))}
+      </div>
     </div>
   );
 }
 
 export default function App() {
   const location = useLocation();
+  const navigationType = useNavigationType();
 
-  // Retour en haut + animation légère à chaque changement de route
+  // Retour en haut sur navigation, mais on laisse le navigateur restaurer au retour arrière
   useEffect(() => {
+    if (navigationType === "POP") return;
     window.scrollTo(0, 0);
-  }, [location.key, location.pathname]);
+  }, [location.key, location.pathname, navigationType]);
 
   return (
     <Layout>

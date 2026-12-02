@@ -5,6 +5,7 @@ import { Download, Eye, FileText, Lock, Pencil, Share2, Trash2 } from "lucide-re
 import { getCategoryColor, formatCategoryName } from "../../utils/document";
 import { useQuickPreview } from "../../context/QuickPreviewContext";
 import { getPublicShareUrl } from "../../api/share";
+import { prefetchHandlers } from "../../utils/prefetch";
 import { SALES_ENABLED } from "../../config/features";
 
 export function DocumentCard({ doc, onEdit, onDelete, onShare, deleting = false }) {
@@ -21,16 +22,18 @@ export function DocumentCard({ doc, onEdit, onDelete, onShare, deleting = false 
   const categoryFullLabel = doc.parent_category
     ? `${formatCategoryName(doc.parent_category, t)} › ${categoryLabel}`
     : categoryLabel;
+  const detailPath = `/documents/${doc.id}`;
 
   return (
     <article className="group relative h-44 md:h-52 overflow-hidden rounded-2xl shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-xl">
-      <Link to={`/documents/${doc.id}`} className="block h-full">
+      <Link to={detailPath} className="block h-full" {...prefetchHandlers(detailPath)}>
         {showThumbnail ? (
           <img
             src={doc.thumbnail}
             alt={doc.title}
             className="absolute inset-0 h-full w-full object-cover object-top"
             loading="lazy"
+            decoding="async"
             onError={() => setThumbnailFailed(true)}
           />
         ) : (

@@ -48,9 +48,10 @@ export function Toggle({ checked, onChange, label, description, disabled = false
   );
 }
 
-export function Spinner({ size = "md" }) {
+export function Spinner({ size = "md", tone = "primary", className = "" }) {
   const sizes = { sm: "h-4 w-4", md: "h-6 w-6", lg: "h-8 w-8" };
-  return <div className={`animate-spin ${sizes[size]} border-2 border-primary-600 border-t-transparent rounded-full`}></div>;
+  const colors = { primary: "border-primary-600", light: "border-white" };
+  return <div className={`animate-spin ${sizes[size]} border-2 ${colors[tone] || colors.primary} border-t-transparent rounded-full ${className}`}></div>;
 }
 
 export function Skeleton({ className = "" }) {

@@ -19,6 +19,7 @@ import {
   WifiOff
 } from "lucide-react";
 import heroImg from "../assets/hero.jpg";
+import { prefetchHandlers } from "../utils/prefetch";
 import { getDocuments, getDocumentStats } from "../api/documents";
 import { getNews } from "../api/news";
 import { DocumentCard } from "../components/documents/DocumentCard";
@@ -86,10 +87,11 @@ function NewsPreviewCard({ article }) {
       to={articlePath}
       state={{ article }}
       className="group flex h-full flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-lg dark:border-slate-700 dark:bg-slate-800"
+      {...prefetchHandlers(articlePath)}
     >
       <div className="aspect-[16/9] overflow-hidden bg-gradient-to-br from-teal-700 via-teal-800 to-slate-900">
         {article.image ? (
-          <img src={article.image} alt={article.title} loading="lazy" referrerPolicy="no-referrer" className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105" />
+          <img src={article.image} alt={article.title} loading="lazy" decoding="async" referrerPolicy="no-referrer" className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105" />
         ) : (
           <div className="flex h-full items-center justify-center">
             <Newspaper className="h-10 w-10 text-white/70" />
@@ -246,7 +248,7 @@ export default function Home() {
     <div className="pb-10 sm:pb-14">
       {/* 1. Hero */}
       <section className="full-bleed relative mt-4 overflow-hidden border-y border-slate-800/60 bg-slate-950 sm:mt-6">
-        <img src={heroImg} alt="" aria-hidden="true" className="absolute inset-0 h-full w-full object-cover object-center opacity-55" />
+        <img src={heroImg} alt="" aria-hidden="true" width="1600" height="1067" fetchpriority="high" decoding="async" className="absolute inset-0 h-full w-full object-cover object-center opacity-55" />
         <div className="absolute inset-0 bg-gradient-to-b from-slate-950/70 via-slate-950/55 to-slate-950 sm:bg-gradient-to-r sm:from-slate-950 sm:via-slate-950/70 sm:to-slate-950/35" />
         <div className="relative mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-14 lg:px-8 lg:py-16">
           <div className="max-w-3xl">

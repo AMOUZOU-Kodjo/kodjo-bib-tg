@@ -3,8 +3,8 @@ import { register } from "../api/auth";
 import { useNavigate, Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import toast from "react-hot-toast";
-import { User, Mail, Lock, UserPlus } from "lucide-react";
-import { Button, Input } from "../components/ui";
+import { Eye, EyeOff, Lock, Mail, User, UserPlus } from "lucide-react";
+import { Button, Input, Spinner } from "../components/ui";
 import { useSiteSettings } from "../context/SiteSettingsContext";
 import useNoIndex from "../hooks/useNoIndex";
 
@@ -13,7 +13,11 @@ export default function Register() {
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [displayName, setDisplayName] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [fieldErrors, setFieldErrors] = useState({});
+  const [formError, setFormError] = useState("");
   const navigate = useNavigate();
   const { allowRegistrations } = useSiteSettings();
   const { t } = useTranslation();
@@ -21,18 +25,14 @@ export default function Register() {
 
   const submit = async (e) => {
     e.preventDefault();
-    if (displayName.trim().length < 2) {
-      toast.error(t("auth.nameError"));
-      return;
-    }
-    if (password.length < 8) {
-      toast.error(t("auth.passwordError"));
-      return;
-    }
-    if (password !== confirmPassword) {
-      toast.error(t("auth.passwordMismatch"));
-      return;
-    }
+    setFormError("");
+    const nextErrors = {};
+    if (displayName.trim().length < 2) nextErrors.displayName = t("auth.nameError");
+    if (!email.trim()) nextErrors.email = t("auth.emailRequired");
+    if (password.length < 8) nextErrors.password = t("auth.passwordError");
+    if (password !== confirmPassword) nextErrors.confirmPassword = t("auth.passwordMismatch");
+    setFieldErrors(nextErrors);
+    if (Object.keys(nextErrors).length > 0) return;
     setLoading(true);
     try {
       const res = await register({ email, password, displayName });
@@ -44,7 +44,7 @@ export default function Register() {
       }
       navigate("/verify-email", { state: { email, emailSent } });
     } catch (err) {
-      toast.error(err.response?.data?.error?.message || t("auth.registerError"));
+      setFormError(err.response?.data?.error?.message || t("auth.registerError"));
     } finally {
       setLoading(false);
     }
@@ -80,68 +80,101 @@ export default function Register() {
           <p className="text-sm text-gray-600 dark:text-slate-400 sm:text-base">{t("auth.registerSubtitle")}</p>
         </div>
         <div className="rounded-2xl border border-gray-100 dark:border-slate-700 bg-white dark:bg-slate-800 p-5 shadow-sm sm:p-8">
-          <form onSubmit={submit} className="space-y-6">
+          <form onSubmit={submit} className="space-y-6" noValidate>
+            {formError && (
+              <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-900/40 dark:bg-red-950/30 dark:text-red-300" role="alert">
+                {formError}
+              </div>
+            )}
             <div>
-              <label className="block text-sm font-medium text-gray-700 dark:text-slate-300 mb-2">{t("auth.name")}</label>
+              <label htmlFor="register-name" className="block text-sm font-medium text-gray-700 dark:text-slate-300 mb-2">{t("auth.name")}</label>
               <div className="relative">
                 <User className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
                 <Input
+                  id="register-name"
                   autoComplete="name"
                   placeholder={t("auth.namePlaceholder")}
                   value={displayName}
-                  onChange={(e) => setDisplayName(e.target.value)}
+                  onChange={(e) => { setDisplayName(e.target.value); setFieldErrors((x) => ({ ...x, displayName: "" })); setFormError(""); }}
                   className="pl-10"
-                  required
+                  aria-invalid={Boolean(fieldErrors.displayName)}
+                  aria-describedby={fieldErrors.displayName ? "register-name-error" : undefined}
                 />
               </div>
+              {fieldErrors.displayName && <p id="register-name-error" className="mt-1 text-sm text-red-600 dark:text-red-300">{fieldErrors.displayName}</p>}
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 dark:text-slate-300 mb-2">{t("auth.email")}</label>
+              <label htmlFor="register-email" className="block text-sm font-medium text-gray-700 dark:text-slate-300 mb-2">{t("auth.email")}</label>
               <div className="relative">
                 <Mail className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
                 <Input
+                  id="register-email"
                   type="email"
                   autoComplete="email"
                   placeholder={t("auth.emailPlaceholder")}
                   value={email}
-                  onChange={(e) => setEmail(e.target.value)}
+                  onChange={(e) => { setEmail(e.target.value); setFieldErrors((x) => ({ ...x, email: "" })); setFormError(""); }}
                   className="pl-10"
-                  required
+                  aria-invalid={Boolean(fieldErrors.email)}
+                  aria-describedby={fieldErrors.email ? "register-email-error" : undefined}
                 />
               </div>
+              {fieldErrors.email && <p id="register-email-error" className="mt-1 text-sm text-red-600 dark:text-red-300">{fieldErrors.email}</p>}
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 dark:text-slate-300 mb-2">{t("auth.password")}</label>
+              <label htmlFor="register-password" className="block text-sm font-medium text-gray-700 dark:text-slate-300 mb-2">{t("auth.password")}</label>
               <div className="relative">
                 <Lock className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
                 <Input
-                  type="password"
+                  id="register-password"
+                  type={showPassword ? "text" : "password"}
                   placeholder={t("auth.passwordMin")}
                   value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  className="pl-10"
+                  onChange={(e) => { setPassword(e.target.value); setFieldErrors((x) => ({ ...x, password: "", confirmPassword: "" })); setFormError(""); }}
+                  className="pl-10 pr-11"
                   autoComplete="new-password"
-                  required
+                  aria-invalid={Boolean(fieldErrors.password)}
+                  aria-describedby={fieldErrors.password ? "register-password-error" : undefined}
                 />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((value) => !value)}
+                  className="absolute right-2 top-1/2 -translate-y-1/2 rounded-lg p-2 text-gray-400 transition-colors hover:text-gray-700 dark:hover:text-slate-200"
+                  aria-label={showPassword ? t("auth.hidePassword") : t("auth.showPassword")}
+                >
+                  {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
+                </button>
               </div>
+              {fieldErrors.password && <p id="register-password-error" className="mt-1 text-sm text-red-600 dark:text-red-300">{fieldErrors.password}</p>}
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 dark:text-slate-300 mb-2">{t("auth.confirmPassword")}</label>
+              <label htmlFor="register-confirm" className="block text-sm font-medium text-gray-700 dark:text-slate-300 mb-2">{t("auth.confirmPassword")}</label>
               <div className="relative">
                 <Lock className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
                 <Input
-                  type="password"
+                  id="register-confirm"
+                  type={showConfirmPassword ? "text" : "password"}
                   placeholder={t("auth.confirmPlaceholder")}
                   value={confirmPassword}
-                  onChange={(e) => setConfirmPassword(e.target.value)}
-                  className="pl-10"
+                  onChange={(e) => { setConfirmPassword(e.target.value); setFieldErrors((x) => ({ ...x, confirmPassword: "" })); setFormError(""); }}
+                  className="pl-10 pr-11"
                   autoComplete="new-password"
-                  required
+                  aria-invalid={Boolean(fieldErrors.confirmPassword)}
+                  aria-describedby={fieldErrors.confirmPassword ? "register-confirm-error" : undefined}
                 />
+                <button
+                  type="button"
+                  onClick={() => setShowConfirmPassword((value) => !value)}
+                  className="absolute right-2 top-1/2 -translate-y-1/2 rounded-lg p-2 text-gray-400 transition-colors hover:text-gray-700 dark:hover:text-slate-200"
+                  aria-label={showConfirmPassword ? t("auth.hidePassword") : t("auth.showPassword")}
+                >
+                  {showConfirmPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
+                </button>
               </div>
+              {fieldErrors.confirmPassword && <p id="register-confirm-error" className="mt-1 text-sm text-red-600 dark:text-red-300">{fieldErrors.confirmPassword}</p>}
             </div>
             <Button type="submit" className="w-full" disabled={loading}>
-              {loading ? t("auth.registering") : (
+              {loading ? <><Spinner size="sm" tone="light" />{t("auth.registering")}</> : (
                 <>
                   <UserPlus className="w-5 h-5" />
                   {t("auth.registerBtn")}

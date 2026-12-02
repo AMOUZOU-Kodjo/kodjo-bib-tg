@@ -8,6 +8,7 @@ import { formatCategoryName, getCategoryColor } from "../../utils/document";
 import { formatDate, formatSize } from "../../utils/format";
 import PdfPreview from "./PdfPreview";
 import SimplePreview, { supportsSimplePreview } from "./SimplePreview";
+import useDialog from "../../hooks/useDialog";
 
 function PreviewContent({ mimeType, url, title, compact }) {
   const { t } = useTranslation();
@@ -41,6 +42,7 @@ export default function QuickPreviewModal({ doc, onClose }) {
   const canFetchFull = Boolean(user?.email_verified);
   const isPublic = doc.visibility === "public";
   const simplePreview = supportsSimplePreview(doc.mime_type, doc.original_filename);
+  const dialogRef = useDialog(onClose);
 
   useEffect(() => {
     if (!canFetchFull || simplePreview) return;
@@ -77,26 +79,8 @@ export default function QuickPreviewModal({ doc, onClose }) {
     };
   }, [doc.id, canFetchFull, simplePreview]);
 
-  useEffect(() => {
-    const onKeyDown = (event) => {
-      if (event.key === "Escape") onClose();
-    };
-    window.addEventListener("keydown", onKeyDown);
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    return () => {
-      window.removeEventListener("keydown", onKeyDown);
-      document.body.style.overflow = previousOverflow;
-    };
-  }, [onClose]);
-
   return (
-    <div
-      className="fixed inset-0 z-[70] flex items-center justify-center overflow-hidden p-3 sm:p-6"
-      role="dialog"
-      aria-modal="true"
-      aria-label={t("document.quickPreviewAria", { title: doc.title })}
-    >
+    <div className="fixed inset-0 z-[70] flex items-center justify-center overflow-hidden p-3 sm:p-6">
       <button
         type="button"
         aria-label={t("document.closePreview")}
@@ -104,7 +88,14 @@ export default function QuickPreviewModal({ doc, onClose }) {
         className="absolute inset-0 cursor-default bg-slate-950/70 backdrop-blur-sm"
       />
 
-      <div className="relative flex max-h-[92vh] w-full min-w-0 max-w-4xl flex-col overflow-hidden rounded-2xl border border-white/10 bg-white shadow-2xl dark:bg-slate-900">
+      <div
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-label={t("document.quickPreviewAria", { title: doc.title })}
+        tabIndex={-1}
+        className="relative flex max-h-[92vh] w-full min-w-0 max-w-4xl flex-col overflow-hidden rounded-2xl border border-white/10 bg-white shadow-2xl focus:outline-none dark:bg-slate-900"
+      >
         <header className="flex items-start gap-3 border-b border-gray-100 px-4 py-3 dark:border-slate-700 sm:px-5">
           <div className="min-w-0 flex-1">
             <div className="mb-1 flex flex-wrap items-center gap-2">

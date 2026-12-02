@@ -5,6 +5,7 @@ import { Eye, EyeOff, FolderTree, Pencil, Plus, RefreshCw, Save, Trash2, X } fro
 import { Button, Card, Input, Select } from "../ui";
 import { createAdminCategory, deleteAdminCategory, getAdminCategories, updateAdminCategory } from "../../api/admin";
 import { useLiveVersion } from "../../context/LiveUpdatesContext";
+import { useConfirm } from "../../context/ConfirmContext";
 
 function flatten(tree, depth = 0) {
   return (tree || []).flatMap((category) => [
@@ -15,6 +16,7 @@ function flatten(tree, depth = 0) {
 
 export default function CategoryManager() {
   const { t } = useTranslation();
+  const confirm = useConfirm();
   const liveVersion = useLiveVersion(["categories", "documents"]);
   const [tree, setTree] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -105,7 +107,7 @@ export default function CategoryManager() {
   };
 
   const handleDelete = async (category) => {
-    if (!window.confirm(t("admin.categoryDeleteConfirm", { name: category.name }))) return;
+    if (!(await confirm({ message: t("admin.categoryDeleteConfirm", { name: category.name }), confirmLabel: t("common.delete") }))) return;
     setBusy(true);
     try {
       await deleteAdminCategory(category.id);

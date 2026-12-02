@@ -5,6 +5,7 @@ import toast from "react-hot-toast";
 import { MessageSquare, ChevronDown } from "lucide-react";
 import { getComments, addComment, deleteComment } from "../../api/comments";
 import { useAuth } from "../../context/AuthContext";
+import { useConfirm } from "../../context/ConfirmContext";
 import CommentForm from "./CommentForm";
 import CommentList from "./CommentList";
 import { Spinner } from "../ui";
@@ -15,6 +16,7 @@ const PAGE_SIZE = 10;
 
 export default function CommentsSection({ documentId, initialCount = 0, isOwner = false }) {
   const { t } = useTranslation();
+  const confirm = useConfirm();
   const { user } = useAuth();
   const location = useLocation();
   const [comments, setComments] = useState([]);
@@ -60,7 +62,7 @@ export default function CommentsSection({ documentId, initialCount = 0, isOwner 
   };
 
   const remove = async (commentId) => {
-    if (!window.confirm(t("comments.deleteConfirm"))) return;
+    if (!(await confirm({ message: t("comments.deleteConfirm"), confirmLabel: t("common.delete") }))) return;
     setDeletingId(commentId);
     try {
       await deleteComment(commentId);

@@ -1055,13 +1055,26 @@ router.post("/:id/purchase", authRequired, requireVerified, async (req, res, nex
 
     const method = String(req.body?.method || "checkout").toLowerCase() === "softpay" ? "softpay" : "checkout";
     const idempotencyKey = `doc-order-${order.id}`;
+    const paymentOrder = {
+      ...order,
+      amount: Number(order.amount_xof),
+      idempotency_key: idempotencyKey,
+      fee_charge_mode: "ADD_ON",
+      description: `Document ${doc.id}`,
+      return_url: `${String(config.frontendUrl).replace(/\/+$/, "")}/documents/${doc.id}?provider=saspay&order=${order.id}`,
+      metadata: {
+        order_id: order.id,
+        document_order_id: order.id,
+        document_id: doc.id,
+        buyer_id: user.id,
+        seller_id: doc.owner_id,
+        flow: "document"
+      }
+    };
 
     if (method === "checkout") {
       await query("UPDATE document_orders SET status = 'processing', idempotency_key = $2 WHERE id = $1", [order.id, idempotencyKey]);
-      const session = await createCheckoutSession({
-        order: { ...order, idempotency_key: idempotencyKey, fee_charge_mode: "ADD_ON" },
-        user
-      });
+      const session = await createCheckoutSession({ order: paymentOrder, user });
       const updated = await attachDocumentCheckout(order.id, {
         sessionId: session.sessionId,
         checkoutUrl: session.checkoutUrl,
@@ -1100,7 +1113,7 @@ router.post("/:id/purchase", authRequired, requireVerified, async (req, res, nex
       [order.id, idempotencyKey, network, phone]
     );
     const payment = await createSoftPayPayment({
-      order: { ...order, idempotency_key: idempotencyKey, fee_charge_mode: "ADD_ON" },
+      order: { ...paymentOrder, metadata: { ...paymentOrder.metadata, flow: "document_softpay" } },
       user,
       phone,
       network,

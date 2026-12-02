@@ -40,8 +40,8 @@ export default function About() {
             {t("about.contactText")} <Link to="/contact" className="text-teal-600 hover:underline">{t("about.contactLink")}</Link>.
           </p>
           <section className="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-4 justify-items-center">
-            <img src={photo1} alt={t("author.profilePhotoAlt")} className="w-56 h-56 object-cover rounded-xl" />
-            <img src={photo2} alt={t("author.profilePhotoAlt")} className="w-56 h-56 object-cover rounded-xl" />
+            <img src={photo1} alt={t("author.profilePhotoAlt")} width="1086" height="1448" loading="lazy" decoding="async" className="w-56 h-56 object-cover rounded-xl" />
+            <img src={photo2} alt={t("author.profilePhotoAlt")} width="1024" height="1024" loading="lazy" decoding="async" className="w-56 h-56 object-cover rounded-xl" />
           </section>
           <div className="mt-8 p-6 rounded-xl border border-teal-100 bg-teal-50/30 text-center">
             <h3 className="font-medium text-teal-800">{t("about.team")}</h3>

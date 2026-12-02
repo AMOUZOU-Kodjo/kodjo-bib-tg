@@ -6,6 +6,8 @@ import { getNews, getScienceNews, getWorldNews, getResearchNews } from "../api/n
 import client from "../api/client";
 import { Pagination } from "../components/ui";
 import useSeo from "../hooks/useSeo";
+import useDialog from "../hooks/useDialog";
+import { prefetchHandlers } from "../utils/prefetch";
 import { useAuth } from "../context/AuthContext";
 import { Reveal, SkeletonCard } from "../components/ui";
 
@@ -43,12 +45,13 @@ function NewsCard({ article, isFavorite, onToggleFavorite }) {
 
   return (
     <article className="group flex h-full flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-lg dark:border-slate-700 dark:bg-slate-800">
-      <Link to={articlePath} state={{ article }} className="block aspect-[16/9] overflow-hidden bg-gradient-to-br from-teal-700 via-teal-800 to-slate-900">
+      <Link to={articlePath} state={{ article }} className="block aspect-[16/9] overflow-hidden bg-gradient-to-br from-teal-700 via-teal-800 to-slate-900" {...prefetchHandlers(articlePath)}>
         {showImage ? (
           <img
             src={article.image}
             alt={article.title}
             loading="lazy"
+            decoding="async"
             referrerPolicy="no-referrer"
             className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
             onError={() => setImageFailed(true)}
@@ -181,6 +184,7 @@ export default function News() {
   const [publishCategory, setPublishCategory] = useState("societe");
   const [publishing, setPublishing] = useState(false);
   const [publishImage, setPublishImage] = useState(null);
+  const publishDialogRef = useDialog(() => setShowPublish(false), showPublish);
 
   useSeo({
     title: t("news.seoTitle"),
@@ -417,8 +421,15 @@ export default function News() {
       )}
       {showPublish && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-          <div className="w-full max-w-2xl rounded-2xl bg-white p-6 shadow-xl dark:bg-slate-800">
-            <h2 className="mb-4 text-lg font-bold text-gray-900 dark:text-slate-100">{t("news.publishArticle")}</h2>
+          <div
+            ref={publishDialogRef}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="publish-article-title"
+            tabIndex={-1}
+            className="w-full max-w-2xl rounded-2xl bg-white p-6 shadow-xl focus:outline-none dark:bg-slate-800"
+          >
+            <h2 id="publish-article-title" className="mb-4 text-lg font-bold text-gray-900 dark:text-slate-100">{t("news.publishArticle")}</h2>
             <input
               type="text"
               value={publishTitle}

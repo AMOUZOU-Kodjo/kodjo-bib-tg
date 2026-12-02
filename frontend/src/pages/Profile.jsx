@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import toast from "react-hot-toast";
 import {
@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { useSiteSettings } from "../context/SiteSettingsContext";
+import { useConfirm } from "../context/ConfirmContext";
 import { getMyDocuments, getMyCredits, getMyFavorites, updateMyProfile, uploadMyAvatar, deleteMyAvatar, updateNotificationPreferences, deleteMyAccount } from "../api/users";
 import { getSellerDashboard } from "../api/sellers";
 import { SALES_ENABLED } from "../config/features";
@@ -21,17 +22,21 @@ import {
 } from "../api/documents";
 import { improveDescription } from "../api/ai";
 import { formatDate } from "../utils/format";
-import { Spinner, EmptyState, Pagination, SkeletonCard } from "../components/ui";
+import { Skeleton, EmptyState, Pagination, SkeletonCard } from "../components/ui";
 import { DocumentCard } from "../components/documents/DocumentCard";
 import { DOCUMENTS_PER_PAGE } from "../utils/pagination";
 import { findCategoryByName } from "../utils/categories";
 import useCategories from "../hooks/useCategories";
 import useSeo from "../hooks/useSeo";
+import useDialog from "../hooks/useDialog";
 import { useLiveVersion } from "../context/LiveUpdatesContext";
+
+const PROFILE_TAB_IDS = ["overview", "documents", "favorites", "settings", "notifications", "credits", "danger", ...(SALES_ENABLED ? ["seller"] : [])];
 
 function EditDocumentModal({ doc, onClose, onSaved }) {
   const { t } = useTranslation();
   const { categories } = useCategories();
+  const dialogRef = useDialog(onClose);
   const [title, setTitle] = useState(doc.title || "");
   const [description, setDescription] = useState(doc.description || "");
   const [category, setCategory] = useState(doc.category || "");
@@ -41,14 +46,6 @@ function EditDocumentModal({ doc, onClose, onSaved }) {
   const [saving, setSaving] = useState(false);
   const [improving, setImproving] = useState(false);
   const visibilityChanged = visibility !== (doc.visibility || "public");
-
-  useEffect(() => {
-    const onKeyDown = (e) => {
-      if (e.key === "Escape") onClose();
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [onClose]);
 
   useEffect(() => {
     if (categoryId) return;
@@ -116,9 +113,16 @@ function EditDocumentModal({ doc, onClose, onSaved }) {
   return (
     <div className="fixed inset-0 z-[60] flex items-end sm:items-center justify-center p-0 sm:p-4">
       <div className="absolute inset-0 bg-gray-900/60 backdrop-blur-sm" onClick={onClose} />
-      <div className="relative w-full sm:max-w-lg bg-white dark:bg-slate-800 rounded-t-2xl sm:rounded-2xl shadow-2xl p-5 sm:p-6 max-h-[90dvh] overflow-y-auto">
+      <div
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="edit-doc-modal-title"
+        tabIndex={-1}
+        className="relative w-full sm:max-w-lg bg-white dark:bg-slate-800 rounded-t-2xl sm:rounded-2xl shadow-2xl p-5 sm:p-6 max-h-[90dvh] overflow-y-auto focus:outline-none"
+      >
         <div className="flex items-center justify-between gap-3 mb-5">
-          <h2 className="text-lg font-bold text-gray-900 dark:text-slate-100">{t("profile.editDoc")}</h2>
+          <h2 id="edit-doc-modal-title" className="text-lg font-bold text-gray-900 dark:text-slate-100">{t("profile.editDoc")}</h2>
           <button onClick={onClose} className="p-2 rounded-lg text-gray-400 hover:text-gray-700 dark:hover:text-slate-300 hover:bg-gray-100 dark:hover:bg-slate-800" aria-label={t("common.close")}>
             <X className="w-5 h-5" />
           </button>
@@ -247,19 +251,13 @@ function EditDocumentModal({ doc, onClose, onSaved }) {
 
 function ShareDocumentModal({ doc, onClose, onChanged }) {
   const { t } = useTranslation();
+  const confirm = useConfirm();
+  const dialogRef = useDialog(onClose);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [enabled, setEnabled] = useState(Boolean(doc.shareEnabled));
   const [url, setUrl] = useState("");
   const [error, setError] = useState("");
-
-  useEffect(() => {
-    const onKeyDown = (e) => {
-      if (e.key === "Escape") onClose();
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [onClose]);
 
   useEffect(() => {
     let active = true;
@@ -282,7 +280,7 @@ function ShareDocumentModal({ doc, onClose, onChanged }) {
   }, [doc.id]);
 
   const createLink = async (rotate = false) => {
-    if (rotate && !window.confirm(t("profile.rotateConfirm"))) return;
+    if (rotate && !(await confirm({ message: t("profile.rotateConfirm"), confirmLabel: t("common.confirm"), tone: "primary" }))) return;
     setBusy(true);
     setError("");
     try {
@@ -301,7 +299,7 @@ function ShareDocumentModal({ doc, onClose, onChanged }) {
   };
 
   const revokeLink = async () => {
-    if (!window.confirm(t("profile.revokeConfirm"))) return;
+    if (!(await confirm({ message: t("profile.revokeConfirm"), confirmLabel: t("common.confirm") }))) return;
     setBusy(true);
     setError("");
     try {
@@ -332,14 +330,21 @@ function ShareDocumentModal({ doc, onClose, onChanged }) {
   return (
     <div className="fixed inset-0 z-[60] flex items-end sm:items-center justify-center p-0 sm:p-4">
       <div className="absolute inset-0 bg-gray-900/60 backdrop-blur-sm" onClick={onClose} />
-      <div className="relative w-full sm:max-w-lg bg-white dark:bg-slate-800 rounded-t-2xl sm:rounded-2xl shadow-2xl p-5 sm:p-6 max-h-[90dvh] overflow-y-auto">
+      <div
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="share-doc-modal-title"
+        tabIndex={-1}
+        className="relative w-full sm:max-w-lg bg-white dark:bg-slate-800 rounded-t-2xl sm:rounded-2xl shadow-2xl p-5 sm:p-6 max-h-[90dvh] overflow-y-auto focus:outline-none"
+      >
         <div className="flex items-start justify-between gap-4 mb-5">
           <div className="flex min-w-0 items-start gap-3">
             <div className="w-10 h-10 rounded-full bg-teal-50 dark:bg-teal-950/40 flex items-center justify-center shrink-0">
               <Share2 className="w-5 h-5 text-teal-700 dark:text-teal-300" />
             </div>
             <div className="min-w-0">
-              <h2 className="text-lg font-bold text-gray-900 dark:text-slate-100">{t("profile.shareDoc")}</h2>
+              <h2 id="share-doc-modal-title" className="text-lg font-bold text-gray-900 dark:text-slate-100">{t("profile.shareDoc")}</h2>
               <p className="text-sm text-gray-500 dark:text-slate-400 line-clamp-1">{doc.title}</p>
             </div>
           </div>
@@ -356,7 +361,11 @@ function ShareDocumentModal({ doc, onClose, onChanged }) {
         </div>
 
         {loading ? (
-          <div className="flex justify-center py-8"><Spinner size="lg" /></div>
+          <div className="space-y-3 py-2" aria-busy="true">
+            <Skeleton className="h-11 w-full rounded-xl" />
+            <Skeleton className="h-11 w-full rounded-xl" />
+            <Skeleton className="h-10 w-32 rounded-lg" />
+          </div>
         ) : error && !url ? (
           <div className="space-y-4">
             <p className="text-sm text-red-600">{error}</p>
@@ -444,6 +453,7 @@ function PreferenceToggle({ label, description, checked, onChange, disabled = fa
 
 export default function Profile() {
   const { t } = useTranslation();
+  const confirm = useConfirm();
   const { user, setUser } = useAuth();
   const { creditsParUpload } = useSiteSettings();
   const navigate = useNavigate();
@@ -477,7 +487,11 @@ export default function Profile() {
   const [deletingAccount, setDeletingAccount] = useState(false);
   const [avatarBusy, setAvatarBusy] = useState(false);
   const [seller, setSeller] = useState(null);
-  const [activeTab, setActiveTab] = useState("overview");
+  const [searchParams, setSearchParams] = useSearchParams();
+  const [activeTab, setActiveTab] = useState(() => {
+    const tab = searchParams.get("tab");
+    return PROFILE_TAB_IDS.includes(tab) ? tab : "overview";
+  });
   const avatarInputRef = useRef(null);
 
   useSeo({
@@ -489,6 +503,12 @@ export default function Profile() {
   useEffect(() => {
     setName(user?.display_name || "");
   }, [user?.display_name]);
+
+  useEffect(() => {
+    const tab = searchParams.get("tab") || "overview";
+    const next = PROFILE_TAB_IDS.includes(tab) ? tab : "overview";
+    setActiveTab((current) => (current === next ? current : next));
+  }, [searchParams]);
 
   useEffect(() => {
     setPrefs({
@@ -615,7 +635,7 @@ export default function Profile() {
 
   const removeAvatar = async () => {
     if (!user?.avatar_url || avatarBusy) return;
-    if (!window.confirm(t("profile.avatarRemoveConfirm"))) return;
+    if (!(await confirm({ message: t("profile.avatarRemoveConfirm"), confirmLabel: t("common.delete") }))) return;
     setAvatarBusy(true);
     try {
       const res = await deleteMyAvatar();
@@ -714,7 +734,7 @@ export default function Profile() {
   };
 
   const removeDoc = async (doc) => {
-    if (!window.confirm(t("profile.deleteConfirm", { title: doc.title }))) return;
+    if (!(await confirm({ message: t("profile.deleteConfirm", { title: doc.title }), confirmLabel: t("common.delete") }))) return;
     setDeletingId(doc.id);
     try {
       await deleteDocument(doc.id);
@@ -737,7 +757,7 @@ export default function Profile() {
       toast.error(t("profile.passwordRequired"));
       return;
     }
-    if (!window.confirm(t("profile.deleteAccountConfirm"))) return;
+    if (!(await confirm({ message: t("profile.deleteAccountConfirm"), confirmLabel: t("common.delete") }))) return;
     setDeletingAccount(true);
     try {
       await deleteMyAccount({ password: deletePassword });
@@ -775,6 +795,12 @@ export default function Profile() {
 
   const selectTab = (id) => {
     setActiveTab(id);
+    setSearchParams((prev) => {
+      const next = new URLSearchParams(prev);
+      if (id === "overview") next.delete("tab");
+      else next.set("tab", id);
+      return next;
+    });
     if (!window.matchMedia("(min-width: 1024px)").matches) return;
     const target = document.getElementById("profile-content");
     if (!target) return;
@@ -1330,7 +1356,14 @@ export default function Profile() {
             </Link>
 
             {creditsLoading ? (
-              <div className="flex justify-center py-6"><Spinner /></div>
+              <div className="space-y-2 py-2" aria-busy="true">
+                {[0, 1, 2].map((key) => (
+                  <div key={key} className="flex items-center justify-between gap-3 py-2.5">
+                    <Skeleton className="h-4 w-32" />
+                    <Skeleton className="h-4 w-12" />
+                  </div>
+                ))}
+              </div>
             ) : history.length === 0 ? (
               <p className="text-sm text-gray-500 dark:text-slate-400 py-2">{t("profile.noCreditsHistory")}</p>
             ) : (

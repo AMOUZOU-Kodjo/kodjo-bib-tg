@@ -1,11 +1,11 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import toast from "react-hot-toast";
 import { getDocuments } from "../api/documents";
 import { enhanceSearch } from "../api/ai";
 import { DocumentCard } from "../components/documents/DocumentCard";
-import { Search, FileText, Tag, Sparkles, Loader2, X } from "lucide-react";
+import { Search, FileText, Tag, Sparkles, Loader2, X, AlertCircle } from "lucide-react";
 import { Input, SkeletonCard, EmptyState, Pagination, Reveal } from "../components/ui";
 import { formatCategoryName } from "../utils/document";
 import { findCategoryByName, findCategoryBySlug } from "../utils/categories";
@@ -14,6 +14,17 @@ import useSeo from "../hooks/useSeo";
 import { useLiveVersion } from "../context/LiveUpdatesContext";
 
 const CATALOG_DOCUMENTS_PER_PAGE = 12;
+const RECENT_SEARCHES_KEY = "archivia-recent-searches";
+const MAX_RECENT_SEARCHES = 5;
+
+function readRecentSearches() {
+  try {
+    const parsed = JSON.parse(localStorage.getItem(RECENT_SEARCHES_KEY) || "[]");
+    return Array.isArray(parsed) ? parsed.filter((item) => typeof item === "string").slice(0, MAX_RECENT_SEARCHES) : [];
+  } catch {
+    return [];
+  }
+}
 
 export default function Documents({ forSale = false }) {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -27,13 +38,30 @@ export default function Documents({ forSale = false }) {
 
   const [docs, setDocs] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [reloadKey, setReloadKey] = useState(0);
   const [search, setSearch] = useState(qParam);
   const [sort, setSort] = useState(validSorts.includes(sortParam) ? sortParam : "recent");
   const { categories } = useCategories();
   const [total, setTotal] = useState(0);
   const [page, setPage] = useState(pageParam);
   const [enhancing, setEnhancing] = useState(false);
+  const [recentSearches, setRecentSearches] = useState(readRecentSearches);
   const documentsVersion = useLiveVersion(["documents"]);
+
+  const rememberSearch = useCallback((term) => {
+    const value = term.trim();
+    if (!value) return;
+    setRecentSearches((prev) => {
+      const next = [value, ...prev.filter((item) => item.toLowerCase() !== value.toLowerCase())].slice(0, MAX_RECENT_SEARCHES);
+      try {
+        localStorage.setItem(RECENT_SEARCHES_KEY, JSON.stringify(next));
+      } catch {
+        /* stockage indisponible */
+      }
+      return next;
+    });
+  }, []);
 
   useSeo({
     title: forSale ? t("documents.onSaleTitle") : t("documents.title"),
@@ -48,6 +76,21 @@ export default function Documents({ forSale = false }) {
   }, [qParam]);
 
   useEffect(() => {
+    const term = search.trim();
+    if (term === qParam) return undefined;
+    const timer = setTimeout(() => {
+      const next = new URLSearchParams(searchParams);
+      if (term) next.set("q", term);
+      else next.delete("q");
+      next.set("page", "1");
+      setSearchParams(next, { replace: true });
+      setPage(1);
+      if (term) rememberSearch(term);
+    }, 350);
+    return () => clearTimeout(timer);
+  }, [search, qParam, searchParams, setSearchParams, rememberSearch]);
+
+  useEffect(() => {
     setPage(pageParam);
   }, [pageParam]);
 
@@ -57,14 +100,19 @@ export default function Documents({ forSale = false }) {
 
   useEffect(() => {
     setLoading(true);
+    setError("");
     getDocuments({ q: qParam || undefined, category: categoryParam || undefined, tag: tagParam || undefined, sort, page, limit: CATALOG_DOCUMENTS_PER_PAGE, forSale: forSale ? true : undefined })
       .then((res) => {
         setDocs(res.data.documents || []);
         if (res.data.total !== undefined) setTotal(res.data.total);
       })
-      .catch(() => setDocs([]))
+      .catch((err) => {
+        setDocs([]);
+        setTotal(0);
+        setError(err.response?.data?.error?.message || t("common.error"));
+      })
       .finally(() => setLoading(false));
-  }, [qParam, categoryParam, tagParam, sort, page, documentsVersion, forSale]);
+  }, [qParam, categoryParam, tagParam, sort, page, documentsVersion, forSale, reloadKey]);
 
   const applySearchParam = (next) => {
     const trimmed = search.trim();
@@ -79,6 +127,34 @@ export default function Documents({ forSale = false }) {
     next.set("page", "1");
     setSearchParams(next);
     setPage(1);
+    rememberSearch(search);
+  };
+
+  const clearSearch = () => {
+    setSearch("");
+    const next = new URLSearchParams(searchParams);
+    next.delete("q");
+    next.set("page", "1");
+    setSearchParams(next);
+    setPage(1);
+  };
+
+  const applyRecentSearch = (term) => {
+    setSearch(term);
+    const next = new URLSearchParams(searchParams);
+    next.set("q", term);
+    next.set("page", "1");
+    setSearchParams(next);
+    setPage(1);
+  };
+
+  const clearRecentSearches = () => {
+    setRecentSearches([]);
+    try {
+      localStorage.removeItem(RECENT_SEARCHES_KEY);
+    } catch {
+      /* stockage indisponible */
+    }
   };
 
   const handleEnhanceSearch = async () => {
@@ -94,6 +170,7 @@ export default function Documents({ forSale = false }) {
         next.set("page", "1");
         setSearchParams(next);
         setPage(1);
+        rememberSearch(improved);
         toast.success(t("documents.aiImproved"));
       }
     } catch (err) {
@@ -159,8 +236,18 @@ export default function Documents({ forSale = false }) {
               placeholder={t("documents.searchPlaceholder")}
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="pl-10"
+              className="pl-10 pr-10"
             />
+            {search && (
+              <button
+                type="button"
+                onClick={clearSearch}
+                aria-label={t("documents.clearSearch")}
+                className="absolute right-2 top-1/2 -translate-y-1/2 rounded-md p-1.5 text-gray-400 transition-colors hover:bg-gray-100 hover:text-gray-700 dark:hover:bg-slate-700 dark:hover:text-slate-200"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            )}
           </div>
           <button
             type="button"
@@ -173,6 +260,28 @@ export default function Documents({ forSale = false }) {
             <span className="hidden sm:inline">IA</span>
           </button>
         </form>
+        {!search.trim() && recentSearches.length > 0 && (
+          <div className="mb-4 flex flex-wrap items-center gap-2">
+            <span className="text-xs font-medium text-gray-500 dark:text-slate-400">{t("documents.recentSearches")}</span>
+            {recentSearches.map((term) => (
+              <button
+                key={term}
+                type="button"
+                onClick={() => applyRecentSearch(term)}
+                className="rounded-full bg-gray-100 px-3 py-1 text-xs font-medium text-gray-700 transition-colors hover:bg-gray-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700"
+              >
+                {term}
+              </button>
+            ))}
+            <button
+              type="button"
+              onClick={clearRecentSearches}
+              className="rounded-full px-2 py-1 text-xs font-medium text-gray-400 transition-colors hover:text-gray-700 dark:hover:text-slate-200"
+            >
+              {t("documents.clearRecent")}
+            </button>
+          </div>
+        )}
         <div className="flex flex-wrap items-center gap-2">
           {sortOptions.map((opt) => (
             <button
@@ -222,6 +331,20 @@ export default function Documents({ forSale = false }) {
       {loading ? (
         <div className="grid grid-cols-1 gap-4 min-[360px]:grid-cols-2 sm:grid-cols-3 sm:gap-5 lg:grid-cols-4 xl:grid-cols-6">
           {Array.from({ length: 12 }).map((_, index) => <SkeletonCard key={index} />)}
+        </div>
+      ) : error ? (
+        <div className="rounded-2xl border border-red-100 bg-red-50/60 px-5 py-10 text-center dark:border-red-900/40 dark:bg-red-950/20">
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-white text-red-600 shadow-sm dark:bg-slate-800 dark:text-red-300">
+            <AlertCircle className="h-6 w-6" />
+          </div>
+          <p className="mt-3 text-sm font-medium text-red-700 dark:text-red-300">{error}</p>
+          <button
+            type="button"
+            onClick={() => setReloadKey((value) => value + 1)}
+            className="mt-4 inline-flex items-center justify-center rounded-xl bg-teal-700 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-teal-800"
+          >
+            {t("common.retry")}
+          </button>
         </div>
       ) : docs.length === 0 ? (
         <EmptyState

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { MessageCircle, Copy, ExternalLink, X } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import toast from "react-hot-toast";
@@ -6,6 +6,7 @@ import { getDocumentShareLink, createDocumentShareLink } from "../../api/documen
 import { useAuth } from "../../context/AuthContext";
 import { useSiteSettings } from "../../context/SiteSettingsContext";
 import { WHATSAPP_CHANNEL_URL } from "../../config/links";
+import useDialog from "../../hooks/useDialog";
 
 export default function WhatsAppPublishButton({ doc, className = "" }) {
   const { t } = useTranslation();
@@ -14,13 +15,7 @@ export default function WhatsAppPublishButton({ doc, className = "" }) {
   const [open, setOpen] = useState(false);
   const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(false);
-
-  useEffect(() => {
-    if (!open) return;
-    const onKeyDown = (event) => { if (event.key === "Escape") setOpen(false); };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [open]);
+  const dialogRef = useDialog(() => setOpen(false), open);
 
   const buildMessage = (shareUrl) => {
     const lines = [t("whatsapp.newDoc", { siteName }), "", doc.title || t("whatsapp.document")];
@@ -61,8 +56,16 @@ export default function WhatsAppPublishButton({ doc, className = "" }) {
         {loading ? t("whatsapp.preparing") : t("whatsapp.publish")}
       </button>
       {open && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" role="dialog" aria-modal="true" aria-labelledby="whatsapp-publish-title" onClick={() => setOpen(false)}>
-          <div className="w-full max-w-lg overflow-hidden rounded-2xl bg-white dark:bg-slate-800 shadow-xl" onClick={(event) => event.stopPropagation()}>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" onClick={() => setOpen(false)}>
+          <div
+            ref={dialogRef}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="whatsapp-publish-title"
+            tabIndex={-1}
+            className="w-full max-w-lg overflow-hidden rounded-2xl bg-white dark:bg-slate-800 shadow-xl focus:outline-none"
+            onClick={(event) => event.stopPropagation()}
+          >
             <div className="flex items-center justify-between border-b border-gray-100 dark:border-slate-700 px-5 py-4">
               <h2 id="whatsapp-publish-title" className="font-semibold text-gray-900 dark:text-slate-100">{t("whatsapp.modalTitle")}</h2>
               <button type="button" onClick={() => setOpen(false)} aria-label={t("common.close")} className="rounded-lg p-1.5 text-gray-500 dark:text-slate-400 transition-colors hover:bg-gray-100 dark:hover:bg-slate-800 hover:text-gray-700 dark:hover:text-slate-300"><X className="h-5 w-5" /></button>

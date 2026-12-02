@@ -32,6 +32,24 @@ export default function Contact() {
   ];
 
   useEffect(() => {
+    const fontLinks = [
+      { id: "font-contact-display", href: "https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&family=Playfair+Display:wght@500;600;700&display=swap" },
+      { id: "font-contact-signature", href: "https://fonts.cdnfonts.com/css/tritopani" }
+    ];
+    const added = fontLinks
+      .filter(({ id }) => !document.getElementById(id))
+      .map(({ id, href }) => {
+        const link = document.createElement("link");
+        link.id = id;
+        link.rel = "stylesheet";
+        link.href = href;
+        document.head.appendChild(link);
+        return link;
+      });
+    return () => added.forEach((link) => link.remove());
+  }, []);
+
+  useEffect(() => {
     if (!user) return;
     setForm((f) => ({
       ...f,
