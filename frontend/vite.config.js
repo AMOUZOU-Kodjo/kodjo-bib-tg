@@ -1,7 +1,32 @@
 import { defineConfig, loadEnv } from 'vite'
 import react from '@vitejs/plugin-react'
+import { execSync } from 'node:child_process'
+import { readFileSync } from 'node:fs'
 import { mkdir, writeFile } from 'node:fs/promises'
 import path from 'node:path'
+
+function getBuildMeta(env) {
+  const pkg = JSON.parse(readFileSync(path.resolve(process.cwd(), 'package.json'), 'utf8'))
+  const appVersion = env.VITE_APP_VERSION || pkg.version || '0.0.0'
+  const buildDate = new Date().toISOString().slice(0, 10)
+  let commit = env.VITE_BUILD_ID || process.env.RENDER_GIT_COMMIT || process.env.GITHUB_SHA || process.env.CI_COMMIT_SHA || ''
+
+  if (!commit) {
+    try {
+      commit = execSync('git rev-parse --short HEAD', { cwd: process.cwd(), stdio: ['ignore', 'pipe', 'ignore'] })
+        .toString()
+        .trim()
+    } catch {
+      commit = ''
+    }
+  }
+
+  const shortCommit = commit ? String(commit).slice(0, 7) : `local-${Date.now().toString(36).slice(-5)}`
+  return {
+    appVersion,
+    buildId: env.VITE_BUILD_ID || `${buildDate}.${shortCommit}`
+  }
+}
 
 function seoAssetsPlugin(env) {
   return {
@@ -33,7 +58,12 @@ function seoAssetsPlugin(env) {
 
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '')
+  const buildMeta = getBuildMeta(env)
   return {
+    define: {
+      __APP_VERSION__: JSON.stringify(buildMeta.appVersion),
+      __BUILD_ID__: JSON.stringify(buildMeta.buildId)
+    },
     plugins: [react(), seoAssetsPlugin(env)],
     build: {
       rolldownOptions: {

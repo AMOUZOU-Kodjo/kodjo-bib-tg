@@ -4,6 +4,7 @@ import { Cookie, Heart, Mail, ShieldCheck } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
 import { useSiteSettings } from "../../context/SiteSettingsContext";
 import { SALES_ENABLED } from "../../config/features";
+import { APP_VERSION, BUILD_ID } from "../../config/version";
 import InstallPWA from "./InstallPWA";
 import SocialLinks from "./SocialLinks";
 
@@ -127,9 +128,12 @@ export default function Footer() {
           <p className="text-center text-sm text-white/60 sm:text-left">
             © {new Date().getFullYear()} <span className="font-semibold text-teal-300">{siteName}</span>. {t("footer.rights")}
           </p>
-          <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2">
+          <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-2 text-xs text-white/50">
+            <span>{t("footer.version", { version: APP_VERSION })}</span>
+            <span aria-hidden="true">·</span>
+            <span className="font-mono" title={`Build ${BUILD_ID}`}>{t("footer.build", { id: BUILD_ID })}</span>
             {SALES_ENABLED && (
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-medium text-white/60">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-3 py-1.5 font-medium text-white/60">
                 <ShieldCheck className="h-3.5 w-3.5 text-teal-300" />
                 {t("footer.payments")}
               </span>

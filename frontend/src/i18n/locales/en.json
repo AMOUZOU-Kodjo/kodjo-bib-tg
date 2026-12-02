@@ -460,6 +460,8 @@
     "contact": "Contact us",
     "cookies": "Manage cookies",
     "payments": "Secure Mobile Money payments",
+    "version": "Version {{version}}",
+    "build": "Build {{id}}",
     "rights": "All rights reserved."
   },
   "auth": {
