@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { Cookie, Heart, Mail, ShieldCheck } from "lucide-react";
+import { Cookie, Heart, Mail } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
 import { useSiteSettings } from "../../context/SiteSettingsContext";
 import { SALES_ENABLED } from "../../config/features";
@@ -129,15 +129,9 @@ export default function Footer() {
             © {new Date().getFullYear()} <span className="font-semibold text-teal-300">{siteName}</span>. {t("footer.rights")}
           </p>
           <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-2 text-xs text-white/50">
-            <span>{t("footer.version", { version: APP_VERSION })}</span>
+            <span className="font-bold">{t("footer.version", { version: APP_VERSION })}</span>
             <span aria-hidden="true">·</span>
-            <span className="font-mono" title={`Build ${BUILD_ID}`}>{t("footer.build", { id: BUILD_ID })}</span>
-            {SALES_ENABLED && (
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-3 py-1.5 font-medium text-white/60">
-                <ShieldCheck className="h-3.5 w-3.5 text-teal-300" />
-                {t("footer.payments")}
-              </span>
-            )}
+            <span className="font-mono font-bold" title={`Build ${BUILD_ID}`}>{t("footer.build", { id: BUILD_ID })}</span>
           </div>
         </div>
       </div>
