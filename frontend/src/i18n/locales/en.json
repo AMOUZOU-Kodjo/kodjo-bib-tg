@@ -1388,6 +1388,18 @@
     "creditsStat": "Credits",
     "accountSettings": "Account settings",
     "accountSettingsDesc": "Update your name and review your account information.",
+    "quickDownloads": "My downloads",
+    "quickPurchases": "My purchases",
+    "quickSeller": "Seller space",
+    "quickCredits": "Buy credits",
+    "sectionNav": "Profile sections",
+    "sellerCardTitle": "Seller activity",
+    "sellerCardDesc": "Track your balance, sales and payouts.",
+    "sellerCardIntro": "Sell your documents and receive earnings via Mobile Money.",
+    "sellerCardNone": "Profile not created",
+    "sellerCardManage": "Manage",
+    "sellerCardApply": "Become a seller",
+    "deleteAccountPassword": "Confirm with your password",
     "title": "My profile"
   },
   "comments": {

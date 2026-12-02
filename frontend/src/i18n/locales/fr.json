@@ -1388,6 +1388,18 @@
     "creditsStat": "Crédits",
     "accountSettings": "Paramètres du compte",
     "accountSettingsDesc": "Modifiez votre nom et vérifiez les informations de votre compte.",
+    "quickDownloads": "Mes téléchargements",
+    "quickPurchases": "Mes achats",
+    "quickSeller": "Espace vendeur",
+    "quickCredits": "Acheter des crédits",
+    "sectionNav": "Sections du profil",
+    "sellerCardTitle": "Activité vendeur",
+    "sellerCardDesc": "Suivez votre solde, vos ventes et vos retraits.",
+    "sellerCardIntro": "Vendez vos documents et recevez vos gains par Mobile Money.",
+    "sellerCardNone": "Profil non créé",
+    "sellerCardManage": "Gérer",
+    "sellerCardApply": "Devenir vendeur",
+    "deleteAccountPassword": "Confirmez avec votre mot de passe",
     "title": "Mon profil"
   },
   "comments": {

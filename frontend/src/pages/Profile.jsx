@@ -6,11 +6,14 @@ import {
   User, Mail, Shield, Coins, AlertCircle, FileText,
   Upload, X, Check, History, Copy, Globe2, Link2, Lock,
   RotateCw, Share2, Bookmark, Bell, Trash2, Sparkles, Loader2,
-  Camera, CalendarDays, CheckCircle2, Settings2
+  Camera, CalendarDays, CheckCircle2, Settings2, Download, ShoppingBag,
+  Store, ChevronDown, ChevronRight
 } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { useSiteSettings } from "../context/SiteSettingsContext";
 import { getMyDocuments, getMyCredits, getMyFavorites, updateMyProfile, uploadMyAvatar, deleteMyAvatar, updateNotificationPreferences, deleteMyAccount } from "../api/users";
+import { getSellerDashboard } from "../api/sellers";
+import { SALES_ENABLED } from "../config/features";
 import { getPushConfig, subscribePush, unsubscribePush } from "../api/notifications";
 import {
   updateDocument, deleteDocument, getDocumentShareLink,
@@ -18,7 +21,7 @@ import {
 } from "../api/documents";
 import { improveDescription } from "../api/ai";
 import { formatDate } from "../utils/format";
-import { Spinner, EmptyState, Pagination } from "../components/ui";
+import { Spinner, EmptyState, Pagination, SkeletonCard } from "../components/ui";
 import { DocumentCard } from "../components/documents/DocumentCard";
 import { DOCUMENTS_PER_PAGE } from "../utils/pagination";
 import { findCategoryByName } from "../utils/categories";
@@ -473,6 +476,7 @@ export default function Profile() {
   const [deletePassword, setDeletePassword] = useState("");
   const [deletingAccount, setDeletingAccount] = useState(false);
   const [avatarBusy, setAvatarBusy] = useState(false);
+  const [seller, setSeller] = useState(null);
   const avatarInputRef = useRef(null);
 
   useSeo({
@@ -530,6 +534,19 @@ export default function Profile() {
       .catch(() => toast.error(t("profile.loadCreditsError")))
       .finally(() => setCreditsLoading(false));
   }, [setUser, liveVersion]);
+
+  useEffect(() => {
+    if (!SALES_ENABLED || !user?.id) return undefined;
+    let active = true;
+    getSellerDashboard()
+      .then((res) => {
+        if (active) setSeller(res.data?.seller || null);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [user?.id, liveVersion]);
 
   useEffect(() => {
     let active = true;
@@ -755,6 +772,26 @@ export default function Profile() {
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
+  const scrollToSection = (id) => {
+    document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+
+  const sections = [
+    { id: "profile-documents", label: t("profile.myDocs") },
+    { id: "profile-reading-list", label: t("profile.readingList") },
+    { id: "profile-settings", label: t("profile.accountSettings") },
+    { id: "profile-credits", label: t("profile.credits") }
+  ];
+
+  const sellerStatus = seller?.status || null;
+  const sellerStatusLabel = sellerStatus === "approved"
+    ? t("seller.statusApproved")
+    : sellerStatus === "pending"
+      ? t("seller.statusPending")
+      : sellerStatus === "rejected"
+        ? t("seller.statusRejected")
+        : null;
+
   return (
     <div className="mx-auto max-w-5xl">
       <section className="relative mb-6 overflow-hidden rounded-3xl bg-gradient-to-br from-teal-950 via-teal-800 to-emerald-700 px-5 py-6 text-white shadow-xl shadow-teal-950/10 sm:px-8 sm:py-8">
@@ -853,9 +890,50 @@ export default function Profile() {
         </div>
       </section>
 
+      <div className="mb-5 flex flex-wrap gap-2">
+        <Link to="/downloads" className="inline-flex items-center gap-2 rounded-full border border-gray-200 bg-white px-3.5 py-2 text-sm font-medium text-gray-700 shadow-sm transition-colors hover:border-teal-300 hover:text-teal-800 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:border-teal-700 dark:hover:text-teal-200">
+          <Download className="h-4 w-4 text-teal-700 dark:text-teal-300" />
+          {t("profile.quickDownloads")}
+        </Link>
+        {SALES_ENABLED && (
+          <Link to="/mes-achats" className="inline-flex items-center gap-2 rounded-full border border-gray-200 bg-white px-3.5 py-2 text-sm font-medium text-gray-700 shadow-sm transition-colors hover:border-teal-300 hover:text-teal-800 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:border-teal-700 dark:hover:text-teal-200">
+            <ShoppingBag className="h-4 w-4 text-teal-700 dark:text-teal-300" />
+            {t("profile.quickPurchases")}
+          </Link>
+        )}
+        {SALES_ENABLED && (
+          <Link to="/vendeur" className="inline-flex items-center gap-2 rounded-full border border-gray-200 bg-white px-3.5 py-2 text-sm font-medium text-gray-700 shadow-sm transition-colors hover:border-teal-300 hover:text-teal-800 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:border-teal-700 dark:hover:text-teal-200">
+            <Store className="h-4 w-4 text-teal-700 dark:text-teal-300" />
+            {t("profile.quickSeller")}
+          </Link>
+        )}
+        <Link to="/credits" className="inline-flex items-center gap-2 rounded-full border border-gray-200 bg-white px-3.5 py-2 text-sm font-medium text-gray-700 shadow-sm transition-colors hover:border-teal-300 hover:text-teal-800 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:border-teal-700 dark:hover:text-teal-200">
+          <Coins className="h-4 w-4 text-teal-700 dark:text-teal-300" />
+          {t("profile.quickCredits")}
+        </Link>
+      </div>
+
+      <nav
+        aria-label={t("profile.sectionNav")}
+        className="sticky top-[120px] z-30 mb-6 overflow-x-auto rounded-2xl border border-gray-100 bg-white/95 p-1.5 shadow-sm backdrop-blur dark:border-slate-700 dark:bg-slate-800/95"
+      >
+        <div className="flex min-w-max gap-1">
+          {sections.map((section) => (
+            <button
+              key={section.id}
+              type="button"
+              onClick={() => scrollToSection(section.id)}
+              className="rounded-xl px-3.5 py-2 text-sm font-medium text-gray-600 transition-colors hover:bg-teal-50 hover:text-teal-800 dark:text-slate-300 dark:hover:bg-teal-950/40 dark:hover:text-teal-200"
+            >
+              {section.label}
+            </button>
+          ))}
+        </div>
+      </nav>
+
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_340px]">
         <div className="space-y-6">
-          <section className="bg-white dark:bg-slate-800 rounded-2xl border border-gray-100 dark:border-slate-700 shadow-sm p-5 sm:p-6">
+          <section id="profile-documents" className="scroll-mt-36 bg-white dark:bg-slate-800 rounded-2xl border border-gray-100 dark:border-slate-700 shadow-sm p-5 sm:p-6">
             <div className="flex items-center justify-between gap-3 mb-5 sm:gap-4">
               <div className="min-w-0">
                 <h2 className="text-lg font-bold text-gray-900 dark:text-slate-100">{t("profile.myDocs")}</h2>
@@ -868,7 +946,9 @@ export default function Profile() {
             </div>
 
             {docsLoading ? (
-              <div className="flex justify-center py-10"><Spinner size="lg" /></div>
+              <div className="grid grid-cols-1 gap-4 min-[360px]:grid-cols-2">
+                {[0, 1].map((key) => <SkeletonCard key={key} />)}
+              </div>
             ) : docs.length === 0 ? (
               <div className="py-4">
                 <EmptyState message={t("profile.noDocs")} icon={FileText} />
@@ -899,7 +979,7 @@ export default function Profile() {
             )}
           </section>
 
-          <section className="bg-white dark:bg-slate-800 rounded-2xl border border-gray-100 dark:border-slate-700 shadow-sm p-5 sm:p-6">
+          <section id="profile-reading-list" className="scroll-mt-36 bg-white dark:bg-slate-800 rounded-2xl border border-gray-100 dark:border-slate-700 shadow-sm p-5 sm:p-6">
             <div className="mb-5 flex items-center justify-between gap-3">
               <div className="min-w-0">
                 <h2 className="flex items-center gap-2 text-lg font-bold text-gray-900 dark:text-slate-100">
@@ -913,7 +993,9 @@ export default function Profile() {
             </div>
 
             {favoritesLoading ? (
-              <div className="flex justify-center py-10"><Spinner size="lg" /></div>
+              <div className="grid grid-cols-1 gap-4 min-[360px]:grid-cols-2">
+                {[0, 1].map((key) => <SkeletonCard key={key} />)}
+              </div>
             ) : favorites.length === 0 ? (
               <div className="py-4">
                 <EmptyState message={t("profile.readingListEmpty")} icon={Bookmark} />
@@ -939,7 +1021,46 @@ export default function Profile() {
         </div>
 
         <aside className="space-y-6">
-          <section className="bg-white dark:bg-slate-800 rounded-2xl border border-gray-100 dark:border-slate-700 shadow-sm p-5 sm:p-6">
+          {SALES_ENABLED && (
+            <section className="rounded-2xl border border-gray-100 bg-white p-5 shadow-sm dark:border-slate-700 dark:bg-slate-800 sm:p-6">
+              <div className="flex items-start gap-3">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-50 text-amber-700 dark:bg-amber-950/40 dark:text-amber-300">
+                  <Store className="h-4 w-4" />
+                </span>
+                <div className="min-w-0">
+                  <h2 className="font-bold text-gray-900 dark:text-slate-100">{t("profile.sellerCardTitle")}</h2>
+                  <p className="mt-0.5 text-xs leading-relaxed text-gray-500 dark:text-slate-400">
+                    {seller ? t("profile.sellerCardDesc") : t("profile.sellerCardIntro")}
+                  </p>
+                </div>
+              </div>
+              <div className="mt-4 flex items-center justify-between gap-3">
+                {sellerStatusLabel ? (
+                  <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium ${
+                    sellerStatus === "approved"
+                      ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300"
+                      : sellerStatus === "pending"
+                        ? "bg-amber-50 text-amber-700 dark:bg-amber-950/40 dark:text-amber-300"
+                        : "bg-red-50 text-red-700 dark:bg-red-950/40 dark:text-red-300"
+                  }`}>
+                    <Store className="h-3.5 w-3.5" />
+                    {sellerStatusLabel}
+                  </span>
+                ) : (
+                  <span className="text-xs text-gray-400 dark:text-slate-500">{t("profile.sellerCardNone")}</span>
+                )}
+                <Link
+                  to="/vendeur"
+                  className="inline-flex items-center gap-1.5 text-sm font-medium text-teal-700 hover:underline dark:text-teal-300"
+                >
+                  {seller ? t("profile.sellerCardManage") : t("profile.sellerCardApply")}
+                  <ChevronRight className="h-4 w-4" />
+                </Link>
+              </div>
+            </section>
+          )}
+
+          <section id="profile-settings" className="scroll-mt-36 bg-white dark:bg-slate-800 rounded-2xl border border-gray-100 dark:border-slate-700 shadow-sm p-5 sm:p-6">
             <div className="mb-5 flex items-start gap-3">
               <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-teal-50 text-teal-700 dark:bg-teal-950/40 dark:text-teal-300">
                 <Settings2 className="h-4 w-4" />
@@ -1057,7 +1178,7 @@ export default function Profile() {
             </button>
           </section>
 
-          <section className="bg-white dark:bg-slate-800 rounded-2xl border border-gray-100 dark:border-slate-700 shadow-sm p-5 sm:p-6">
+          <section id="profile-credits" className="scroll-mt-36 bg-white dark:bg-slate-800 rounded-2xl border border-gray-100 dark:border-slate-700 shadow-sm p-5 sm:p-6">
             <div className="flex items-center justify-between mb-4">
               <h2 className="font-bold text-gray-900 dark:text-slate-100 flex items-center gap-2">
                 <History className="w-4 h-4 text-teal-700 dark:text-teal-300" />
@@ -1106,18 +1227,21 @@ export default function Profile() {
             )}
           </section>
 
-          <section className="rounded-2xl border border-red-100 dark:border-red-900 bg-white dark:bg-slate-800 p-5 shadow-sm sm:p-6">
-            <h2 className="flex items-center gap-2 font-bold text-red-700 dark:text-red-300">
-              <Trash2 className="h-4 w-4" />
-              {t("profile.dangerZone")}
-            </h2>
-            <p className="mt-2 text-sm leading-relaxed text-gray-600 dark:text-slate-400">
+          <details className="group rounded-2xl border border-red-100 bg-white p-5 shadow-sm dark:border-red-900 dark:bg-slate-800 sm:p-6">
+            <summary className="flex cursor-pointer list-none items-center justify-between gap-3 [&::-webkit-details-marker]:hidden">
+              <span className="flex items-center gap-2 font-bold text-red-700 dark:text-red-300">
+                <Trash2 className="h-4 w-4" />
+                {t("profile.dangerZone")}
+              </span>
+              <ChevronDown className="h-4 w-4 shrink-0 text-red-400 transition-transform group-open:rotate-180" />
+            </summary>
+            <p className="mt-3 text-sm leading-relaxed text-gray-600 dark:text-slate-400">
               {t("profile.deleteAccountDesc")}
             </p>
             <form onSubmit={removeAccount} className="mt-4 space-y-3">
               <div>
                 <label htmlFor="delete-account-password" className="mb-1 block text-sm font-medium text-gray-700 dark:text-slate-300">
-                  Confirmez avec votre mot de passe
+                  {t("profile.deleteAccountPassword")}
                 </label>
                 <input
                   id="delete-account-password"
@@ -1138,7 +1262,7 @@ export default function Profile() {
                 {deletingAccount ? t("profile.deleting") : t("profile.deleteAccount")}
               </button>
             </form>
-          </section>
+          </details>
         </aside>
       </div>
 
