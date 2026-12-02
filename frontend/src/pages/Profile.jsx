@@ -805,7 +805,7 @@ export default function Profile() {
   return (
     <div className="mx-auto max-w-7xl pb-6">
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[260px_minmax(0,1fr)] lg:items-start">
-        <aside className="hidden overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm dark:border-slate-700 dark:bg-slate-800 lg:sticky lg:top-[125px] lg:block lg:max-h-[calc(100vh-140px)] lg:overflow-y-auto">
+        <aside className="hidden overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm dark:border-slate-700 dark:bg-slate-800 lg:fixed lg:left-[max(2rem,calc(50%_-_40rem_+_2rem))] lg:top-[125px] lg:z-20 lg:block lg:max-h-[calc(100vh-140px)] lg:w-[260px] lg:overflow-y-auto">
           <div className="border-b border-gray-100 p-4 dark:border-slate-700">
             <div className="flex items-center gap-3">
               <div className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-teal-50 text-base font-bold text-teal-800 dark:bg-teal-950/40 dark:text-teal-200">
@@ -855,7 +855,7 @@ export default function Profile() {
           </div>
         </aside>
 
-        <div id="profile-content" className="min-w-0 space-y-6">
+        <div id="profile-content" className="min-w-0 space-y-6 lg:col-start-2">
           <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-teal-950 via-teal-800 to-emerald-700 px-5 py-6 text-white shadow-xl shadow-teal-950/10 sm:px-8 sm:py-8 lg:sticky lg:top-[125px] lg:z-20">
             <div className="pointer-events-none absolute -right-20 -top-24 h-64 w-64 rounded-full bg-white/10 blur-3xl" />
             <div className="pointer-events-none absolute -bottom-28 left-1/3 h-56 w-56 rounded-full bg-emerald-300/10 blur-3xl" />

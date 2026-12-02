@@ -27,7 +27,7 @@ export default function Layout({ children }) {
   }, []);
 
   return (
-    <div className="flex min-h-screen w-full flex-col overflow-x-hidden bg-white text-gray-900 transition-colors dark:bg-slate-900 dark:text-slate-100">
+    <div className="flex min-h-screen w-full flex-col overflow-x-clip bg-white text-gray-900 transition-colors dark:bg-slate-900 dark:text-slate-100">
       <Navbar />
       <main className="flex-1 w-full pt-[65px] sm:pt-[69px] lg:pt-[65px]">
         {!isAdmin && <CategoryBar />}
