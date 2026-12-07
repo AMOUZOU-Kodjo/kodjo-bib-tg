@@ -18,7 +18,6 @@ export default function UserArticle() {
   useSeo({
     title: article?.title || t("news.userArticleSeoTitle"),
     description: article?.description || t("news.seoDesc"),
-    image: article?.image,
     url: seoUrl,
     type: "article",
     jsonLd: article ? {

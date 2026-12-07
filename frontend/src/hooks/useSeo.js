@@ -6,6 +6,9 @@ const TITLE_SUFFIX = " — Archivia";
 const DEFAULT_TITLE = "Archivia — Bibliothèque et partage de documents";
 const DEFAULT_DESCRIPTION = "Plateforme collaborative gratuite pour archiver, classer et partager des documents.";
 const DEFAULT_IMAGE = "/og-image-v2.png";
+const OG_IMAGE_WIDTH = "1200";
+const OG_IMAGE_HEIGHT = "630";
+const SITE_NAME = "Archivia";
 
 function clampTitle(title) {
   if (!title) return DEFAULT_TITLE;
@@ -60,29 +63,49 @@ function setJsonLd(json) {
   element.textContent = json;
 }
 
-export default function useSeo({ title, description, image, url, type = "website", noIndex = false, jsonLd = null } = {}) {
+export default function useSeo({ title, description, image, imageAlt, url, type = "website", noIndex = false, jsonLd = null } = {}) {
   const jsonLdString = jsonLd ? JSON.stringify(jsonLd) : "";
 
   useEffect(() => {
     const resolvedTitle = clampTitle(title);
     const resolvedDescription = clampDescription(description);
     const resolvedUrl = url || window.location.href;
+    // Toujours une image d'aperçu 1200 × 630 : l'image fournie doit respecter
+    // ce format, sinon on retombe sur l'image de marque du site.
     const resolvedImage = new URL(image || DEFAULT_IMAGE, window.location.origin).href;
+    const lang = document.documentElement.lang === "en" ? "en" : "fr";
+    const locale = lang === "en" ? "en_US" : "fr_FR";
+    const alternateLocale = lang === "en" ? "fr_FR" : "en_US";
+    const resolvedImageAlt = imageAlt || (lang === "en" ? "Archivia document library" : "Aperçu de la bibliothèque Archivia");
 
     document.title = resolvedTitle;
     setMeta("name", "description", resolvedDescription);
     setMeta("name", "robots", noIndex ? "noindex, nofollow" : "index, follow, max-image-preview:large");
+
+    // Open Graph
+    setMeta("property", "og:site_name", SITE_NAME);
+    setMeta("property", "og:locale", locale);
+    setMeta("property", "og:locale:alternate", alternateLocale);
     setMeta("property", "og:title", resolvedTitle);
     setMeta("property", "og:description", resolvedDescription);
     setMeta("property", "og:url", resolvedUrl);
     setMeta("property", "og:type", type);
     setMeta("property", "og:image", resolvedImage);
-    setMeta("name", "twitter:card", image ? "summary_large_image" : "summary");
+    setMeta("property", "og:image:secure_url", resolvedImage);
+    setMeta("property", "og:image:type", "image/png");
+    setMeta("property", "og:image:width", OG_IMAGE_WIDTH);
+    setMeta("property", "og:image:height", OG_IMAGE_HEIGHT);
+    setMeta("property", "og:image:alt", resolvedImageAlt);
+
+    // Twitter Card
+    setMeta("name", "twitter:card", "summary_large_image");
     setMeta("name", "twitter:title", resolvedTitle);
     setMeta("name", "twitter:description", resolvedDescription);
     setMeta("name", "twitter:image", resolvedImage);
+    setMeta("name", "twitter:image:alt", resolvedImageAlt);
+
     setCanonical(resolvedUrl);
     setJsonLd(jsonLdString || null);
     return () => setJsonLd(null);
-  }, [title, description, image, url, type, noIndex, jsonLdString]);
+  }, [title, description, image, imageAlt, url, type, noIndex, jsonLdString]);
 }

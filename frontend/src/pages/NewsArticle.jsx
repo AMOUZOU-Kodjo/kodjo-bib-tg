@@ -28,7 +28,6 @@ export default function NewsArticle() {
   useSeo({
     title: article?.title || preview?.title || t("news.seoTitle"),
     description: article?.description || preview?.description || t("news.seoDesc"),
-    image: article?.image || preview?.image,
     url: seoUrl,
     type: "article",
     jsonLd: seoArticle ? {

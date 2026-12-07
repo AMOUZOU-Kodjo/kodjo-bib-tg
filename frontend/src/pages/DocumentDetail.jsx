@@ -62,7 +62,6 @@ export default function DocumentDetail() {
   useSeo({
     title: doc ? doc.title : t("document.seoTitleFallback"),
     description: doc?.description || (doc ? t("document.seoDesc", { title: doc.title }) : t("document.seoDescFallback")),
-    image: doc?.thumbnail,
     url: doc ? `${seoOrigin}/documents/${doc.id}` : undefined,
     type: "article",
     noIndex: doc?.visibility === "private",
