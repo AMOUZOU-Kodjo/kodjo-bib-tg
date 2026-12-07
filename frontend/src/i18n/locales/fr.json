@@ -857,138 +857,167 @@
       ]
     },
     "privacy": {
+      "eyebrow": "Données personnelles",
       "title": "Politique de confidentialité",
-      "subtitle": "Quelles données Biblio Archivia conserve, pourquoi, pendant combien de temps, et comment les supprimer.",
+      "intro": "Ici, on explique simplement quelles données {{siteName}} collecte vraiment, pourquoi, combien de temps, et comment demander leur suppression. Pas de jargon inutile, pas de revente de données.",
       "updated": "7 décembre 2026",
       "sections": [
         {
           "id": "responsable",
-          "title": "Qui traite vos données",
+          "title": "Responsable et contact",
           "body": [
             {
-              "p": "{{siteName}} est éditée à titre individuel par **AMOUZOU Kodjo**, établi à **Lomé, Togo**. C'est cette personne qui décide pourquoi et comment vos données sont traitées."
+              "p": "{{siteName}} est éditée à titre individuel par **AMOUZOU Kodjo**, établi à **Lomé, Togo**. C'est lui qui décide comment les données du site sont utilisées."
             },
             {
-              "p": "Contact pour toute question ou demande : **Phipsipy@gmail.com**. Il n'y a pas de délégué à la protection des données (DPO) : le projet est trop petit pour en avoir un, et c'est l'éditeur qui répond personnellement."
-            },
-            {
-              "p": "Cette politique couvre **biblio.archivia.me**. Elle sera adaptée si le projet devient une société."
+              "p": "Pour toute question sur vos données, ou pour demander leur suppression : **Phipsipy@gmail.com**. C'est l'adresse à utiliser pour toutes les demandes liées à la vie privée."
             }
           ]
         },
         {
           "id": "donnees",
-          "title": "Données collectées",
+          "title": "Les données que le site collecte vraiment",
           "body": [
             {
-              "p": "Nous collectons uniquement ce qui est nécessaire au fonctionnement de la bibliothèque :"
+              "p": "Le site ne collecte que ce qui est utile à son fonctionnement. Voici la liste réelle, par formulaire et par fonction :"
             },
             {
               "ul": [
-                "Compte : adresse e-mail, nom affiché ou pseudonyme, mot de passe conservé sous forme de hash, date d'inscription.",
-                "Activité : documents consultés ou téléchargés, favoris, historique de recherche et de lecture, pour retrouver votre bibliothèque et afficher des résultats pertinents.",
-                "Contributions : documents déposés, titres, descriptions, catégories et métadonnées techniques.",
-                "Échanges : messages envoyés via le formulaire de contact.",
-                "Technique : adresse IP conservée temporairement, journaux de connexion et erreurs, pour la sécurité et le diagnostic."
+                "**Inscription et connexion** : nom affiché, adresse e-mail, mot de passe (conservé sous forme de hash, jamais en clair), date de création du compte.",
+                "**Profil** : avatar si vous en ajoutez un, préférences de notifications (e-mail, nouveaux documents, mises à jour).",
+                "**Connexion avec Google** : si vous choisissez ce bouton, Google transmet les informations nécessaires à l'authentification (e-mail et nom du compte).",
+                "**Formulaire de contact** : nom, adresse e-mail, sujet et message. Le message est envoyé par e-mail à l'éditeur via Brevo.",
+                "**Messagerie entre membres** : expéditeur, destinataire, sujet, document concerné et contenu du message (envoyé par e-mail au destinataire).",
+                "**Documents déposés** : fichier, titre, description, catégorie, tags, visibilité, auteur et métadonnées techniques (type, taille, empreinte du fichier).",
+                "**Activité sur la bibliothèque** : favoris, mentions J'aime, commentaires, abonnements à des auteurs, signalements, historique de téléchargements et de lecture.",
+                "**Consultations** : pour les visiteurs non connectés, une empreinte anonyme de l'adresse IP (SHA-256, non réversible) est utilisée pour compter une vue une seule fois par 24 h.",
+                "**Crédits et paiements** : historique des crédits, pack acheté, opérateur mobile money, nom du payeur, numéro de téléphone fourni pour le paiement, identifiant de transaction, montants et statut de la commande.",
+                "**Notifications push** : si vous les activez, l'adresse technique de votre navigateur (endpoint) et les clés de chiffrement associées.",
+                "**Données techniques** : adresse IP et journaux de connexion/erreurs générés par l'hébergement, pour la sécurité et le diagnostic."
               ]
             },
             {
-              "p": "Nous ne demandons ni numéro de téléphone, ni adresse postale, ni pièce d'identité pour utiliser la bibliothèque."
+              "p": "En dehors du paiement d'un pack de crédits, le site ne vous demande pas de numéro de téléphone, d'adresse postale ni de pièce d'identité pour utiliser la bibliothèque."
+            }
+          ]
+        },
+        {
+          "id": "local",
+          "title": "Ce qui est enregistré sur votre appareil",
+          "body": [
+            {
+              "p": "Certaines informations restent dans votre navigateur (stockage local), sans être envoyées à un service publicitaire :"
+            },
+            {
+              "ul": [
+                "**Préférence de thème** (clair/sombre).",
+                "**Langue** de l'interface.",
+                "**Votre choix cookies/confidentialité** (accepté ou refusé).",
+                "**Recherches récentes** dans la bibliothèque.",
+                "**Favoris d'actualités** enregistrés localement.",
+                "**Affichage de la bannière d'installation** (pour ne pas la remontrer en boucle)."
+              ]
+            },
+            {
+              "p": "Vous pouvez supprimer ces informations à tout moment depuis les réglages de votre navigateur (« Effacer les données du site ») ou via « Gérer les cookies » en bas de page."
             }
           ]
         },
         {
           "id": "pourquoi",
-          "title": "Pourquoi ces données",
+          "title": "Pourquoi ces données sont utilisées",
           "body": [
             {
               "ul": [
-                "Créer et sécuriser votre compte, vous connecter et vous reconnaître.",
-                "Afficher le catalogue, vos favoris, votre historique et vos téléchargements.",
-                "Faire fonctionner la recherche et améliorer la pertinence des résultats.",
-                "Prévenir les abus, le spam et les tentatives d'accès non autorisées.",
-                "Répondre à vos messages et respecter nos obligations légales."
+                "Créer et sécuriser votre compte, et vous permettre de vous connecter.",
+                "Afficher la bibliothèque, vos favoris, votre historique et vos documents.",
+                "Recevoir vos messages et y répondre.",
+                "Envoyer les e-mails nécessaires au service (vérification du compte, réinitialisation du mot de passe, notifications).",
+                "Gérer vos crédits, vos achats et les justificatifs de paiement.",
+                "Vous envoyer des notifications push si vous les avez activées.",
+                "Assurer la sécurité du site, prévenir les abus, compter les consultations et corriger les problèmes techniques.",
+                "Respecter les obligations légales et comptables applicables."
               ]
             },
             {
-              "p": "Aucune donnée n'est utilisée pour du profilage publicitaire, ni vendue, ni louée**. Il n'y a pas de régie publicitaire sur le site.**"
+              "p": "**Aucune donnée n'est vendue. Aucune donnée n'est utilisée pour de la publicité ciblée ou du profilage publicitaire.**"
+            }
+          ]
+        },
+        {
+          "id": "mesure",
+          "title": "Cookies et outils de mesure",
+          "body": [
+            {
+              "p": "Le site utilise uniquement des cookies/stockages **strictement nécessaires** à son fonctionnement (par exemple la session de connexion et vos préférences d'affichage)."
+            },
+            {
+              "p": "**Aucun outil de mesure d'audience** (Google Analytics, Matomo, pixel publicitaire, etc.) n'est utilisé sur le site. Il n'y a pas de suivi publicitaire."
+            },
+            {
+              "p": "Si un outil de mesure était ajouté plus tard, cette politique serait mise à jour et, lorsque la loi l'exige, votre consentement serait demandé avant activation."
             }
           ]
         },
         {
           "id": "duree",
-          "title": "Combien de temps",
+          "title": "Combien de temps les données sont conservées",
           "body": [
             {
               "ul": [
-                "Compte : tant qu'il existe, puis suppression dans un délai de 30 jours, sauvegardes comprises.",
-                "Historique de consultation et de recherche : 12 mois glissants.",
-                "Documents déposés : jusqu'à leur suppression par l'auteur ou par la modération.",
-                "Messages de contact : 12 mois après le dernier échange.",
-                "Journaux techniques : 12 mois maximum."
+                "**Compte** : tant que le compte existe, puis suppression dans un délai raisonnable (jusqu'à **30 jours**, sauvegardes comprises) après la demande de suppression.",
+                "**Historique/favoris/commentaires liés au compte** : tant que le compte existe, puis supprimés avec lui, sauf obligation légale contraire.",
+                "**Consultations anonymes** : l'empreinte de visite est utilisée pour le comptage ; elle est supprimée au plus tard au bout de **12 mois**.",
+                "**Messages de contact et échanges** : jusqu'à **12 mois** après le dernier échange, le temps de traiter la demande.",
+                "**Documents déposés** : jusqu'à leur suppression par vous ou par la modération.",
+                "**Commandes de crédits et justificatifs de paiement** : conservés le temps nécessaire à la gestion de la commande et aux obligations comptables applicables (jusqu'à **10 ans**).",
+                "**Abonnements aux notifications push** : jusqu'à leur désactivation ou la suppression du compte.",
+                "**Journaux techniques** : jusqu'à **12 mois** maximum, selon les besoins de sécurité.",
+                "**Données stockées dans votre navigateur** : jusqu'à ce que vous les effaciez vous-même."
               ]
             },
             {
-              "p": "Ces durées sont des plafonds. Nous supprimons les données plus tôt lorsqu'elles ne sont plus utiles."
+              "p": "Ces durées sont des maximums. Les données peuvent être supprimées plus tôt quand elles ne sont plus utiles."
             }
           ]
         },
         {
           "id": "partage",
-          "title": "Qui peut y accéder",
+          "title": "Qui a accès aux données",
           "body": [
             {
-              "p": "Vos données ne sont pas revendues. Elles ne sont transmises qu'aux prestataires techniques indispensables au service, qui agissent sur nos instructions :"
+              "p": "Les données ne sont accessibles qu'à l'éditeur et aux prestataires techniques nécessaires au fonctionnement du site :"
             },
             {
               "ul": [
-                "hébergement du site : **Cloudflare**, Inc. ;",
-                "base de données : **Neon** (hébergement de la base de données) ;",
-                "envoi des e-mails de vérification et de réinitialisation : **Brevo** ;",
-                "stockage des fichiers déposés, le cas échéant : **Cloudinary** et Cloudflare** R2**."
+                "**Cloudflare, Inc.** : hébergement du site et infrastructure ; **Cloudflare R2** pour le stockage de fichiers si utilisé.",
+                "**Neon** : hébergement de la base de données.",
+                "**Brevo** : envoi des e-mails transactionnels (vérification, réinitialisation, contact, notifications).",
+                "**Cloudinary** : stockage de fichiers et d'images si utilisé.",
+                "**SASPay / opérateur mobile money** : uniquement lors de l'achat d'un pack de crédits, pour traiter le paiement.",
+                "**Google** : uniquement si vous choisissez « Continuer avec Google » pour vous connecter."
               ]
             },
             {
-              "p": "Certains prestataires peuvent être situés hors de l'Union européenne. Dans ce cas, les transferts sont encadrés par les clauses contractuelles types de la Commission européenne ou par un mécanisme équivalent."
-            },
-            {
-              "p": "Les autorités peuvent également demander l'accès à certaines données lorsque la loi les y autorise. Nous vérifions la base légale de chaque demande."
-            }
-          ]
-        },
-        {
-          "id": "cookies",
-          "title": "Cookies et stockage local",
-          "body": [
-            {
-              "p": "Le site utilise uniquement des traceurs strictement nécessaires :"
-            },
-            {
-              "ul": [
-                "un cookie de session pour vous garder connecté ;",
-                "le stockage local pour retenir votre thème clair/sombre, votre langue et votre choix concernant les cookies."
-              ]
-            },
-            {
-              "p": "Aucun cookie publicitaire, aucun pixel de réseau social et aucun outil de mesure d'audience tiers ne sont déposés par défaut. Si un outil de mesure est ajouté plus tard, il ne sera activé qu'après votre consentement."
-            },
-            {
-              "p": "Vous pouvez effacer ces données à tout moment depuis les réglages de votre navigateur ou via « Gérer les cookies » en bas de page. La déconnexion supprime le cookie de session."
+              "p": "Ces prestataires traitent les données uniquement pour fournir le service. Certains peuvent être situés hors de l'Union européenne ; dans ce cas, des garanties appropriées sont utilisées (par exemple les clauses contractuelles types). Les données ne sont jamais revendues."
             }
           ]
         },
         {
           "id": "droits",
-          "title": "Vos droits",
+          "title": "Vos droits et suppression des données",
           "body": [
             {
-              "p": "Conformément au RGPD, vous pouvez demander à consulter, corriger, exporter ou supprimer vos données, limiter leur traitement ou vous y opposer. La suppression du compte entraîne celle des données associées, sous réserve des obligations légales de conservation."
+              "p": "Vous pouvez demander l'accès, la correction, l'export ou la **suppression** de vos données, ainsi que la limitation du traitement ou une opposition, selon les cas prévus par le RGPD."
             },
             {
-              "p": "Une seule adresse suffit : **Phipsipy@gmail.com**. Précisez votre demande et l'adresse e-mail du compte. Nous répondons **sous un mois**, souvent plus vite, **sans frais**."
+              "p": "Pour exercer vos droits (y compris supprimer votre compte et vos données), écrivez à **Phipsipy@gmail.com** en précisant l'adresse e-mail de votre compte et votre demande. Une réponse vous sera apportée dans un délai d'environ **un mois**."
             },
             {
-              "p": "Si la réponse ne vous satisfait pas, vous pouvez saisir la **CNIL** (**3 place de Fontenoy, TSA 80715, 75334 Paris Cedex 07**) ou déposer une réclamation sur **cnil.fr**."
+              "p": "Vous pouvez aussi supprimer vous-même les données locales de votre navigateur (thème, langue, recherches récentes, favoris d'actualités, choix cookies) via les réglages du navigateur."
+            },
+            {
+              "p": "Si vous estimez, après nous avoir contactés, que vos droits ne sont pas respectés, vous pouvez déposer une réclamation auprès de la **CNIL** (**cnil.fr**)."
             }
           ]
         },
@@ -997,34 +1026,16 @@
           "title": "Sécurité",
           "body": [
             {
-              "p": "Les mots de passe sont hachés, les échanges chiffrés en HTTPS et l'accès aux données limité au strict nécessaire. Les sauvegardes sont protégées et testées."
-            },
-            {
-              "p": "Aucun système n'est infaillible. En cas d'incident susceptible d'affecter vos droits, les personnes concernées sont informées dans les meilleurs délais et la **CNIL** est notifiée lorsque la loi l'exige."
-            }
-          ]
-        },
-        {
-          "id": "mineurs",
-          "title": "Mineurs",
-          "body": [
-            {
-              "p": "La bibliothèque est destinée aux personnes de **15 ans et plus**. Entre 13 et 15 ans, l'accord d'un parent ou tuteur est nécessaire. En dessous de **13 ans**, l'inscription n'est pas autorisée."
-            },
-            {
-              "p": "Si un compte de mineur a été créé sans l'accord requis, écrivez-nous : il sera supprimé."
+              "p": "Des mesures raisonnables sont mises en place : mots de passe hashés, connexion HTTPS, accès limité aux données. Aucun système n'est parfait, mais la sécurité du site est prise au sérieux."
             }
           ]
         },
         {
           "id": "evolution",
-          "title": "Évolution de cette politique",
+          "title": "Mises à jour",
           "body": [
             {
-              "p": "Cette politique peut changer avec le service. La date de mise à jour en haut de page indique la dernière version. En cas de changement important, une notification est affichée sur le site ou envoyée par e-mail."
-            },
-            {
-              "p": "Lorsque le projet sera porté par une société, la politique **sera mise à jour** pour identifier la nouvelle entité et, le cas échéant, son DPO."
+              "p": "Cette politique peut évoluer si le site change (nouvelle fonctionnalité, nouvel outil, création d'une société). La date en haut de page indique la dernière mise à jour."
             }
           ]
         }

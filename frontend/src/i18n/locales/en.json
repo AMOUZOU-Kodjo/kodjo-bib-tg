@@ -857,174 +857,185 @@
       ]
     },
     "privacy": {
+      "eyebrow": "Personal data",
       "title": "Privacy policy",
-      "subtitle": "What data Biblio Archivia keeps, why, for how long, and how to delete it.",
-      "updated": "December 7, 2026",
+      "intro": "This page explains in plain language what data {{siteName}} actually collects, why, for how long, and how to ask for deletion. No unnecessary jargon, no data resale.",
+      "updated": "7 December 2026",
       "sections": [
         {
-          "id": "responsable",
-          "title": "Who processes your data",
+          "id": "controller",
+          "title": "Controller and contact",
           "body": [
             {
-              "p": "{{siteName}} is **published individually** by **AMOUZOU Kodjo**, based in **Lomé, Togo**. This person decides why and how your data is processed."
+              "p": "{{siteName}} is published individually by **AMOUZOU Kodjo**, based in **Lomé, Togo**. He decides how data on the site is used."
             },
             {
-              "p": "Contact for any question or request: **Phipsipy@gmail.com**. There is no data protection officer (DPO): the project is too small to have one, and the publisher answers personally."
-            },
-            {
-              "p": "This policy covers **biblio.archivia.me**. It will be adapted if the project becomes a company."
+              "p": "For any question about your data, or to request deletion: **Phipsipy@gmail.com**. This is the address to use for all privacy-related requests."
             }
           ]
         },
         {
-          "id": "donnees",
-          "title": "Data collected",
+          "id": "data",
+          "title": "Data the site actually collects",
           "body": [
             {
-              "p": "We only collect what is needed to run the library:"
+              "p": "The site only collects what is needed for it to work. Here is the actual list, by form and by feature:"
             },
             {
               "ul": [
-                "Account: email address, display name or pen name, password stored as a hash, sign-up date.",
-                "Activity: documents viewed or downloaded, favourites, search and reading history, to restore your library and show relevant results.",
-                "Contributions: uploaded documents, titles, descriptions, categories, and technical metadata.",
-                "Messages: messages sent through the contact form.",
-                "Technical: IP address kept temporarily, connection and error logs, for security and diagnostics."
+                "**Sign-up and sign-in**: display name, email address, password (stored as a hash, never in plain text), account creation date.",
+                "**Profile**: avatar if you add one, notification preferences (email, new documents, updates).",
+                "**Sign in with Google**: if you choose this button, Google provides the information needed for authentication (account email and name).",
+                "**Contact form**: name, email address, subject, and message. The message is sent by email to the publisher via Brevo.",
+                "**Member messaging**: sender, recipient, subject, related document, and message content (sent by email to the recipient).",
+                "**Uploaded documents**: file, title, description, category, tags, visibility, author, and technical metadata (type, size, file hash).",
+                "**Library activity**: favourites, likes, comments, author follows, reports, and download/reading history.",
+                "**Views**: for signed-out visitors, an anonymous SHA-256 fingerprint of the IP address (non-reversible) is used to count a view only once per 24 hours.",
+                "**Credits and payments**: credit history, purchased pack, mobile money operator, payer name, phone number provided for payment, transaction ID, amounts, and order status.",
+                "**Push notifications**: if you enable them, your browser's technical endpoint and associated encryption keys.",
+                "**Technical data**: IP address and connection/error logs produced by hosting, for security and troubleshooting."
               ]
             },
             {
-              "p": "We do not ask for a phone number, postal address, or ID document to use the library."
+              "p": "Except when buying a credit pack, the site does not ask for a phone number, postal address, or identity document to use the library."
             }
           ]
         },
         {
-          "id": "pourquoi",
-          "title": "Why we need it",
+          "id": "local",
+          "title": "What is stored on your device",
           "body": [
             {
-              "ul": [
-                "Create and secure your account, sign you in, and recognise you.",
-                "Show the catalogue, your favourites, your history, and your downloads.",
-                "Run search and improve the relevance of results.",
-                "Prevent abuse, spam, and unauthorised access attempts.",
-                "Answer your messages and meet our legal obligations."
-              ]
-            },
-            {
-              "p": "No data is used for advertising profiling, sold, or rented**. There is no ad network on the site.**"
-            }
-          ]
-        },
-        {
-          "id": "duree",
-          "title": "How long we keep it",
-          "body": [
-            {
-              "ul": [
-                "Account: for as long as it exists, then deleted within 30 days, backups included.",
-                "Browsing and search history: a rolling 12 months.",
-                "Uploaded documents: until deleted by the author or by moderation.",
-                "Contact messages: 12 months after the last exchange.",
-                "Technical logs: 12 months maximum."
-              ]
-            },
-            {
-              "p": "These periods are upper limits. We delete data sooner when it is no longer useful."
-            }
-          ]
-        },
-        {
-          "id": "partage",
-          "title": "Who can access it",
-          "body": [
-            {
-              "p": "Your data is not sold. It is only shared with the technical providers needed to run the service, acting on our instructions:"
+              "p": "Some information stays in your browser (local storage) and is not sent to advertising services:"
             },
             {
               "ul": [
-                "site hosting: **Cloudflare**, Inc.;",
-                "database: **Neon** (database hosting);",
-                "verification and password-reset emails: **Brevo**;",
-                "storage of uploaded files, where applicable: **Cloudinary** and Cloudflare** R2**."
+                "**Theme** preference (light/dark).",
+                "**Language** preference.",
+                "**Your cookie/privacy choice** (accepted or refused).",
+                "**Recent searches** in the library.",
+                "**News favourites** saved locally.",
+                "**Install banner** display preference (so it is not shown repeatedly)."
               ]
             },
             {
-              "p": "Some providers may be located outside the European Union. In that case, transfers are covered by the European Commission's standard contractual clauses or an equivalent mechanism."
-            },
-            {
-              "p": "Authorities may also request access to certain data where the law allows it. We check the legal basis of every request."
+              "p": "You can delete this information at any time from your browser settings (\"Clear site data\") or via \"Manage cookies\" at the bottom of the page."
             }
           ]
         },
         {
-          "id": "cookies",
-          "title": "Cookies and local storage",
+          "id": "why",
+          "title": "Why this data is used",
           "body": [
             {
-              "p": "The site only uses **strictly necessary** trackers:"
+              "ul": [
+                "Create and secure your account and let you sign in.",
+                "Show the library, your favourites, history, and documents.",
+                "Receive your messages and reply to them.",
+                "Send service emails (account verification, password reset, notifications).",
+                "Manage your credits, purchases, and payment records.",
+                "Send push notifications if you enabled them.",
+                "Keep the site secure, prevent abuse, count views, and fix technical issues.",
+                "Comply with applicable legal and accounting obligations."
+              ]
+            },
+            {
+              "p": "**No data is sold. No data is used for targeted advertising or ad profiling.**"
+            }
+          ]
+        },
+        {
+          "id": "measurement",
+          "title": "Cookies and analytics tools",
+          "body": [
+            {
+              "p": "The site only uses **strictly necessary** cookies/storage for it to work (for example the login session and your display preferences)."
+            },
+            {
+              "p": "**No analytics tool** (Google Analytics, Matomo, advertising pixels, etc.) is used on the site. There is no advertising tracking."
+            },
+            {
+              "p": "If an analytics tool is added later, this policy will be updated and, where required by law, your consent will be requested before activation."
+            }
+          ]
+        },
+        {
+          "id": "retention",
+          "title": "How long data is kept",
+          "body": [
+            {
+              "ul": [
+                "**Account**: as long as the account exists, then deleted within a reasonable time (up to **30 days**, including backups) after a deletion request.",
+                "**Account history/favourites/comments**: as long as the account exists, then deleted with it, unless a legal obligation requires otherwise.",
+                "**Anonymous views**: the visit fingerprint is used for counting and deleted after no more than **12 months**.",
+                "**Contact messages and exchanges**: up to **12 months** after the last exchange, to handle the request.",
+                "**Uploaded documents**: until you delete them or moderation removes them.",
+                "**Credit orders and payment records**: kept as long as needed to manage the order and meet applicable accounting obligations (up to **10 years**).",
+                "**Push notification subscriptions**: until disabled or the account is deleted.",
+                "**Technical logs**: up to **12 months** maximum, depending on security needs.",
+                "**Data stored in your browser**: until you clear it yourself."
+              ]
+            },
+            {
+              "p": "These are maximum periods. Data may be deleted sooner when it is no longer needed."
+            }
+          ]
+        },
+        {
+          "id": "sharing",
+          "title": "Who has access to data",
+          "body": [
+            {
+              "p": "Data is only accessible to the publisher and the technical providers needed to run the site:"
             },
             {
               "ul": [
-                "a session cookie to keep you signed in;",
-                "local storage to remember your light/dark theme, language, and cookie choice."
+                "**Cloudflare, Inc.**: site hosting and infrastructure; **Cloudflare R2** for file storage when used.",
+                "**Neon**: database hosting.",
+                "**Brevo**: transactional emails (verification, reset, contact, notifications).",
+                "**Cloudinary**: file and image storage when used.",
+                "**SASPay / mobile money operator**: only when buying a credit pack, to process the payment.",
+                "**Google**: only if you choose \"Continue with Google\" to sign in."
               ]
             },
             {
-              "p": "No advertising cookies, social network pixels, or third-party analytics tools are set by default. If an analytics tool is added later, it will only run after your consent."
-            },
-            {
-              "p": "You can clear this data at any time from your browser settings or via \"Manage cookies\" at the bottom of the page. Signing out removes the session cookie."
+              "p": "These providers process data only to provide the service. Some may be located outside the EU; where that happens, appropriate safeguards are used (for example standard contractual clauses). Data is never sold."
             }
           ]
         },
         {
-          "id": "droits",
-          "title": "Your rights",
+          "id": "rights",
+          "title": "Your rights and data deletion",
           "body": [
             {
-              "p": "Under the GDPR, you may request access to, correction of, export of, or deletion of your data, and you may restrict or object to its processing. Deleting your account also deletes the related data, subject to legal retention obligations."
+              "p": "You can request access, correction, export, or **deletion** of your data, as well as restriction or objection, as provided by the GDPR."
             },
             {
-              "p": "One address is enough: **Phipsipy@gmail.com**. State your request and the account's email address. We reply **within one month**, often faster, **at no cost**."
+              "p": "To exercise your rights (including deleting your account and data), email **Phipsipy@gmail.com** with your account email address and your request. You will receive a reply within about **one month**."
             },
             {
-              "p": "If our answer does not satisfy you, you can contact the **CNIL** (**3 place de Fontenoy, TSA 80715, 75334 Paris Cedex 07**) or file a complaint at **cnil.fr**."
+              "p": "You can also delete local browser data yourself (theme, language, recent searches, news favourites, cookie choice) through your browser settings."
+            },
+            {
+              "p": "If you believe, after contacting us, that your rights are not respected, you can file a complaint with the **CNIL** (**cnil.fr**)."
             }
           ]
         },
         {
-          "id": "securite",
+          "id": "security",
           "title": "Security",
           "body": [
             {
-              "p": "Passwords are hashed, traffic is encrypted over HTTPS, and access to data is limited to what is **strictly necessary**. Backups are protected and tested."
-            },
-            {
-              "p": "No system is infallible. If an incident could affect your rights, affected users are informed as soon as possible and the **CNIL** is notified where required by law."
+              "p": "Reasonable measures are in place: hashed passwords, HTTPS, and limited access to data. No system is perfect, but site security is taken seriously."
             }
           ]
         },
         {
-          "id": "mineurs",
-          "title": "Minors",
+          "id": "changes",
+          "title": "Updates",
           "body": [
             {
-              "p": "The library is intended for people **aged 15 and over**. Between 13 and 15, a parent or guardian's consent is required. **Under 13**, registration is not allowed."
-            },
-            {
-              "p": "If a minor's account was created without the required consent, write to us: it will be deleted."
-            }
-          ]
-        },
-        {
-          "id": "evolution",
-          "title": "Changes to this policy",
-          "body": [
-            {
-              "p": "This policy may change as the service evolves. The last-updated date at the top of the page shows the current version. For significant changes, a notice is displayed on the site or sent by email."
-            },
-            {
-              "p": "When the project is operated by a company, this policy **will be updated** to identify the new entity and, where applicable, its DPO."
+              "p": "This policy may change if the site changes (new feature, new tool, company formation). The date at the top of the page shows the latest update."
             }
           ]
         }

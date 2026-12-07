@@ -34,7 +34,7 @@ export default function CookieConsent() {
         <div className="text-sm text-gray-700 dark:text-slate-300 leading-relaxed">
           <p>
             {t("cookies.message")}{" "}
-            <Link to="/mentions-legales" className="text-teal-700 dark:text-teal-300 hover:underline font-medium">
+            <Link to="/confidentialite" className="text-teal-700 dark:text-teal-300 hover:underline font-medium">
               {t("cookies.learnMore")}
             </Link>
           </p>
