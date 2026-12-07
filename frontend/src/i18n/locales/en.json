@@ -552,7 +552,11 @@
     "panelPoint2Title": "A space of your own",
     "panelPoint2Text": "Your favourites, reading history and uploads gathered in one place.",
     "panelPoint3Title": "An active community",
-    "panelPoint3Text": "Readers and authors who bring the library to life every day."
+    "panelPoint3Text": "Readers and authors who bring the library to life every day.",
+    "forgotEyebrow": "Account recovery",
+    "codeSentTitle": "Check your inbox",
+    "checkInbox": "If an account matches this address, a reset code has just been sent. It stays valid for a few minutes.",
+    "resetEyebrow": "New password"
   },
   "notFound": {
     "code": "Error 404",

@@ -142,7 +142,7 @@ export default function AuthLayout({ children }) {
           </Link>
         </div>
 
-        <div className="flex min-h-0 flex-1 items-center justify-center overflow-y-auto px-4 py-4 sm:px-8 lg:py-6">
+        <div className="flex min-h-0 flex-1 items-center justify-center overflow-y-auto px-4 pb-16 pt-2 sm:px-8 sm:pb-20 lg:pb-24">
           <div className="w-full max-w-md">{children}</div>
         </div>
 

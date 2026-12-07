@@ -5,7 +5,7 @@ import CategoryBar from "./CategoryBar";
 import Footer from "./Footer";
 import CommandPalette from "./CommandPalette";
 
-const AUTH_ROUTES = ["/login", "/register"];
+const AUTH_ROUTES = ["/login", "/register", "/forgot-password", "/reset-password"];
 
 export default function Layout({ children }) {
   const [commandOpen, setCommandOpen] = useState(false);

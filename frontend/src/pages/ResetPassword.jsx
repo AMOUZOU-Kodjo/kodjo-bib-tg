@@ -2,9 +2,10 @@ import { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { resetPassword } from "../api/auth";
-import { KeyRound, ArrowLeft } from "lucide-react";
-import { Input, Button } from "../components/ui";
+import { ArrowLeft, Eye, EyeOff, Hash, KeyRound, Lock, Mail } from "lucide-react";
 import toast from "react-hot-toast";
+import AuthLayout, { authInputClass, authLabelClass } from "../components/layout/AuthLayout";
+import { Spinner } from "../components/ui";
 import useNoIndex from "../hooks/useNoIndex";
 
 export default function ResetPassword() {
@@ -16,6 +17,7 @@ export default function ResetPassword() {
   const [code, setCode] = useState("");
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
 
   const submit = async (e) => {
@@ -36,41 +38,125 @@ export default function ResetPassword() {
   };
 
   return (
-    <div className="mx-auto max-w-md py-6 sm:py-10">
-      <Link to="/login" className="mb-6 inline-flex items-center gap-2 text-sm text-gray-600 dark:text-slate-400 hover:text-primary-600 dark:hover:text-primary-100">
-        <ArrowLeft className="w-4 h-4" />
+    <AuthLayout>
+      <div>
+        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-teal-700 dark:text-teal-400">
+          {t("auth.resetEyebrow")}
+        </p>
+        <h1 className="mt-2 text-2xl font-semibold tracking-tight text-slate-900 dark:text-white sm:text-3xl">
+          {t("auth.resetTitle")}
+        </h1>
+        <p className="mt-1.5 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
+          {t("auth.resetDesc")}
+        </p>
+      </div>
+
+      <form onSubmit={submit} className="mt-5 space-y-3.5">
+        <div className="grid gap-3.5 sm:grid-cols-2">
+          <div>
+            <label htmlFor="reset-email" className={authLabelClass}>{t("auth.email")}</label>
+            <div className="relative mt-1.5">
+              <Mail className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" strokeWidth={1.75} aria-hidden="true" />
+              <input
+                id="reset-email"
+                type="email"
+                autoComplete="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                className={`${authInputClass} pl-9`}
+                required
+              />
+            </div>
+          </div>
+
+          <div>
+            <label htmlFor="reset-code" className={authLabelClass}>{t("auth.resetCode")}</label>
+            <div className="relative mt-1.5">
+              <Hash className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" strokeWidth={1.75} aria-hidden="true" />
+              <input
+                id="reset-code"
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                value={code}
+                onChange={(e) => setCode(e.target.value)}
+                placeholder={t("auth.resetCodePlaceholder")}
+                className={`${authInputClass} pl-9`}
+                required
+              />
+            </div>
+          </div>
+        </div>
+
+        <div className="grid gap-3.5 sm:grid-cols-2">
+          <div>
+            <label htmlFor="reset-password" className={authLabelClass}>{t("auth.newPassword")}</label>
+            <div className="relative mt-1.5">
+              <Lock className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" strokeWidth={1.75} aria-hidden="true" />
+              <input
+                id="reset-password"
+                type={showPassword ? "text" : "password"}
+                autoComplete="new-password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder={t("auth.passwordMin")}
+                className={`${authInputClass} pl-9 pr-10`}
+                required
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword((value) => !value)}
+                className="absolute right-1.5 top-1/2 -translate-y-1/2 rounded-md p-1.5 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-slate-800 dark:hover:text-slate-200"
+                aria-label={showPassword ? t("auth.hidePassword") : t("auth.showPassword")}
+              >
+                {showPassword ? <EyeOff className="h-4 w-4" strokeWidth={1.75} /> : <Eye className="h-4 w-4" strokeWidth={1.75} />}
+              </button>
+            </div>
+          </div>
+
+          <div>
+            <label htmlFor="reset-confirm" className={authLabelClass}>{t("auth.confirmPassword")}</label>
+            <div className="relative mt-1.5">
+              <Lock className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" strokeWidth={1.75} aria-hidden="true" />
+              <input
+                id="reset-confirm"
+                type={showPassword ? "text" : "password"}
+                autoComplete="new-password"
+                value={confirm}
+                onChange={(e) => setConfirm(e.target.value)}
+                placeholder={t("auth.confirmPlaceholder")}
+                className={`${authInputClass} pl-9`}
+                required
+              />
+            </div>
+          </div>
+        </div>
+
+        <button
+          type="submit"
+          disabled={loading}
+          className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-teal-700 px-4 text-sm font-semibold text-white transition-colors hover:bg-teal-800 disabled:cursor-not-allowed disabled:opacity-60"
+        >
+          {loading ? (
+            <>
+              <Spinner size="sm" tone="light" />
+              {t("auth.resetting")}
+            </>
+          ) : (
+            <>
+              <KeyRound className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+              {t("auth.resetBtn")}
+            </>
+          )}
+        </button>
+      </form>
+
+      <Link
+        to="/login"
+        className="mt-6 inline-flex items-center gap-2 text-sm font-medium text-slate-600 transition-colors hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200"
+      >
+        <ArrowLeft className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
         {t("auth.backToLogin")}
       </Link>
-      <div className="rounded-2xl border border-gray-100 dark:border-slate-700 bg-white dark:bg-slate-800 p-5 shadow-sm sm:p-8">
-        <div className="mb-6 text-center">
-          <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-primary-50 dark:bg-primary-900/30">
-            <KeyRound className="w-6 h-6 text-primary-600 dark:text-primary-100" />
-          </div>
-          <h1 className="mb-2 text-xl font-bold text-gray-900 dark:text-slate-100 sm:text-2xl">{t("auth.resetTitle")}</h1>
-          <p className="text-sm text-gray-600 dark:text-slate-400 sm:text-base">{t("auth.resetDesc")}</p>
-        </div>
-        <form onSubmit={submit} className="space-y-4">
-          <div>
-            <label className="block text-sm font-medium text-gray-700 dark:text-slate-300 mb-2">{t("auth.email")}</label>
-            <Input type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
-          </div>
-          <div>
-            <label className="block text-sm font-medium text-gray-700 dark:text-slate-300 mb-2">{t("auth.resetCode")}</label>
-            <Input value={code} onChange={(e) => setCode(e.target.value)} placeholder={t("auth.resetCodePlaceholder")} required />
-          </div>
-          <div>
-            <label className="block text-sm font-medium text-gray-700 dark:text-slate-300 mb-2">{t("auth.newPassword")}</label>
-            <Input type="password" autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder={t("auth.passwordMin")} required />
-          </div>
-          <div>
-            <label className="block text-sm font-medium text-gray-700 dark:text-slate-300 mb-2">{t("auth.confirmPassword")}</label>
-            <Input type="password" autoComplete="new-password" value={confirm} onChange={(e) => setConfirm(e.target.value)} required />
-          </div>
-          <Button type="submit" className="w-full" disabled={loading}>
-            {loading ? t("auth.resetting") : t("auth.resetBtn")}
-          </Button>
-        </form>
-      </div>
-    </div>
+    </AuthLayout>
   );
 }

@@ -552,7 +552,11 @@
     "panelPoint2Title": "Un espace qui vous appartient",
     "panelPoint2Text": "Vos favoris, vos lectures et vos dépôts réunis au même endroit.",
     "panelPoint3Title": "Une communauté active",
-    "panelPoint3Text": "Des lecteurs et des auteurs qui font vivre la bibliothèque chaque jour."
+    "panelPoint3Text": "Des lecteurs et des auteurs qui font vivre la bibliothèque chaque jour.",
+    "forgotEyebrow": "Récupération du compte",
+    "codeSentTitle": "Vérifiez votre boîte mail",
+    "checkInbox": "Si un compte correspond à cette adresse, un code de réinitialisation vient d'être envoyé. Il reste valable quelques minutes.",
+    "resetEyebrow": "Nouveau mot de passe"
   },
   "notFound": {
     "code": "Erreur 404",

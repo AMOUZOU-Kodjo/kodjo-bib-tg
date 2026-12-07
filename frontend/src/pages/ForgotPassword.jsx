@@ -2,9 +2,10 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { forgotPassword } from "../api/auth";
-import { Mail, ArrowLeft } from "lucide-react";
-import { Input, Button } from "../components/ui";
+import { ArrowLeft, CheckCircle2, Mail } from "lucide-react";
 import toast from "react-hot-toast";
+import AuthLayout, { authInputClass, authLabelClass } from "../components/layout/AuthLayout";
+import { Spinner } from "../components/ui";
 import useNoIndex from "../hooks/useNoIndex";
 
 export default function ForgotPassword() {
@@ -31,45 +32,90 @@ export default function ForgotPassword() {
   };
 
   return (
-    <div className="mx-auto max-w-md py-10 sm:py-14">
-      <Link to="/login" className="mb-6 inline-flex items-center gap-2 text-sm text-gray-600 dark:text-slate-400 hover:text-primary-600 dark:hover:text-primary-100">
-        <ArrowLeft className="w-4 h-4" />
+    <AuthLayout>
+      <div>
+        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-teal-700 dark:text-teal-400">
+          {t("auth.forgotEyebrow")}
+        </p>
+        <h1 className="mt-2 text-2xl font-semibold tracking-tight text-slate-900 dark:text-white sm:text-3xl">
+          {sent ? t("auth.codeSentTitle") : t("auth.forgotTitle")}
+        </h1>
+        <p className="mt-1.5 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
+          {sent ? t("auth.checkInbox") : t("auth.forgotDesc")}
+        </p>
+      </div>
+
+      {!sent ? (
+        <form onSubmit={submit} className="mt-6 space-y-4">
+          <div>
+            <label htmlFor="forgot-email" className={authLabelClass}>{t("auth.email")}</label>
+            <div className="relative mt-1.5">
+              <Mail className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" strokeWidth={1.75} aria-hidden="true" />
+              <input
+                id="forgot-email"
+                type="email"
+                autoComplete="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder={t("auth.emailPlaceholder")}
+                required
+                className={`${authInputClass} pl-9`}
+              />
+            </div>
+          </div>
+
+          <button
+            type="submit"
+            disabled={loading}
+            className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-teal-700 px-4 text-sm font-semibold text-white transition-colors hover:bg-teal-800 disabled:cursor-not-allowed disabled:opacity-60"
+          >
+            {loading ? (
+              <>
+                <Spinner size="sm" tone="light" />
+                {t("auth.sending")}
+              </>
+            ) : (
+              <>
+                <Mail className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+                {t("auth.sendCode")}
+              </>
+            )}
+          </button>
+        </form>
+      ) : (
+        <div className="mt-6 space-y-4">
+          <div className="flex items-start gap-3 rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-900/60">
+            <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-teal-700 dark:text-teal-400" strokeWidth={1.75} aria-hidden="true" />
+            <div className="min-w-0">
+              <p className="text-sm font-medium text-slate-900 dark:text-slate-100">{t("auth.forgotSentDesc")}</p>
+              <p className="mt-1 truncate text-sm text-slate-600 dark:text-slate-400">{email}</p>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => navigate("/reset-password", { state: { email } })}
+            className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-teal-700 px-4 text-sm font-semibold text-white transition-colors hover:bg-teal-800"
+          >
+            {t("auth.enterCode")}
+          </button>
+          <button
+            type="button"
+            onClick={() => setSent(false)}
+            className="w-full text-center text-sm font-medium text-slate-600 transition-colors hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200"
+          >
+            {t("auth.resendCode")}
+          </button>
+        </div>
+      )}
+
+      <Link
+        to="/login"
+        className="mt-6 inline-flex items-center gap-2 text-sm font-medium text-slate-600 transition-colors hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200"
+      >
+        <ArrowLeft className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
         {t("auth.backToLogin")}
       </Link>
-      <div className="rounded-2xl border border-gray-100 dark:border-slate-700 bg-white dark:bg-slate-800 p-5 shadow-sm sm:p-8">
-        <div className="mb-6 text-center">
-          <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-primary-50 dark:bg-primary-900/30">
-            <Mail className="w-6 h-6 text-primary-600 dark:text-primary-100" />
-          </div>
-          <div className="mb-2 flex items-center justify-center gap-3">
-            <img src="/logo.png" alt="Archivia" className="h-10 w-10 rounded-xl object-contain" />
-            <h1 className="text-xl font-bold text-gray-900 dark:text-slate-100 sm:text-2xl">{t("auth.forgotTitle")}</h1>
-          </div>
-          <p className="text-sm text-gray-600 dark:text-slate-400 sm:text-base">
-            {sent ? t("auth.forgotSentDesc") : t("auth.forgotDesc")}
-          </p>
-        </div>
-        {!sent ? (
-          <form onSubmit={submit} className="space-y-4">
-            <div>
-              <label className="block text-sm font-medium text-gray-700 dark:text-slate-300 mb-2">{t("auth.email")}</label>
-              <Input type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder={t("auth.emailPlaceholder")} required />
-            </div>
-            <Button type="submit" className="w-full" disabled={loading}>
-              {loading ? t("auth.sending") : t("auth.sendCode")}
-            </Button>
-          </form>
-        ) : (
-          <div className="space-y-4">
-            <Button onClick={() => navigate("/reset-password", { state: { email } })} className="w-full">
-              {t("auth.enterCode")}
-            </Button>
-            <button onClick={() => setSent(false)} className="w-full text-center text-sm text-gray-600 dark:text-slate-400 hover:text-primary-600 dark:hover:text-primary-100">
-              {t("auth.resendCode")}
-            </button>
-          </div>
-        )}
-      </div>
-    </div>
+    </AuthLayout>
   );
 }
