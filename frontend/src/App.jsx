@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { Routes, Route, useLocation, useNavigationType } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import Layout from "./components/layout/Layout";
@@ -52,6 +52,21 @@ function PageFallback() {
   );
 }
 
+/*
+ * Le squelette de chargement n'est affiché qu'après un court délai. Sur une
+ * connexion rapide, le morceau de route arrive avant : aucun squelette n'est
+ * peint, donc aucun décalage de mise en page (CLS) quand le contenu le
+ * remplace. Sur une connexion lente, le squelette apparaît pour rassurer.
+ */
+function DelayedFallback() {
+  const [visible, setVisible] = useState(false);
+  useEffect(() => {
+    const timer = setTimeout(() => setVisible(true), 700);
+    return () => clearTimeout(timer);
+  }, []);
+  return visible ? <PageFallback /> : null;
+}
+
 export default function App() {
   const location = useLocation();
   const navigationType = useNavigationType();
@@ -65,7 +80,7 @@ export default function App() {
   return (
     <>
       <Layout>
-      <Suspense fallback={<PageFallback />}>
+      <Suspense fallback={<DelayedFallback />}>
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/actualites" element={<News />} />

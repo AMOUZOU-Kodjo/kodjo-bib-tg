@@ -14,7 +14,7 @@
  * les URLs serveur dédiées du backend (/share/...).
  */
 
-import { readFile, mkdir, writeFile } from "node:fs/promises";
+import { readdir, readFile, mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 
 const TITLE_SUFFIX = " — Archivia";
@@ -198,6 +198,31 @@ async function ensureSitemap(outDir, salesEnabled, log) {
   return missing.length;
 }
 
+/**
+ * Préchargement de l'image héros de l'accueil (élément LCP), uniquement sur
+ * cette page. Les fichiers sont générés par Vite avec un hash : on retrouve
+ * leurs noms dans dist/assets après le build.
+ */
+async function homePreloads(outDir) {
+  try {
+    const files = await readdir(path.join(outDir, "assets"));
+    const find = (width) =>
+      files.find((file) => new RegExp(`^hero-${width}-[A-Za-z0-9_-]+\\.webp$`).test(file));
+    const [small, medium, large] = [640, 960, 1280].map(find);
+    const url = (file) => `/assets/${file}`;
+    const links = [];
+
+    if (small && medium && large) {
+      links.push(
+        `<link rel="preload" as="image" href="${url(medium)}" imagesrcset="${url(small)} 640w, ${url(medium)} 960w, ${url(large)} 1280w" imagesizes="(min-width: 1024px) 40vw, 100vw" fetchpriority="high" />`
+      );
+    }
+    return links.length ? `\n    ${links.join("\n    ")}` : "";
+  } catch {
+    return "";
+  }
+}
+
 export async function prerenderSeo({ outDir = path.resolve(process.cwd(), "dist"), salesEnabled = false, log = console.log } = {}) {
   const templatePath = path.join(outDir, "index.html");
   const dictionaryPath = path.resolve(process.cwd(), "src/i18n/locales/fr.json");
@@ -223,9 +248,11 @@ export async function prerenderSeo({ outDir = path.resolve(process.cwd(), "dist"
       description: clampDescription(description)
     };
 
-    const html = withSeo(template, page);
+    let html = withSeo(template, page);
 
     if (route.path === "/") {
+      const preload = await homePreloads(outDir);
+      if (preload) html = html.replace("</head>", () => `${preload}\n  </head>`);
       await writeFile(templatePath, html, "utf8");
     } else {
       const targetDir = path.join(outDir, ...route.path.split("/").filter(Boolean));

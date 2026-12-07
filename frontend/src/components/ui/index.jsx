@@ -1,5 +1,4 @@
-import React, { useEffect, useState } from "react";
-import { motion, useReducedMotion } from "framer-motion";
+import React, { useEffect, useRef, useState } from "react";
 
 export { Pagination } from "./Pagination";
 
@@ -67,49 +66,91 @@ export function SkeletonCard() {
   );
 }
 
+function useInView({ amount = 0.15, once = false, enabled = true } = {}) {
+  const ref = useRef(null);
+  const [visible, setVisible] = useState(false);
+
+  useEffect(() => {
+    const node = ref.current;
+    if (!enabled) return undefined;
+    if (!node || typeof IntersectionObserver === "undefined") {
+      setVisible(true);
+      return undefined;
+    }
+
+    const threshold = Math.min(Math.max(amount, 0), 1);
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            setVisible(true);
+            if (once) observer.disconnect();
+          } else if (!once) {
+            setVisible(false);
+          }
+        }
+      },
+      { threshold, rootMargin: "0px 0px -60px 0px" }
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [amount, enabled, once]);
+
+  return [ref, visible];
+}
+
+function revealClass(visible, className) {
+  const base = visible ? "reveal is-visible" : "reveal";
+  return className ? `${base} ${className}` : base;
+}
+
+function revealStyle(y, delay) {
+  return { "--reveal-y": `${y}px`, "--reveal-delay": `${Math.max(delay, 0)}ms` };
+}
+
+/*
+ * Animations d'apparition légères (CSS + IntersectionObserver) : même rendu
+ * que l'ancienne version framer-motion, sans embarquer la bibliothèque
+ * (~40 Ko gzip) dans le bundle initial.
+ */
 export function Reveal({ children, className = "", delay = 0, y = 14, amount = 0.15, once = false, as = "div" }) {
-  const reduceMotion = useReducedMotion();
-  const MotionTag = motion[as] || motion.div;
+  const [ref, visible] = useInView({ amount, once });
+  const Tag = as;
   return (
-    <MotionTag
-      className={className}
-      initial={reduceMotion ? false : { opacity: 0, y }}
-      whileInView={reduceMotion ? undefined : { opacity: 1, y: 0 }}
-      viewport={{ once, amount, margin: "0px 0px -60px 0px" }}
-      transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1], delay: delay / 1000 }}
-    >
+    <Tag ref={ref} className={revealClass(visible, className)} style={revealStyle(y, delay)}>
       {children}
-    </MotionTag>
+    </Tag>
   );
 }
 
 export function RevealGroup({ children, className = "", delay = 0, stagger = 0.06, amount = 0.15, once = false }) {
-  const reduceMotion = useReducedMotion();
+  const [ref, visible] = useInView({ amount, once });
+  const items = React.Children.map(children, (child, index) => {
+    if (!React.isValidElement(child) || child.type !== RevealItem) return child;
+    return React.cloneElement(child, {
+      __groupVisible: visible,
+      __groupDelay: delay + index * stagger * 1000
+    });
+  });
   return (
-    <motion.div
-      className={className}
-      initial={reduceMotion ? false : "hidden"}
-      whileInView={reduceMotion ? undefined : "show"}
-      viewport={{ once, amount, margin: "0px 0px -60px 0px" }}
-      variants={{ hidden: {}, show: { transition: { staggerChildren: stagger, delayChildren: delay / 1000 } } }}
-    >
-      {children}
-    </motion.div>
+    <div ref={ref} className={className}>
+      {items}
+    </div>
   );
 }
 
-export function RevealItem({ children, className = "", y = 14 }) {
-  const reduceMotion = useReducedMotion();
+export function RevealItem({ children, className = "", y = 14, __groupVisible, __groupDelay }) {
+  const grouped = typeof __groupVisible === "boolean";
+  const [ref, ownVisible] = useInView({ enabled: !grouped });
+  const visible = grouped ? __groupVisible : ownVisible;
   return (
-    <motion.div
-      className={className}
-      variants={reduceMotion ? undefined : {
-        hidden: { opacity: 0, y },
-        show: { opacity: 1, y: 0, transition: { duration: 0.45, ease: [0.22, 1, 0.36, 1] } }
-      }}
+    <div
+      ref={grouped ? undefined : ref}
+      className={revealClass(visible, className)}
+      style={revealStyle(y, __groupDelay ?? 0)}
     >
       {children}
-    </motion.div>
+    </div>
   );
 }
 

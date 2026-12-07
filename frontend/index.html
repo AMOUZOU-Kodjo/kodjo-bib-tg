@@ -26,6 +26,10 @@
     <link rel="canonical" href="https://biblio-archivia.me/" />
     <link rel="alternate" type="application/rss+xml" title="Archives de Documents — Nouveaux documents" href="/rss.xml" />
     <meta name="theme-color" content="#0f766e" />
+    <link rel="preconnect" href="https://archivia.onrender.com" crossorigin />
+    <link rel="preconnect" href="https://res.cloudinary.com" crossorigin />
+    <link rel="dns-prefetch" href="https://res.cloudinary.com" />
+    <link rel="preload" href="/src/assets/fonts/quicksand-latin.woff2" as="font" type="font/woff2" crossorigin />
     <script>
       (function () {
         try {
@@ -105,6 +109,80 @@
   </head>
   <body>
     <div id="root"></div>
+    <!--
+      Bandeau de consentement statique : il s'affiche dès le premier rendu HTML,
+      sans attendre l'exécution de React. Le composant React
+      (src/components/ui/CookieConsent.jsx) reprend ensuite la main avec les
+      traductions. Garder les deux versions synchronisées.
+    -->
+    <div
+      id="cookie-boot"
+      class="safe-area-bottom fixed inset-x-0 bottom-0 z-[70] px-3 pt-3 sm:px-4 sm:pt-4"
+      role="dialog"
+      aria-modal="false"
+      aria-labelledby="cookie-boot-title"
+      aria-describedby="cookie-boot-desc"
+    >
+      <div class="mx-auto flex max-w-7xl flex-col gap-4 rounded-2xl border border-gray-200 bg-white/95 p-4 shadow-2xl backdrop-blur-sm dark:border-slate-700 dark:bg-slate-800/95 sm:p-5 lg:flex-row lg:items-center lg:justify-between">
+        <div class="flex items-start gap-3">
+          <span class="mt-0.5 hidden rounded-full bg-teal-50 p-2 text-teal-700 dark:bg-teal-500/10 dark:text-teal-300 sm:inline-flex">
+            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 2a10 10 0 1 0 10 10 4 4 0 0 1-5-5 4 4 0 0 1-5-5" />
+              <path d="M8.5 8.5v.01" />
+              <path d="M16 15.5v.01" />
+              <path d="M12 12v.01" />
+              <path d="M11 17v.01" />
+              <path d="M7 14v.01" />
+            </svg>
+          </span>
+          <div class="text-sm leading-relaxed text-gray-700 dark:text-slate-300">
+            <p id="cookie-boot-title" class="font-semibold text-gray-900 dark:text-slate-100">Votre choix sur les cookies</p>
+            <p id="cookie-boot-desc" class="mt-1">
+              Ce site n'utilise que des stockages strictement nécessaires (session, thème, langue, préférences). Aucun traceur publicitaire ou de mesure d'audience n'est activé sans votre accord. Vous pouvez changer d'avis à tout moment via « Gérer les cookies » en bas de page, et consulter notre
+              <a href="/confidentialite" class="font-medium text-teal-700 underline-offset-2 hover:underline dark:text-teal-300">politique de confidentialité</a>
+            </p>
+          </div>
+        </div>
+        <div class="flex flex-col gap-2 sm:flex-row sm:items-center">
+          <button type="button" data-consent="refused" class="inline-flex min-h-[44px] flex-1 items-center justify-center rounded-lg px-5 py-2.5 text-sm font-semibold transition-colors active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-900 sm:flex-none sm:min-w-[140px] border-2 border-teal-700 bg-transparent text-teal-800 hover:bg-teal-50 dark:border-teal-400 dark:text-teal-200 dark:hover:bg-teal-500/10">
+            Refuser
+          </button>
+          <button type="button" data-consent="accepted" class="inline-flex min-h-[44px] flex-1 items-center justify-center rounded-lg px-5 py-2.5 text-sm font-semibold transition-colors active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-900 sm:flex-none sm:min-w-[140px] border-2 border-teal-700 bg-teal-700 text-white hover:bg-teal-800 dark:border-teal-500 dark:bg-teal-600 dark:hover:bg-teal-500">
+            Accepter
+          </button>
+        </div>
+      </div>
+    </div>
+    <script>
+      (function () {
+        var boot = document.getElementById("cookie-boot");
+        if (!boot) return;
+        try {
+          if (localStorage.getItem("cookie_consent")) {
+            boot.remove();
+            return;
+          }
+        } catch (error) {
+          /* stockage indisponible : on affiche le bandeau */
+        }
+        function choose(value) {
+          try {
+            localStorage.setItem("cookie_consent", value);
+            localStorage.setItem("cookie_consent_at", new Date().toISOString());
+          } catch (error) {
+            /* stockage indisponible */
+          }
+          window.dispatchEvent(new CustomEvent("cookie-consent-changed", { detail: { value: value } }));
+          boot.remove();
+        }
+        boot.querySelector('[data-consent="refused"]').addEventListener("click", function () {
+          choose("refused");
+        });
+        boot.querySelector('[data-consent="accepted"]').addEventListener("click", function () {
+          choose("accepted");
+        });
+      })();
+    </script>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

@@ -71,8 +71,8 @@
   },
   "cookies": {
     "title": "Your cookie choice",
-    "message": "This site only uses strictly necessary storage (session, theme, language, preferences). No advertising or audience-measurement tracker is enabled without your consent. You can change your mind at any time via \"Manage cookies\" at the bottom of the page.",
-    "learnMore": "Learn more",
+    "message": "This site only uses strictly necessary storage (session, theme, language, preferences). No advertising or audience-measurement tracker is enabled without your consent. You can change your mind at any time via \"Manage cookies\" at the bottom of the page, and read our",
+    "learnMore": "privacy policy",
     "refuse": "Decline",
     "accept": "Accept"
   },

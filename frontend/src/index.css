@@ -3,7 +3,7 @@
 @tailwind utilities;
 
 * {
-  font-family: 'Quicksand', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family: 'Quicksand', 'Quicksand Fallback', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
 }
 
 html {
@@ -48,6 +48,33 @@ a {
 .full-bleed {
   margin-left: calc(50% - 50vw);
   margin-right: calc(50% - 50vw);
+}
+
+/* Apparition progressive (remplace framer-motion, cf. components/ui/index.jsx) */
+.reveal {
+  --reveal-y: 14px;
+  --reveal-delay: 0ms;
+  opacity: 0;
+  transform: translate3d(0, var(--reveal-y), 0);
+  transition:
+    opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: var(--reveal-delay);
+}
+
+.reveal.is-visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal,
+  .reveal.is-visible {
+    opacity: 1;
+    transform: none;
+    transition: none;
+    transition-delay: 0ms;
+  }
 }
 
 .no-scrollbar {

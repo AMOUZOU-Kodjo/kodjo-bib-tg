@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { Cookie } from "lucide-react";
@@ -6,10 +6,15 @@ import { getConsent, setConsent } from "../../utils/consent";
 
 export default function CookieConsent() {
   const { t } = useTranslation();
-  const [visible, setVisible] = useState(false);
+  const [visible, setVisible] = useState(() => !getConsent());
+
+  // Le bandeau statique d'index.html est déjà affiché : on le retire avant la
+  // première peinture pour éviter tout doublon pendant l'hydratation.
+  useLayoutEffect(() => {
+    document.getElementById("cookie-boot")?.remove();
+  }, []);
 
   useEffect(() => {
-    if (!getConsent()) setVisible(true);
     const reopen = () => setVisible(true);
     window.addEventListener("open-cookie-consent", reopen);
     return () => window.removeEventListener("open-cookie-consent", reopen);
@@ -49,6 +54,7 @@ export default function CookieConsent() {
               {t("cookies.message")}{" "}
               <Link
                 to="/confidentialite"
+                aria-label={t("legal.privacy.title")}
                 className="font-medium text-teal-700 underline-offset-2 hover:underline dark:text-teal-300"
               >
                 {t("cookies.learnMore")}
