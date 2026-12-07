@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect } from "react";
 import { Routes, Route, useLocation, useNavigationType } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import Layout from "./components/layout/Layout";
+import CookieConsent from "./components/ui/CookieConsent";
 import ProtectedRoute from "./routes/ProtectedRoute";
 import AdminRoute from "./routes/AdminRoute";
 import { SALES_ENABLED } from "./config/features";
@@ -62,7 +63,8 @@ export default function App() {
   }, [location.key, location.pathname, navigationType]);
 
   return (
-    <Layout>
+    <>
+      <Layout>
       <Suspense fallback={<PageFallback />}>
         <Routes>
           <Route path="/" element={<Home />} />
@@ -98,6 +100,8 @@ export default function App() {
           <Route path="*" element={<NotFound />} />
         </Routes>
       </Suspense>
-    </Layout>
+      </Layout>
+      <CookieConsent />
+    </>
   );
 }

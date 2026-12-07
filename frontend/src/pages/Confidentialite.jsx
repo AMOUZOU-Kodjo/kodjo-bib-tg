@@ -18,6 +18,7 @@ export default function Confidentialite() {
       lastUpdated={t("legal.privacy.updated")}
       updatedIso="2026-12-07"
       sections={sections}
+      showCookieSettings
     />
   );
 }

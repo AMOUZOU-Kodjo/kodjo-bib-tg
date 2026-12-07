@@ -68,7 +68,8 @@
     "sortBy": "Trier par"
   },
   "cookies": {
-    "message": "Nous utilisons des cookies pour mesurer l'audience et améliorer ce contenu éducatif gratuit. Vous gardez le contrôle, et pouvez changer d'avis à tout moment.",
+    "title": "Votre choix sur les cookies",
+    "message": "Ce site n'utilise que des stockages strictement nécessaires (session, thème, langue, préférences). Aucun traceur publicitaire ou de mesure d'audience n'est activé sans votre accord. Vous pouvez changer d'avis à tout moment via « Gérer les cookies » en bas de page.",
     "learnMore": "En savoir plus",
     "refuse": "Refuser",
     "accept": "Accepter"

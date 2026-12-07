@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { ArrowUpRight, ChevronRight, Clock3, Mail } from "lucide-react";
+import { ArrowUpRight, ChevronRight, Clock3, Cookie, Mail } from "lucide-react";
 import { useSiteSettings } from "../../context/SiteSettingsContext";
 import useSeo from "../../hooks/useSeo";
 
@@ -51,7 +51,7 @@ function SectionBlock({ block, siteName }) {
   return null;
 }
 
-export default function LegalLayout({ title, subtitle, lastUpdated, updatedIso, sections = [] }) {
+export default function LegalLayout({ title, subtitle, lastUpdated, updatedIso, sections = [], showCookieSettings = false }) {
   const { t } = useTranslation();
   const { siteName, contactEmail } = useSiteSettings();
   const [active, setActive] = useState(sections[0]?.id || "");
@@ -153,23 +153,35 @@ export default function LegalLayout({ title, subtitle, lastUpdated, updatedIso, 
           <div className="mt-12 max-w-3xl rounded-2xl border border-slate-200 bg-slate-50 p-6 dark:border-slate-800 dark:bg-slate-900/60 sm:p-8">
             <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">{t("legal.contactTitle")}</h2>
             <p className="mt-2 max-w-prose text-sm leading-relaxed text-slate-600 dark:text-slate-400">{t("legal.contactText")}</p>
-            {contactEmail ? (
-              <a
-                href={`mailto:${contactEmail}`}
-                className="mt-5 inline-flex items-center gap-2 rounded-xl bg-teal-700 px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-teal-800 active:scale-[0.98]"
-              >
-                <Mail className="h-4 w-4" strokeWidth={1.75} />
-                {t("legal.contactCta")}
-              </a>
-            ) : (
-              <Link
-                to="/contact"
-                className="mt-5 inline-flex items-center gap-2 rounded-xl bg-teal-700 px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-teal-800 active:scale-[0.98]"
-              >
-                {t("legal.contactFallback")}
-                <ArrowUpRight className="h-4 w-4" strokeWidth={1.75} />
-              </Link>
-            )}
+            <div className="mt-5 flex flex-wrap items-center gap-3">
+              {contactEmail ? (
+                <a
+                  href={`mailto:${contactEmail}`}
+                  className="inline-flex items-center gap-2 rounded-xl bg-teal-700 px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-teal-800 active:scale-[0.98]"
+                >
+                  <Mail className="h-4 w-4" strokeWidth={1.75} />
+                  {t("legal.contactCta")}
+                </a>
+              ) : (
+                <Link
+                  to="/contact"
+                  className="inline-flex items-center gap-2 rounded-xl bg-teal-700 px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-teal-800 active:scale-[0.98]"
+                >
+                  {t("legal.contactFallback")}
+                  <ArrowUpRight className="h-4 w-4" strokeWidth={1.75} />
+                </Link>
+              )}
+              {showCookieSettings && (
+                <button
+                  type="button"
+                  onClick={() => window.dispatchEvent(new Event("open-cookie-consent"))}
+                  className="inline-flex items-center gap-2 rounded-xl border border-slate-300 px-4 py-2.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-100 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+                >
+                  <Cookie className="h-4 w-4" strokeWidth={1.75} />
+                  {t("footer.cookies")}
+                </button>
+              )}
+            </div>
           </div>
         </div>
       </div>

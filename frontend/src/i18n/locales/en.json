@@ -68,7 +68,8 @@
     "sortBy": "Sort by"
   },
   "cookies": {
-    "message": "We use cookies to measure audience and improve this free educational content. You stay in control and can change your mind at any time.",
+    "title": "Your cookie choice",
+    "message": "This site only uses strictly necessary storage (session, theme, language, preferences). No advertising or audience-measurement tracker is enabled without your consent. You can change your mind at any time via \"Manage cookies\" at the bottom of the page.",
     "learnMore": "Learn more",
     "refuse": "Decline",
     "accept": "Accept"
