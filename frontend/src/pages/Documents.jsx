@@ -222,21 +222,21 @@ export default function Documents({ forSale = false }) {
 
   return (
     <div>
-      <header className="mb-8 border-b border-slate-200 pb-8 dark:border-slate-800 sm:mb-10">
-        <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
-          <div className="max-w-2xl">
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-teal-700 dark:text-teal-400">
-              {forSale ? t("nav.onSale") : t("footer.catalog")}
-            </p>
-            <h1 className="mt-3 text-3xl font-semibold tracking-tight text-slate-900 dark:text-slate-100 sm:text-4xl">
-              {forSale ? t("documents.onSaleTitle") : t("documents.title")}
-            </h1>
-            <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-400 sm:text-base">
-              {forSale ? t("documents.onSaleCount", { count: total }) : t("documents.count", { count: total })}
-            </p>
-          </div>
+      <div className="mb-6 pt-1 sm:mb-8">
+        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-teal-700 dark:text-teal-400">
+          {forSale ? t("nav.onSale") : t("footer.catalog")}
+        </p>
+        <h1 className="mt-3 text-3xl font-semibold tracking-tight text-slate-900 dark:text-slate-100 sm:text-4xl">
+          {forSale ? t("documents.onSaleTitle") : t("documents.title")}
+        </h1>
+        <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-400 sm:text-base">
+          {forSale ? t("documents.onSaleCount", { count: total }) : t("documents.count", { count: total })}
+        </p>
+      </div>
 
-          <form onSubmit={handleSearchSubmit} className="w-full lg:max-w-md">
+      <div className="sticky top-[113px] z-30 -mx-4 mb-8 border-y border-slate-200 bg-white px-4 py-3 sm:top-[117px] sm:-mx-6 sm:px-6 lg:top-[113px] lg:-mx-8 lg:px-8 dark:border-slate-800 dark:bg-slate-900">
+        <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:gap-4">
+          <form onSubmit={handleSearchSubmit} className="w-full lg:max-w-sm">
             <label htmlFor="catalog-search" className="sr-only">{t("documents.searchPlaceholder")}</label>
             <div className="flex items-center gap-2">
               <div className="relative min-w-0 flex-1">
@@ -247,14 +247,14 @@ export default function Documents({ forSale = false }) {
                   placeholder={t("documents.searchPlaceholder")}
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
-                  className="h-11 rounded-xl border-slate-200 bg-white pl-9 pr-9 text-sm text-slate-900 placeholder:text-slate-400 focus:border-teal-600 focus:ring-teal-600/20 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
+                  className="h-10 rounded-xl border-slate-200 bg-slate-50 pl-9 pr-9 text-sm text-slate-900 placeholder:text-slate-400 focus:border-teal-600 focus:bg-white focus:ring-teal-600/20 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:focus:bg-slate-900"
                 />
                 {search && (
                   <button
                     type="button"
                     onClick={clearSearch}
                     aria-label={t("documents.clearSearch")}
-                    className="absolute right-2 top-1/2 -translate-y-1/2 rounded-md p-1.5 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-slate-800 dark:hover:text-slate-200"
+                    className="absolute right-2 top-1/2 -translate-y-1/2 rounded-md p-1.5 text-slate-400 transition-colors hover:bg-slate-200/70 hover:text-slate-700 dark:hover:bg-slate-700 dark:hover:text-slate-200"
                   >
                     <X className="h-4 w-4" strokeWidth={1.75} />
                   </button>
@@ -264,7 +264,7 @@ export default function Documents({ forSale = false }) {
                 type="button"
                 onClick={handleEnhanceSearch}
                 disabled={!search.trim() || enhancing}
-                className="inline-flex h-11 shrink-0 items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 text-sm font-medium text-slate-700 transition-colors hover:border-slate-300 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+                className="inline-flex h-10 shrink-0 items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 text-sm font-medium text-slate-700 transition-colors hover:border-slate-300 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
                 title={t("documents.aiImprove")}
                 aria-label={t("documents.aiImprove")}
               >
@@ -273,10 +273,8 @@ export default function Documents({ forSale = false }) {
               </button>
             </div>
           </form>
-        </div>
 
-        <div className="mt-5 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex min-w-0 flex-1 flex-wrap items-center gap-1.5 lg:justify-end">
             <span className="mr-1 text-xs font-medium text-slate-500 dark:text-slate-400">{t("common.sortBy")}</span>
             {sortOptions.map((opt) => {
               const active = sort === opt.value;
@@ -303,39 +301,39 @@ export default function Documents({ forSale = false }) {
               );
             })}
           </div>
-
-          {!search.trim() && recentSearches.length > 0 && (
-            <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5">
-              <span className="text-xs text-slate-500 dark:text-slate-400">{t("documents.recentSearches")}</span>
-              {recentSearches.map((term) => (
-                <button
-                  key={term}
-                  type="button"
-                  onClick={() => applyRecentSearch(term)}
-                  className="text-sm text-slate-600 underline decoration-slate-300 underline-offset-4 transition-colors hover:text-slate-900 hover:decoration-slate-500 dark:text-slate-400 dark:decoration-slate-700 dark:hover:text-slate-200"
-                >
-                  {term}
-                </button>
-              ))}
-              <button
-                type="button"
-                onClick={clearRecentSearches}
-                className="text-xs text-slate-400 transition-colors hover:text-slate-700 dark:hover:text-slate-200"
-              >
-                {t("documents.clearRecent")}
-              </button>
-            </div>
-          )}
         </div>
 
+        {!search.trim() && recentSearches.length > 0 && (
+          <div className="mt-2.5 flex flex-wrap items-center gap-x-2 gap-y-1">
+            <span className="text-xs text-slate-500 dark:text-slate-400">{t("documents.recentSearches")}</span>
+            {recentSearches.map((term) => (
+              <button
+                key={term}
+                type="button"
+                onClick={() => applyRecentSearch(term)}
+                className="text-sm text-slate-600 underline decoration-slate-300 underline-offset-4 transition-colors hover:text-slate-900 hover:decoration-slate-500 dark:text-slate-400 dark:decoration-slate-700 dark:hover:text-slate-200"
+              >
+                {term}
+              </button>
+            ))}
+            <button
+              type="button"
+              onClick={clearRecentSearches}
+              className="text-xs text-slate-400 transition-colors hover:text-slate-700 dark:hover:text-slate-200"
+            >
+              {t("documents.clearRecent")}
+            </button>
+          </div>
+        )}
+
         {(categoryParam || tagParam) && (
-          <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-slate-100 pt-4 dark:border-slate-800/80">
+          <div className="mt-2.5 flex flex-wrap items-center gap-2 border-t border-slate-100 pt-2.5 dark:border-slate-800/80">
             <span className="text-xs font-medium text-slate-500 dark:text-slate-400">{t("documents.activeFilters")}</span>
             {categoryParam && (
               <button
                 type="button"
                 onClick={() => setCategory("")}
-                className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-700 transition-colors hover:border-slate-300 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+                className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-medium text-slate-700 transition-colors hover:border-slate-300 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
               >
                 {selectedCategory ? formatCategoryName(selectedCategory.name, t) : formatCategoryName(categoryParam, t)}
                 <X className="h-3.5 w-3.5" strokeWidth={1.75} />
@@ -345,7 +343,7 @@ export default function Documents({ forSale = false }) {
               <button
                 type="button"
                 onClick={() => setTag("")}
-                className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-700 transition-colors hover:border-slate-300 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+                className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-medium text-slate-700 transition-colors hover:border-slate-300 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
               >
                 <Tag className="h-3.5 w-3.5" strokeWidth={1.75} />
                 <span>#{formatCategoryName(tagParam, t)}</span>
@@ -354,7 +352,7 @@ export default function Documents({ forSale = false }) {
             )}
           </div>
         )}
-      </header>
+      </div>
 
       {loading ? (
         <div className="grid grid-cols-1 gap-4 min-[360px]:grid-cols-2 sm:grid-cols-3 sm:gap-5 lg:grid-cols-4 xl:grid-cols-6">

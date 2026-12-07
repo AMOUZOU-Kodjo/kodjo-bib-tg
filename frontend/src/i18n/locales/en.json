@@ -64,7 +64,8 @@
     "activateLightTheme": "Enable light theme",
     "activateDarkTheme": "Enable dark theme",
     "serverWaking": "The server is waking up, please wait a few seconds...",
-    "saving": "Saving..."
+    "saving": "Saving...",
+    "sortBy": "Sort by"
   },
   "cookies": {
     "message": "We use cookies to measure audience and improve this free educational content. You stay in control and can change your mind at any time.",

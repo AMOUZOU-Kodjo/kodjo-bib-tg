@@ -64,7 +64,8 @@
     "activateLightTheme": "Activer le thème clair",
     "activateDarkTheme": "Activer le thème sombre",
     "serverWaking": "Le serveur se réveille, patientez quelques secondes...",
-    "saving": "Enregistrement..."
+    "saving": "Enregistrement...",
+    "sortBy": "Trier par"
   },
   "cookies": {
     "message": "Nous utilisons des cookies pour mesurer l'audience et améliorer ce contenu éducatif gratuit. Vous gardez le contrôle, et pouvez changer d'avis à tout moment.",
