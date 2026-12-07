@@ -79,7 +79,7 @@ export default function AuthLayout({ children }) {
           </span>
         </Link>
 
-        <div className="max-w-md py-10">
+        <div className="max-w-md -translate-y-6 py-10 xl:-translate-y-8">
           <p className="text-xs font-semibold uppercase tracking-[0.2em] text-teal-400">
             {t("auth.panelEyebrow")}
           </p>
