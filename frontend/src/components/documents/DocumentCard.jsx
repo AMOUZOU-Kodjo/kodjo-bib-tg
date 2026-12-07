@@ -25,7 +25,7 @@ export function DocumentCard({ doc, onEdit, onDelete, onShare, deleting = false 
   const detailPath = `/documents/${doc.id}`;
 
   return (
-    <article className="group relative h-44 md:h-52 overflow-hidden rounded-2xl shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-xl">
+    <article className="group relative h-44 md:h-52 overflow-hidden rounded-2xl ring-1 ring-slate-200 transition-colors hover:ring-slate-300 dark:ring-slate-700 dark:hover:ring-slate-600">
       <Link to={detailPath} className="block h-full" {...prefetchHandlers(detailPath)}>
         {showThumbnail ? (
           <img
@@ -37,8 +37,7 @@ export function DocumentCard({ doc, onEdit, onDelete, onShare, deleting = false 
             onError={() => setThumbnailFailed(true)}
           />
         ) : (
-          <div className="absolute inset-0 bg-gradient-to-br from-gray-900 via-gray-800 to-teal-900">
-            <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(20,184,166,0.25),transparent_55%)]" />
+          <div className="absolute inset-0 bg-slate-900 dark:bg-slate-800">
             <div className="absolute inset-0 flex flex-col items-center justify-center px-6 text-center">
               <FileText className="mb-3 h-10 w-10 text-white/80" />
               <p className="line-clamp-3 text-sm font-medium text-white/90">{doc.title}</p>
@@ -53,7 +52,7 @@ export function DocumentCard({ doc, onEdit, onDelete, onShare, deleting = false 
             {categoryLabel}
           </span>
           {isPrivate && (
-            <span className="inline-flex items-center gap-1 rounded-full bg-gray-900/80 px-3 py-1 text-xs font-medium text-white backdrop-blur">
+            <span className="inline-flex items-center gap-1 rounded-full bg-slate-900/80 px-3 py-1 text-xs font-medium text-white backdrop-blur">
               <Lock className="h-3 w-3" />
               {t("common.private")}
             </span>
@@ -62,8 +61,8 @@ export function DocumentCard({ doc, onEdit, onDelete, onShare, deleting = false 
 
         <div className={`doc-overlay absolute inset-x-0 bottom-0 p-5 ${canOrder ? "pr-24" : ""}`}>
           <p className="mb-1 line-clamp-2 text-sm font-medium text-white">{doc.title}</p>
-          <p className="text-xs text-gray-300">{doc.author_name}</p>
-          <div className="mt-2 flex items-center gap-3 border-t border-white/15 pt-2 text-[10px] text-gray-200">
+          <p className="text-xs text-slate-300">{doc.author_name}</p>
+          <div className="mt-2 flex items-center gap-3 border-t border-white/15 pt-2 text-[10px] text-slate-200">
             <span className="inline-flex items-center gap-1" title={t("document.viewCount", { count: views })}>
               <Eye className="h-3.5 w-3.5" />
               {views}
@@ -122,7 +121,7 @@ export function DocumentCard({ doc, onEdit, onDelete, onShare, deleting = false 
             }}
             aria-label={t("document.quickPreviewAria", { title: doc.title })}
             title={t("document.quickPreview")}
-            className="rounded-lg bg-white/95 dark:bg-slate-800/95 p-2 text-gray-700 dark:text-slate-300 shadow-sm ring-1 ring-black/5 backdrop-blur transition-colors hover:bg-white dark:hover:bg-slate-800 hover:text-teal-700 dark:hover:text-teal-300"
+            className="rounded-lg bg-white/95 dark:bg-slate-800/95 p-2 text-slate-700 dark:text-slate-300 shadow-sm ring-1 ring-black/5 backdrop-blur transition-colors hover:bg-white dark:hover:bg-slate-800 hover:text-teal-700 dark:hover:text-teal-300"
           >
             <Eye className="h-4 w-4" />
           </button>
@@ -136,7 +135,7 @@ export function DocumentCard({ doc, onEdit, onDelete, onShare, deleting = false 
               }}
               aria-label={t("document.shareAria", { title: doc.title })}
               title={t("document.sharePrivateLink")}
-              className="rounded-lg bg-white/95 dark:bg-slate-800/95 p-2 text-gray-700 dark:text-slate-300 shadow-sm ring-1 ring-black/5 backdrop-blur transition-colors hover:bg-white dark:hover:bg-slate-800 hover:text-teal-700 dark:hover:text-teal-300"
+              className="rounded-lg bg-white/95 dark:bg-slate-800/95 p-2 text-slate-700 dark:text-slate-300 shadow-sm ring-1 ring-black/5 backdrop-blur transition-colors hover:bg-white dark:hover:bg-slate-800 hover:text-teal-700 dark:hover:text-teal-300"
             >
               <Share2 className="h-4 w-4" />
             </button>
@@ -151,7 +150,7 @@ export function DocumentCard({ doc, onEdit, onDelete, onShare, deleting = false 
               }}
               aria-label={t("document.editAria", { title: doc.title })}
               title={t("common.edit")}
-              className="rounded-lg bg-white/95 dark:bg-slate-800/95 p-2 text-gray-700 dark:text-slate-300 shadow-sm ring-1 ring-black/5 backdrop-blur transition-colors hover:bg-white dark:hover:bg-slate-800 hover:text-teal-700 dark:hover:text-teal-300"
+              className="rounded-lg bg-white/95 dark:bg-slate-800/95 p-2 text-slate-700 dark:text-slate-300 shadow-sm ring-1 ring-black/5 backdrop-blur transition-colors hover:bg-white dark:hover:bg-slate-800 hover:text-teal-700 dark:hover:text-teal-300"
             >
               <Pencil className="h-4 w-4" />
             </button>

@@ -111,17 +111,17 @@ export default function InstallBanner() {
   return (
     <>
       <div className="my-6 w-full sm:my-8">
-        <div className="overflow-hidden rounded-2xl border border-teal-100 bg-gradient-to-r from-teal-700 via-teal-600 to-emerald-600 text-white shadow-lg dark:border-teal-900/50 dark:from-teal-800 dark:via-teal-700 dark:to-emerald-700">
-          <div className="mx-auto flex max-w-7xl flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="rounded-2xl border border-slate-200 bg-white px-4 py-3 dark:border-slate-700 dark:bg-slate-900">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-center gap-3">
-              <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-white/15">
+              <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-teal-50 text-teal-700 dark:bg-teal-500/10 dark:text-teal-300">
                 <Download className="h-5 w-5" />
               </div>
               <div>
-                <p className="text-sm font-semibold leading-tight">
+                <p className="text-sm font-semibold leading-tight text-slate-900 dark:text-slate-100">
                   {t("install.title")}
                 </p>
-                <p className="text-xs text-white/80">
+                <p className="text-xs text-slate-500 dark:text-slate-400">
                   {t("install.desc")}
                 </p>
               </div>
@@ -130,7 +130,7 @@ export default function InstallBanner() {
               <button
                 type="button"
                 onClick={handleClick}
-                className="inline-flex items-center gap-2 rounded-lg bg-white px-3 py-1.5 text-sm font-semibold text-teal-700 transition-colors hover:bg-white/90 dark:text-teal-800"
+                className="inline-flex items-center gap-2 rounded-lg bg-teal-700 px-3 py-1.5 text-sm font-semibold text-white transition-colors hover:bg-teal-800"
               >
                 <Download className="h-4 w-4" />
                 {t("install.install")}
@@ -139,7 +139,7 @@ export default function InstallBanner() {
                 type="button"
                 onClick={dismiss}
                 aria-label={t("install.hideAria")}
-                className="rounded-lg p-1.5 text-white/80 transition-colors hover:bg-white/10 hover:text-white"
+                className="rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-600 dark:hover:bg-slate-800 dark:hover:text-slate-300"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -160,23 +160,23 @@ export default function InstallBanner() {
             className="w-full max-w-md overflow-hidden rounded-2xl bg-white shadow-xl dark:bg-slate-800"
             onClick={(event) => event.stopPropagation()}
           >
-            <div className="flex items-center justify-between border-b border-gray-100 px-5 py-4 dark:border-slate-700">
-              <h2 id="install-banner-title" className="font-semibold text-gray-900 dark:text-slate-100">
+            <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4 dark:border-slate-700">
+              <h2 id="install-banner-title" className="font-semibold text-slate-900 dark:text-slate-100">
                 {t("install.modalTitle")}
               </h2>
               <button
                 type="button"
                 onClick={() => setHelpOpen(false)}
                 aria-label={t("install.close")}
-                className="rounded-lg p-1.5 text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-700 dark:text-slate-400 dark:hover:bg-slate-700 dark:hover:text-slate-300"
+                className="rounded-lg p-1.5 text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-700 dark:text-slate-400 dark:hover:bg-slate-700 dark:hover:text-slate-300"
               >
                 <X className="h-5 w-5" />
               </button>
             </div>
-            <div className="space-y-4 p-5 text-sm text-gray-600 dark:text-slate-400">
+            <div className="space-y-4 p-5 text-sm text-slate-600 dark:text-slate-400">
               {isIos ? (
                 <>
-                  <p className="flex items-center gap-2 font-medium text-gray-800 dark:text-slate-200">
+                  <p className="flex items-center gap-2 font-medium text-slate-800 dark:text-slate-200">
                     <Share2 className="h-4 w-4 text-teal-700 dark:text-teal-300" />
                     {t("install.iosTitle")}
                   </p>
@@ -189,7 +189,7 @@ export default function InstallBanner() {
                 </>
               ) : (
                 <>
-                  <p className="flex items-center gap-2 font-medium text-gray-800 dark:text-slate-200">
+                  <p className="flex items-center gap-2 font-medium text-slate-800 dark:text-slate-200">
                     <Smartphone className="h-4 w-4 text-teal-700 dark:text-teal-300" />
                     {t("install.browserTitle")}
                   </p>
@@ -198,7 +198,7 @@ export default function InstallBanner() {
                     <li>{t("install.browser2")}</li>
                     <li>{t("install.browser3")}</li>
                   </ol>
-                  <p className="text-xs text-gray-500 dark:text-slate-400">
+                  <p className="text-xs text-slate-500 dark:text-slate-400">
                     {t("install.desktopNote")}
                   </p>
                 </>

@@ -5,7 +5,7 @@ import toast from "react-hot-toast";
 import {
   User, Mail, Shield, Coins, AlertCircle, FileText,
   Upload, X, Check, History, Copy, Globe2, Link2, Lock,
-  RotateCw, Share2, Bookmark, Bell, Trash2, Sparkles, Loader2,
+  RotateCw, Share2, Bookmark, Bell, Trash2, PenLine, Loader2,
   Camera, CalendarDays, CheckCircle2, Settings2, Download, ShoppingBag,
   Store, ChevronDown, ChevronRight, LayoutDashboard
 } from "lucide-react";
@@ -220,7 +220,7 @@ function EditDocumentModal({ doc, onClose, onSaved }) {
                 disabled={improving || saving || !description.trim()}
                 className="inline-flex items-center gap-1.5 rounded-lg px-2 py-1 text-xs font-medium text-teal-700 transition-colors hover:bg-teal-50 disabled:cursor-not-allowed disabled:opacity-60 dark:text-teal-300 dark:hover:bg-teal-950/40"
               >
-                {improving ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Sparkles className="h-3.5 w-3.5" />}
+                {improving ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <PenLine className="h-3.5 w-3.5" />}
                 {improving ? t("document.improving") : t("document.improve")}
               </button>
             </div>

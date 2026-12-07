@@ -5,7 +5,7 @@ import toast from "react-hot-toast";
 import { getDocuments } from "../api/documents";
 import { enhanceSearch } from "../api/ai";
 import { DocumentCard } from "../components/documents/DocumentCard";
-import { Search, FileText, Tag, Sparkles, Loader2, X, AlertCircle } from "lucide-react";
+import { Search, SearchCheck, FileText, Tag, Loader2, X, AlertCircle } from "lucide-react";
 import { Input, SkeletonCard, EmptyState, Pagination, Reveal } from "../components/ui";
 import { formatCategoryName } from "../utils/document";
 import { findCategoryByName, findCategoryBySlug } from "../utils/categories";
@@ -222,111 +222,139 @@ export default function Documents({ forSale = false }) {
 
   return (
     <div>
-      <section className="mb-8">
-        <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold text-gray-900 dark:text-slate-100 mb-2">
-          {forSale ? t("documents.onSaleTitle") : t("documents.title")}
-        </h1>
-        <p className="text-sm text-gray-600 dark:text-slate-400 mb-4 sm:text-base">
-          {forSale ? t("documents.onSaleCount", { count: total }) : t("documents.count", { count: total })}
-        </p>
-        <form onSubmit={handleSearchSubmit} className="mb-4 flex max-w-xl items-center gap-2">
-          <div className="relative flex-1">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-5 h-5" />
-            <Input
-              placeholder={t("documents.searchPlaceholder")}
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              className="pl-10 pr-10"
-            />
-            {search && (
+      <header className="mb-8 border-b border-slate-200 pb-8 dark:border-slate-800 sm:mb-10">
+        <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
+          <div className="max-w-2xl">
+            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-teal-700 dark:text-teal-400">
+              {forSale ? t("nav.onSale") : t("footer.catalog")}
+            </p>
+            <h1 className="mt-3 text-3xl font-semibold tracking-tight text-slate-900 dark:text-slate-100 sm:text-4xl">
+              {forSale ? t("documents.onSaleTitle") : t("documents.title")}
+            </h1>
+            <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-400 sm:text-base">
+              {forSale ? t("documents.onSaleCount", { count: total }) : t("documents.count", { count: total })}
+            </p>
+          </div>
+
+          <form onSubmit={handleSearchSubmit} className="w-full lg:max-w-md">
+            <label htmlFor="catalog-search" className="sr-only">{t("documents.searchPlaceholder")}</label>
+            <div className="flex items-center gap-2">
+              <div className="relative min-w-0 flex-1">
+                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" strokeWidth={1.75} />
+                <Input
+                  id="catalog-search"
+                  type="search"
+                  placeholder={t("documents.searchPlaceholder")}
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                  className="h-11 rounded-xl border-slate-200 bg-white pl-9 pr-9 text-sm text-slate-900 placeholder:text-slate-400 focus:border-teal-600 focus:ring-teal-600/20 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
+                />
+                {search && (
+                  <button
+                    type="button"
+                    onClick={clearSearch}
+                    aria-label={t("documents.clearSearch")}
+                    className="absolute right-2 top-1/2 -translate-y-1/2 rounded-md p-1.5 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-slate-800 dark:hover:text-slate-200"
+                  >
+                    <X className="h-4 w-4" strokeWidth={1.75} />
+                  </button>
+                )}
+              </div>
               <button
                 type="button"
-                onClick={clearSearch}
-                aria-label={t("documents.clearSearch")}
-                className="absolute right-2 top-1/2 -translate-y-1/2 rounded-md p-1.5 text-gray-400 transition-colors hover:bg-gray-100 hover:text-gray-700 dark:hover:bg-slate-700 dark:hover:text-slate-200"
+                onClick={handleEnhanceSearch}
+                disabled={!search.trim() || enhancing}
+                className="inline-flex h-11 shrink-0 items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 text-sm font-medium text-slate-700 transition-colors hover:border-slate-300 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+                title={t("documents.aiImprove")}
+                aria-label={t("documents.aiImprove")}
               >
-                <X className="h-4 w-4" />
+                {enhancing ? <Loader2 className="h-4 w-4 animate-spin" strokeWidth={1.75} /> : <SearchCheck className="h-4 w-4 text-teal-700 dark:text-teal-400" strokeWidth={1.75} />}
+                <span className="hidden sm:inline">IA</span>
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <div className="mt-5 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="mr-1 text-xs font-medium text-slate-500 dark:text-slate-400">{t("common.sortBy")}</span>
+            {sortOptions.map((opt) => {
+              const active = sort === opt.value;
+              return (
+                <button
+                  key={opt.value}
+                  type="button"
+                  onClick={() => {
+                    const next = applySearchParam(new URLSearchParams(searchParams));
+                    next.set("sort", opt.value);
+                    next.set("page", "1");
+                    setSearchParams(next);
+                    setPage(1);
+                  }}
+                  aria-pressed={active}
+                  className={`rounded-full px-3 py-1.5 text-sm transition-colors ${
+                    active
+                      ? "bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900"
+                      : "text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-100"
+                  }`}
+                >
+                  {opt.label}
+                </button>
+              );
+            })}
+          </div>
+
+          {!search.trim() && recentSearches.length > 0 && (
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5">
+              <span className="text-xs text-slate-500 dark:text-slate-400">{t("documents.recentSearches")}</span>
+              {recentSearches.map((term) => (
+                <button
+                  key={term}
+                  type="button"
+                  onClick={() => applyRecentSearch(term)}
+                  className="text-sm text-slate-600 underline decoration-slate-300 underline-offset-4 transition-colors hover:text-slate-900 hover:decoration-slate-500 dark:text-slate-400 dark:decoration-slate-700 dark:hover:text-slate-200"
+                >
+                  {term}
+                </button>
+              ))}
+              <button
+                type="button"
+                onClick={clearRecentSearches}
+                className="text-xs text-slate-400 transition-colors hover:text-slate-700 dark:hover:text-slate-200"
+              >
+                {t("documents.clearRecent")}
+              </button>
+            </div>
+          )}
+        </div>
+
+        {(categoryParam || tagParam) && (
+          <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-slate-100 pt-4 dark:border-slate-800/80">
+            <span className="text-xs font-medium text-slate-500 dark:text-slate-400">{t("documents.activeFilters")}</span>
+            {categoryParam && (
+              <button
+                type="button"
+                onClick={() => setCategory("")}
+                className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-700 transition-colors hover:border-slate-300 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+              >
+                {selectedCategory ? formatCategoryName(selectedCategory.name, t) : formatCategoryName(categoryParam, t)}
+                <X className="h-3.5 w-3.5" strokeWidth={1.75} />
+              </button>
+            )}
+            {tagParam && (
+              <button
+                type="button"
+                onClick={() => setTag("")}
+                className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-700 transition-colors hover:border-slate-300 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+              >
+                <Tag className="h-3.5 w-3.5" strokeWidth={1.75} />
+                <span>#{formatCategoryName(tagParam, t)}</span>
+                <X className="h-3.5 w-3.5" strokeWidth={1.75} />
               </button>
             )}
           </div>
-          <button
-            type="button"
-            onClick={handleEnhanceSearch}
-            disabled={!search.trim() || enhancing}
-            className="inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-teal-200 bg-teal-50 px-3 py-2.5 text-sm font-medium text-teal-800 transition-colors hover:bg-teal-100 disabled:cursor-not-allowed disabled:opacity-60 dark:border-teal-900/50 dark:bg-teal-950/30 dark:text-teal-200 dark:hover:bg-teal-950/50"
-            title={t("documents.aiImprove")}
-          >
-            {enhancing ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
-            <span className="hidden sm:inline">IA</span>
-          </button>
-        </form>
-        {!search.trim() && recentSearches.length > 0 && (
-          <div className="mb-4 flex flex-wrap items-center gap-2">
-            <span className="text-xs font-medium text-gray-500 dark:text-slate-400">{t("documents.recentSearches")}</span>
-            {recentSearches.map((term) => (
-              <button
-                key={term}
-                type="button"
-                onClick={() => applyRecentSearch(term)}
-                className="rounded-full bg-gray-100 px-3 py-1 text-xs font-medium text-gray-700 transition-colors hover:bg-gray-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700"
-              >
-                {term}
-              </button>
-            ))}
-            <button
-              type="button"
-              onClick={clearRecentSearches}
-              className="rounded-full px-2 py-1 text-xs font-medium text-gray-400 transition-colors hover:text-gray-700 dark:hover:text-slate-200"
-            >
-              {t("documents.clearRecent")}
-            </button>
-          </div>
         )}
-        <div className="flex flex-wrap items-center gap-2">
-          {sortOptions.map((opt) => (
-            <button
-              key={opt.value}
-              type="button"
-              onClick={() => {
-                const next = applySearchParam(new URLSearchParams(searchParams));
-                next.set("sort", opt.value);
-                next.set("page", "1");
-                setSearchParams(next);
-                setPage(1);
-              }}
-              className={`rounded-full px-3 py-1.5 text-xs font-medium transition-colors ${sort === opt.value ? "bg-teal-700 text-white" : "bg-gray-100 text-gray-700 hover:bg-gray-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700"}`}
-            >
-              {opt.label}
-            </button>
-          ))}
-        </div>
-      </section>
-
-      {(categoryParam || tagParam) && (
-        <div className="mb-5 flex flex-wrap items-center gap-2">
-          <span className="text-xs font-medium text-gray-500 dark:text-slate-400">{t("documents.activeFilters")}</span>
-          {categoryParam && (
-            <button
-              type="button"
-              onClick={() => setCategory("")}
-              className="inline-flex items-center gap-1.5 rounded-full border border-teal-200 bg-teal-50 px-3 py-1.5 text-xs font-medium text-teal-800 transition-colors hover:bg-teal-100 dark:border-teal-900/50 dark:bg-teal-950/40 dark:text-teal-200 dark:hover:bg-teal-950/70"
-            >
-              {selectedCategory ? formatCategoryName(selectedCategory.name, t) : formatCategoryName(categoryParam, t)}
-              <X className="h-3.5 w-3.5" />
-            </button>
-          )}
-          {tagParam && (
-            <button
-              type="button"
-              onClick={() => setTag("")}
-              className="inline-flex items-center gap-1.5 rounded-full border border-teal-200 bg-teal-50 px-3 py-1.5 text-xs font-medium text-teal-800 transition-colors hover:bg-teal-100 dark:border-teal-900/50 dark:bg-teal-950/40 dark:text-teal-200 dark:hover:bg-teal-950/70"
-            >
-              <Tag className="h-3.5 w-3.5" />#{formatCategoryName(tagParam, t)}
-              <X className="h-3.5 w-3.5" />
-            </button>
-          )}
-        </div>
-      )}
+      </header>
 
       {loading ? (
         <div className="grid grid-cols-1 gap-4 min-[360px]:grid-cols-2 sm:grid-cols-3 sm:gap-5 lg:grid-cols-4 xl:grid-cols-6">

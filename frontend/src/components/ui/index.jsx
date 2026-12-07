@@ -1,4 +1,5 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useState } from "react";
+import { motion, useReducedMotion } from "framer-motion";
 
 export { Pagination } from "./Pagination";
 
@@ -66,38 +67,49 @@ export function SkeletonCard() {
   );
 }
 
-export function Reveal({ children, className = "", delay = 0 }) {
-  const ref = useRef(null);
-  const [visible, setVisible] = useState(false);
-
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    if (typeof IntersectionObserver === "undefined") {
-      setVisible(true);
-      return;
-    }
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries.some((entry) => entry.isIntersecting)) {
-          setVisible(true);
-          observer.disconnect();
-        }
-      },
-      { threshold: 0.08, rootMargin: "0px 0px -40px 0px" }
-    );
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, []);
-
+export function Reveal({ children, className = "", delay = 0, y = 14, amount = 0.15, once = false, as = "div" }) {
+  const reduceMotion = useReducedMotion();
+  const MotionTag = motion[as] || motion.div;
   return (
-    <div
-      ref={ref}
-      style={{ transitionDelay: `${delay}ms` }}
-      className={`transition-all duration-700 ease-out ${visible ? "translate-y-0 opacity-100" : "translate-y-4 opacity-0"} ${className}`}
+    <MotionTag
+      className={className}
+      initial={reduceMotion ? false : { opacity: 0, y }}
+      whileInView={reduceMotion ? undefined : { opacity: 1, y: 0 }}
+      viewport={{ once, amount, margin: "0px 0px -60px 0px" }}
+      transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1], delay: delay / 1000 }}
     >
       {children}
-    </div>
+    </MotionTag>
+  );
+}
+
+export function RevealGroup({ children, className = "", delay = 0, stagger = 0.06, amount = 0.15, once = false }) {
+  const reduceMotion = useReducedMotion();
+  return (
+    <motion.div
+      className={className}
+      initial={reduceMotion ? false : "hidden"}
+      whileInView={reduceMotion ? undefined : "show"}
+      viewport={{ once, amount, margin: "0px 0px -60px 0px" }}
+      variants={{ hidden: {}, show: { transition: { staggerChildren: stagger, delayChildren: delay / 1000 } } }}
+    >
+      {children}
+    </motion.div>
+  );
+}
+
+export function RevealItem({ children, className = "", y = 14 }) {
+  const reduceMotion = useReducedMotion();
+  return (
+    <motion.div
+      className={className}
+      variants={reduceMotion ? undefined : {
+        hidden: { opacity: 0, y },
+        show: { opacity: 1, y: 0, transition: { duration: 0.45, ease: [0.22, 1, 0.36, 1] } }
+      }}
+    >
+      {children}
+    </motion.div>
   );
 }
 

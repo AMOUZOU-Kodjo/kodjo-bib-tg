@@ -79,6 +79,7 @@
     "heroTitle": "Find the right documents,",
     "heroAccent": "share or sell your resources",
     "heroDesc": "Explore a library of courses, exam papers and study materials, download with credits or buy premium documents. Sellers track their sales and payouts from their dashboard.",
+    "heroImageCaption": "Documents, courses and exam papers within reach.",
     "searchPlaceholder": "Search for a course, exam paper, answer key...",
     "searchAria": "Search for a resource",
     "searchBtn": "Search",
@@ -728,122 +729,486 @@
   "legal": {
     "home": "Home",
     "updatedAt": "Last updated",
-    "cguTitle": "Terms of Use",
-    "cgu_s1t": "Purpose",
-    "cgu_s1": "These Terms of Use govern access to and use of the {{siteName}} platform, a free service for uploading, viewing, and sharing documents. By creating an account, you accept these terms without reservation.",
-    "cgu_s2t": "Access to the service",
-    "cgu_s2a": "Browsing the catalog and document pages is open to everyone. Uploading, downloading, liking, commenting, and contacting an author require an account with a verified email address.",
-    "cgu_s2b": "The service is provided \"as is\", with no guarantee of continuous availability. Interruptions for maintenance may occur.",
-    "cgu_s3t": "User account",
-    "cgu_s3a": "You agree to provide accurate information and keep it up to date.",
-    "cgu_s3b": "Your credentials are personal: you are responsible for keeping them confidential.",
-    "cgu_s3c": "Only one account per person is allowed. Fraudulent accounts may be suspended.",
-    "cgu_s3d": "You may delete your account at any time from your profile or by contacting us.",
-    "cgu_s4t": "Upload rules",
-    "cgu_s4a": "By uploading a document, you certify that:",
-    "cgu_s4b": "you have the necessary rights to share it publicly;",
-    "cgu_s4c": "it does not contain illegal, hateful, defamatory, violent, or pornographic content;",
-    "cgu_s4d": "it does not infringe privacy, professional secrecy, or third-party rights;",
-    "cgu_s4e": "it does not contain malicious software.",
-    "cgu_s4f": "Accepted formats and sizes are shown on the upload page. Moderation may refuse or remove any non-compliant content without notice.",
-    "cgu_s5t": "Credits and downloads",
-    "cgu_s5a": "Each uploaded and accepted document earns",
-    "cgu_s5credit": "credit",
-    "cgu_s5credits": "credits",
-    "cgu_s5b": "One download costs",
-    "cgu_s5c": "except for your own documents and documents already downloaded. Credits are personal, have no monetary value, and cannot be exchanged or transferred.",
-    "cgu_s5d": "Any attempt to bypass the credit system (multiple accounts, empty files, duplicate content) may result in account suspension.",
-    "cgu_s6t": "Intellectual property and license",
-    "cgu_s6a": "You retain intellectual property rights to your documents. By publishing them, you grant {{siteName}} a worldwide, non-exclusive, royalty-free license to host, display, and distribute these documents to platform users for the duration of publication.",
-    "cgu_s6b": "This license ends when the document is deleted, without affecting downloads already made by third parties.",
-    "cgu_s7t": "Moderation and reporting",
-    "cgu_s7a": "The team may review, hide, or remove any document or message reported as non-compliant. To report content,",
-    "cgu_s7write": "write to",
-    "cgu_s7form": "use the contact form",
-    "cgu_s7b": "specifying the relevant link and reason.",
-    "cgu_s8t": "Liability",
-    "cgu_s8a": "Documents are published under the responsibility of their authors. {{siteName}} does not guarantee their accuracy, quality, or fitness for a particular purpose. Users download and use documents at their own risk.",
-    "cgu_s8b": "The publisher cannot be held liable for indirect damages, data loss, or harm resulting from use or unavailability of the service.",
-    "cgu_s9t": "Suspension and termination",
-    "cgu_s9": "In case of breach of these Terms, the account may be suspended or deleted. You may terminate your account at any time; published documents will be deleted with it, subject to legal retention obligations.",
-    "cgu_s10t": "Changes to the Terms",
-    "cgu_s10": "The Terms may be updated to reflect changes to the service or regulations. The update date appears at the top of this page. Continued use after a change constitutes acceptance of the new terms.",
-    "cgu_s11t": "Applicable law and disputes",
-    "cgu_s11a": "These Terms are governed by French law. In case of dispute, an amicable solution will be sought first",
-    "cgu_s11via": "via",
-    "cgu_s11b": "before any legal action before the competent courts.",
-    "privacyTitle": "Privacy Policy",
-    "pr_s1t": "Data controller",
-    "pr_s1a": "Personal data collected on {{siteName}} is processed by the platform's editorial team as data controller. For any questions:",
-    "pr_s1form": "use the contact form",
-    "pr_s2t": "Data collected",
-    "pr_s2a": "<strong>Account:</strong> display name, email address, password (stored as a hash), credit balance.",
-    "pr_s2b": "<strong>Documents:</strong> uploaded files, title, description, category, and technical metadata.",
-    "pr_s2c": "<strong>Interactions:</strong> likes, views, downloads, and comments.",
-    "pr_s2d": "<strong>Contact messages:</strong> subject, content, and date sent to a document author.",
-    "pr_s2e": "<strong>Technical data:</strong> IP address and connection logs, for security and abuse prevention.",
-    "pr_s3t": "Purposes and legal bases",
-    "pr_s3a": "Account creation and management: performance of the user agreement.",
-    "pr_s3b": "Hosting, display, and download of documents: service delivery.",
-    "pr_s3c": "Security, fraud prevention, and moderation: legitimate interest.",
-    "pr_s3d": "Sending transactional emails (verification, reset): performance of the agreement.",
-    "pr_s3e": "Audience measurement and non-essential cookies: consent, revocable at any time.",
-    "pr_s4t": "Cookies and local storage",
-    "pr_s4a": "The platform uses a strictly necessary authentication cookie (httpOnly, secure) to maintain your session. Your cookie choice is stored in your browser's local storage. No advertising cookies or third-party trackers are used.",
-    "pr_s4b": "You can change your choice at any time via the \"Manage cookies\" link in the footer.",
-    "pr_s5t": "Recipients and processors",
-    "pr_s5a": "Data is accessible only to authorized team members and the following technical providers: Neon (database), Cloudinary (file storage), Brevo (email delivery), Cloudflare and Render (hosting). These providers act on our instructions under appropriate contractual safeguards.",
-    "pr_s5b": "Some providers are located outside the European Union; transfers are governed by the European Commission's standard contractual clauses.",
-    "pr_s6t": "Retention periods",
-    "pr_s6a": "Account: until deletion, then deletion of associated data.",
-    "pr_s6b": "Documents: until deleted by their author or by moderation.",
-    "pr_s6c": "Technical logs: up to 12 months.",
-    "pr_s6d": "Contact messages: 12 months after sending.",
-    "pr_s7t": "Your rights",
-    "pr_s7a": "Under the GDPR, you have the right to access, rectify, erase, restrict, object to, and port your data. You can exercise these rights",
-    "pr_s7write": "by writing to",
-    "pr_s7form": "via the contact form.",
-    "pr_s7b": "You will receive a response within one month.",
-    "pr_s7c": "If you disagree, you may lodge a complaint with the CNIL (3 place de Fontenoy, TSA 80715, 75334 Paris Cedex 07) or at cnil.fr.",
-    "pr_s8t": "Security",
-    "pr_s8": "Passwords are hashed, connections encrypted (HTTPS), and data access restricted. Despite these measures, no system is infallible: in case of an incident, affected users will be informed promptly.",
-    "pr_s9t": "Minors",
-    "pr_s9": "The platform is available to people aged 15 and over. Below that age, consent from a legal guardian is required for data collection.",
-    "mentionsTitle": "Legal Notice",
-    "ml_s1t": "Site publisher",
-    "ml_s1a": "<strong>{{siteName}}</strong> is a free collaborative document-sharing platform, published on a non-profit basis. The publication director is the {{siteName}} team.",
-    "ml_s1contact": "Contact:",
-    "ml_s1form": "via the contact form",
-    "ml_s2t": "Hosting",
-    "ml_s2a": "The site is hosted by <strong>Cloudflare, Inc.</strong> (Cloudflare Pages), 101 Townsend Street, San Francisco, CA 94107, USA. The API is hosted by <strong>Render Services, Inc.</strong>, 525 Brannan Street, Suite 300, San Francisco, CA 94107, USA.",
-    "ml_s2b": "Data is stored by <strong>Neon, Inc.</strong> (PostgreSQL database), <strong>Cloudinary Ltd.</strong> (uploaded files), and <strong>Sendinblue SAS</strong> (Brevo), 106 boulevard Haussmann, 75008 Paris, France (email delivery).",
-    "ml_s3t": "Intellectual property",
-    "ml_s3a": "Uploaded documents remain the property of their authors, who grant the platform a non-exclusive license for hosting and public display. The site's interface, source code, and graphical elements are protected by intellectual property law.",
-    "ml_s3b": "Unauthorized reproduction or reuse of a document is prohibited. To report content that infringes your rights,",
-    "ml_s3write": "write to",
-    "ml_s3form": "use the contact form.",
-    "ml_s4t": "Liability",
-    "ml_s4a": "The platform provides a document-sharing service with no content guarantee. Each user remains responsible for the documents they publish and how they use them. The publisher cannot be held liable for indirect damages related to use of the site.",
-    "ml_s4b": "External links on the site do not engage the publisher's responsibility for their content.",
-    "ml_s5t": "Applicable law",
-    "ml_s5": "The site is subject to French law, including Law No. 2004-575 of 21 June 2004 on confidence in the digital economy (LCEN). Any dispute falls under the jurisdiction of the competent French courts."
+    "eyebrow": "Legal information",
+    "toc": "On this page",
+    "breadcrumb": "Breadcrumb",
+    "placeholderHint": "Text in brackets will be completed before the final public launch. Nothing is invented: the project's status is stated as it is.",
+    "contactTitle": "A question about this page?",
+    "contactText": "These pages are written to be read, not to hide behind legal jargon. If something is unclear, write to us: the same person answers.",
+    "contactCta": "Email the publisher",
+    "contactFallback": "Use the contact form",
+    "mentions": {
+      "title": "Legal notice",
+      "subtitle": "Who publishes Biblio Archivia, who hosts the site, and how to report content.",
+      "updated": "December 7, 2026",
+      "sections": [
+        {
+          "id": "editeur",
+          "title": "Publisher",
+          "body": [
+            {
+              "p": "{{siteName}} (**biblio.archivia.me**) is an online library published by **AMOUZOU Kodjo**, an **independent creator** based in **Lomé, Togo**."
+            },
+            {
+              "p": "The project is in its launch phase. It is **not operated by a company yet**, so **no company registration number or share capital** can be provided at this stage. This page **will be updated** as soon as a legal entity is created."
+            },
+            {
+              "p": "Publication manager**: **AMOUZOU Kodjo**. Contact: **Phipsipy@gmail.com**.**"
+            }
+          ]
+        },
+        {
+          "id": "hebergement",
+          "title": "Hosting",
+          "body": [
+            {
+              "p": "The site is hosted by **Cloudflare**, Inc., **101 Townsend St, San Francisco, CA 94107, USA**."
+            },
+            {
+              "p": "Data is handled by specialised technical providers: **Neon** for the database, **Cloudinary** and Cloudflare** R2** for file storage, and **Brevo** for transactional emails."
+            },
+            {
+              "p": "This list **will be updated** if the infrastructure changes."
+            }
+          ]
+        },
+        {
+          "id": "propriete-intellectuelle",
+          "title": "Intellectual property",
+          "body": [
+            {
+              "p": "The {{siteName}} name, interface, source code, texts, and graphic elements belong to the publisher or are used with permission. They may not be reproduced without written consent."
+            },
+            {
+              "p": "Documents available on the platform remain the property of their authors. {{siteName}} claims no rights over their content: the site hosts and displays them within the licence granted by the author at upload time."
+            },
+            {
+              "p": "A document may be viewed and downloaded for **personal use**. Public redistribution, resale, or integration into another service requires the rights holder's consent."
+            }
+          ]
+        },
+        {
+          "id": "signalement",
+          "title": "Reporting content",
+          "body": [
+            {
+              "p": "If you hold rights and a document published on {{siteName}} infringes your work, write to **Phipsipy@gmail.com** with:"
+            },
+            {
+              "ul": [
+                "the exact link to the document concerned;",
+                "a description of the protected work and proof of your rights;",
+                "your contact details and, if possible, the information needed to verify the report."
+              ]
+            },
+            {
+              "p": "Every report is reviewed seriously. Content is removed or hidden as soon as the claim is established, usually within seven days. If you are in the United States, the DMCA process also applies: the same address is enough."
+            },
+            {
+              "p": "An author who disputes a removal may reply with their own evidence. The document stays offline while the review is ongoing."
+            }
+          ]
+        },
+        {
+          "id": "donnees",
+          "title": "Personal data and cookies",
+          "body": [
+            {
+              "p": "How data is processed is described in detail in the privacy policy. In short: data is used to run your account and the library. It is **never sold or used for targeted advertising**."
+            },
+            {
+              "p": "Only **strictly necessary** cookies are used: an authentication session and a light/dark theme preference. You can change your choices at any time via \"Manage cookies\" at the bottom of the page."
+            }
+          ]
+        },
+        {
+          "id": "droit-applicable",
+          "title": "Applicable law",
+          "body": [
+            {
+              "p": "The site is governed by French law, in particular Law No. 2004-575 of 21 June 2004 on confidence in the digital economy (LCEN)."
+            },
+            {
+              "p": "In the event of a dispute, an amicable solution is sought first by email. Failing that, the competent French courts have sole jurisdiction."
+            }
+          ]
+        }
+      ]
+    },
+    "privacy": {
+      "title": "Privacy policy",
+      "subtitle": "What data Biblio Archivia keeps, why, for how long, and how to delete it.",
+      "updated": "December 7, 2026",
+      "sections": [
+        {
+          "id": "responsable",
+          "title": "Who processes your data",
+          "body": [
+            {
+              "p": "{{siteName}} is **published individually** by **AMOUZOU Kodjo**, based in **Lomé, Togo**. This person decides why and how your data is processed."
+            },
+            {
+              "p": "Contact for any question or request: **Phipsipy@gmail.com**. There is no data protection officer (DPO): the project is too small to have one, and the publisher answers personally."
+            },
+            {
+              "p": "This policy covers **biblio.archivia.me**. It will be adapted if the project becomes a company."
+            }
+          ]
+        },
+        {
+          "id": "donnees",
+          "title": "Data collected",
+          "body": [
+            {
+              "p": "We only collect what is needed to run the library:"
+            },
+            {
+              "ul": [
+                "Account: email address, display name or pen name, password stored as a hash, sign-up date.",
+                "Activity: documents viewed or downloaded, favourites, search and reading history, to restore your library and show relevant results.",
+                "Contributions: uploaded documents, titles, descriptions, categories, and technical metadata.",
+                "Messages: messages sent through the contact form.",
+                "Technical: IP address kept temporarily, connection and error logs, for security and diagnostics."
+              ]
+            },
+            {
+              "p": "We do not ask for a phone number, postal address, or ID document to use the library."
+            }
+          ]
+        },
+        {
+          "id": "pourquoi",
+          "title": "Why we need it",
+          "body": [
+            {
+              "ul": [
+                "Create and secure your account, sign you in, and recognise you.",
+                "Show the catalogue, your favourites, your history, and your downloads.",
+                "Run search and improve the relevance of results.",
+                "Prevent abuse, spam, and unauthorised access attempts.",
+                "Answer your messages and meet our legal obligations."
+              ]
+            },
+            {
+              "p": "No data is used for advertising profiling, sold, or rented**. There is no ad network on the site.**"
+            }
+          ]
+        },
+        {
+          "id": "duree",
+          "title": "How long we keep it",
+          "body": [
+            {
+              "ul": [
+                "Account: for as long as it exists, then deleted within 30 days, backups included.",
+                "Browsing and search history: a rolling 12 months.",
+                "Uploaded documents: until deleted by the author or by moderation.",
+                "Contact messages: 12 months after the last exchange.",
+                "Technical logs: 12 months maximum."
+              ]
+            },
+            {
+              "p": "These periods are upper limits. We delete data sooner when it is no longer useful."
+            }
+          ]
+        },
+        {
+          "id": "partage",
+          "title": "Who can access it",
+          "body": [
+            {
+              "p": "Your data is not sold. It is only shared with the technical providers needed to run the service, acting on our instructions:"
+            },
+            {
+              "ul": [
+                "site hosting: **Cloudflare**, Inc.;",
+                "database: **Neon** (database hosting);",
+                "verification and password-reset emails: **Brevo**;",
+                "storage of uploaded files, where applicable: **Cloudinary** and Cloudflare** R2**."
+              ]
+            },
+            {
+              "p": "Some providers may be located outside the European Union. In that case, transfers are covered by the European Commission's standard contractual clauses or an equivalent mechanism."
+            },
+            {
+              "p": "Authorities may also request access to certain data where the law allows it. We check the legal basis of every request."
+            }
+          ]
+        },
+        {
+          "id": "cookies",
+          "title": "Cookies and local storage",
+          "body": [
+            {
+              "p": "The site only uses **strictly necessary** trackers:"
+            },
+            {
+              "ul": [
+                "a session cookie to keep you signed in;",
+                "local storage to remember your light/dark theme, language, and cookie choice."
+              ]
+            },
+            {
+              "p": "No advertising cookies, social network pixels, or third-party analytics tools are set by default. If an analytics tool is added later, it will only run after your consent."
+            },
+            {
+              "p": "You can clear this data at any time from your browser settings or via \"Manage cookies\" at the bottom of the page. Signing out removes the session cookie."
+            }
+          ]
+        },
+        {
+          "id": "droits",
+          "title": "Your rights",
+          "body": [
+            {
+              "p": "Under the GDPR, you may request access to, correction of, export of, or deletion of your data, and you may restrict or object to its processing. Deleting your account also deletes the related data, subject to legal retention obligations."
+            },
+            {
+              "p": "One address is enough: **Phipsipy@gmail.com**. State your request and the account's email address. We reply **within one month**, often faster, **at no cost**."
+            },
+            {
+              "p": "If our answer does not satisfy you, you can contact the **CNIL** (**3 place de Fontenoy, TSA 80715, 75334 Paris Cedex 07**) or file a complaint at **cnil.fr**."
+            }
+          ]
+        },
+        {
+          "id": "securite",
+          "title": "Security",
+          "body": [
+            {
+              "p": "Passwords are hashed, traffic is encrypted over HTTPS, and access to data is limited to what is **strictly necessary**. Backups are protected and tested."
+            },
+            {
+              "p": "No system is infallible. If an incident could affect your rights, affected users are informed as soon as possible and the **CNIL** is notified where required by law."
+            }
+          ]
+        },
+        {
+          "id": "mineurs",
+          "title": "Minors",
+          "body": [
+            {
+              "p": "The library is intended for people **aged 15 and over**. Between 13 and 15, a parent or guardian's consent is required. **Under 13**, registration is not allowed."
+            },
+            {
+              "p": "If a minor's account was created without the required consent, write to us: it will be deleted."
+            }
+          ]
+        },
+        {
+          "id": "evolution",
+          "title": "Changes to this policy",
+          "body": [
+            {
+              "p": "This policy may change as the service evolves. The last-updated date at the top of the page shows the current version. For significant changes, a notice is displayed on the site or sent by email."
+            },
+            {
+              "p": "When the project is operated by a company, this policy **will be updated** to identify the new entity and, where applicable, its DPO."
+            }
+          ]
+        }
+      ]
+    },
+    "terms": {
+      "title": "Terms of use",
+      "subtitle": "The simple rules that keep the library usable and respectful of copyright.",
+      "updated": "December 7, 2026",
+      "sections": [
+        {
+          "id": "objet",
+          "title": "Purpose and status of the service",
+          "body": [
+            {
+              "p": "{{siteName}} (**biblio.archivia.me**) is an online library for viewing, referencing, and sharing documents. The service is **published individually**, in its launch phase, by **AMOUZOU Kodjo**."
+            },
+            {
+              "p": "The project is not incorporated yet. These terms will be adapted when a legal entity is created; users will be informed."
+            },
+            {
+              "p": "By using the site, you accept these terms. If you do not accept them, simply do not create an account and do not use features reserved for registered users."
+            }
+          ]
+        },
+        {
+          "id": "acces",
+          "title": "Access to the service",
+          "body": [
+            {
+              "p": "Browsing the catalogue is open to everyone. Creating an account, uploading, downloading, saving favourites, and following your library require a verified email address."
+            },
+            {
+              "p": "One account per person is allowed. Accounts created to bypass a suspension or automate downloads may be closed."
+            },
+            {
+              "p": "The service is free for readers. Some features may change or be limited during the launch phase."
+            }
+          ]
+        },
+        {
+          "id": "compte",
+          "title": "Your account",
+          "body": [
+            {
+              "ul": [
+                "You provide accurate information and keep it up to date.",
+                "Your password is personal: do not share it and use a strong one.",
+                "You can delete your account at any time from your profile or by writing to **Phipsipy@gmail.com**.",
+                "You are responsible for activity carried out from your account, unless unauthorised use is reported promptly."
+              ]
+            }
+          ]
+        },
+        {
+          "id": "depot",
+          "title": "Uploading documents and copyright",
+          "body": [
+            {
+              "p": "By uploading a document, you confirm that you own the rights to it or have sufficient permission to publish it. You also confirm that the content does not infringe third-party rights, privacy, or professional secrecy, and contains no illegal content or malicious software."
+            },
+            {
+              "p": "You retain ownership of your documents. You grant {{siteName}} a non-exclusive, free licence limited to hosting, displaying, and distributing the document to platform users for as long as it is published. This licence ends when the document is deleted, without retroactive effect on downloads already made."
+            },
+            {
+              "p": "Documents you do not have rights to must not be uploaded, even for private or educational use. If in doubt, cite the source and limit yourself to a reasonable excerpt permitted by law."
+            },
+            {
+              "p": "Moderation may hide or remove a reported document without notice. Accounts that repeatedly upload illegal content may be suspended."
+            }
+          ]
+        },
+        {
+          "id": "usage",
+          "title": "Personal, **non-commercial** use",
+          "body": [
+            {
+              "p": "Downloaded documents are intended for personal, research, or teaching use, within the limits set by copyright law."
+            },
+            {
+              "p": "You may not resell a document, redistribute it publicly, include it in a paid service, or reproduce it at scale without the rights holder's written consent."
+            },
+            {
+              "p": "Automated downloading, mass extraction of the catalogue, and circumvention of technical protection measures are prohibited."
+            }
+          ]
+        },
+        {
+          "id": "credits",
+          "title": "Credits and downloads",
+          "body": [
+            {
+              "p": "The platform may award credits when an accepted document is uploaded and use them when a document is downloaded. Credits are personal, have no monetary value, and cannot be exchanged or refunded."
+            },
+            {
+              "p": "Attempts to bypass the system, such as multiple accounts, empty files, or duplicates, may lead to account suspension and cancellation of the credits involved."
+            }
+          ]
+        },
+        {
+          "id": "signalement",
+          "title": "Reporting content",
+          "body": [
+            {
+              "p": "If a document infringes your rights, write to **Phipsipy@gmail.com** with the relevant link, a description of the work, and evidence of your rights. The content is reviewed and, if the report is well founded, removed or hidden."
+            },
+            {
+              "p": "Abusive or clearly unfounded reports may lead to restricted access to the service."
+            }
+          ]
+        },
+        {
+          "id": "disponibilite",
+          "title": "Service availability",
+          "body": [
+            {
+              "p": "The service is **provided \"as is\"**, as part of a project under development. We do our best to keep it accessible, but **no guarantee of continuous availability** is given."
+            },
+            {
+              "p": "Interruptions may occur for maintenance, updates, technical incidents, or provider decisions. We give notice where possible and restore the service as soon as we can."
+            },
+            {
+              "p": "Data is backed up regularly, but you should still keep a personal copy of the documents you upload."
+            }
+          ]
+        },
+        {
+          "id": "responsabilite",
+          "title": "Liability",
+          "body": [
+            {
+              "p": "Each user is responsible for the documents they publish and for how they use them. {{siteName}} does not guarantee the accuracy, quality, or fitness for a particular purpose of content published on the site."
+            },
+            {
+              "p": "The publisher cannot be held liable for indirect damages, data loss, or harm resulting from use or unavailability of the service, within the limits permitted by law."
+            },
+            {
+              "p": "Links to external sites are provided for information. Their content does not engage the publisher's liability."
+            }
+          ]
+        },
+        {
+          "id": "suspension",
+          "title": "Suspension and deletion",
+          "body": [
+            {
+              "p": "If these terms are breached, the account may be suspended or deleted, after review where the facts allow. You may challenge the decision by email."
+            },
+            {
+              "p": "You can delete your account at any time. Published documents are deleted with the account, subject to legal retention obligations and temporary technical copies."
+            }
+          ]
+        },
+        {
+          "id": "evolution",
+          "title": "Changes to the terms",
+          "body": [
+            {
+              "p": "These terms may change as the service or regulations evolve. The last-updated date appears at the top of the page. For significant changes, a notice is displayed on the site."
+            },
+            {
+              "p": "When the project is operated by a company, the terms will be taken over by the new entity and adapted to the new legal framework. Users will be informed before substantial changes take effect."
+            }
+          ]
+        },
+        {
+          "id": "droit-applicable",
+          "title": "Applicable law and disputes",
+          "body": [
+            {
+              "p": "These terms are governed by French law. In the event of disagreement, we first look for an amicable solution by email."
+            },
+            {
+              "p": "Failing agreement, the competent French courts have jurisdiction. Consumers may also use a consumer mediator where provided by law."
+            }
+          ]
+        }
+      ]
+    }
   },
   "about": {
+    "eyebrow": "About",
     "title": "About {{siteName}}",
-    "taglineFallback": "A free collaborative platform for archiving and sharing documents.",
-    "mission": "Mission",
-    "missionText": "Our mission is to provide an open and free platform where everyone can archive, share, and discover documents in a spirit of community and mutual support.",
-    "features": "Features",
-    "feature1": "Upload and archive your documents with ease",
-    "feature2": "Browse the library by category, author, or popularity",
-    "feature3": "Credit system to encourage contributions",
-    "feature4": "Public or private access depending on administrator preferences",
-    "contact": "Contact",
-    "contactText": "For any question, suggestion, or report, you can reach us via the",
-    "contactLink": "contact form",
-    "team": "Contact us",
-    "teamDesc": "Development team — archivia",
-    "rights": "All rights reserved."
+    "heading": "A digital library, built with care.",
+    "subtitle": "{{siteName}} is an independent project born from a simple idea: make useful documents easier to find, read, and share.",
+    "role": "Full-stack developer",
+    "domain": "Web, interface, and user experience",
+    "bio": "He brings scientific rigour to the web: research paths, document publishing, and careful details that make the platform simple to use.",
+    "formation": "Background in physics",
+    "skillsLabel": "Skills",
+    "photoAlt": "Portrait of {{name}}",
+    "locationLabel": "Based in",
+    "locationValue": "Lomé, Togo",
+    "contactLabel": "Contact",
+    "missionTitle": "The project",
+    "missionText": "{{siteName}} brings together documents, resources, and useful reading in a calm space. The project is still being built and grows with feedback from the people who use it.",
+    "value1Title": "Clarity",
+    "value1Text": "A readable interface, without noise, that leaves room for the content.",
+    "value2Title": "Trust",
+    "value2Text": "Simple rules, respected sources, and real care for personal data.",
+    "value3Title": "Sharing",
+    "value3Text": "Making useful documents accessible while respecting the work of the people who create them.",
+    "contactTitle": "Get in touch",
+    "contactText": "A question, a suggestion, or a document to report?",
+    "contactCta": "Send a message"
   },
   "admin": {
     "title": "Administration",

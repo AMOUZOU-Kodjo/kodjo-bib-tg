@@ -9,7 +9,7 @@ import {
 import { summarizeDocument, translateText } from "../api/ai";
 import { useAuth } from "../context/AuthContext";
 import toast from "react-hot-toast";
-import { FileText, Heart, Eye, Download, Calendar, User, ChevronRight, Share2, Maximize2, Mail, Lock, Shield, Bookmark, Flag, Sparkles, Loader2, Languages, MessageCircle, CreditCard } from "lucide-react";
+import { FileText, Heart, Eye, Download, Calendar, User, ChevronRight, Share2, Maximize2, Mail, Lock, Shield, Bookmark, Flag, AlignLeft, Loader2, Languages, MessageCircle, CreditCard } from "lucide-react";
 import { formatSize, formatDate } from "../utils/format";
 import { ReadingProgress } from "../components/ui";
 import ContactModal from "../components/contact/ContactModal";
@@ -680,7 +680,7 @@ export default function DocumentDetail() {
                       onClick={handleSummarize}
                       className="inline-flex items-center gap-1.5 rounded-lg border border-teal-200 bg-teal-50 px-2.5 py-1.5 text-xs font-medium text-teal-800 transition-colors hover:bg-teal-100 dark:border-teal-900/50 dark:bg-teal-950/30 dark:text-teal-200 dark:hover:bg-teal-950/50"
                     >
-                      <Sparkles className="h-3.5 w-3.5" />
+                      <AlignLeft className="h-3.5 w-3.5" />
                       {t("document.aiSummary")}
                     </button>
                   )}

@@ -264,7 +264,7 @@ export default function CategoryBar() {
             className="absolute inset-x-0 top-full hidden border-t border-slate-100 bg-white shadow-[0_20px_60px_-20px_rgba(15,23,42,0.28)] lg:block dark:border-slate-800 dark:bg-slate-900"
           >
             <div className="mx-auto grid max-w-7xl gap-8 px-6 py-6 lg:grid-cols-[240px_minmax(0,1fr)] lg:px-8">
-              <div className="rounded-2xl border border-teal-100 bg-gradient-to-br from-teal-50 to-white p-5 dark:border-teal-900/50 dark:from-teal-950/40 dark:to-slate-900">
+              <div className="rounded-2xl border border-teal-100 bg-teal-50/60 p-5 dark:border-teal-900/50 dark:bg-teal-950/30">
                 <div className="flex items-center gap-3">
                   <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-teal-100 text-teal-800 dark:bg-teal-500/15 dark:text-teal-200">
                     {(() => {

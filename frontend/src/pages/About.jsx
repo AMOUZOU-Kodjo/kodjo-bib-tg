@@ -1,65 +1,170 @@
-import { useEffect } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import photo1 from "../assets/photo1.png";
+import { ArrowUpRight, Mail, MapPin } from "lucide-react";
 import photo2 from "../assets/photo2.jpeg";
 import { useSiteSettings } from "../context/SiteSettingsContext";
+import useSeo from "../hooks/useSeo";
+import { Reveal, RevealGroup, RevealItem } from "../components/ui";
+
+const NAME = "AMOUZOU Kodjo";
+const EMAIL = "phipsipy@gmail.com";
+const SKILLS = ["ReactJS", "JavaScript", "NodeJS", "Express", "PostgreSQL", "UI/UX Design"];
 
 export default function About() {
-  const { siteName, siteTagline } = useSiteSettings();
   const { t } = useTranslation();
+  const { siteName } = useSiteSettings();
 
-  useEffect(() => {
-    document.title = `${siteName} – ${t("about.title", { siteName })}`;
-  }, [siteName, t]);
+  useSeo({
+    title: t("about.eyebrow"),
+    description: t("about.subtitle", { siteName })
+  });
+
+  const values = [
+    { title: t("about.value1Title"), text: t("about.value1Text") },
+    { title: t("about.value2Title"), text: t("about.value2Text") },
+    { title: t("about.value3Title"), text: t("about.value3Text") }
+  ];
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-slate-900 py-12">
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="mb-8 text-center">
-          <h1 className="text-4xl font-bold text-gray-900 dark:text-slate-100 sm:text-5xl mb-3">
-            {t("about.title", { siteName })}
-          </h1>
-          <p className="text-xl text-gray-600 dark:text-slate-400 sm:text-2xl">{siteTagline || t("about.taglineFallback")}</p>
-        </div>
+    <div className="mx-auto max-w-5xl py-10 sm:py-14">
+      <Reveal>
+        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-teal-700 dark:text-teal-400">
+          {t("about.eyebrow")}
+        </p>
+        <h1 className="mt-3 max-w-3xl text-balance text-3xl font-semibold leading-[1.15] tracking-tight text-slate-900 sm:text-4xl md:text-5xl dark:text-white">
+          {t("about.heading")}
+        </h1>
+        <p className="mt-4 max-w-2xl text-sm leading-relaxed text-slate-600 sm:text-base dark:text-slate-400">
+          {t("about.subtitle", { siteName })}
+        </p>
+      </Reveal>
 
-        <section className="space-y-8">
-          <h2 className="text-2xl font-semibold text-gray-900 dark:text-slate-100 border-b-2 border-teal-500 pb-2 mb-4">{t("about.mission")}</h2>
-          <p className="text-gray-600 dark:text-slate-400 leading-relaxed">{t("about.missionText")}</p>
-
-          <h2 className="text-2xl font-semibold text-gray-900 dark:text-slate-100 border-b-2 border-teal-500 pb-2 mb-4">{t("about.features")}</h2>
-          <ul className="list-disc list-inside space-y-2 text-gray-600 dark:text-slate-400">
-            <li>{t("about.feature1")}</li>
-            <li>{t("about.feature2")}</li>
-            <li>{t("about.feature3")}</li>
-            <li>{t("about.feature4")}</li>
-          </ul>
-
-          <h2 className="text-2xl font-semibold text-gray-900 dark:text-slate-100 border-b-2 border-teal-500 pb-2 mb-4">{t("about.contact")}</h2>
-          <p className="text-gray-600 dark:text-slate-400">
-            {t("about.contactText")} <Link to="/contact" className="text-teal-600 hover:underline">{t("about.contactLink")}</Link>.
-          </p>
-          <section className="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-4 justify-items-center">
-            <img src={photo1} alt={t("author.profilePhotoAlt")} width="1086" height="1448" loading="lazy" decoding="async" className="w-56 h-56 object-cover rounded-xl" />
-            <img src={photo2} alt={t("author.profilePhotoAlt")} width="1024" height="1024" loading="lazy" decoding="async" className="w-56 h-56 object-cover rounded-xl" />
-          </section>
-          <div className="mt-8 p-6 rounded-xl border border-teal-100 bg-teal-50/30 text-center">
-            <h3 className="font-medium text-teal-800">{t("about.team")}</h3>
-            <p className="mt-2 text-teal-600">{t("about.teamDesc")}</p>
+      <section className="mt-12 grid gap-10 border-t border-slate-200 pt-10 dark:border-slate-800 lg:grid-cols-12 lg:items-start lg:gap-12">
+        <Reveal className="lg:col-span-4" delay={60}>
+          <div className="mx-auto aspect-square max-w-[280px] overflow-hidden rounded-full border border-slate-200 bg-slate-100 dark:border-slate-800 dark:bg-slate-900 sm:max-w-[320px] lg:mx-0">
+            <img
+              src={photo2}
+              alt={t("about.photoAlt", { name: NAME })}
+              width="1024"
+              height="1024"
+              loading="eager"
+              decoding="async"
+              className="h-full w-full object-cover object-center"
+            />
           </div>
-        </section>
+        </Reveal>
 
-        <footer className="mt-10 pt-6 border-t border-teal-100/30">
-          <p className="text-center text-sm text-gray-500 dark:text-slate-400">
-            © {new Date().getFullYear()} {siteName}. {t("about.rights")}
-            <div className="mt-3 flex justify-center gap-4">
-              <Link to="/mentions-legales" className="text-gray-500 dark:text-slate-400 hover:text-teal-600 transition-colors">{t("footer.legal")}</Link>
-              <Link to="/confidentialite" className="text-gray-500 dark:text-slate-400 hover:text-teal-600 transition-colors">{t("footer.privacy")}</Link>
-              <Link to="/cgu" className="text-gray-500 dark:text-slate-400 hover:text-teal-600 transition-colors">{t("footer.terms")}</Link>
-            </div>
+        <Reveal className="lg:col-span-8" delay={120}>
+          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-slate-500 dark:text-slate-400">
+            {t("about.role")}
           </p>
-        </footer>
-      </div>
+          <h2 className="mt-3 text-2xl font-semibold tracking-tight text-slate-900 sm:text-3xl dark:text-white">
+            {NAME}
+          </h2>
+          <p className="mt-2 text-sm font-medium text-teal-700 dark:text-teal-400">
+            {t("about.domain")}
+          </p>
+          <p className="mt-5 max-w-prose text-sm leading-relaxed text-slate-600 sm:text-base dark:text-slate-400">
+            {t("about.bio")}
+          </p>
+          <p className="mt-4 text-sm font-medium text-slate-900 dark:text-slate-200">
+            {t("about.formation")}
+          </p>
+
+          <div className="mt-8">
+            <p className="text-xs font-medium uppercase tracking-[0.14em] text-slate-500 dark:text-slate-400">
+              {t("about.skillsLabel")}
+            </p>
+            <ul className="mt-3 flex flex-wrap gap-2">
+              {SKILLS.map((skill) => (
+                <li
+                  key={skill}
+                  className="rounded-full border border-slate-200 bg-white px-3 py-1.5 text-sm text-slate-700 dark:border-slate-700 dark:bg-slate-900/60 dark:text-slate-300"
+                >
+                  {skill}
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <dl className="mt-8 grid gap-5 border-t border-slate-200 pt-6 dark:border-slate-800 sm:grid-cols-2">
+            <div>
+              <dt className="flex items-center gap-2 text-xs font-medium uppercase tracking-[0.14em] text-slate-500 dark:text-slate-400">
+                <MapPin className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
+                {t("about.locationLabel")}
+              </dt>
+              <dd className="mt-2 text-sm text-slate-900 dark:text-slate-200">{t("about.locationValue")}</dd>
+            </div>
+            <div>
+              <dt className="flex items-center gap-2 text-xs font-medium uppercase tracking-[0.14em] text-slate-500 dark:text-slate-400">
+                <Mail className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
+                {t("about.contactLabel")}
+              </dt>
+              <dd className="mt-2 text-sm">
+                <a
+                  href={`mailto:${EMAIL}`}
+                  className="text-slate-900 underline decoration-slate-300 underline-offset-4 transition-colors hover:decoration-teal-600 dark:text-slate-200 dark:decoration-slate-600 dark:hover:decoration-teal-400"
+                >
+                  {EMAIL}
+                </a>
+              </dd>
+            </div>
+          </dl>
+        </Reveal>
+      </section>
+
+      <section className="mt-16 border-t border-slate-200 pt-10 dark:border-slate-800 sm:mt-20">
+        <Reveal>
+          <div className="max-w-2xl">
+            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-teal-700 dark:text-teal-400">
+              {t("about.missionTitle")}
+            </p>
+            <p className="mt-3 text-sm leading-relaxed text-slate-600 sm:text-base dark:text-slate-400">
+              {t("about.missionText", { siteName })}
+            </p>
+          </div>
+        </Reveal>
+
+        <RevealGroup className="mt-10 grid gap-x-10 gap-y-8 sm:grid-cols-3" stagger={0.08}>
+          {values.map((value, index) => (
+            <RevealItem key={value.title}>
+              <div className="border-t border-slate-200 pt-5 dark:border-slate-800">
+                <p className="text-xs font-medium tabular-nums tracking-[0.16em] text-teal-700 dark:text-teal-400">
+                  {String(index + 1).padStart(2, "0")}
+                </p>
+                <h3 className="mt-3 text-base font-semibold tracking-tight text-slate-900 dark:text-slate-100">
+                  {value.title}
+                </h3>
+                <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
+                  {value.text}
+                </p>
+              </div>
+            </RevealItem>
+          ))}
+        </RevealGroup>
+      </section>
+
+      <Reveal className="mt-16 sm:mt-20">
+        <div className="rounded-2xl border border-slate-200 bg-slate-50 p-6 dark:border-slate-800 dark:bg-slate-900/60 sm:p-8">
+          <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+            <div className="max-w-xl">
+              <h2 className="text-lg font-semibold tracking-tight text-slate-900 dark:text-slate-100">
+                {t("about.contactTitle")}
+              </h2>
+              <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
+                {t("about.contactText")}
+              </p>
+            </div>
+            <a
+              href={`mailto:${EMAIL}`}
+              className="inline-flex shrink-0 items-center gap-2 self-start rounded-xl bg-teal-700 px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-teal-800 active:scale-[0.98] sm:self-auto"
+            >
+              {t("about.contactCta")}
+              <ArrowUpRight className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+            </a>
+          </div>
+        </div>
+      </Reveal>
     </div>
   );
 }

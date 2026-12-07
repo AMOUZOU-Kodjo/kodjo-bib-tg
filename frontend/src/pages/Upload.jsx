@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import { uploadDocument, suggestDocumentCategory, checkDocumentDuplicate } from "../api/documents";
 import { generateDescription, suggestMetadata } from "../api/ai";
 import toast from "react-hot-toast";
-import { UploadCloud, FileText, X, CheckCircle2, Globe2, Lock, Sparkles, ArrowRight, Send, Loader2 } from "lucide-react";
+import { UploadCloud, FileText, X, CheckCircle2, Globe2, Lock, Lightbulb, Tag, PenLine, ArrowRight, Send, Loader2 } from "lucide-react";
 import { Input, Button } from "../components/ui";
 import { useSiteSettings } from "../context/SiteSettingsContext";
 import { useAuth } from "../context/AuthContext";
@@ -425,7 +425,7 @@ export default function Upload({ selling = false }) {
                   disabled={suggestingMeta || loading}
                   className="inline-flex items-center gap-1.5 rounded-lg px-2 py-1 text-xs font-medium text-teal-700 transition-colors hover:bg-teal-50 disabled:cursor-not-allowed disabled:opacity-60 dark:text-teal-300 dark:hover:bg-teal-950/40"
                 >
-                  {suggestingMeta ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Sparkles className="h-3.5 w-3.5" />}
+                  {suggestingMeta ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Lightbulb className="h-3.5 w-3.5" />}
                   {suggestingMeta ? t("upload.suggesting") : t("upload.suggestAi")}
                 </button>
               </div>
@@ -469,7 +469,7 @@ export default function Upload({ selling = false }) {
               </select>
               {suggestedCategory && !categoryId && !suggestionApplied && (
                 <div className="mt-2 flex flex-wrap items-center gap-2 rounded-lg bg-teal-50 dark:bg-teal-950/40 px-3 py-2 text-xs text-teal-800 dark:text-teal-200">
-                  <Sparkles className="w-4 h-4" />
+                  <Tag className="w-4 h-4" />
                   <span>
                     {t("upload.autoSuggestion")} <strong>{suggestedCategory}</strong>
                   </span>
@@ -576,7 +576,7 @@ export default function Upload({ selling = false }) {
                   disabled={generatingDesc || loading}
                   className="inline-flex items-center gap-1.5 rounded-lg px-2 py-1 text-xs font-medium text-teal-700 transition-colors hover:bg-teal-50 disabled:cursor-not-allowed disabled:opacity-60 dark:text-teal-300 dark:hover:bg-teal-950/40"
                 >
-                  {generatingDesc ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Sparkles className="h-3.5 w-3.5" />}
+                  {generatingDesc ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <PenLine className="h-3.5 w-3.5" />}
                   {generatingDesc ? t("upload.generating") : t("upload.generateAi")}
                 </button>
               </div>
