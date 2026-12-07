@@ -4,7 +4,7 @@ import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import { ensureSecuritySchema, query } from "../config/db.js";
 import { config } from "../config/env.js";
-import { authRequired } from "../middlewares/auth.js";
+import { authRequired, optionalAuth } from "../middlewares/auth.js";
 import { authLimiter } from "../middlewares/rateLimit.js";
 import { sendEmail, generateCode, hashCode } from "../services/email.service.js";
 import { buildVerificationEmail } from "../services/emailTemplates.js";
@@ -288,10 +288,16 @@ router.post("/reset-password", authLimiter, async (req, res, next) => {
   }
 });
 
-router.get("/me", authRequired, async (req, res, next) => {
+/*
+ * Session courante. Route volontairement non protégée : un visiteur sans
+ * cookie reçoit `{ user: null }` en 200 plutôt qu'un 401, ce qui évite une
+ * erreur console sur chaque page publique sans pour autant exposer de donnée.
+ */
+router.get("/me", optionalAuth, async (req, res, next) => {
   try {
+    if (!req.user) return res.json({ user: null });
     const userRes = await query("SELECT id, email, display_name, email_verified, credits + paid_credits AS credits, role, notify_email, notify_new_documents, notify_document_updates, avatar_url, created_at FROM users WHERE id = $1", [req.user.id]);
-    res.json({ user: userRes.rows[0] });
+    res.json({ user: userRes.rows[0] || null });
   } catch (err) {
     next(err);
   }
