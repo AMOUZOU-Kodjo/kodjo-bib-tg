@@ -446,6 +446,8 @@ export default function DocumentDetail() {
                 <img
                   src={doc.thumbnail}
                   alt={t("document.thumbnailAlt", { title: doc.title })}
+                  width="480"
+                  height="640"
                   className="w-full h-full object-cover object-top"
                   decoding="async"
                   onError={() => setThumbnailFailed(true)}
@@ -754,6 +756,8 @@ export default function DocumentDetail() {
                   <img
                     src={doc.thumbnail}
                     alt={t("document.thumbnailAlt", { title: doc.title })}
+                    width="480"
+                    height="640"
                     className="h-[65vh] min-h-[380px] w-full object-cover object-top md:h-[900px]"
                   />
                 )}

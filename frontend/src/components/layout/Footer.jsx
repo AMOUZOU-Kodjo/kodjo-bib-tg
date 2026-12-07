@@ -36,8 +36,10 @@ export default function Footer() {
           <div className="sm:col-span-2 lg:col-span-4">
             <Link to="/" className="inline-flex items-center gap-3">
               <img
-                src="/logo.png"
+                src="/logo-96.webp"
                 alt=""
+                width="96"
+                height="92"
                 className="h-11 w-auto shrink-0 rounded-xl object-contain ring-1 ring-white/15 sm:h-12"
               />
               <span className="font-sans text-3xl font-semibold leading-none tracking-[0.02em] text-white sm:text-4xl">

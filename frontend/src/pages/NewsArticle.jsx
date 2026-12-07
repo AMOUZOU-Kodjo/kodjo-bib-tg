@@ -126,7 +126,9 @@ export default function NewsArticle() {
             <img
               src={image}
               alt={t("news.imageAlt", { title: article.title })}
-              className="mt-5 w-full rounded-2xl object-cover"
+              width="1200"
+              height="675"
+              className="mt-5 aspect-video w-full rounded-2xl object-cover"
               loading="eager"
               referrerPolicy="no-referrer"
             />

@@ -153,6 +153,8 @@ export default function SharedDocument() {
                 <img
                   src={doc.thumbnail}
                   alt={t("document.thumbnailAlt", { title: doc.title })}
+                  width="480"
+                  height="640"
                   referrerPolicy="no-referrer"
                   className="w-full h-full object-cover object-top"
                   onError={() => setThumbnailFailed(true)}

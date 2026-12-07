@@ -50,6 +50,8 @@ function NewsCard({ article, isFavorite, onToggleFavorite }) {
           <img
             src={article.image}
             alt={t("news.imageAlt", { title: article.title })}
+            width="1200"
+            height="675"
             loading="lazy"
             decoding="async"
             referrerPolicy="no-referrer"

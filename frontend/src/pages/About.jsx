@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { ArrowUpRight, Mail, MapPin } from "lucide-react";
-import photo2 from "../assets/photo2.jpeg";
+import photo2 from "../assets/photo2-640.webp";
 import { useSiteSettings } from "../context/SiteSettingsContext";
 import useSeo from "../hooks/useSeo";
 import { Reveal, RevealGroup, RevealItem } from "../components/ui";
@@ -45,8 +45,8 @@ export default function About() {
             <img
               src={photo2}
               alt={t("about.photoAlt", { name: NAME })}
-              width="1024"
-              height="1024"
+              width="640"
+              height="640"
               loading="eager"
               decoding="async"
               className="h-full w-full object-cover object-center"

@@ -138,7 +138,7 @@ export default function QuickPreviewModal({ doc, onClose }) {
           ) : (
             <div className="relative h-[46vh] max-h-[520px] min-h-[220px]">
               {doc.thumbnail ? (
-                <img src={doc.thumbnail} alt={t("document.thumbnailAlt", { title: doc.title })} className="h-full w-full object-cover object-top" />
+                <img src={doc.thumbnail} alt={t("document.thumbnailAlt", { title: doc.title })} width="480" height="640" className="h-full w-full object-cover object-top" />
               ) : (
                 <div className="flex h-full items-center justify-center bg-gradient-to-br from-gray-900 via-gray-800 to-teal-900">
                   <FileText className="h-12 w-12 text-white/70" />

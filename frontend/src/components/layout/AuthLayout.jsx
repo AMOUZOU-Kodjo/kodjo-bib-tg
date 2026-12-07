@@ -69,8 +69,10 @@ export default function AuthLayout({ children }) {
       <aside className="relative hidden border-r border-slate-800 bg-slate-950 lg:flex lg:flex-col lg:justify-between lg:p-10 xl:p-14">
         <Link to="/" className="flex items-center gap-3">
           <img
-            src="/logo.png"
+            src="/logo-96.webp"
             alt=""
+            width="96"
+            height="92"
             className="h-11 w-11 shrink-0 rounded-xl bg-white object-contain p-1.5 ring-1 ring-white/10"
           />
           <span className="min-w-0">
@@ -120,7 +122,7 @@ export default function AuthLayout({ children }) {
       <div className="flex h-full min-h-0 flex-col bg-white dark:bg-slate-950">
         <div className="flex items-center justify-between gap-3 px-4 py-3 lg:hidden">
           <Link to="/" className="flex min-w-0 items-center gap-2">
-            <img src="/logo.png" alt="" className="h-8 w-8 shrink-0 rounded-lg object-contain" />
+            <img src="/logo-96.webp" alt="" width="96" height="92" className="h-8 w-8 shrink-0 rounded-lg object-contain" />
             <span className="truncate text-sm font-semibold text-slate-900 dark:text-slate-100">{siteName}</span>
           </Link>
           <Link

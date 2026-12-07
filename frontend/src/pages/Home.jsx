@@ -21,7 +21,9 @@ import {
   UserPlus,
   Wallet
 } from "lucide-react";
-import heroImg from "../assets/hero.jpg";
+import hero640 from "../assets/hero-640.webp";
+import hero960 from "../assets/hero-960.webp";
+import hero1280 from "../assets/hero-1280.webp";
 import { prefetchHandlers } from "../utils/prefetch";
 import { getDocuments, getDocumentStats } from "../api/documents";
 import { getNews } from "../api/news";
@@ -72,7 +74,7 @@ function NewsPreviewCard({ article }) {
     >
       <div className="aspect-[16/9] overflow-hidden bg-slate-100 dark:bg-slate-800">
         {article.image ? (
-          <img src={article.image} alt={t("news.imageAlt", { title: article.title })} loading="lazy" decoding="async" referrerPolicy="no-referrer" className="h-full w-full object-cover" />
+          <img src={article.image} alt={t("news.imageAlt", { title: article.title })} width="1200" height="675" loading="lazy" decoding="async" referrerPolicy="no-referrer" className="h-full w-full object-cover" />
         ) : (
           <div className="flex h-full items-center justify-center">
             <Newspaper className="h-10 w-10 text-slate-400 dark:text-slate-500" />
@@ -351,7 +353,9 @@ export default function Home() {
             <Reveal as="figure" className="lg:col-span-5" delay={180}>
               <div className="overflow-hidden rounded-2xl border border-slate-200 bg-slate-100 dark:border-slate-800 dark:bg-slate-900">
                 <img
-                  src={heroImg}
+                  src={hero960}
+                  srcSet={`${hero640} 640w, ${hero960} 960w, ${hero1280} 1280w`}
+                  sizes="(min-width: 1024px) 40vw, 100vw"
                   alt=""
                   width="1600"
                   height="1067"
@@ -367,8 +371,6 @@ export default function Home() {
           </div>
         </div>
       </section>
-
-      <InstallBanner />
 
       <section className="py-16 sm:py-20">
         <Reveal>
@@ -640,6 +642,9 @@ export default function Home() {
           </div>
         </section>
       </Reveal>
+      {/* Placé en fin de page : son apparition différée ne décale pas le
+          contenu visible (CLS). */}
+      <InstallBanner />
     </div>
   );
 }

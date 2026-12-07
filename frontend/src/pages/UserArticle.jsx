@@ -62,7 +62,7 @@ export default function UserArticle() {
       <p className="mb-6 text-xs text-gray-500 dark:text-slate-400">
         {article.author} · {article.publishedAt ? new Date(article.publishedAt).toLocaleDateString(i18n.resolvedLanguage === "en" ? "en-GB" : "fr-FR", { day: "numeric", month: "long", year: "numeric" }) : ""}
       </p>
-      {article.image && <img src={article.image} alt={t("news.imageAlt", { title: article.title })} className="mb-6 w-full rounded-2xl" />}
+      {article.image && <img src={article.image} alt={t("news.imageAlt", { title: article.title })} width="1200" height="675" className="mb-6 aspect-video w-full rounded-2xl object-cover" />}
       <div className="prose dark:prose-invert max-w-none whitespace-pre-wrap text-gray-800 dark:text-slate-200">{article.content}</div>
 
       <div className="mt-6 flex flex-wrap items-center gap-2">
