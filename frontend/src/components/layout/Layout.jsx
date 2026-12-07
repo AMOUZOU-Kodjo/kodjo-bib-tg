@@ -5,11 +5,14 @@ import CategoryBar from "./CategoryBar";
 import Footer from "./Footer";
 import CommandPalette from "./CommandPalette";
 
+const AUTH_ROUTES = ["/login", "/register"];
+
 export default function Layout({ children }) {
   const [commandOpen, setCommandOpen] = useState(false);
   const location = useLocation();
   const isAdmin = location.pathname.startsWith("/admin");
-  const hideFooter = isAdmin || location.pathname.startsWith("/profile");
+  const isAuth = AUTH_ROUTES.includes(location.pathname);
+  const hideFooter = isAdmin || isAuth || location.pathname.startsWith("/profile");
 
   useEffect(() => {
     const open = () => setCommandOpen(true);
@@ -28,14 +31,22 @@ export default function Layout({ children }) {
   }, []);
 
   return (
-    <div className="flex min-h-screen w-full flex-col overflow-x-clip bg-white text-gray-900 transition-colors dark:bg-slate-900 dark:text-slate-100">
-      <Navbar />
-      <main className="flex-1 w-full pt-[65px] sm:pt-[69px] lg:pt-[65px]">
-        {!isAdmin && <CategoryBar />}
-        <div className={isAdmin ? "w-full" : "mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8"}>
-          {children}
-        </div>
-      </main>
+    <div
+      className={`flex w-full flex-col overflow-x-clip bg-white text-gray-900 transition-colors dark:bg-slate-900 dark:text-slate-100 ${
+        isAuth ? "h-[100dvh] overflow-hidden" : "min-h-screen"
+      }`}
+    >
+      {!isAuth && <Navbar />}
+      {isAuth ? (
+        <main className="flex h-full min-h-0 w-full flex-1">{children}</main>
+      ) : (
+        <main className="flex-1 w-full pt-[65px] sm:pt-[69px] lg:pt-[65px]">
+          {!isAdmin && <CategoryBar />}
+          <div className={isAdmin ? "w-full" : "mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8"}>
+            {children}
+          </div>
+        </main>
+      )}
       {!hideFooter && <Footer />}
       <CommandPalette open={commandOpen} onClose={() => setCommandOpen(false)} />
     </div>

@@ -5,13 +5,15 @@ import { useSiteSettings } from "../context/SiteSettingsContext";
 import { useNavigate, useLocation, Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { Eye, EyeOff, Lock, LogIn, Mail } from "lucide-react";
-import { Button, Input, Spinner } from "../components/ui";
+import { Spinner } from "../components/ui";
+import AuthLayout, { AuthConsent, authErrorClass, authInputClass, authLabelClass } from "../components/layout/AuthLayout";
 import useNoIndex from "../hooks/useNoIndex";
 
 export default function Login() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
+  const [consent, setConsent] = useState(false);
   const [loading, setLoading] = useState(false);
   const [fieldErrors, setFieldErrors] = useState({});
   const [formError, setFormError] = useState("");
@@ -31,6 +33,7 @@ export default function Login() {
     const nextErrors = {};
     if (!email.trim()) nextErrors.email = t("auth.emailRequired");
     if (!password) nextErrors.password = t("auth.passwordRequired");
+    if (!consent) nextErrors.consent = t("auth.consentRequired");
     setFieldErrors(nextErrors);
     if (Object.keys(nextErrors).length > 0) return;
     setLoading(true);
@@ -50,100 +53,152 @@ export default function Login() {
   };
 
   return (
-    <div className="flex min-h-[calc(100dvh-120px)] py-8 items-center justify-center">
-      <div className="w-full max-w-md">
-        <div className="mb-6 sm:mb-8">
-          <div className="mb-2 flex items-center justify-center gap-3">
-            <img src="/logo.png" alt="Archivia" className="h-10 w-10 rounded-xl object-contain" />
-            <h1 className="text-2xl font-bold text-gray-900 dark:text-slate-100 sm:text-3xl">{t("auth.loginTitle")}</h1>
-          </div>
-          <p className="text-center text-sm text-gray-600 dark:text-slate-400 sm:text-base">{t("auth.loginSubtitle", { site: siteName })}</p>
-        </div>
-        <div className="rounded-2xl border border-gray-100 dark:border-slate-700 bg-white dark:bg-slate-800 p-5 shadow-sm sm:p-8">
-          <form onSubmit={submit} className="space-y-6" noValidate>
-            {formError && (
-              <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-900/40 dark:bg-red-950/30 dark:text-red-300" role="alert">
-                {formError}
-              </div>
-            )}
-            <div>
-              <label htmlFor="login-email" className="block text-sm font-medium text-gray-700 dark:text-slate-300 mb-2">{t("auth.email")}</label>
-              <div className="relative">
-                <Mail className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
-                <Input
-                  id="login-email"
-                  type="email"
-                  autoComplete="email"
-                  placeholder={t("auth.emailPlaceholder")}
-                  value={email}
-                  onChange={(e) => { setEmail(e.target.value); setFieldErrors((x) => ({ ...x, email: "" })); setFormError(""); }}
-                  className="pl-10"
-                  aria-invalid={Boolean(fieldErrors.email)}
-                  aria-describedby={fieldErrors.email ? "login-email-error" : undefined}
-                />
-              </div>
-              {fieldErrors.email && <p id="login-email-error" className="mt-1 text-sm text-red-600 dark:text-red-300">{fieldErrors.email}</p>}
-            </div>
-            <div>
-              <label htmlFor="login-password" className="block text-sm font-medium text-gray-700 dark:text-slate-300 mb-2">{t("auth.password")}</label>
-              <div className="relative">
-                <Lock className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
-                <Input
-                  id="login-password"
-                  type={showPassword ? "text" : "password"}
-                  autoComplete="current-password"
-                  placeholder={t("auth.passwordPlaceholder")}
-                  value={password}
-                  onChange={(e) => { setPassword(e.target.value); setFieldErrors((x) => ({ ...x, password: "" })); setFormError(""); }}
-                  className="pl-10 pr-11"
-                  aria-invalid={Boolean(fieldErrors.password)}
-                  aria-describedby={fieldErrors.password ? "login-password-error" : undefined}
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword((value) => !value)}
-                  className="absolute right-2 top-1/2 -translate-y-1/2 rounded-lg p-2 text-gray-400 transition-colors hover:text-gray-700 dark:hover:text-slate-200"
-                  aria-label={showPassword ? t("auth.hidePassword") : t("auth.showPassword")}
-                >
-                  {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
-                </button>
-              </div>
-              {fieldErrors.password && <p id="login-password-error" className="mt-1 text-sm text-red-600 dark:text-red-300">{fieldErrors.password}</p>}
-            </div>
-            <Button type="submit" className="w-full" disabled={loading}>
-              {loading ? <><Spinner size="sm" tone="light" />{t("auth.loggingIn")}</> : (
-                <>
-                  <LogIn className="w-5 h-5" />
-                  {t("auth.loginBtn")}
-                </>
-              )}
-            </Button>
-          </form>
-          <div className="mt-4">
-            <a href={(import.meta.env.VITE_API_URL || "http://localhost:4000/api") + "/auth/google"} className="flex w-full items-center justify-center gap-2 rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-slate-600 dark:bg-slate-700 dark:text-slate-200">
-              <span>G</span> Continuer avec Google
-            </a>
-          </div>
+    <AuthLayout>
+      <div>
+        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-teal-700 dark:text-teal-400">
+          {t("auth.loginEyebrow")}
+        </p>
+        <h1 className="mt-2 text-2xl font-semibold tracking-tight text-slate-900 dark:text-white sm:text-3xl">
+          {t("auth.loginTitle")}
+        </h1>
+        <p className="mt-1.5 text-sm text-slate-600 dark:text-slate-400">
+          {t("auth.loginSubtitle", { site: siteName })}
+        </p>
+      </div>
 
-          <div className="mt-6 text-center space-y-2">
-            <Link to="/forgot-password" className="text-sm text-primary-600 dark:text-primary-100 hover:text-primary-700 dark:hover:text-primary-100 font-medium">
+      <form onSubmit={submit} className="mt-6 space-y-4" noValidate>
+        {formError && (
+          <div
+            className="rounded-lg border border-red-200 bg-red-50 px-3 py-2.5 text-sm text-red-700 dark:border-red-900/40 dark:bg-red-950/30 dark:text-red-300"
+            role="alert"
+          >
+            {formError}
+          </div>
+        )}
+
+        <div>
+          <label htmlFor="login-email" className={authLabelClass}>{t("auth.email")}</label>
+          <div className="relative mt-1.5">
+            <Mail className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" strokeWidth={1.75} aria-hidden="true" />
+            <input
+              id="login-email"
+              type="email"
+              autoComplete="email"
+              placeholder={t("auth.emailPlaceholder")}
+              value={email}
+              onChange={(e) => {
+                setEmail(e.target.value);
+                setFieldErrors((x) => ({ ...x, email: "" }));
+                setFormError("");
+              }}
+              className={`${authInputClass} pl-9`}
+              aria-invalid={Boolean(fieldErrors.email)}
+              aria-describedby={fieldErrors.email ? "login-email-error" : undefined}
+            />
+          </div>
+          {fieldErrors.email && (
+            <p id="login-email-error" className={authErrorClass}>{fieldErrors.email}</p>
+          )}
+        </div>
+
+        <div>
+          <div className="flex items-center justify-between gap-3">
+            <label htmlFor="login-password" className={authLabelClass}>{t("auth.password")}</label>
+            <Link
+              to="/forgot-password"
+              className="text-xs font-medium text-teal-700 transition-colors hover:text-teal-800 dark:text-teal-400 dark:hover:text-teal-300"
+            >
               {t("auth.forgot")}
             </Link>
-            {allowRegistrations ? (
-              <div className="text-sm text-gray-600 dark:text-slate-400">
-                {t("auth.noAccount")}{" "}
-                <Link to="/register" className="text-primary-600 dark:text-primary-100 hover:text-primary-700 dark:hover:text-primary-100 font-medium">
-                  {t("auth.register")}
-                </Link>
-              </div>
-            ) : (
-              <p className="text-sm text-gray-600 dark:text-slate-400">
-                {t("auth.registerClosed")}
-              </p>
-            )}
           </div>
+          <div className="relative mt-1.5">
+            <Lock className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" strokeWidth={1.75} aria-hidden="true" />
+            <input
+              id="login-password"
+              type={showPassword ? "text" : "password"}
+              autoComplete="current-password"
+              placeholder={t("auth.passwordPlaceholder")}
+              value={password}
+              onChange={(e) => {
+                setPassword(e.target.value);
+                setFieldErrors((x) => ({ ...x, password: "" }));
+                setFormError("");
+              }}
+              className={`${authInputClass} pl-9 pr-10`}
+              aria-invalid={Boolean(fieldErrors.password)}
+              aria-describedby={fieldErrors.password ? "login-password-error" : undefined}
+            />
+            <button
+              type="button"
+              onClick={() => setShowPassword((value) => !value)}
+              className="absolute right-1.5 top-1/2 -translate-y-1/2 rounded-md p-1.5 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-slate-800 dark:hover:text-slate-200"
+              aria-label={showPassword ? t("auth.hidePassword") : t("auth.showPassword")}
+            >
+              {showPassword ? <EyeOff className="h-4 w-4" strokeWidth={1.75} /> : <Eye className="h-4 w-4" strokeWidth={1.75} />}
+            </button>
+          </div>
+          {fieldErrors.password && (
+            <p id="login-password-error" className={authErrorClass}>{fieldErrors.password}</p>
+          )}
         </div>
+
+        <AuthConsent
+          checked={consent}
+          onChange={(value) => {
+            setConsent(value);
+            setFieldErrors((x) => ({ ...x, consent: "" }));
+          }}
+          error={fieldErrors.consent}
+        />
+
+        <button
+          type="submit"
+          disabled={loading}
+          className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-teal-700 px-4 text-sm font-semibold text-white transition-colors hover:bg-teal-800 disabled:cursor-not-allowed disabled:opacity-60"
+        >
+          {loading ? (
+            <>
+              <Spinner size="sm" tone="light" />
+              {t("auth.loggingIn")}
+            </>
+          ) : (
+            <>
+              <LogIn className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+              {t("auth.loginBtn")}
+            </>
+          )}
+        </button>
+      </form>
+
+      <div className="my-4 flex items-center gap-3">
+        <span className="h-px flex-1 bg-slate-200 dark:bg-slate-800" />
+        <span className="text-xs font-medium uppercase tracking-[0.14em] text-slate-400">{t("auth.or")}</span>
+        <span className="h-px flex-1 bg-slate-200 dark:bg-slate-800" />
       </div>
-    </div>
+
+      <a
+        href={(import.meta.env.VITE_API_URL || "http://localhost:4000/api") + "/auth/google"}
+        className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 text-sm font-medium text-slate-700 transition-colors hover:border-slate-300 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+      >
+        <span aria-hidden="true" className="flex h-5 w-5 items-center justify-center rounded-full border border-slate-200 text-xs font-bold text-slate-500 dark:border-slate-600 dark:text-slate-300">G</span>
+        {t("auth.continueGoogle")}
+      </a>
+
+      <p className="mt-5 text-center text-sm text-slate-600 dark:text-slate-400">
+        {allowRegistrations ? (
+          <>
+            {t("auth.noAccount")}{" "}
+            <Link
+              to="/register"
+              className="font-medium text-teal-700 transition-colors hover:text-teal-800 dark:text-teal-400 dark:hover:text-teal-300"
+            >
+              {t("auth.register")}
+            </Link>
+          </>
+        ) : (
+          t("auth.registerClosed")
+        )}
+      </p>
+    </AuthLayout>
   );
 }
