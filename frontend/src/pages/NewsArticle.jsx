@@ -78,7 +78,7 @@ export default function NewsArticle() {
   const image = article?.image || preview?.image;
 
   return (
-    <div className="mx-auto max-w-3xl px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
+    <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
       <Link to="/actualites" className="inline-flex items-center gap-1.5 text-sm font-medium text-teal-700 hover:underline dark:text-teal-300">
         <ArrowLeft className="h-4 w-4" />
         {t("news.back")}
