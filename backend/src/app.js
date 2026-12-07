@@ -14,6 +14,21 @@ const app = express();
 
 app.set("trust proxy", 1);
 
+function firstHeaderValue(value) {
+  return String(value || "").split(",")[0].trim().toLowerCase();
+}
+
+// Force HTTPS behind the TLS-terminating proxy (Render, Cloudflare, etc.).
+// Only acts when the proxy explicitly reports a plain-HTTP request, so local
+// development and internal health checks without the header keep working.
+app.use((req, res, next) => {
+  if (config.nodeEnv !== "production") return next();
+  if (firstHeaderValue(req.headers["x-forwarded-proto"]) !== "http") return next();
+  const host = String(req.headers["x-forwarded-host"] || req.headers.host || "").split(",")[0].trim();
+  if (!host) return next();
+  return res.redirect(301, `https://${host}${req.originalUrl}`);
+});
+
 let frontendOrigin = null;
 try {
   frontendOrigin = new URL(config.frontendUrl).origin;
@@ -39,6 +54,9 @@ const allowedOrigins = new Set(
 
 app.use(helmet({
   frameguard: false,
+  hsts: config.nodeEnv === "production"
+    ? { maxAge: 31536000, includeSubDomains: true }
+    : false,
   contentSecurityPolicy: {
     useDefaults: true,
     directives: {
