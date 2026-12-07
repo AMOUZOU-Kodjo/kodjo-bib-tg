@@ -458,7 +458,7 @@
     "about": "About",
     "legalNotice": "Legal notice",
     "privacy": "Privacy",
-    "terms": "Terms of use",
+    "terms": "Terms & conditions",
     "contact": "Contact us",
     "cookies": "Manage cookies",
     "version": "Version {{version}}",
@@ -1045,138 +1045,199 @@
       ]
     },
     "terms": {
-      "title": "Terms of use",
-      "subtitle": "The simple rules that keep the library usable and respectful of copyright.",
-      "updated": "December 7, 2026",
+      "title": "Terms of use and sale",
+      "subtitle": "The rules that govern use of the library, document uploads, credits, and purchases between members.",
+      "updated": "7 December 2026",
       "sections": [
         {
-          "id": "objet",
-          "title": "Purpose and status of the service",
+          "id": "purpose",
+          "title": "Purpose of the service",
           "body": [
             {
-              "p": "{{siteName}} (**biblio.archivia.me**) is an online library for viewing, referencing, and sharing documents. The service is **published individually**, in its launch phase, by **AMOUZOU Kodjo**."
+              "p": "{{siteName}} (**biblio.archivia.me**) is an online library for viewing, uploading, sharing, and buying documents. The service is published individually by **AMOUZOU Kodjo**, based in **Lomé, Togo**."
             },
             {
-              "p": "The project is not incorporated yet. These terms will be adapted when a legal entity is created; users will be informed."
+              "p": "The project is not yet incorporated as a company. These terms cover both use of the site and sales between members. They will be adapted if a legal entity is created."
             },
             {
-              "p": "By using the site, you accept these terms. If you do not accept them, simply do not create an account and do not use features reserved for registered users."
+              "p": "By creating an account or using the site, you accept these terms. If you do not accept them, simply do not create an account and do not use member-only features."
             }
           ]
         },
         {
-          "id": "acces",
-          "title": "Access to the service",
-          "body": [
-            {
-              "p": "Browsing the catalogue is open to everyone. Creating an account, uploading, downloading, saving favourites, and following your library require a verified email address."
-            },
-            {
-              "p": "One account per person is allowed. Accounts created to bypass a suspension or automate downloads may be closed."
-            },
-            {
-              "p": "The service is free for readers. Some features may change or be limited during the launch phase."
-            }
-          ]
-        },
-        {
-          "id": "compte",
-          "title": "Your account",
+          "id": "definitions",
+          "title": "Some terms",
           "body": [
             {
               "ul": [
-                "You provide accurate information and keep it up to date.",
-                "Your password is personal: do not share it and use a strong one.",
-                "You can delete your account at any time from your profile or by writing to **Phipsipy@gmail.com**.",
-                "You are responsible for activity carried out from your account, unless unauthorised use is reported promptly."
+                "**Account**: your personal space, created with an email address and password, or via Google.",
+                "**Document**: a file, its title, description, category, and related information.",
+                "**Paid document**: a document listed for sale by a seller at a price set in CFA francs (XOF).",
+                "**Credits**: internal units used to download documents. They have no monetary value.",
+                "**Seller**: a member whose seller profile has been approved and who lists documents for sale."
               ]
             }
           ]
         },
         {
-          "id": "depot",
-          "title": "Uploading documents and copyright",
+          "id": "access",
+          "title": "Access and account",
           "body": [
             {
-              "p": "By uploading a document, you confirm that you own the rights to it or have sufficient permission to publish it. You also confirm that the content does not infringe third-party rights, privacy, or professional secrecy, and contains no illegal content or malicious software."
+              "p": "Browsing the catalogue is open to everyone. Creating an account, uploading, downloading, favourites, and purchases require a verified email address."
             },
             {
-              "p": "You retain ownership of your documents. You grant {{siteName}} a non-exclusive, free licence limited to hosting, displaying, and distributing the document to platform users for as long as it is published. This licence ends when the document is deleted, without retroactive effect on downloads already made."
+              "p": "You must be at least **16 years old** to create an account. Purchases of credits or paid documents are reserved for persons who have reached the age of majority in their country."
             },
             {
-              "p": "Documents you do not have rights to must not be uploaded, even for private or educational use. If in doubt, cite the source and limit yourself to a reasonable excerpt permitted by law."
+              "ul": [
+                "One account per person. Accounts created to bypass a suspension or automate downloads may be closed.",
+                "You provide accurate information and keep it up to date.",
+                "Your password is personal: do not share it and use a strong one.",
+                "You are responsible for activity carried out from your account, unless unauthorised use is reported promptly.",
+                "You can delete your account at any time from your profile or by emailing **Phipsipy@gmail.com**."
+              ]
             },
             {
-              "p": "Moderation may hide or remove a reported document without notice. Accounts that repeatedly upload illegal content may be suspended."
+              "p": "If you sign in with Google, authentication is handled by Google. We only receive the information needed to create and sign in to your account."
             }
           ]
         },
         {
-          "id": "usage",
-          "title": "Personal, **non-commercial** use",
+          "id": "uploads",
+          "title": "Document uploads and copyright",
           "body": [
             {
-              "p": "Downloaded documents are intended for personal, research, or teaching use, within the limits set by copyright law."
+              "p": "By uploading a document, you certify that you hold the rights or have sufficient authorisation to publish it. You also certify that the content does not infringe third-party rights, privacy, or professional secrecy, and contains no unlawful content or malware."
             },
             {
-              "p": "You may not resell a document, redistribute it publicly, include it in a paid service, or reproduce it at scale without the rights holder's written consent."
+              "p": "You retain ownership of your documents. You grant {{siteName}} a non-exclusive, free licence limited to hosting, displaying, and distributing the document to platform users, for the duration of its publication. This licence ends when the document is deleted, without retroactive effect on downloads or purchases already made."
             },
             {
-              "p": "Automated downloading, mass extraction of the catalogue, and circumvention of technical protection measures are prohibited."
+              "p": "Do not upload documents you do not have rights to, even for private or educational use. If in doubt, cite the source and limit yourself to a reasonable excerpt permitted by law."
+            },
+            {
+              "p": "Moderation may hide or remove a reported document without notice. Accounts that repeatedly upload unlawful content may be suspended. Uploading a document does not guarantee publication or credits."
+            }
+          ]
+        },
+        {
+          "id": "sales",
+          "title": "Paid documents and seller space",
+          "body": [
+            {
+              "p": "A member may apply to become a seller from their personal space. Opening a seller space is subject to approval and, where necessary, identity checks. Payout details (mobile money operator and number) are provided at that time."
+            },
+            {
+              "p": "A **10%** commission is retained on each sale: the seller receives 90% of the price. Any change to this rate will be announced before it applies."
+            },
+            {
+              "p": "After confirmed payment, the buyer obtains a **personal, non-exclusive** right to use the purchased document. This right does not allow resale, redistribution, or public availability of the document. The seller remains responsible for the content they list and for respecting third-party rights."
+            },
+            {
+              "p": "Some sellers also offer direct contact via WhatsApp. A transaction concluded outside the integrated payment is at the parties' own risk; the platform cannot guarantee its processing or related refunds."
+            },
+            {
+              "p": "Sales proceeds are credited to the seller and can be withdrawn by mobile money, subject to available balance and any checks. Payout times depend on the operator. **Request your payout before deleting your account**, as deletion causes the associated data to be lost."
+            },
+            {
+              "p": "The platform may remove a paid document, suspend a seller space, or cancel a sale in case of fraud, unlawful content, or breach of these terms."
             }
           ]
         },
         {
           "id": "credits",
-          "title": "Credits and downloads",
+          "title": "Credits and credit packs",
           "body": [
             {
-              "p": "The platform may award credits when an accepted document is uploaded and use them when a document is downloaded. Credits are personal, have no monetary value, and cannot be exchanged or refunded."
+              "p": "The platform may grant credits when an account is created or an accepted document is uploaded. A download consumes one credit. Public documents use credits earned from uploads first; private documents use purchased credits. A document already downloaded can be downloaded again without a new charge."
             },
             {
-              "p": "Attempts to bypass the system, such as multiple accounts, empty files, or duplicates, may lead to account suspension and cancellation of the credits involved."
+              "p": "Credit packs can be purchased in CFA francs (XOF) via mobile money. The number of credits and the price of each pack are displayed before payment."
+            },
+            {
+              "ul": [
+                "Credits are personal, have no monetary value, and are non-exchangeable and non-transferable.",
+                "They are not refundable in cash, except for payment errors, duplicate charges, or contrary legal provisions.",
+                "Circumvention attempts (multiple accounts, empty files, duplicates, automation) may lead to account suspension and cancellation of the credits concerned."
+              ]
             }
           ]
         },
         {
-          "id": "signalement",
-          "title": "Reporting content",
+          "id": "payments",
+          "title": "Prices, payments, and refunds",
           "body": [
             {
-              "p": "If a document infringes your rights, write to **Phipsipy@gmail.com** with the relevant link, a description of the work, and evidence of your rights. The content is reviewed and, if the report is well founded, removed or hidden."
+              "p": "Prices are shown in **CFA francs (XOF)**, including applicable taxes where they exist. Payment is made by mobile money through our payment provider. Operator-specific fees may apply; they are displayed before confirmation."
             },
             {
-              "p": "Abusive or clearly unfounded reports may lead to restricted access to the service."
+              "p": "Access to a purchased document or the addition of credits occurs after the provider confirms payment. If payment fails, no amount is due and access is not opened."
+            },
+            {
+              "p": "If a payment is charged without access being opened, or in the event of a duplicate charge, email **Phipsipy@gmail.com** with the order reference: the situation will be corrected or refunded. As digital content is provided immediately, content already downloaded is in principle non-refundable, except where mandatory law provides otherwise or the content is inaccessible."
+            },
+            {
+              "p": "Buyers residing in the European Union benefit from the protections provided by their national law, including withdrawal rights for digital content. These mandatory rights are not excluded by these terms."
             }
           ]
         },
         {
-          "id": "disponibilite",
-          "title": "Service availability",
+          "id": "use",
+          "title": "Permitted use and prohibitions",
           "body": [
             {
-              "p": "The service is **provided \"as is\"**, as part of a project under development. We do our best to keep it accessible, but **no guarantee of continuous availability** is given."
+              "p": "Downloaded documents are intended for **personal**, research, or teaching use, within the limits of copyright law and the document's licence."
             },
             {
-              "p": "Interruptions may occur for maintenance, updates, technical incidents, or provider decisions. We give notice where possible and restore the service as soon as we can."
-            },
-            {
-              "p": "Data is backed up regularly, but you should still keep a personal copy of the documents you upload."
+              "ul": [
+                "It is forbidden to resell a purchased document, redistribute it publicly, or include it in a paid service without the written consent of the rights holder.",
+                "Automated downloading, mass extraction of the catalogue, and circumvention of technical protection measures are prohibited.",
+                "It is forbidden to publish unlawful, hateful, defamatory, misleading content, or content infringing the privacy of others.",
+                "It is forbidden to use the site for spam, scams, or unauthorised access attempts."
+              ]
             }
           ]
         },
         {
-          "id": "responsabilite",
+          "id": "reporting",
+          "title": "Reporting and content removal",
+          "body": [
+            {
+              "p": "If a document infringes your rights, email **Phipsipy@gmail.com** with the relevant link, a description of the work, and evidence of your rights. The content is reviewed and, if the report is well-founded, removed or hidden."
+            },
+            {
+              "p": "If you are the author of a removed document and dispute the removal, you may reply by email with evidence of your rights. Abusive or manifestly unfounded reports may lead to restricted access to the service."
+            }
+          ]
+        },
+        {
+          "id": "availability",
+          "title": "Availability and backups",
+          "body": [
+            {
+              "p": "The service is provided \"as is\", as part of a project under development. We do our best to keep it available, but **no guarantee of continuous availability** is given."
+            },
+            {
+              "p": "Interruptions may occur for maintenance, updates, technical incidents, or decisions by a provider. We give notice where possible and restore the service as soon as possible."
+            },
+            {
+              "p": "Data is backed up regularly, but you are encouraged to keep a personal copy of the documents you upload."
+            }
+          ]
+        },
+        {
+          "id": "liability",
           "title": "Liability",
           "body": [
             {
-              "p": "Each user is responsible for the documents they publish and for how they use them. {{siteName}} does not guarantee the accuracy, quality, or fitness for a particular purpose of content published on the site."
+              "p": "Each user is responsible for the documents they publish and for how they use them. {{siteName}} does not guarantee the accuracy, quality, or fitness for a particular purpose of content published online."
             },
             {
               "p": "The publisher cannot be held liable for indirect damages, data loss, or harm resulting from use or unavailability of the service, within the limits permitted by law."
             },
             {
-              "p": "Links to external sites are provided for information. Their content does not engage the publisher's liability."
+              "p": "Links to external sites are provided for information. Their content does not engage the publisher's liability. Mandatory consumer rights under applicable law remain fully applicable."
             }
           ]
         },
@@ -1185,19 +1246,31 @@
           "title": "Suspension and deletion",
           "body": [
             {
-              "p": "If these terms are breached, the account may be suspended or deleted, after review where the facts allow. You may challenge the decision by email."
+              "p": "In the event of a breach of these terms, the account may be suspended or deleted, after review where the facts allow. You may contest the decision by email."
             },
             {
-              "p": "You can delete your account at any time. Published documents are deleted with the account, subject to legal retention obligations and temporary technical copies."
+              "p": "You can delete your account at any time. Published documents are deleted with the account, subject to legal retention obligations and temporary technical copies. Sellers must request their payout before deletion."
             }
           ]
         },
         {
-          "id": "evolution",
-          "title": "Changes to the terms",
+          "id": "data",
+          "title": "Personal data and cookies",
           "body": [
             {
-              "p": "These terms may change as the service or regulations evolve. The last-updated date appears at the top of the page. For significant changes, a notice is displayed on the site."
+              "p": "The processing of your data is described in the **privacy policy**, available from the footer. It sets out the data collected, its purpose, retention period, and how to request deletion."
+            },
+            {
+              "p": "The site does not use analytics or advertising tracking. Only storage necessary for operation (session, preferences, cookie choice) is used."
+            }
+          ]
+        },
+        {
+          "id": "changes",
+          "title": "Changes to these terms",
+          "body": [
+            {
+              "p": "These terms may change with the service or regulations. The update date appears at the top of the page. In the event of a significant change, a notice is displayed on the site."
             },
             {
               "p": "When the project is operated by a company, the terms will be taken over by the new entity and adapted to the new legal framework. Users will be informed before substantial changes take effect."
@@ -1205,14 +1278,17 @@
           ]
         },
         {
-          "id": "droit-applicable",
-          "title": "Applicable law and disputes",
+          "id": "governing-law",
+          "title": "Governing law and disputes",
           "body": [
             {
-              "p": "These terms are governed by French law. In the event of disagreement, we first look for an amicable solution by email."
+              "p": "These terms are governed by **Togolese law**. In the event of a disagreement, we first seek an amicable solution by email."
             },
             {
-              "p": "Failing agreement, the competent French courts have jurisdiction. Consumers may also use a consumer mediator where provided by law."
+              "p": "Failing agreement, the competent courts of **Lomé (Togo)** have jurisdiction, subject to mandatory rules protecting consumers in their country of residence."
+            },
+            {
+              "p": "If you reside in a country that provides a consumer mediator or consumer protection authority, you may also use that body."
             }
           ]
         }

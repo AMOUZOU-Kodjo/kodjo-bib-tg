@@ -458,7 +458,7 @@
     "about": "À propos",
     "legalNotice": "Mentions légales",
     "privacy": "Confidentialité",
-    "terms": "Conditions d'utilisation",
+    "terms": "Conditions générales",
     "contact": "Nous contacter",
     "cookies": "Gérer les cookies",
     "version": "Version {{version}}",
@@ -1045,51 +1045,61 @@
       ]
     },
     "terms": {
-      "title": "Conditions générales d'utilisation",
-      "subtitle": "Les règles simples qui permettent à la bibliothèque de rester utilisable et respectueuse du droit d'auteur.",
+      "title": "Conditions générales d'utilisation et de vente",
+      "subtitle": "Les règles qui encadrent l'usage de la bibliothèque, le dépôt de documents, les crédits et les achats entre membres.",
       "updated": "7 décembre 2026",
       "sections": [
         {
           "id": "objet",
-          "title": "Objet et statut du service",
+          "title": "Objet du service",
           "body": [
             {
-              "p": "{{siteName}} (**biblio.archivia.me**) est une bibliothèque en ligne permettant de consulter, référencer et partager des documents. Le service est édité à titre individuel, en phase de lancement, par **AMOUZOU Kodjo**."
+              "p": "{{siteName}} (**biblio.archivia.me**) est une bibliothèque en ligne qui permet de consulter, déposer, partager et acheter des documents. Le service est édité à titre individuel par **AMOUZOU Kodjo**, établi à **Lomé, Togo**."
             },
             {
-              "p": "Le projet n'est pas encore constitué en société. Ces conditions seront adaptées lorsqu'une structure juridique sera créée ; les utilisateurs en seront informés."
+              "p": "Le projet n'est pas encore constitué en société. Ces conditions couvrent à la fois l'utilisation du site et les ventes réalisées entre membres. Elles seront adaptées si une structure juridique est créée."
             },
             {
-              "p": "En utilisant le site, vous acceptez ces conditions. Si vous ne les acceptez pas, il suffit de ne pas créer de compte et de ne pas utiliser les fonctions réservées aux inscrits."
+              "p": "En créant un compte ou en utilisant le site, vous acceptez ces conditions. Si vous ne les acceptez pas, il suffit de ne pas créer de compte et de ne pas utiliser les fonctions réservées aux inscrits."
+            }
+          ]
+        },
+        {
+          "id": "definitions",
+          "title": "Quelques termes",
+          "body": [
+            {
+              "ul": [
+                "**Compte** : l'espace personnel créé avec une adresse e-mail et un mot de passe, ou via Google.",
+                "**Document** : un fichier, son titre, sa description, sa catégorie et les informations qui l'accompagnent.",
+                "**Document payant** : un document mis en vente par un vendeur à un prix fixé en francs CFA (XOF).",
+                "**Crédits** : des unités internes permettant de télécharger des documents. Elles n'ont pas de valeur monétaire.",
+                "**Vendeur** : un membre dont le profil vendeur a été approuvé et qui met des documents en vente."
+              ]
             }
           ]
         },
         {
           "id": "acces",
-          "title": "Accès au service",
+          "title": "Accès au service et compte",
           "body": [
             {
-              "p": "La consultation du catalogue est ouverte à tous. La création d'un compte, le dépôt, le téléchargement, les favoris et le suivi de votre bibliothèque nécessitent une adresse e-mail vérifiée."
+              "p": "La consultation du catalogue est ouverte à tous. La création d'un compte, le dépôt, le téléchargement, les favoris et les achats nécessitent une adresse e-mail vérifiée."
             },
             {
-              "p": "Un seul compte par personne est autorisé. Les comptes créés pour contourner une suspension ou automatiser des téléchargements peuvent être fermés."
+              "p": "Vous devez avoir au moins **16 ans** pour créer un compte. Les achats de crédits ou de documents payants sont réservés aux personnes ayant atteint l'âge de la majorité dans leur pays."
             },
-            {
-              "p": "Le service est gratuit pour les lecteurs. Certaines fonctions peuvent évoluer ou être limitées pendant la phase de lancement."
-            }
-          ]
-        },
-        {
-          "id": "compte",
-          "title": "Votre compte",
-          "body": [
             {
               "ul": [
+                "Un seul compte par personne est autorisé. Les comptes créés pour contourner une suspension ou automatiser des téléchargements peuvent être fermés.",
                 "Vous fournissez des informations exactes et les maintenez à jour.",
                 "Votre mot de passe est personnel : ne le partagez pas et utilisez-en un solide.",
-                "Vous pouvez supprimer votre compte à tout moment depuis votre profil ou en écrivant à **Phipsipy@gmail.com**.",
-                "Vous êtes responsable de l'activité réalisée depuis votre compte, sauf utilisation non autorisée signalée rapidement."
+                "Vous êtes responsable de l'activité réalisée depuis votre compte, sauf utilisation non autorisée signalée rapidement.",
+                "Vous pouvez supprimer votre compte à tout moment depuis votre profil ou en écrivant à **Phipsipy@gmail.com**."
               ]
+            },
+            {
+              "p": "Si vous vous connectez avec Google, l'authentification est assurée par Google. Nous ne recevons que les informations nécessaires à la création et à la connexion de votre compte."
             }
           ]
         },
@@ -1101,58 +1111,109 @@
               "p": "En déposant un document, vous certifiez que vous en détenez les droits ou que vous disposez d'une autorisation suffisante pour le publier. Vous certifiez également que le contenu ne porte pas atteinte aux droits de tiers, à la vie privée ou au secret professionnel, et qu'il ne contient aucun contenu illicite ou logiciel malveillant."
             },
             {
-              "p": "Vous conservez la propriété de vos documents. Vous accordez à {{siteName}} une licence non exclusive, gratuite et limitée à l'hébergement, l'affichage et la distribution du document aux utilisateurs de la plateforme, pour la durée de sa publication. Cette licence s'arrête à la suppression du document, sans effet rétroactif sur les téléchargements déjà effectués."
+              "p": "Vous conservez la propriété de vos documents. Vous accordez à {{siteName}} une licence non exclusive, gratuite et limitée à l'hébergement, l'affichage et la distribution du document aux utilisateurs de la plateforme, pour la durée de sa publication. Cette licence s'arrête à la suppression du document, sans effet rétroactif sur les téléchargements ou achats déjà effectués."
             },
             {
               "p": "Les documents dont vous n'avez pas les droits ne doivent pas être déposés, même pour un usage privé ou pédagogique. En cas de doute, citez la source et limitez-vous à un extrait raisonnable autorisé par la loi."
             },
             {
-              "p": "La modération peut masquer ou retirer un document signalé, sans préavis. Les comptes qui déposent répétitivement des contenus illicites peuvent être suspendus."
+              "p": "La modération peut masquer ou retirer un document signalé, sans préavis. Les comptes qui déposent répétitivement des contenus illicites peuvent être suspendus. Le dépôt d'un document ne garantit ni sa publication, ni l'attribution de crédits."
             }
           ]
         },
         {
-          "id": "usage",
-          "title": "Usage personnel et **non commercial**",
+          "id": "vente",
+          "title": "Documents payants et espace vendeur",
           "body": [
             {
-              "p": "Les documents téléchargés sont destinés à un **usage personnel**, de recherche ou d'enseignement, dans les limites prévues par le droit d'auteur."
+              "p": "Un membre peut demander à devenir vendeur depuis son espace personnel. L'ouverture de l'espace vendeur est soumise à validation et, si nécessaire, à des vérifications d'identité. Les coordonnées de retrait (opérateur mobile money et numéro) sont fournies à cette occasion."
             },
             {
-              "p": "Il est interdit de revendre un document, de le redistribuer publiquement, de l'intégrer à un service payant ou de le reproduire en masse sans l'accord écrit du titulaire des droits."
+              "p": "Une commission de **10 %** est retenue sur chaque vente : le vendeur perçoit 90 % du prix. Tout changement de ce taux sera annoncé avant son application."
             },
             {
-              "p": "Le téléchargement automatisé, l'extraction massive du catalogue et le contournement des mesures techniques de protection sont interdits."
+              "p": "L'acheteur obtient, après paiement confirmé, un droit d'usage **personnel et non exclusif** sur le document acheté. Ce droit ne permet ni la revente, ni la redistribution, ni la mise à disposition publique du document. Le vendeur reste responsable du contenu qu'il met en vente et du respect des droits de tiers."
+            },
+            {
+              "p": "Certains vendeurs proposent aussi un contact direct via WhatsApp. Une transaction conclue en dehors du paiement intégré se fait sous la responsabilité des parties ; la plateforme ne peut pas garantir son traitement ni les remboursements correspondants."
+            },
+            {
+              "p": "Le solde des ventes est crédité au vendeur et peut être retiré par mobile money, sous réserve du solde disponible et des vérifications éventuelles. Les délais de versement dépendent de l'opérateur. **Demandez le versement de votre solde avant de supprimer votre compte**, la suppression entraînant la perte des données associées."
+            },
+            {
+              "p": "La plateforme peut retirer un document payant, suspendre un espace vendeur ou annuler une vente en cas de fraude, de contenu illicite ou de manquement à ces conditions."
             }
           ]
         },
         {
           "id": "credits",
-          "title": "Crédits et téléchargements",
+          "title": "Crédits et packs de crédits",
           "body": [
             {
-              "p": "La plateforme peut attribuer des crédits lors du dépôt d'un document accepté et en consommer lors d'un téléchargement. Ces crédits sont personnels, sans valeur monétaire, non échangeables et non remboursables."
+              "p": "La plateforme peut attribuer des crédits lors de la création du compte ou du dépôt d'un document accepté. Un téléchargement consomme un crédit. Les documents publics utilisent d'abord les crédits obtenus par dépôt ; les documents privés utilisent les crédits achetés. Un document déjà téléchargé peut être téléchargé à nouveau sans nouveau débit."
             },
             {
-              "p": "Les tentatives de contournement, comme les comptes multiples, les fichiers vides ou les doublons, peuvent entraîner la suspension du compte et l'annulation des crédits concernés."
+              "p": "Des packs de crédits peuvent être achetés en francs CFA (XOF) par mobile money. Le nombre de crédits et le prix de chaque pack sont affichés avant le paiement."
+            },
+            {
+              "ul": [
+                "Les crédits sont personnels, sans valeur monétaire, non échangeables et non transférables.",
+                "Ils ne sont pas remboursables en argent, sauf erreur de paiement, double débit ou disposition légale contraire.",
+                "Les tentatives de contournement (comptes multiples, fichiers vides, doublons, automatisation) peuvent entraîner la suspension du compte et l'annulation des crédits concernés."
+              ]
+            }
+          ]
+        },
+        {
+          "id": "paiements",
+          "title": "Prix, paiements et remboursements",
+          "body": [
+            {
+              "p": "Les prix sont indiqués en **francs CFA (XOF)**, toutes taxes applicables comprises lorsqu'elles existent. Le paiement est effectué par mobile money via notre prestataire de paiement. Des frais propres à l'opérateur peuvent s'ajouter ; ils sont affichés avant la validation."
+            },
+            {
+              "p": "L'accès au document acheté ou l'ajout des crédits intervient après confirmation du paiement par le prestataire. En cas de paiement échoué, aucune somme n'est due et l'accès n'est pas ouvert."
+            },
+            {
+              "p": "Si un paiement est débité sans que l'accès soit ouvert, ou en cas de double débit, écrivez à **Phipsipy@gmail.com** avec la référence de la commande : la situation est corrigée ou remboursée. Les contenus numériques étant fournis immédiatement, un contenu déjà téléchargé n'est en principe pas remboursable, sauf disposition légale impérative ou contenu inaccessible."
+            },
+            {
+              "p": "Les acheteurs résidant dans l'Union européenne disposent des protections prévues par leur droit national, notamment en matière de droit de rétractation pour les contenus numériques. Ces droits impératifs ne sont pas écartés par ces conditions."
+            }
+          ]
+        },
+        {
+          "id": "usage",
+          "title": "Usage autorisé et interdictions",
+          "body": [
+            {
+              "p": "Les documents téléchargés sont destinés à un **usage personnel**, de recherche ou d'enseignement, dans les limites prévues par le droit d'auteur et par la licence du document."
+            },
+            {
+              "ul": [
+                "Il est interdit de revendre un document acheté, de le redistribuer publiquement ou de l'intégrer à un service payant sans l'accord écrit du titulaire des droits.",
+                "Le téléchargement automatisé, l'extraction massive du catalogue et le contournement des mesures techniques de protection sont interdits.",
+                "Il est interdit de publier des contenus illicites, haineux, diffamatoires, trompeurs ou portant atteinte à la vie privée d'autrui.",
+                "Il est interdit d'utiliser le site pour du spam, des escroqueries ou des tentatives d'accès non autorisé."
+              ]
             }
           ]
         },
         {
           "id": "signalement",
-          "title": "Signaler un contenu",
+          "title": "Signalement et retrait de contenu",
           "body": [
             {
               "p": "Si un document porte atteinte à vos droits, écrivez à **Phipsipy@gmail.com** avec le lien concerné, la description de l'œuvre et les éléments justifiant vos droits. Le contenu est examiné et, si le signalement est fondé, retiré ou masqué."
             },
             {
-              "p": "Les signalements abusifs ou manifestement infondés peuvent entraîner une restriction d'accès au service."
+              "p": "Si vous êtes l'auteur d'un document retiré et contestez ce retrait, vous pouvez répondre par e-mail avec les éléments prouvant vos droits. Les signalements abusifs ou manifestement infondés peuvent entraîner une restriction d'accès au service."
             }
           ]
         },
         {
           "id": "disponibilite",
-          "title": "Disponibilité du service",
+          "title": "Disponibilité et sauvegardes",
           "body": [
             {
               "p": "Le service est fourni « en l'état », dans le cadre d'un projet en cours de développement. Nous faisons de notre mieux pour qu'il reste accessible, mais **aucune garantie de disponibilité continue** n'est donnée."
@@ -1176,7 +1237,7 @@
               "p": "L'éditeur ne peut être tenu responsable des dommages indirects, pertes de données ou préjudices résultant de l'utilisation ou de l'indisponibilité du service, dans les limites permises par la loi."
             },
             {
-              "p": "Les liens vers des sites externes sont fournis pour information. Leur contenu n'engage pas la responsabilité de l'éditeur."
+              "p": "Les liens vers des sites externes sont fournis pour information. Leur contenu n'engage pas la responsabilité de l'éditeur. Les droits impératifs reconnus aux consommateurs par la loi applicable restent pleinement applicables."
             }
           ]
         },
@@ -1188,7 +1249,19 @@
               "p": "En cas de manquement à ces conditions, le compte peut être suspendu ou supprimé, après examen lorsque les faits le permettent. Vous pouvez contester la décision par e-mail."
             },
             {
-              "p": "Vous pouvez supprimer votre compte à tout moment. Les documents publiés sont supprimés avec le compte, sous réserve des obligations légales de conservation et des copies techniques temporaires."
+              "p": "Vous pouvez supprimer votre compte à tout moment. Les documents publiés sont supprimés avec le compte, sous réserve des obligations légales de conservation et des copies techniques temporaires. Un vendeur doit demander le versement de son solde avant la suppression."
+            }
+          ]
+        },
+        {
+          "id": "donnees",
+          "title": "Données personnelles et cookies",
+          "body": [
+            {
+              "p": "Le traitement de vos données est décrit dans la **politique de confidentialité**, accessible depuis le pied de page. Elle précise les données collectées, leur finalité, leur durée de conservation et comment demander leur suppression."
+            },
+            {
+              "p": "Le site n'utilise pas d'outil de mesure d'audience ni de suivi publicitaire. Seuls des stockages nécessaires au fonctionnement (session, préférences, choix cookies) sont utilisés."
             }
           ]
         },
@@ -1209,10 +1282,13 @@
           "title": "Droit applicable et litiges",
           "body": [
             {
-              "p": "Ces conditions sont soumises au droit français. En cas de désaccord, nous cherchons d'abord une solution amiable par e-mail."
+              "p": "Ces conditions sont soumises au **droit togolais**. En cas de désaccord, nous cherchons d'abord une solution amiable par e-mail."
             },
             {
-              "p": "À défaut d'accord, les juridictions françaises compétentes sont saisies. Les consommateurs peuvent également recourir à un médiateur de la consommation lorsque la loi le prévoit."
+              "p": "À défaut d'accord, les juridictions compétentes de **Lomé (Togo)** sont saisies, sous réserve des règles impératives protégeant les consommateurs dans leur pays de résidence."
+            },
+            {
+              "p": "Si vous résidez dans un pays qui prévoit un médiateur de la consommation ou une autorité de protection des consommateurs, vous pouvez également recourir à cet organisme."
             }
           ]
         }

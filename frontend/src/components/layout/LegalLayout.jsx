@@ -59,6 +59,9 @@ export default function LegalLayout({ title, subtitle, lastUpdated, updatedIso, 
   useSeo({ title, description: subtitle });
 
   const ids = sections.map((section) => section.id).join(",");
+  const hasPlaceholders = sections.some((section) =>
+    section.body?.some((block) => /\[[^\]]+\]/.test(JSON.stringify(block)))
+  );
 
   useEffect(() => {
     if (!ids || typeof IntersectionObserver === "undefined") return;
@@ -121,9 +124,11 @@ export default function LegalLayout({ title, subtitle, lastUpdated, updatedIso, 
                 </li>
               ))}
             </ul>
-            <p className="mt-6 rounded-xl border border-slate-200 p-4 text-xs leading-relaxed text-slate-500 dark:border-slate-800 dark:text-slate-400">
-              {t("legal.placeholderHint")}
-            </p>
+            {hasPlaceholders && (
+              <p className="mt-6 rounded-xl border border-slate-200 p-4 text-xs leading-relaxed text-slate-500 dark:border-slate-800 dark:text-slate-400">
+                {t("legal.placeholderHint")}
+              </p>
+            )}
           </nav>
         </aside>
 
