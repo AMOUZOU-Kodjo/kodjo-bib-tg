@@ -99,6 +99,56 @@ function useInView({ amount = 0.15, once = false, enabled = true } = {}) {
   return [ref, visible];
 }
 
+/*
+ * Ne monte son contenu que lorsqu'il approche du viewport (ou dès la première
+ * interaction). Les sections situées sous la ligne de flottaison ne sont donc
+ * pas construites au chargement : cela réduit le temps de blocage du fil
+ * principal (TBT) sur mobile, sans décalage visible puisque le rendu se fait
+ * avant que la section n'entre à l'écran.
+ */
+export function Deferred({ children, rootMargin = "200px 0px", className = "" }) {
+  const ref = useRef(null);
+  const [show, setShow] = useState(false);
+
+  useEffect(() => {
+    if (show) return undefined;
+    const node = ref.current;
+    if (!node || typeof IntersectionObserver === "undefined") {
+      setShow(true);
+      return undefined;
+    }
+
+    const reveal = () => setShow(true);
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) setShow(true);
+      },
+      { rootMargin }
+    );
+    observer.observe(node);
+
+    // Filet de sécurité pour les lecteurs d'écran et la navigation clavier :
+    // la première interaction affiche le contenu même sans défilement.
+    window.addEventListener("scroll", reveal, { passive: true, once: true });
+    window.addEventListener("wheel", reveal, { passive: true, once: true });
+    window.addEventListener("touchstart", reveal, { passive: true, once: true });
+    window.addEventListener("keydown", reveal, { once: true });
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("scroll", reveal);
+      window.removeEventListener("wheel", reveal);
+      window.removeEventListener("touchstart", reveal);
+      window.removeEventListener("keydown", reveal);
+    };
+  }, [rootMargin, show]);
+
+  return (
+    <div ref={ref} className={className}>
+      {show ? children : null}
+    </div>
+  );
+}
+
 function revealClass(visible, className) {
   const base = visible ? "reveal is-visible" : "reveal";
   return className ? `${base} ${className}` : base;

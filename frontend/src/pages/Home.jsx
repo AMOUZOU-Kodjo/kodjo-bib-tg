@@ -36,7 +36,7 @@ import useSeo from "../hooks/useSeo";
 import useCategories from "../hooks/useCategories";
 import { SALES_ENABLED } from "../config/features";
 import { formatCategoryName } from "../utils/document";
-import { Reveal, RevealGroup, RevealItem, Skeleton, SkeletonCard } from "../components/ui";
+import { Deferred, Reveal, RevealGroup, RevealItem, Skeleton, SkeletonCard } from "../components/ui";
 
 const NEWS_LIMIT = 4;
 const CATEGORY_LIMIT = 8;
@@ -393,255 +393,259 @@ export default function Home() {
         </RevealGroup>
       </section>
 
-      {(recentLoading || recentDocs.length > 0) && (
-        <section className="py-16 sm:py-20">
-          <Reveal>
-            <div className="mb-6 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between sm:gap-4">
-              <SectionHeading title={t("home.recentTitle")} description={t("home.recentDesc")} />
-              <Link to="/documents" className="inline-flex shrink-0 items-center gap-1 self-start text-sm font-medium text-teal-700 hover:underline dark:text-teal-300 sm:self-auto">
-                {t("common.seeAll")} <ArrowRight className="h-4 w-4" />
-              </Link>
-            </div>
-          </Reveal>
-          {recentLoading ? (
-            <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
-              {Array.from({ length: 6 }).map((_, i) => <SkeletonCard key={i} />)}
-            </div>
-          ) : (
-            <RevealGroup className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6" stagger={0.05}>
-              {recentDocs.map((doc) => (
-                <RevealItem key={doc.id} className="h-full">
-                  <DocumentCard doc={doc} />
-                </RevealItem>
-              ))}
-            </RevealGroup>
-          )}
-        </section>
-      )}
-
-      <section className="py-16 sm:py-20">
-        <Reveal>
-          <SectionHeading title={t("home.featuresTitle")} description={t("home.featuresDesc")} />
-        </Reveal>
-        <RevealGroup className="mt-10 grid gap-x-12 sm:grid-cols-2" stagger={0.06}>
-          {featureItems.map(({ icon: Icon, title, desc }) => (
-            <RevealItem key={title}>
-              <div className="flex gap-4 border-t border-slate-200 py-6 dark:border-slate-800">
-                <Icon className="mt-0.5 h-5 w-5 shrink-0 text-teal-700 dark:text-teal-400" strokeWidth={1.75} />
-                <div>
-                  <h3 className="text-base font-semibold tracking-tight text-slate-900 dark:text-slate-100">{title}</h3>
-                  <p className="mt-1.5 max-w-prose text-sm leading-relaxed text-slate-600 dark:text-slate-400">{desc}</p>
-                </div>
-              </div>
-            </RevealItem>
-          ))}
-        </RevealGroup>
-      </section>
-
-      <section className="py-16 sm:py-20">
-        <Reveal>
-          <SectionHeading title={t("home.howTitle")} description={t("home.howDesc")} />
-        </Reveal>
-        <RevealGroup className="mt-10 grid gap-x-10 gap-y-10 md:grid-cols-3" stagger={0.1}>
-          {howSteps.map(({ icon: Icon, title, desc, step }) => (
-            <RevealItem key={step}>
-              <div className="border-t border-slate-200 pt-6 dark:border-slate-800">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-medium tabular-nums tracking-[0.16em] text-teal-700 dark:text-teal-400">{step}</span>
-                  <Icon className="h-5 w-5 text-slate-300 dark:text-slate-600" strokeWidth={1.5} />
-                </div>
-                <h3 className="mt-4 text-lg font-semibold tracking-tight text-slate-900 dark:text-slate-100">{title}</h3>
-                <p className="mt-2 max-w-prose text-sm leading-relaxed text-slate-600 dark:text-slate-400">{desc}</p>
-              </div>
-            </RevealItem>
-          ))}
-        </RevealGroup>
-      </section>
-
-      <section className="py-16 sm:py-20">
-        <Reveal>
-          <SectionHeading title={t("home.whyTitle")} description={t("home.whyDesc")} />
-        </Reveal>
-        <RevealGroup className="mt-10 grid gap-x-12 gap-y-8 sm:grid-cols-2" stagger={0.06}>
-          {whyItems.map(({ icon: Icon, title, desc }) => (
-            <RevealItem key={title}>
-              <div className="border-t border-slate-200 pt-5 dark:border-slate-800">
-                <div className="flex items-center gap-2.5">
-                  <Icon className="h-4 w-4 shrink-0 text-teal-700 dark:text-teal-400" strokeWidth={1.75} />
-                  <h3 className="text-base font-semibold tracking-tight text-slate-900 dark:text-slate-100">{title}</h3>
-                </div>
-                <p className="mt-2 max-w-prose text-sm leading-relaxed text-slate-600 dark:text-slate-400">{desc}</p>
-              </div>
-            </RevealItem>
-          ))}
-        </RevealGroup>
-      </section>
-
-      <section className="py-16 sm:py-20">
-        <Reveal>
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-            <SectionHeading title={t("home.discoverTitle")} description={t("home.discoverDesc")} />
-            <div className="flex flex-wrap gap-x-5 gap-y-2">
-              <Link to="/documents" className="inline-flex items-center gap-1.5 text-sm font-medium text-teal-700 hover:underline dark:text-teal-300">
-                <BookOpen className="h-4 w-4" /> {t("home.viewCatalog")}
-              </Link>
-              <Link to="/actualites" className="inline-flex items-center gap-1.5 text-sm font-medium text-teal-700 hover:underline dark:text-teal-300">
-                <Newspaper className="h-4 w-4" /> {t("home.viewNews")}
-              </Link>
-            </div>
-          </div>
-        </Reveal>
-
-        <div className="mt-8 grid gap-8 lg:grid-cols-12">
-          <div className="lg:col-span-7">
-            <Reveal delay={60}>
-              <div className="mb-4 flex items-center justify-between">
-                <h3 className="text-lg font-semibold text-slate-900 dark:text-slate-100">{t("home.newsTitle")}</h3>
-                <Link to="/actualites" className="text-sm font-medium text-teal-700 hover:underline dark:text-teal-300">{t("common.seeAll")}</Link>
+      {/* Sections sous la ligne de flottaison : rendues à l'approche du
+          viewport pour alléger le premier rendu (TBT mobile). */}
+      <Deferred rootMargin="200px">
+        {(recentLoading || recentDocs.length > 0) && (
+          <section className="py-16 sm:py-20">
+            <Reveal>
+              <div className="mb-6 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between sm:gap-4">
+                <SectionHeading title={t("home.recentTitle")} description={t("home.recentDesc")} />
+                <Link to="/documents" className="inline-flex shrink-0 items-center gap-1 self-start text-sm font-medium text-teal-700 hover:underline dark:text-teal-300 sm:self-auto">
+                  {t("common.seeAll")} <ArrowRight className="h-4 w-4" />
+                </Link>
               </div>
             </Reveal>
-
-            {newsLoading ? (
-              <div className="grid gap-4 sm:grid-cols-2">
-                {Array.from({ length: 4 }).map((_, i) => (
-                  <div key={i} className="overflow-hidden rounded-2xl border border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-900/60">
-                    <Skeleton className="aspect-[16/9] w-full rounded-none" />
-                    <div className="space-y-2 p-4">
-                      <Skeleton className="h-3 w-20" />
-                      <Skeleton className="h-4 w-full" />
-                      <Skeleton className="h-4 w-3/4" />
-                    </div>
-                  </div>
-                ))}
-              </div>
-            ) : newsError ? (
-              <div className="rounded-2xl border border-amber-200 bg-amber-50 p-6 text-sm text-amber-800 dark:border-amber-900/50 dark:bg-amber-950/20 dark:text-amber-200">
-                <p>{t("home.newsError")}</p>
-                <button type="button" onClick={loadNews} className="mt-3 inline-flex items-center gap-2 rounded-lg bg-amber-100 px-3 py-2 font-medium hover:bg-amber-200 dark:bg-amber-900/40 dark:hover:bg-amber-900/60">
-                  <RefreshCw className="h-4 w-4" /> {t("home.newsRetry")}
-                </button>
-              </div>
-            ) : news.length === 0 ? (
-              <div className="rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-8 text-center text-sm text-slate-500 dark:border-slate-700 dark:bg-slate-900/40 dark:text-slate-400">
-                {t("home.newsEmpty")}
+            {recentLoading ? (
+              <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
+                {Array.from({ length: 6 }).map((_, i) => <SkeletonCard key={i} />)}
               </div>
             ) : (
-              <RevealGroup className="grid gap-4 sm:grid-cols-2" stagger={0.06}>
-                {news.map((article) => (
-                  <RevealItem key={article.id || article.url} className="h-full">
-                    <NewsPreviewCard article={article} />
+              <RevealGroup className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6" stagger={0.05}>
+                {recentDocs.map((doc) => (
+                  <RevealItem key={doc.id} className="h-full">
+                    <DocumentCard doc={doc} />
                   </RevealItem>
                 ))}
               </RevealGroup>
             )}
-          </div>
+          </section>
+        )}
 
-          <div className="lg:col-span-5">
-            <Reveal delay={120}>
-              <div className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-700 dark:bg-slate-900/60 sm:p-6">
-                <div className="mb-4 flex items-center justify-between">
-                  <h3 className="text-lg font-semibold text-slate-900 dark:text-slate-100">{t("home.categoriesTitle")}</h3>
-                  <Layers className="h-5 w-5 text-teal-600 dark:text-teal-300" />
-                </div>
-
-                {categoriesLoading ? (
-                  <div className="flex flex-wrap gap-2">
-                    {Array.from({ length: 8 }).map((_, i) => <Skeleton key={i} className="h-9 w-28 rounded-full" />)}
-                  </div>
-                ) : topCategories.length === 0 ? (
-                  <p className="text-sm text-slate-500 dark:text-slate-400">{t("home.categoriesEmpty")}</p>
-                ) : (
-                  <div className="flex flex-wrap gap-2">
-                    {topCategories.map((cat) => (
-                      <Link
-                        key={cat.id || cat.slug}
-                        to={`/documents?category=${encodeURIComponent(cat.slug || cat.name)}`}
-                        className="inline-flex items-center rounded-full border border-slate-200 bg-slate-50 px-3 py-1.5 text-sm font-medium text-slate-700 transition-colors hover:border-teal-300 hover:bg-teal-50 hover:text-teal-800 dark:border-slate-700 dark:bg-slate-900/50 dark:text-slate-300 dark:hover:border-teal-700 dark:hover:bg-teal-950/30 dark:hover:text-teal-200"
-                      >
-                        {formatCategoryName(cat.name, t)}
-                      </Link>
-                    ))}
-                  </div>
-                )}
-              </div>
-            </Reveal>
-          </div>
-        </div>
-      </section>
-
-      <section className="py-16 sm:py-20">
-        <div className="rounded-2xl bg-slate-900 px-6 py-10 dark:bg-slate-800 sm:px-10">
+        <section className="py-16 sm:py-20">
           <Reveal>
-            <SectionHeading
-              align="center"
-              tone="dark"
-              title={t("home.statsTitle")}
-              description={t("home.statsDesc")}
-            />
+            <SectionHeading title={t("home.featuresTitle")} description={t("home.featuresDesc")} />
           </Reveal>
-          <RevealGroup className="mx-auto mt-8 grid max-w-5xl gap-3 sm:grid-cols-3" stagger={0.1}>
-            {statItems.map((item) => (
-              <RevealItem key={item.label}>
-                <div className="rounded-xl border border-white/10 p-5">
-                  <div className="flex items-center gap-3">
-                    <item.icon className="h-5 w-5 shrink-0 text-teal-400" strokeWidth={1.75} />
-                    <div>
-                      <p className="text-sm text-slate-300">{item.label}</p>
-                      {statsLoading ? (
-                        <Skeleton className="mt-2 h-7 w-20 bg-white/10" />
-                      ) : (
-                        <p className="text-2xl font-semibold tabular-nums text-white sm:text-3xl">
-                          {item.value ?? <span className="text-sm font-medium text-slate-400">{t("home.statsUnavailable")}</span>}
-                        </p>
-                      )}
-                    </div>
+          <RevealGroup className="mt-10 grid gap-x-12 sm:grid-cols-2" stagger={0.06}>
+            {featureItems.map(({ icon: Icon, title, desc }) => (
+              <RevealItem key={title}>
+                <div className="flex gap-4 border-t border-slate-200 py-6 dark:border-slate-800">
+                  <Icon className="mt-0.5 h-5 w-5 shrink-0 text-teal-700 dark:text-teal-400" strokeWidth={1.75} />
+                  <div>
+                    <h3 className="text-base font-semibold tracking-tight text-slate-900 dark:text-slate-100">{title}</h3>
+                    <p className="mt-1.5 max-w-prose text-sm leading-relaxed text-slate-600 dark:text-slate-400">{desc}</p>
                   </div>
                 </div>
               </RevealItem>
             ))}
           </RevealGroup>
-        </div>
-      </section>
+        </section>
 
-      <Reveal>
         <section className="py-16 sm:py-20">
-          <div className="rounded-2xl border border-slate-200 bg-white p-6 dark:border-slate-700 dark:bg-slate-900/60 sm:p-8 lg:p-10">
-            <div className="mx-auto max-w-3xl text-center">
-              <h2 className="text-balance text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-100 sm:text-3xl md:text-[2.1rem]">{t("home.finalCtaTitle")}</h2>
-              <p className="mt-4 text-sm leading-relaxed text-slate-600 dark:text-slate-400 sm:text-base">
-                {welcomeBonus && allowRegistrations && !user ? t("home.finalCtaDesc") : t("home.finalCtaDescNoBonus")}
-              </p>
-              <div className="mt-7 flex flex-col items-center justify-center gap-3 sm:flex-row">
-                <Link
-                  to={finalPrimary.to}
-                  className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-teal-700 px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-teal-800 sm:w-auto sm:text-base"
-                >
-                  <finalPrimary.icon className="h-4 w-4" />
-                  {finalPrimary.label}
+          <Reveal>
+            <SectionHeading title={t("home.howTitle")} description={t("home.howDesc")} />
+          </Reveal>
+          <RevealGroup className="mt-10 grid gap-x-10 gap-y-10 md:grid-cols-3" stagger={0.1}>
+            {howSteps.map(({ icon: Icon, title, desc, step }) => (
+              <RevealItem key={step}>
+                <div className="border-t border-slate-200 pt-6 dark:border-slate-800">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-medium tabular-nums tracking-[0.16em] text-teal-700 dark:text-teal-400">{step}</span>
+                    <Icon className="h-5 w-5 text-slate-300 dark:text-slate-600" strokeWidth={1.5} />
+                  </div>
+                  <h3 className="mt-4 text-lg font-semibold tracking-tight text-slate-900 dark:text-slate-100">{title}</h3>
+                  <p className="mt-2 max-w-prose text-sm leading-relaxed text-slate-600 dark:text-slate-400">{desc}</p>
+                </div>
+              </RevealItem>
+            ))}
+          </RevealGroup>
+        </section>
+
+        <section className="py-16 sm:py-20">
+          <Reveal>
+            <SectionHeading title={t("home.whyTitle")} description={t("home.whyDesc")} />
+          </Reveal>
+          <RevealGroup className="mt-10 grid gap-x-12 gap-y-8 sm:grid-cols-2" stagger={0.06}>
+            {whyItems.map(({ icon: Icon, title, desc }) => (
+              <RevealItem key={title}>
+                <div className="border-t border-slate-200 pt-5 dark:border-slate-800">
+                  <div className="flex items-center gap-2.5">
+                    <Icon className="h-4 w-4 shrink-0 text-teal-700 dark:text-teal-400" strokeWidth={1.75} />
+                    <h3 className="text-base font-semibold tracking-tight text-slate-900 dark:text-slate-100">{title}</h3>
+                  </div>
+                  <p className="mt-2 max-w-prose text-sm leading-relaxed text-slate-600 dark:text-slate-400">{desc}</p>
+                </div>
+              </RevealItem>
+            ))}
+          </RevealGroup>
+        </section>
+
+        <section className="py-16 sm:py-20">
+          <Reveal>
+            <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+              <SectionHeading title={t("home.discoverTitle")} description={t("home.discoverDesc")} />
+              <div className="flex flex-wrap gap-x-5 gap-y-2">
+                <Link to="/documents" className="inline-flex items-center gap-1.5 text-sm font-medium text-teal-700 hover:underline dark:text-teal-300">
+                  <BookOpen className="h-4 w-4" /> {t("home.viewCatalog")}
                 </Link>
-                {!user && (
-                  <Link
-                    to={allowRegistrations ? "/upload" : "/documents"}
-                    className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-5 py-3 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-50 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700 sm:w-auto sm:text-base"
-                  >
-                    <Upload className="h-4 w-4" />
-                    {allowRegistrations ? t("home.finalDeposit") : t("home.viewCatalog")}
-                  </Link>
-                )}
-                {SALES_ENABLED && (
-                  <Link
-                    to={user ? "/vendeur" : "/en-vente"}
-                    className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl px-3 py-2.5 text-sm font-semibold text-teal-700 transition-colors hover:bg-teal-50 dark:text-teal-300 dark:hover:bg-teal-500/10 sm:w-auto sm:text-base"
-                  >
-                    <Store className="h-4 w-4" />
-                    {user ? t("nav.sellerDashboard") : t("home.viewMarket")}
-                  </Link>
-                )}
+                <Link to="/actualites" className="inline-flex items-center gap-1.5 text-sm font-medium text-teal-700 hover:underline dark:text-teal-300">
+                  <Newspaper className="h-4 w-4" /> {t("home.viewNews")}
+                </Link>
               </div>
+            </div>
+          </Reveal>
+
+          <div className="mt-8 grid gap-8 lg:grid-cols-12">
+            <div className="lg:col-span-7">
+              <Reveal delay={60}>
+                <div className="mb-4 flex items-center justify-between">
+                  <h3 className="text-lg font-semibold text-slate-900 dark:text-slate-100">{t("home.newsTitle")}</h3>
+                  <Link to="/actualites" className="text-sm font-medium text-teal-700 hover:underline dark:text-teal-300">{t("common.seeAll")}</Link>
+                </div>
+              </Reveal>
+
+              {newsLoading ? (
+                <div className="grid gap-4 sm:grid-cols-2">
+                  {Array.from({ length: 4 }).map((_, i) => (
+                    <div key={i} className="overflow-hidden rounded-2xl border border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-900/60">
+                      <Skeleton className="aspect-[16/9] w-full rounded-none" />
+                      <div className="space-y-2 p-4">
+                        <Skeleton className="h-3 w-20" />
+                        <Skeleton className="h-4 w-full" />
+                        <Skeleton className="h-4 w-3/4" />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              ) : newsError ? (
+                <div className="rounded-2xl border border-amber-200 bg-amber-50 p-6 text-sm text-amber-800 dark:border-amber-900/50 dark:bg-amber-950/20 dark:text-amber-200">
+                  <p>{t("home.newsError")}</p>
+                  <button type="button" onClick={loadNews} className="mt-3 inline-flex items-center gap-2 rounded-lg bg-amber-100 px-3 py-2 font-medium hover:bg-amber-200 dark:bg-amber-900/40 dark:hover:bg-amber-900/60">
+                    <RefreshCw className="h-4 w-4" /> {t("home.newsRetry")}
+                  </button>
+                </div>
+              ) : news.length === 0 ? (
+                <div className="rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-8 text-center text-sm text-slate-500 dark:border-slate-700 dark:bg-slate-900/40 dark:text-slate-400">
+                  {t("home.newsEmpty")}
+                </div>
+              ) : (
+                <RevealGroup className="grid gap-4 sm:grid-cols-2" stagger={0.06}>
+                  {news.map((article) => (
+                    <RevealItem key={article.id || article.url} className="h-full">
+                      <NewsPreviewCard article={article} />
+                    </RevealItem>
+                  ))}
+                </RevealGroup>
+              )}
+            </div>
+
+            <div className="lg:col-span-5">
+              <Reveal delay={120}>
+                <div className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-700 dark:bg-slate-900/60 sm:p-6">
+                  <div className="mb-4 flex items-center justify-between">
+                    <h3 className="text-lg font-semibold text-slate-900 dark:text-slate-100">{t("home.categoriesTitle")}</h3>
+                    <Layers className="h-5 w-5 text-teal-600 dark:text-teal-300" />
+                  </div>
+
+                  {categoriesLoading ? (
+                    <div className="flex flex-wrap gap-2">
+                      {Array.from({ length: 8 }).map((_, i) => <Skeleton key={i} className="h-9 w-28 rounded-full" />)}
+                    </div>
+                  ) : topCategories.length === 0 ? (
+                    <p className="text-sm text-slate-500 dark:text-slate-400">{t("home.categoriesEmpty")}</p>
+                  ) : (
+                    <div className="flex flex-wrap gap-2">
+                      {topCategories.map((cat) => (
+                        <Link
+                          key={cat.id || cat.slug}
+                          to={`/documents?category=${encodeURIComponent(cat.slug || cat.name)}`}
+                          className="inline-flex items-center rounded-full border border-slate-200 bg-slate-50 px-3 py-1.5 text-sm font-medium text-slate-700 transition-colors hover:border-teal-300 hover:bg-teal-50 hover:text-teal-800 dark:border-slate-700 dark:bg-slate-900/50 dark:text-slate-300 dark:hover:border-teal-700 dark:hover:bg-teal-950/30 dark:hover:text-teal-200"
+                        >
+                          {formatCategoryName(cat.name, t)}
+                        </Link>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </Reveal>
             </div>
           </div>
         </section>
-      </Reveal>
+
+        <section className="py-16 sm:py-20">
+          <div className="rounded-2xl bg-slate-900 px-6 py-10 dark:bg-slate-800 sm:px-10">
+            <Reveal>
+              <SectionHeading
+                align="center"
+                tone="dark"
+                title={t("home.statsTitle")}
+                description={t("home.statsDesc")}
+              />
+            </Reveal>
+            <RevealGroup className="mx-auto mt-8 grid max-w-5xl gap-3 sm:grid-cols-3" stagger={0.1}>
+              {statItems.map((item) => (
+                <RevealItem key={item.label}>
+                  <div className="rounded-xl border border-white/10 p-5">
+                    <div className="flex items-center gap-3">
+                      <item.icon className="h-5 w-5 shrink-0 text-teal-400" strokeWidth={1.75} />
+                      <div>
+                        <p className="text-sm text-slate-300">{item.label}</p>
+                        {statsLoading ? (
+                          <Skeleton className="mt-2 h-7 w-20 bg-white/10" />
+                        ) : (
+                          <p className="text-2xl font-semibold tabular-nums text-white sm:text-3xl">
+                            {item.value ?? <span className="text-sm font-medium text-slate-400">{t("home.statsUnavailable")}</span>}
+                          </p>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                </RevealItem>
+              ))}
+            </RevealGroup>
+          </div>
+        </section>
+
+        <Reveal>
+          <section className="py-16 sm:py-20">
+            <div className="rounded-2xl border border-slate-200 bg-white p-6 dark:border-slate-700 dark:bg-slate-900/60 sm:p-8 lg:p-10">
+              <div className="mx-auto max-w-3xl text-center">
+                <h2 className="text-balance text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-100 sm:text-3xl md:text-[2.1rem]">{t("home.finalCtaTitle")}</h2>
+                <p className="mt-4 text-sm leading-relaxed text-slate-600 dark:text-slate-400 sm:text-base">
+                  {welcomeBonus && allowRegistrations && !user ? t("home.finalCtaDesc") : t("home.finalCtaDescNoBonus")}
+                </p>
+                <div className="mt-7 flex flex-col items-center justify-center gap-3 sm:flex-row">
+                  <Link
+                    to={finalPrimary.to}
+                    className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-teal-700 px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-teal-800 sm:w-auto sm:text-base"
+                  >
+                    <finalPrimary.icon className="h-4 w-4" />
+                    {finalPrimary.label}
+                  </Link>
+                  {!user && (
+                    <Link
+                      to={allowRegistrations ? "/upload" : "/documents"}
+                      className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-5 py-3 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-50 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700 sm:w-auto sm:text-base"
+                    >
+                      <Upload className="h-4 w-4" />
+                      {allowRegistrations ? t("home.finalDeposit") : t("home.viewCatalog")}
+                    </Link>
+                  )}
+                  {SALES_ENABLED && (
+                    <Link
+                      to={user ? "/vendeur" : "/en-vente"}
+                      className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl px-3 py-2.5 text-sm font-semibold text-teal-700 transition-colors hover:bg-teal-50 dark:text-teal-300 dark:hover:bg-teal-500/10 sm:w-auto sm:text-base"
+                    >
+                      <Store className="h-4 w-4" />
+                      {user ? t("nav.sellerDashboard") : t("home.viewMarket")}
+                    </Link>
+                  )}
+                </div>
+              </div>
+            </div>
+          </section>
+        </Reveal>
+      </Deferred>
       {/* Placé en fin de page : son apparition différée ne décale pas le
           contenu visible (CLS). */}
       <InstallBanner />
