@@ -49,7 +49,7 @@ function NewsCard({ article, isFavorite, onToggleFavorite }) {
         {showImage ? (
           <img
             src={article.image}
-            alt={article.title}
+            alt={t("news.imageAlt", { title: article.title })}
             loading="lazy"
             decoding="async"
             referrerPolicy="no-referrer"

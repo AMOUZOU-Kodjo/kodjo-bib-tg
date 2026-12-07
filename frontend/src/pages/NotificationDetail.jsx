@@ -122,7 +122,7 @@ export default function NotificationDetail() {
                       <div key={`${file.filename}-${index}`} className="overflow-hidden rounded-xl border border-gray-200 dark:border-slate-700">
                         {isImage && file.url && (
                           <a href={file.url} target="_blank" rel="noopener noreferrer" className="block bg-gray-50 dark:bg-slate-900">
-                            <img src={file.url} alt={file.filename} className="max-h-80 w-full object-contain" loading="lazy" />
+                            <img src={file.url} alt={t("notifications.attachmentAlt", { name: file.filename })} className="max-h-80 w-full object-contain" loading="lazy" />
                           </a>
                         )}
                         {isPdf && file.url && (

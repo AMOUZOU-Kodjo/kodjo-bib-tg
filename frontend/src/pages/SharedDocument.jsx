@@ -152,7 +152,7 @@ export default function SharedDocument() {
               {doc.thumbnail && !thumbnailFailed ? (
                 <img
                   src={doc.thumbnail}
-                  alt={doc.title}
+                  alt={t("document.thumbnailAlt", { title: doc.title })}
                   referrerPolicy="no-referrer"
                   className="w-full h-full object-cover object-top"
                   onError={() => setThumbnailFailed(true)}
@@ -306,7 +306,7 @@ export default function SharedDocument() {
                   {doc.thumbnail && !thumbnailFailed ? (
                     <img
                       src={doc.thumbnail}
-                      alt={doc.title}
+                      alt={t("document.thumbnailAlt", { title: doc.title })}
                       referrerPolicy="no-referrer"
                       className="h-[60vh] min-h-[360px] w-full object-cover object-top sm:h-[70vh]"
                       onError={() => setThumbnailFailed(true)}

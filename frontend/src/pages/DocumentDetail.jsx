@@ -445,7 +445,7 @@ export default function DocumentDetail() {
               {doc.thumbnail && !thumbnailFailed ? (
                 <img
                   src={doc.thumbnail}
-                  alt={doc.title}
+                  alt={t("document.thumbnailAlt", { title: doc.title })}
                   className="w-full h-full object-cover object-top"
                   decoding="async"
                   onError={() => setThumbnailFailed(true)}
@@ -753,7 +753,7 @@ export default function DocumentDetail() {
                 {!previewSrc && !simplePreviewDoc && doc.thumbnail && (
                   <img
                     src={doc.thumbnail}
-                    alt={doc.title}
+                    alt={t("document.thumbnailAlt", { title: doc.title })}
                     className="h-[65vh] min-h-[380px] w-full object-cover object-top md:h-[900px]"
                   />
                 )}
@@ -772,7 +772,7 @@ export default function DocumentDetail() {
                   ) : doc.mime_type?.startsWith("image/") ? (
                     <img
                       src={previewSrc}
-                      alt={doc.title}
+                      alt={t("document.thumbnailAlt", { title: doc.title })}
                       className="max-h-[75vh] w-full bg-gray-50 object-contain md:max-h-[900px]"
                     />
                   ) : (

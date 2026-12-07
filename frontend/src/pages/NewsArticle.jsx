@@ -125,7 +125,7 @@ export default function NewsArticle() {
           {image && (
             <img
               src={image}
-              alt={article.title}
+              alt={t("news.imageAlt", { title: article.title })}
               className="mt-5 w-full rounded-2xl object-cover"
               loading="eager"
               referrerPolicy="no-referrer"

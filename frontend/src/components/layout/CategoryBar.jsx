@@ -284,7 +284,7 @@ export default function CategoryBar() {
                 <div className="mt-4 overflow-hidden rounded-xl border border-slate-200 dark:border-slate-700">
                   <img
                     src={CATEGORY_IMAGES[activeRoot.slug] || CATEGORY_IMAGES["education-examens"]}
-                    alt={formatCategoryName(activeRoot.name, t)}
+                    alt={t("categoryBar.imageAlt", { name: formatCategoryName(activeRoot.name, t) })}
                     className="aspect-[4/3] w-full object-cover"
                     loading="lazy"
                   />

@@ -70,7 +70,7 @@ export default function Navbar() {
           <Link to="/" onClick={closeMenu} className="group flex min-w-0 items-center gap-1.5 sm:gap-2.5 flex-shrink-0">
             <img
               src="/logo.png"
-              alt={siteName}
+              alt={t("common.logoAlt", { siteName })}
               className="h-8 w-auto shrink-0 rounded-lg object-contain shadow-sm ring-1 ring-slate-200 transition group-hover:ring-teal-300 sm:h-9 lg:h-10 dark:ring-slate-700"
             />
             <div className="min-w-0 hidden sm:block">

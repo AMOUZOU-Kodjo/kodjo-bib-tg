@@ -34,7 +34,8 @@
     "allDocuments": "Tous les documents",
     "noSubcategories": "Aucune sous-catégorie pour le moment",
     "documents": "{{count}} document",
-    "documents_other": "{{count}} documents"
+    "documents_other": "{{count}} documents",
+    "imageAlt": "Illustration de la catégorie {{name}}"
   },
   "common": {
     "loading": "Chargement...",
@@ -48,6 +49,7 @@
     "confirmTitle": "Confirmer l'action",
     "confirm": "Confirmer",
     "language": "Langue",
+    "logoAlt": "Logo {{siteName}}",
     "seeAll": "Tout voir",
     "retry": "Réessayer",
     "yes": "Oui",
@@ -331,6 +333,7 @@
     "quickPreview": "Aperçu rapide",
     "sharePrivateLink": "Partager le lien privé",
     "previewFrameTitle": "Aperçu du document",
+    "thumbnailAlt": "Aperçu du document : {{title}}",
     "previewUnsupported": "Ce format ne peut pas être prévisualisé en ligne.",
     "closePreview": "Fermer l'aperçu",
     "loadingFullPreview": "Chargement de l’aperçu complet…",
@@ -673,6 +676,7 @@
     "attachmentsCount_other": "{{count}} pièces jointes",
     "openAttachment": "Ouvrir",
     "downloadAttachment": "Télécharger",
+    "attachmentAlt": "Pièce jointe : {{name}}",
     "attachmentUnavailable": "Aperçu indisponible",
     "detailSeoDesc": "Détail d'une notification reçue sur la plateforme Archivia."
   },
@@ -715,7 +719,7 @@
     "followers_plural": "abonnés",
     "publications": "Publications",
     "noPublicDocs": "Cet auteur n'a publié aucun document public",
-    "profilePhotoAlt": "Photo de profil de l'auteur",
+    "profilePhotoAlt": "Photo de profil de {{name}}",
     "seoFallbackTitle": "Profil d'auteur",
     "seoFallbackDesc": "Découvrez les documents publiés par un auteur de la bibliothèque Archivia."
   },
@@ -2086,6 +2090,7 @@
   "news": {
     "seoTitle": "Actualités du Togo",
     "seoDesc": "Les dernières actualités du Togo sélectionnées depuis les médias nationaux.",
+    "imageAlt": "Illustration de l'article : {{title}}",
     "badge": "Veille info Togo",
     "title": "Actualités du Togo",
     "subtitle": "Suivez l'actualité nationale en direct, agrégée depuis plusieurs médias togolais.",

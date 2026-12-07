@@ -59,6 +59,7 @@ function SectionHeading({ title, description, align = "left", tone = "light" }) 
 }
 
 function NewsPreviewCard({ article }) {
+  const { t } = useTranslation();
   const articlePath = String(article.url || "").startsWith("/")
     ? article.url
     : `/actualites/article?url=${encodeURIComponent(article.url)}`;
@@ -71,7 +72,7 @@ function NewsPreviewCard({ article }) {
     >
       <div className="aspect-[16/9] overflow-hidden bg-slate-100 dark:bg-slate-800">
         {article.image ? (
-          <img src={article.image} alt={article.title} loading="lazy" decoding="async" referrerPolicy="no-referrer" className="h-full w-full object-cover" />
+          <img src={article.image} alt={t("news.imageAlt", { title: article.title })} loading="lazy" decoding="async" referrerPolicy="no-referrer" className="h-full w-full object-cover" />
         ) : (
           <div className="flex h-full items-center justify-center">
             <Newspaper className="h-10 w-10 text-slate-400 dark:text-slate-500" />

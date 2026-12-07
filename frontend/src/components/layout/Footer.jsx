@@ -37,7 +37,7 @@ export default function Footer() {
             <Link to="/" className="inline-flex items-center gap-3">
               <img
                 src="/logo.png"
-                alt={siteName}
+                alt=""
                 className="h-11 w-auto shrink-0 rounded-xl object-contain ring-1 ring-white/15 sm:h-12"
               />
               <span className="font-sans text-3xl font-semibold leading-none tracking-[0.02em] text-white sm:text-4xl">

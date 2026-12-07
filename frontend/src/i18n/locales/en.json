@@ -34,7 +34,8 @@
     "allDocuments": "All documents",
     "noSubcategories": "No subcategories yet",
     "documents": "{{count}} document",
-    "documents_other": "{{count}} documents"
+    "documents_other": "{{count}} documents",
+    "imageAlt": "Illustration for the {{name}} category"
   },
   "common": {
     "loading": "Loading...",
@@ -48,6 +49,7 @@
     "confirmTitle": "Confirm action",
     "confirm": "Confirm",
     "language": "Language",
+    "logoAlt": "{{siteName}} logo",
     "seeAll": "See all",
     "retry": "Retry",
     "yes": "Yes",
@@ -331,6 +333,7 @@
     "quickPreview": "Quick preview",
     "sharePrivateLink": "Share private link",
     "previewFrameTitle": "Document preview",
+    "thumbnailAlt": "Document preview: {{title}}",
     "previewUnsupported": "This format cannot be previewed online.",
     "closePreview": "Close preview",
     "loadingFullPreview": "Loading full preview…",
@@ -673,6 +676,7 @@
     "attachmentsCount_other": "{{count}} attachments",
     "openAttachment": "Open",
     "downloadAttachment": "Download",
+    "attachmentAlt": "Attachment: {{name}}",
     "attachmentUnavailable": "Preview unavailable",
     "detailSeoDesc": "Details of a notification received on the Archivia platform."
   },
@@ -715,7 +719,7 @@
     "followers_plural": "followers",
     "publications": "Publications",
     "noPublicDocs": "This author hasn't published any public documents",
-    "profilePhotoAlt": "Author profile photo",
+    "profilePhotoAlt": "Profile photo of {{name}}",
     "seoFallbackTitle": "Author profile",
     "seoFallbackDesc": "Discover the documents published by an author on the Archivia library."
   },
@@ -2086,6 +2090,7 @@
   "news": {
     "seoTitle": "Togo news and updates",
     "seoDesc": "The latest news from Togo curated from national media outlets.",
+    "imageAlt": "Illustration for article: {{title}}",
     "badge": "Togo news watch",
     "title": "Togo News",
     "subtitle": "Follow national news live, aggregated from several Togolese media outlets.",

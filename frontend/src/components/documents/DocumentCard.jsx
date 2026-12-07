@@ -30,7 +30,7 @@ export function DocumentCard({ doc, onEdit, onDelete, onShare, deleting = false 
         {showThumbnail ? (
           <img
             src={doc.thumbnail}
-            alt={doc.title}
+            alt={t("document.thumbnailAlt", { title: doc.title })}
             className="absolute inset-0 h-full w-full object-cover object-top"
             loading="lazy"
             decoding="async"

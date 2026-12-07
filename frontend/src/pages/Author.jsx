@@ -106,7 +106,7 @@ export default function Author() {
             <div className="flex min-w-0 items-end gap-4">
               <div className="flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-3xl border-4 border-white bg-teal-50 text-3xl font-bold text-teal-700 shadow-sm dark:border-slate-800 dark:bg-teal-950/40 dark:text-teal-300 sm:h-28 sm:w-28 sm:text-4xl">
                 {author.avatar_url ? (
-                  <img src={author.avatar_url} alt={t("author.profilePhotoAlt")} className="h-full w-full object-cover" />
+                  <img src={author.avatar_url} alt={t("author.profilePhotoAlt", { name: author.display_name })} className="h-full w-full object-cover" />
                 ) : (
                   (author.display_name || "?").charAt(0).toUpperCase()
                 )}
