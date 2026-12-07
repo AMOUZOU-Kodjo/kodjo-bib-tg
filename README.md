@@ -189,6 +189,14 @@ Tables principales : `users`, `documents`, `comments`, `likes`, `views`, `downlo
 4. Ajouter `VITE_API_URL=https://<backend>/api`.
 5. Configurer les routes SPA vers `index.html` (Cloudflare Pages le fait généralement automatiquement, sinon ajouter une règle de fallback).
 
+#### SEO et aperçus sociaux
+
+- Le build pré-rend, dans `dist/<route>/index.html`, les balises titre, description, Open Graph et Twitter Card des routes statiques (`/`, `/documents`, `/actualites`, pages légales, etc.). Les crawlers qui n'exécutent pas JavaScript voient donc le bon aperçu.
+- Les pages dynamiques `/documents/:id` et `/authors/:id` sont personnalisées à la requête par les Cloudflare Pages Functions de `frontend/functions/` (uniquement pour les crawlers ; les visiteurs reçoivent la SPA normale).
+- Sur Cloudflare Pages, conserver le dossier `functions/` à la racine du projet (`frontend/`). La variable d'environnement `API_BASE_URL` est optionnelle : par défaut, les Functions interrogent `https://archivia.onrender.com/api`.
+- L'image d'aperçu utilisée partout est `public/og-image-v2.png`, au format **1200 × 630**.
+- Sur Vercel, le pré-rendu statique fonctionne aussi ; les Functions Cloudflare ne sont pas exécutées et les pages dynamiques gardent l'aperçu générique (les liens `/share/...` du backend restent, eux, pleinement personnalisés).
+
 ### Après déploiement
 
 - Le backend doit être déployé avec les nouvelles routes SEO pour que le build frontend récupère `sitemap.xml` et `rss.xml`. Sinon, le sitemap statique de `frontend/public/` est conservé et le build affiche un avertissement.

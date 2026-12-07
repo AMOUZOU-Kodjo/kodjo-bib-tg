@@ -3,6 +3,7 @@ dist
 .env
 *.log
 .DS_Store
+.wrangler
 
 backend/keygen
 backend/keygen.pub

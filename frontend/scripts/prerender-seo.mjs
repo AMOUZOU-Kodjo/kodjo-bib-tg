@@ -1,0 +1,176 @@
+/*
+ * Pré-rendu des balises SEO / Open Graph / Twitter Card des routes statiques.
+ *
+ * Le site est une SPA : sans ce script, un crawler social qui n'exécute pas
+ * JavaScript ne verrait que les balises de l'accueil dans index.html.
+ * On génère donc, pour chaque route connue, un fichier
+ * `dist/<route>/index.html` identique à l'application mais avec un <head>
+ * personnalisé. Cloudflare Pages sert ce fichier avant le fallback SPA.
+ *
+ * Les pages dynamiques de documents et d'auteurs (/documents/:id,
+ * /authors/:id) sont traitées à la requête par les Cloudflare Pages Functions
+ * (`frontend/functions`), qui injectent les métadonnées du document ou de
+ * l'auteur pour les crawlers. Les articles et liens de partage passent déjà par
+ * les URLs serveur dédiées du backend (/share/...).
+ */
+
+import { readFile, mkdir, writeFile } from "node:fs/promises";
+import path from "node:path";
+
+const TITLE_SUFFIX = " — Archivia";
+const MAX_TITLE_LENGTH = 59;
+const MAX_DESCRIPTION_LENGTH = 154;
+const SITE_ORIGIN = "https://biblio-archivia.me";
+const OG_IMAGE = `${SITE_ORIGIN}/og-image-v2.png`;
+const OG_IMAGE_WIDTH = "1200";
+const OG_IMAGE_HEIGHT = "630";
+const OG_IMAGE_ALT = "Aperçu de la bibliothèque Archivia";
+
+const ROUTES = [
+  { path: "/", title: "home.seoTitle", description: "home.seoDesc" },
+  { path: "/documents", title: "documents.title", description: "documents.seoDesc", count: true },
+  { path: "/actualites", title: "news.seoTitle", description: "news.seoDesc" },
+  { path: "/a-propos", title: "about.seoTitle", description: "about.seoDesc" },
+  { path: "/contact", title: "contact.seoTitle", description: "contact.seoDesc" },
+  { path: "/mentions-legales", title: "legal.mentions.title", description: "legal.mentions.seoDesc" },
+  { path: "/confidentialite", title: "legal.privacy.title", description: "legal.privacy.seoDesc" },
+  { path: "/cgu", title: "legal.terms.title", description: "legal.terms.seoDesc" },
+  { path: "/login", title: "auth.seoLoginTitle", description: "auth.seoLoginDesc", noIndex: true },
+  { path: "/register", title: "auth.seoRegisterTitle", description: "auth.seoRegisterDesc", noIndex: true },
+  { path: "/verify-email", title: "auth.seoVerifyTitle", description: "auth.seoVerifyDesc", noIndex: true },
+  { path: "/forgot-password", title: "auth.seoForgotTitle", description: "auth.seoForgotDesc", noIndex: true },
+  { path: "/reset-password", title: "auth.seoResetTitle", description: "auth.seoResetDesc", noIndex: true },
+  { path: "/upload", title: "upload.seoTitle", description: "upload.seoDesc", noIndex: true },
+  { path: "/profile", title: "profile.title", description: "profile.seoDesc", noIndex: true },
+  { path: "/credits", title: "creditsPage.title", description: "creditsPage.seoDesc", noIndex: true },
+  { path: "/favorites", title: "favorites.title", description: "favorites.seoDesc", noIndex: true },
+  { path: "/downloads", title: "downloads.title", description: "downloads.seoDesc", noIndex: true },
+  { path: "/notifications", title: "notifications.title", description: "notifications.seoDesc", noIndex: true },
+  { path: "/admin", title: "admin.title", description: "admin.desc", noIndex: true }
+];
+
+const SALES_ROUTES = [
+  { path: "/en-vente", title: "documents.onSaleTitle", description: "documents.onSaleSeoDesc", count: true },
+  { path: "/vendre", title: "upload.sellSeoTitle", description: "upload.sellSeoDesc", noIndex: true },
+  { path: "/vendeur", title: "seller.seoTitle", description: "seller.seoDesc", noIndex: true },
+  { path: "/mes-achats", title: "purchases.title", description: "purchases.seoDesc", noIndex: true }
+];
+
+function readKey(dictionary, key) {
+  return key.split(".").reduce((value, part) => (value == null ? value : value[part]), dictionary);
+}
+
+function clampTitle(title) {
+  if (!title) return `Archivia — Bibliothèque et partage de documents`;
+  const full = `${title}${TITLE_SUFFIX}`;
+  if (full.length <= MAX_TITLE_LENGTH) return full;
+  const maxBase = MAX_TITLE_LENGTH - TITLE_SUFFIX.length - 1;
+  return `${String(title).slice(0, maxBase).trimEnd()}…${TITLE_SUFFIX}`.slice(0, MAX_TITLE_LENGTH);
+}
+
+function clampDescription(description) {
+  const value = String(description || "").replace(/\s+/g, " ").trim();
+  if (value.length <= MAX_DESCRIPTION_LENGTH) return value;
+  return `${value.slice(0, MAX_DESCRIPTION_LENGTH - 1).trimEnd()}…`;
+}
+
+function escapeHtml(value) {
+  return String(value)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function escapeRegExp(value) {
+  return String(value).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+function setMeta(html, attribute, key, content) {
+  const tagPattern = new RegExp(`<meta\\s+[^>]*${attribute}="${escapeRegExp(key)}"[^>]*>`, "i");
+  const tag = `<meta ${attribute}="${key}" content="${escapeHtml(content)}" />`;
+  if (!tagPattern.test(html)) return html.replace("</head>", `    ${tag}\n  </head>`);
+  return html.replace(tagPattern, () => tag);
+}
+
+function setTitle(html, title) {
+  return html.replace(/<title>[\s\S]*?<\/title>/i, () => `<title>${escapeHtml(title)}</title>`);
+}
+
+function setCanonical(html, url) {
+  const tag = `<link rel="canonical" href="${escapeHtml(url)}" />`;
+  const pattern = /<link\s+[^>]*rel="canonical"[^>]*>/i;
+  if (!pattern.test(html)) return html.replace("</head>", () => `    ${tag}\n  </head>`);
+  return html.replace(pattern, () => tag);
+}
+
+function withSeo(html, page) {
+  const url = `${SITE_ORIGIN}${page.path === "/" ? "/" : page.path}`;
+  let next = setTitle(html, page.title);
+  next = setMeta(next, "name", "description", page.description);
+  next = setMeta(next, "name", "robots", page.noIndex ? "noindex, nofollow" : "index, follow, max-image-preview:large");
+
+  next = setMeta(next, "property", "og:site_name", "Archivia");
+  next = setMeta(next, "property", "og:locale", "fr_FR");
+  next = setMeta(next, "property", "og:locale:alternate", "en_US");
+  next = setMeta(next, "property", "og:title", page.title);
+  next = setMeta(next, "property", "og:description", page.description);
+  next = setMeta(next, "property", "og:url", url);
+  next = setMeta(next, "property", "og:type", "website");
+  next = setMeta(next, "property", "og:image", OG_IMAGE);
+  next = setMeta(next, "property", "og:image:secure_url", OG_IMAGE);
+  next = setMeta(next, "property", "og:image:type", "image/png");
+  next = setMeta(next, "property", "og:image:width", OG_IMAGE_WIDTH);
+  next = setMeta(next, "property", "og:image:height", OG_IMAGE_HEIGHT);
+  next = setMeta(next, "property", "og:image:alt", OG_IMAGE_ALT);
+
+  next = setMeta(next, "name", "twitter:card", "summary_large_image");
+  next = setMeta(next, "name", "twitter:title", page.title);
+  next = setMeta(next, "name", "twitter:description", page.description);
+  next = setMeta(next, "name", "twitter:image", OG_IMAGE);
+  next = setMeta(next, "name", "twitter:image:alt", OG_IMAGE_ALT);
+
+  next = setCanonical(next, url);
+  return next;
+}
+
+export async function prerenderSeo({ outDir = path.resolve(process.cwd(), "dist"), salesEnabled = false, log = console.log } = {}) {
+  const templatePath = path.join(outDir, "index.html");
+  const dictionaryPath = path.resolve(process.cwd(), "src/i18n/locales/fr.json");
+
+  const [template, dictionary] = await Promise.all([
+    readFile(templatePath, "utf8"),
+    readFile(dictionaryPath, "utf8").then((raw) => JSON.parse(raw))
+  ]);
+
+  const routes = salesEnabled ? [...ROUTES, ...SALES_ROUTES] : ROUTES;
+  let written = 0;
+
+  for (const route of routes) {
+    const rawTitle = readKey(dictionary, route.title);
+    const rawDescription = readKey(dictionary, route.description);
+    const description = route.count
+      ? String(rawDescription || "").replace("{{count}}", "Tous les")
+      : rawDescription;
+
+    const page = {
+      ...route,
+      title: clampTitle(rawTitle),
+      description: clampDescription(description)
+    };
+
+    const html = withSeo(template, page);
+
+    if (route.path === "/") {
+      await writeFile(templatePath, html, "utf8");
+    } else {
+      const targetDir = path.join(outDir, ...route.path.split("/").filter(Boolean));
+      await mkdir(targetDir, { recursive: true });
+      await writeFile(path.join(targetDir, "index.html"), html, "utf8");
+    }
+    written += 1;
+  }
+
+  log(`seo: ${written} pages pré-rendues (titres, descriptions, Open Graph, Twitter Card)`);
+  return written;
+}

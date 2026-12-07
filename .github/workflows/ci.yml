@@ -33,6 +33,10 @@ jobs:
           VITE_API_URL: https://archivia.onrender.com/api
           VITE_SALES_ENABLED: "false"
 
+      - name: Check prerendered SEO tags
+        run: node scripts/check-seo.mjs
+        working-directory: frontend
+
       - name: Install backend dependencies
         run: npm ci
         working-directory: backend

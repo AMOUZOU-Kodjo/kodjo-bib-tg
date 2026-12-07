@@ -4,6 +4,7 @@ import { execSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
 import { mkdir, writeFile } from 'node:fs/promises'
 import path from 'node:path'
+import { prerenderSeo } from './scripts/prerender-seo.mjs'
 
 function getBuildMeta(env) {
   const pkg = JSON.parse(readFileSync(path.resolve(process.cwd(), 'package.json'), 'utf8'))
@@ -56,6 +57,19 @@ function seoAssetsPlugin(env) {
   }
 }
 
+function seoPrerenderPlugin(env) {
+  return {
+    name: 'seo-prerender',
+    apply: 'build',
+    async closeBundle() {
+      await prerenderSeo({
+        outDir: path.resolve(process.cwd(), 'dist'),
+        salesEnabled: env.VITE_SALES_ENABLED === 'true'
+      })
+    }
+  }
+}
+
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '')
   const buildMeta = getBuildMeta(env)
@@ -64,7 +78,7 @@ export default defineConfig(({ mode }) => {
       __APP_VERSION__: JSON.stringify(buildMeta.appVersion),
       __BUILD_ID__: JSON.stringify(buildMeta.buildId)
     },
-    plugins: [react(), seoAssetsPlugin(env)],
+    plugins: [react(), seoAssetsPlugin(env), seoPrerenderPlugin(env)],
     build: {
       rolldownOptions: {
         output: {
