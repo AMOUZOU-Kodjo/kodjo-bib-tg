@@ -64,6 +64,7 @@ Disallow: /admin
 Disallow: /profile
 Disallow: /upload
 Disallow: /vendre
+Disallow: /vendeur
 Disallow: /verify-email
 Disallow: /login
 Disallow: /register
@@ -73,6 +74,7 @@ Disallow: /notifications
 Disallow: /favorites
 Disallow: /downloads
 Disallow: /credits
+Disallow: /mes-achats
 Disallow: /share
 
 Sitemap: ${siteBase()}/sitemap.xml
@@ -89,11 +91,16 @@ router.get("/sitemap.xml", async (req, res) => {
     { path: "/", lastmod: today, changefreq: "daily", priority: "1.0" },
     { path: "/documents", lastmod: today, changefreq: "daily", priority: "0.9" },
     { path: "/actualites", lastmod: today, changefreq: "hourly", priority: "0.7" },
+    { path: "/a-propos", lastmod: today, changefreq: "monthly", priority: "0.5" },
     { path: "/contact", lastmod: today, changefreq: "monthly", priority: "0.5" },
     { path: "/mentions-legales", lastmod: today, changefreq: "yearly", priority: "0.3" },
     { path: "/confidentialite", lastmod: today, changefreq: "yearly", priority: "0.3" },
     { path: "/cgu", lastmod: today, changefreq: "yearly", priority: "0.3" }
   ];
+
+  if (config.salesEnabled) {
+    staticPages.splice(2, 0, { path: "/en-vente", lastmod: today, changefreq: "daily", priority: "0.8" });
+  }
 
   const urls = [
     ...staticPages.map((page) => `  <url>

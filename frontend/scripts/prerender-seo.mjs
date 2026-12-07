@@ -56,6 +56,23 @@ const SALES_ROUTES = [
   { path: "/mes-achats", title: "purchases.title", description: "purchases.seoDesc", noIndex: true }
 ];
 
+// Pages publiques qui doivent toujours figurer dans le sitemap, même si le
+// backend n'est pas joignable pendant le build (repli statique complet).
+const SITEMAP_PUBLIC_ROUTES = [
+  { path: "/", changefreq: "daily", priority: "1.0" },
+  { path: "/documents", changefreq: "daily", priority: "0.9" },
+  { path: "/actualites", changefreq: "hourly", priority: "0.7" },
+  { path: "/a-propos", changefreq: "monthly", priority: "0.5" },
+  { path: "/contact", changefreq: "monthly", priority: "0.5" },
+  { path: "/mentions-legales", changefreq: "yearly", priority: "0.3" },
+  { path: "/confidentialite", changefreq: "yearly", priority: "0.3" },
+  { path: "/cgu", changefreq: "yearly", priority: "0.3" }
+];
+
+const SITEMAP_SALES_ROUTES = [
+  { path: "/en-vente", changefreq: "daily", priority: "0.8" }
+];
+
 function readKey(dictionary, key) {
   return key.split(".").reduce((value, part) => (value == null ? value : value[part]), dictionary);
 }
@@ -134,6 +151,53 @@ function withSeo(html, page) {
   return next;
 }
 
+function sitemapEntry(base, page, today) {
+  return `  <url>
+    <loc>${escapeHtml(`${base}${page.path}`)}</loc>
+    <lastmod>${today}</lastmod>
+    <changefreq>${page.changefreq}</changefreq>
+    <priority>${page.priority}</priority>
+  </url>`;
+}
+
+/**
+ * Garantit que le sitemap contient toutes les pages publiques statiques.
+ * Le sitemap du backend (documents + auteurs + pages statiques) est récupéré
+ * au build ; cette fonction le complète si une page manque, et le crée de
+ * zéro si aucun sitemap n'a pu être récupéré.
+ */
+async function ensureSitemap(outDir, salesEnabled, log) {
+  const file = path.join(outDir, "sitemap.xml");
+  const today = new Date().toISOString().slice(0, 10);
+  const routes = salesEnabled
+    ? [...SITEMAP_PUBLIC_ROUTES, ...SITEMAP_SALES_ROUTES]
+    : SITEMAP_PUBLIC_ROUTES;
+
+  let xml;
+  try {
+    xml = await readFile(file, "utf8");
+  } catch {
+    xml = `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+</urlset>
+`;
+  }
+
+  const missing = routes.filter(
+    (route) => !xml.includes(`<loc>${escapeHtml(`${SITE_ORIGIN}${route.path}`)}</loc>`)
+  );
+  if (!missing.length) return 0;
+
+  const entries = missing.map((route) => sitemapEntry(SITE_ORIGIN, route, today)).join("\n");
+  const next = xml.includes("</urlset>")
+    ? xml.replace("</urlset>", () => `${entries}\n</urlset>`)
+    : `${xml}\n${entries}`;
+
+  await writeFile(file, next, "utf8");
+  log(`seo: ${missing.length} page(s) publique(s) ajoutée(s) au sitemap`);
+  return missing.length;
+}
+
 export async function prerenderSeo({ outDir = path.resolve(process.cwd(), "dist"), salesEnabled = false, log = console.log } = {}) {
   const templatePath = path.join(outDir, "index.html");
   const dictionaryPath = path.resolve(process.cwd(), "src/i18n/locales/fr.json");
@@ -172,5 +236,6 @@ export async function prerenderSeo({ outDir = path.resolve(process.cwd(), "dist"
   }
 
   log(`seo: ${written} pages pré-rendues (titres, descriptions, Open Graph, Twitter Card)`);
+  await ensureSitemap(outDir, salesEnabled, log);
   return written;
 }
