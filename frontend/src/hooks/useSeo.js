@@ -1,8 +1,27 @@
 import { useEffect } from "react";
 
-const DEFAULT_TITLE = "Archivia — Archives de Documents | Partage et archivage collaboratif";
+const MAX_TITLE_LENGTH = 59; // strictement moins de 60 caractères
+const MAX_DESCRIPTION_LENGTH = 154; // strictement moins de 155 caractères
+const TITLE_SUFFIX = " — Archivia";
+const DEFAULT_TITLE = "Archivia — Bibliothèque et partage de documents";
 const DEFAULT_DESCRIPTION = "Plateforme collaborative gratuite pour archiver, classer et partager des documents.";
 const DEFAULT_IMAGE = "/og-image-v2.png";
+
+function clampTitle(title) {
+  if (!title) return DEFAULT_TITLE;
+  const full = `${title}${TITLE_SUFFIX}`;
+  if (full.length <= MAX_TITLE_LENGTH) return full;
+  // On garde la fin du suffixe et on tronque proprement le titre de la page.
+  const maxBase = MAX_TITLE_LENGTH - TITLE_SUFFIX.length - 1;
+  const base = `${String(title).slice(0, maxBase).trimEnd()}…`;
+  return `${base}${TITLE_SUFFIX}`.slice(0, MAX_TITLE_LENGTH);
+}
+
+function clampDescription(description) {
+  const value = String(description || DEFAULT_DESCRIPTION).replace(/\s+/g, " ").trim();
+  if (value.length <= MAX_DESCRIPTION_LENGTH) return value;
+  return `${value.slice(0, MAX_DESCRIPTION_LENGTH - 1).trimEnd()}…`;
+}
 
 function setMeta(attribute, key, content) {
   if (!content) return;
@@ -45,8 +64,8 @@ export default function useSeo({ title, description, image, url, type = "website
   const jsonLdString = jsonLd ? JSON.stringify(jsonLd) : "";
 
   useEffect(() => {
-    const resolvedTitle = title ? `${title} — Archivia` : DEFAULT_TITLE;
-    const resolvedDescription = String(description || DEFAULT_DESCRIPTION).replace(/\s+/g, " ").trim().slice(0, 160);
+    const resolvedTitle = clampTitle(title);
+    const resolvedDescription = clampDescription(description);
     const resolvedUrl = url || window.location.href;
     const resolvedImage = new URL(image || DEFAULT_IMAGE, window.location.origin).href;
 

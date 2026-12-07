@@ -15,8 +15,8 @@ export default function About() {
   const { siteName } = useSiteSettings();
 
   useSeo({
-    title: t("about.eyebrow"),
-    description: t("about.subtitle", { siteName })
+    title: t("about.seoTitle"),
+    description: t("about.seoDesc")
   });
 
   const values = [

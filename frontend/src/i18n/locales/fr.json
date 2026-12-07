@@ -288,7 +288,11 @@
     "sellSubtitle": "Déposez un document à vendre et fixez son prix.",
     "saleInfo": "Informations de vente",
     "saleHint": "Le bouton Commander ouvrira WhatsApp avec votre numéro et le détail du document.",
-    "whatsappRequired": "WhatsApp du vendeur requis"
+    "whatsappRequired": "WhatsApp du vendeur requis",
+    "seoTitle": "Déposer un document",
+    "seoDesc": "Ajoutez un document à la bibliothèque : fichier, catégorie, description et aperçu.",
+    "sellSeoTitle": "Vendre un document",
+    "sellSeoDesc": "Mettez un document en vente, fixez votre prix et suivez vos revenus vendeur."
   },
   "document": {
     "aiSummary": "Résumé IA",
@@ -394,7 +398,8 @@
     "forSale": "À vendre",
     "paidDownloadBlocked": "Document en vente : achetez-le pour accéder au téléchargement.",
     "shareDownloadLink": "Lien de téléchargement",
-    "previewLimited": "Aperçu limité aux 2 premières pages. Achetez ce document pour lire la suite."
+    "previewLimited": "Aperçu limité aux 2 premières pages. Achetez ce document pour lire la suite.",
+    "seoTitleFallback": "Document de la bibliothèque"
   },
   "seller": {
     "title": "Tableau de bord vendeur",
@@ -440,7 +445,9 @@
     "noPayouts": "Aucun retrait pour le moment.",
     "sellDocument": "Vendre un document",
     "resubmit": "Corriger et renvoyer",
-    "invalidAmount": "Montant invalide"
+    "invalidAmount": "Montant invalide",
+    "seoTitle": "Tableau de bord vendeur",
+    "seoDesc": "Suivez vos ventes, vos revenus et demandez vos retraits par Mobile Money."
   },
   "footer": {
     "tagline": "Bibliothèque documentaire et marketplace pour apprendre, partager et vendre vos documents.",
@@ -557,7 +564,17 @@
     "forgotEyebrow": "Récupération du compte",
     "codeSentTitle": "Vérifiez votre boîte mail",
     "checkInbox": "Si un compte correspond à cette adresse, un code de réinitialisation vient d'être envoyé. Il reste valable quelques minutes.",
-    "resetEyebrow": "Nouveau mot de passe"
+    "resetEyebrow": "Nouveau mot de passe",
+    "seoLoginTitle": "Connexion à votre compte",
+    "seoLoginDesc": "Connectez-vous pour retrouver vos documents, favoris, téléchargements et crédits.",
+    "seoRegisterTitle": "Créer un compte gratuit",
+    "seoRegisterDesc": "Inscrivez-vous pour télécharger, archiver et partager des documents en toute simplicité.",
+    "seoVerifyTitle": "Vérifier votre adresse e-mail",
+    "seoVerifyDesc": "Saisissez le code reçu par e-mail pour activer et sécuriser votre compte Archivia.",
+    "seoForgotTitle": "Mot de passe oublié",
+    "seoForgotDesc": "Recevez un code par e-mail pour réinitialiser le mot de passe de votre compte.",
+    "seoResetTitle": "Réinitialiser le mot de passe",
+    "seoResetDesc": "Choisissez un nouveau mot de passe sécurisé pour votre compte Archivia."
   },
   "notFound": {
     "code": "Erreur 404",
@@ -631,11 +648,13 @@
     "cardDataCta": "Politique de confidentialité",
     "cardRulesTitle": "Règles de la plateforme",
     "cardRulesDesc": "Dépôt, crédits, droits d'auteur et modération : tout est détaillé dans les CGU.",
-    "cardRulesCta": "Lire les conditions"
+    "cardRulesCta": "Lire les conditions",
+    "seoTitle": "Nous contacter",
+    "seoDesc": "Support technique, signalement de contenu ou demande sur vos données : écrivez-nous."
   },
   "notifications": {
     "title": "Notifications",
-    "seoDesc": "Vos notifications sur la plateforme.",
+    "seoDesc": "Suivez vos notifications : réponses, ventes, téléchargements et mises à jour.",
     "unread": "{{count}} notification non lue",
     "unread_other": "{{count}} notifications non lues",
     "allRead": "Tout est à jour.",
@@ -654,7 +673,8 @@
     "attachmentsCount_other": "{{count}} pièces jointes",
     "openAttachment": "Ouvrir",
     "downloadAttachment": "Télécharger",
-    "attachmentUnavailable": "Aperçu indisponible"
+    "attachmentUnavailable": "Aperçu indisponible",
+    "detailSeoDesc": "Détail d'une notification reçue sur la plateforme Archivia."
   },
   "install": {
     "title": "Installer Archives de Documents",
@@ -677,7 +697,7 @@
   },
   "author": {
     "seoTitle": "{{name}} — Auteur",
-    "seoDesc": "Découvrez les publications de {{name}}.",
+    "seoDesc": "Découvrez les documents et publications de {{name}} sur Archivia.",
     "notFoundToast": "Auteur introuvable",
     "verifyToFollow": "Vérifiez votre email pour suivre cet auteur",
     "followed": "Vous suivez cet auteur",
@@ -695,7 +715,9 @@
     "followers_plural": "abonnés",
     "publications": "Publications",
     "noPublicDocs": "Cet auteur n'a publié aucun document public",
-    "profilePhotoAlt": "Photo de profil de l'auteur"
+    "profilePhotoAlt": "Photo de profil de l'auteur",
+    "seoFallbackTitle": "Profil d'auteur",
+    "seoFallbackDesc": "Découvrez les documents publiés par un auteur de la bibliothèque Archivia."
   },
   "palette": {
     "home": "Accueil",
@@ -746,7 +768,9 @@
     "moreInCategory": "Plus de documents dans {{category}}",
     "paidTitle": "Document en vente",
     "paidHint": "Achetez ce document depuis sa fiche pour le télécharger en toute sécurité.",
-    "buyOnSite": "Acheter ce document"
+    "buyOnSite": "Acheter ce document",
+    "seoDesc": "Consultez et téléchargez « {{title}} » partagé sur Archivia.",
+    "seoDescFallback": "Document partagé via un lien sécurisé sur Archivia."
   },
   "legal": {
     "home": "Accueil",
@@ -855,7 +879,8 @@
             }
           ]
         }
-      ]
+      ],
+      "seoDesc": "Éditeur, hébergement et informations légales du site Archivia."
     },
     "privacy": {
       "eyebrow": "Données personnelles",
@@ -1043,7 +1068,8 @@
             }
           ]
         }
-      ]
+      ],
+      "seoDesc": "Données collectées, finalités, durées de conservation et exercice de vos droits."
     },
     "terms": {
       "title": "Conditions générales d'utilisation et de vente",
@@ -1293,7 +1319,8 @@
             }
           ]
         }
-      ]
+      ],
+      "seoDesc": "Règles d'usage de la bibliothèque, dépôt de documents, crédits et achats entre membres."
     }
   },
   "about": {
@@ -1320,7 +1347,9 @@
     "value3Text": "Donner accès à des documents utiles, tout en respectant le travail de celles et ceux qui les créent.",
     "contactTitle": "Échanger",
     "contactText": "Une question, une suggestion ou un document à signaler ?",
-    "contactCta": "Écrire un message"
+    "contactCta": "Écrire un message",
+    "seoTitle": "À propos de la bibliothèque",
+    "seoDesc": "Découvrez la mission, les valeurs et l'équipe derrière la bibliothèque de documents Archivia."
   },
   "admin": {
     "title": "Administration",
@@ -2110,6 +2139,11 @@
     "publish": "Publier",
     "publishError": "Impossible de publier l'article.",
     "shareWhatsApp": "Partager sur WhatsApp",
-    "copyLink": "Copier le lien"
+    "copyLink": "Copier le lien",
+    "userArticleSeoTitle": "Article de la communauté"
+  },
+  "purchases": {
+    "title": "Mes achats",
+    "seoDesc": "Retrouvez l'historique de vos achats de documents et téléchargez-les à nouveau."
   }
 }

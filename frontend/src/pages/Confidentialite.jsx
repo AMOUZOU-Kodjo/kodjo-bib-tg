@@ -15,6 +15,7 @@ export default function Confidentialite() {
     <LegalLayout
       title={t("legal.privacy.title")}
       subtitle={t("legal.privacy.intro", { siteName })}
+      description={t("legal.privacy.seoDesc")}
       lastUpdated={t("legal.privacy.updated")}
       updatedIso="2026-12-07"
       sections={sections}

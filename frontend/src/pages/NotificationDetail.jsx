@@ -26,7 +26,7 @@ export default function NotificationDetail() {
 
   useSeo({
     title: t("notifications.detailTitle"),
-    description: t("notifications.seoDesc"),
+    description: t("notifications.detailSeoDesc"),
     noIndex: true
   });
 

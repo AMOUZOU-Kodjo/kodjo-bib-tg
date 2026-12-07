@@ -27,8 +27,8 @@ export default function MyPurchases() {
   const liveVersion = useLiveVersion(["documents", "downloads"]);
 
   useSeo({
-    title: "Mes achats",
-    description: "Historique de vos achats de documents.",
+    title: t("purchases.title"),
+    description: t("purchases.seoDesc"),
     url: `${window.location.origin}/mes-achats`,
     noIndex: true
   });

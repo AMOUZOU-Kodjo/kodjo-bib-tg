@@ -7,7 +7,7 @@ import { Eye, EyeOff, Lock, Mail, User, UserPlus } from "lucide-react";
 import { Spinner } from "../components/ui";
 import { useSiteSettings } from "../context/SiteSettingsContext";
 import AuthLayout, { AuthConsent, authErrorClass, authInputClass, authLabelClass } from "../components/layout/AuthLayout";
-import useNoIndex from "../hooks/useNoIndex";
+import useSeo from "../hooks/useSeo";
 
 export default function Register() {
   const [email, setEmail] = useState("");
@@ -23,7 +23,7 @@ export default function Register() {
   const navigate = useNavigate();
   const { allowRegistrations } = useSiteSettings();
   const { t } = useTranslation();
-  useNoIndex();
+  useSeo({ title: t("auth.seoRegisterTitle"), description: t("auth.seoRegisterDesc"), noIndex: true });
 
   const submit = async (e) => {
     e.preventDefault();

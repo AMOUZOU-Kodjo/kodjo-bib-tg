@@ -13,6 +13,7 @@ export default function MentionsLegales() {
     <LegalLayout
       title={t("legal.mentions.title")}
       subtitle={t("legal.mentions.subtitle")}
+      description={t("legal.mentions.seoDesc")}
       lastUpdated={t("legal.mentions.updated")}
       updatedIso="2026-12-07"
       sections={sections}

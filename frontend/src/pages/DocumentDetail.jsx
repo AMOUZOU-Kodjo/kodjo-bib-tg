@@ -60,7 +60,7 @@ export default function DocumentDetail() {
 
   const seoOrigin = typeof window !== "undefined" ? window.location.origin : "https://biblio-archivia.me";
   useSeo({
-    title: doc ? doc.title : t("document.fallback"),
+    title: doc ? doc.title : t("document.seoTitleFallback"),
     description: doc?.description || (doc ? t("document.seoDesc", { title: doc.title }) : t("document.seoDescFallback")),
     image: doc?.thumbnail,
     url: doc ? `${seoOrigin}/documents/${doc.id}` : undefined,

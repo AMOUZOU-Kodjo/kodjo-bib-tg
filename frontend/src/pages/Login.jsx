@@ -7,7 +7,7 @@ import { useTranslation } from "react-i18next";
 import { Eye, EyeOff, Lock, LogIn, Mail } from "lucide-react";
 import { Spinner } from "../components/ui";
 import AuthLayout, { AuthConsent, authErrorClass, authInputClass, authLabelClass } from "../components/layout/AuthLayout";
-import useNoIndex from "../hooks/useNoIndex";
+import useSeo from "../hooks/useSeo";
 
 export default function Login() {
   const [email, setEmail] = useState("");
@@ -22,7 +22,7 @@ export default function Login() {
   const navigate = useNavigate();
   const location = useLocation();
   const { t } = useTranslation();
-  useNoIndex();
+  useSeo({ title: t("auth.seoLoginTitle"), description: t("auth.seoLoginDesc"), noIndex: true });
   const from = location.state?.from
     ? `${location.state.from.pathname || "/"}${location.state.from.search || ""}`
     : "/";

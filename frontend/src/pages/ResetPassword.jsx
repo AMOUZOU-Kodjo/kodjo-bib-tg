@@ -6,11 +6,11 @@ import { ArrowLeft, Eye, EyeOff, Hash, KeyRound, Lock, Mail } from "lucide-react
 import toast from "react-hot-toast";
 import AuthLayout, { authInputClass, authLabelClass } from "../components/layout/AuthLayout";
 import { Spinner } from "../components/ui";
-import useNoIndex from "../hooks/useNoIndex";
+import useSeo from "../hooks/useSeo";
 
 export default function ResetPassword() {
   const { t } = useTranslation();
-  useNoIndex();
+  useSeo({ title: t("auth.seoResetTitle"), description: t("auth.seoResetDesc"), noIndex: true });
   const location = useLocation();
   const navigate = useNavigate();
   const [email, setEmail] = useState(location.state?.email || "");

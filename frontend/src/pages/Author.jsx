@@ -26,8 +26,8 @@ export default function Author() {
   const liveVersion = useLiveVersion(["documents", "users"]);
 
   useSeo({
-    title: author ? t("author.seoTitle", { name: author.display_name }) : "Author",
-    description: author ? t("author.seoDesc", { name: author.display_name }) : "",
+    title: author ? t("author.seoTitle", { name: author.display_name }) : t("author.seoFallbackTitle"),
+    description: author ? t("author.seoDesc", { name: author.display_name }) : t("author.seoFallbackDesc"),
     url: `${window.location.origin}/authors/${id}`
   });
 

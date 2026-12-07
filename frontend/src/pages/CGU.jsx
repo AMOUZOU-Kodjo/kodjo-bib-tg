@@ -13,6 +13,7 @@ export default function CGU() {
     <LegalLayout
       title={t("legal.terms.title")}
       subtitle={t("legal.terms.subtitle")}
+      description={t("legal.terms.seoDesc")}
       lastUpdated={t("legal.terms.updated")}
       updatedIso="2026-12-07"
       sections={sections}

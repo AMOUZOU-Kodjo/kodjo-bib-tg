@@ -10,6 +10,7 @@ import { formatSize, formatDate } from "../utils/format";
 import { getCategoryColor, formatCategoryName } from "../utils/document";
 import { DocumentCard } from "../components/documents/DocumentCard";
 import { Spinner } from "../components/ui";
+import useSeo from "../hooks/useSeo";
 
 export default function SharedDocument() {
   const { t } = useTranslation();
@@ -25,24 +26,23 @@ export default function SharedDocument() {
   const [thumbnailFailed, setThumbnailFailed] = useState(false);
   const [fullPreview, setFullPreview] = useState(false);
 
+  useSeo({
+    title: doc ? doc.title : t("share.pageTitle"),
+    description: doc?.description || (doc ? t("share.seoDesc", { title: doc.title }) : t("share.seoDescFallback")),
+    type: "article",
+    noIndex: true
+  });
+
   useEffect(() => {
-    const robots = document.createElement("meta");
-    robots.name = "robots";
-    robots.content = "noindex, nofollow";
     const referrer = document.createElement("meta");
     referrer.name = "referrer";
     referrer.content = "no-referrer";
-    document.head.appendChild(robots);
     document.head.appendChild(referrer);
-    return () => {
-      robots.remove();
-      referrer.remove();
-    };
+    return () => referrer.remove();
   }, []);
 
   useEffect(() => {
     let active = true;
-    const previousTitle = document.title;
     setLoading(true);
     setError("");
     setRelated([]);
@@ -53,7 +53,6 @@ export default function SharedDocument() {
         if (!active) return;
         const sharedDoc = res.data.document;
         setDoc(sharedDoc);
-        document.title = `${sharedDoc.title} - ${t("share.pageTitle")}`;
         if (sharedDoc.category) {
           getDocuments({ category: sharedDoc.category, limit: 6 })
             .then((relatedRes) => {
@@ -77,7 +76,6 @@ export default function SharedDocument() {
       });
     return () => {
       active = false;
-      document.title = previousTitle;
     };
   }, [token, t]);
 

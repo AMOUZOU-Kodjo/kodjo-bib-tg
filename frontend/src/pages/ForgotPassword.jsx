@@ -6,11 +6,11 @@ import { ArrowLeft, CheckCircle2, Mail } from "lucide-react";
 import toast from "react-hot-toast";
 import AuthLayout, { authInputClass, authLabelClass } from "../components/layout/AuthLayout";
 import { Spinner } from "../components/ui";
-import useNoIndex from "../hooks/useNoIndex";
+import useSeo from "../hooks/useSeo";
 
 export default function ForgotPassword() {
   const { t } = useTranslation();
-  useNoIndex();
+  useSeo({ title: t("auth.seoForgotTitle"), description: t("auth.seoForgotDesc"), noIndex: true });
   const [email, setEmail] = useState("");
   const [loading, setLoading] = useState(false);
   const [sent, setSent] = useState(false);

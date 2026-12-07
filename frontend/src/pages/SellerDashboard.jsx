@@ -7,6 +7,7 @@ import { Wallet, Download, Coins, ShieldCheck, Clock, XCircle, ArrowRight, Store
 import { Button, Input, Select } from "../components/ui";
 import { toast } from "react-hot-toast";
 import { formatDate } from "../utils/format";
+import useSeo from "../hooks/useSeo";
 
 const NETWORKS = [
   { value: "togocel", labelKey: "seller.networkTogocel" },
@@ -22,6 +23,7 @@ const STATUS_META = {
 export default function SellerDashboard() {
   const { user } = useAuth();
   const { t } = useTranslation();
+  useSeo({ title: t("seller.seoTitle"), description: t("seller.seoDesc"), noIndex: true });
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [amount, setAmount] = useState("");

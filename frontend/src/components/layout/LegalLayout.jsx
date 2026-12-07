@@ -51,12 +51,12 @@ function SectionBlock({ block, siteName }) {
   return null;
 }
 
-export default function LegalLayout({ title, subtitle, lastUpdated, updatedIso, sections = [], showCookieSettings = false }) {
+export default function LegalLayout({ title, subtitle, description, lastUpdated, updatedIso, sections = [], showCookieSettings = false }) {
   const { t } = useTranslation();
   const { siteName, contactEmail } = useSiteSettings();
   const [active, setActive] = useState(sections[0]?.id || "");
 
-  useSeo({ title, description: subtitle });
+  useSeo({ title, description: description || subtitle });
 
   const ids = sections.map((section) => section.id).join(",");
   const hasPlaceholders = sections.some((section) =>

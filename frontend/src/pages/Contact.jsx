@@ -9,6 +9,7 @@ import toast from "react-hot-toast";
 import { useAuth } from "../context/AuthContext";
 import { useSiteSettings } from "../context/SiteSettingsContext";
 import { sendSupportMessage } from "../api/contact";
+import useSeo from "../hooks/useSeo";
 
 const initialForm = { name: "", email: "", subject: "", message: "" };
 
@@ -20,6 +21,7 @@ export default function Contact() {
   const { user } = useAuth();
   const { contactEmail, siteName } = useSiteSettings();
   const { t } = useTranslation();
+  useSeo({ title: t("contact.seoTitle"), description: t("contact.seoDesc"), url: `${window.location.origin}/contact` });
   const [form, setForm] = useState(initialForm);
   const [sending, setSending] = useState(false);
   const [sent, setSent] = useState(false);

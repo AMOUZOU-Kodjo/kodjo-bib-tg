@@ -16,8 +16,8 @@ export default function UserArticle() {
   const seoOrigin = typeof window !== "undefined" ? window.location.origin : "https://biblio-archivia.me";
   const seoUrl = `${seoOrigin}/actualites/article-utilisateur?id=${id}`;
   useSeo({
-    title: article?.title || t("news.title"),
-    description: article?.description || "",
+    title: article?.title || t("news.userArticleSeoTitle"),
+    description: article?.description || t("news.seoDesc"),
     image: article?.image,
     url: seoUrl,
     type: "article",
