@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
+import { ensureLocale } from "../../i18n";
 import { useAuth } from "../../context/AuthContext";
 import { useTheme } from "../../context/ThemeContext";
 import { useSiteSettings } from "../../context/SiteSettingsContext";
@@ -69,8 +70,10 @@ export default function Navbar() {
         <div className="flex items-center justify-between gap-2 sm:gap-3 py-2.5 sm:py-3">
           <Link to="/" onClick={closeMenu} className="group flex min-w-0 items-center gap-1.5 sm:gap-2.5 flex-shrink-0">
             <img
-              src="/logo.png"
+              src="/logo-96.webp"
               alt={t("common.logoAlt", { siteName })}
+              width="96"
+              height="92"
               className="h-8 w-auto shrink-0 rounded-lg object-contain shadow-sm ring-1 ring-slate-200 transition group-hover:ring-teal-300 sm:h-9 lg:h-10 dark:ring-slate-700"
             />
             <div className="min-w-0 hidden sm:block">
@@ -220,7 +223,11 @@ export default function Navbar() {
             </button>
             <button
               type="button"
-              onClick={() => i18n.changeLanguage(currentLang === "fr" ? "en" : "fr")}
+              onClick={async () => {
+                const next = currentLang === "fr" ? "en" : "fr";
+                await ensureLocale(next);
+                i18n.changeLanguage(next);
+              }}
               className="inline-flex h-9 shrink-0 items-center justify-center gap-1 rounded-lg px-2 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-100 hover:text-slate-900 dark:text-slate-200 dark:hover:bg-slate-800 dark:hover:text-white"
               aria-label={t("common.language")}
               title={t("common.language")}
