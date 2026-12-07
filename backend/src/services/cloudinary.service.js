@@ -196,11 +196,12 @@ export function getPreviewUrl(publicId, { expiresIn = 7200 } = {}) {
       resource_type: "image",
       type: "authenticated",
       format: "jpg",
-      width: 600,
-      height: 800,
+      width: 480,
+      height: 640,
       crop: "fill",
       gravity: "north",
       quality: "auto",
+      fetch_format: "auto",
       sign_url: true,
       secure: true,
       expires_at: expiresAt
@@ -220,11 +221,12 @@ export function getDocumentThumbnailUrl(publicId, mimeType, previewPublicId, exp
       type: "authenticated",
       format: "jpg",
       page: 1,
-      width: 600,
-      height: 800,
+      width: 480,
+      height: 640,
       crop: "fill",
       gravity: "north",
       quality: "auto",
+      fetch_format: "auto",
       sign_url: true,
       secure: true,
       expires_at: expiresAt
@@ -238,7 +240,7 @@ export function getDocumentThumbnailUrl(publicId, mimeType, previewPublicId, exp
         format: "jpg",
         page: 1,
         transformation: [
-          { width: 600, height: 800, crop: "fill", gravity: "north" },
+          { width: 480, height: 640, crop: "fill", gravity: "north" },
           { quality: "auto" }
         ],
         sign_url: true,
@@ -253,7 +255,7 @@ export function getDocumentThumbnailUrl(publicId, mimeType, previewPublicId, exp
           type: "authenticated",
           transformation: [
             { page: 1 },
-            { width: 600, height: 800, crop: "fill", gravity: "north" },
+            { width: 480, height: 640, crop: "fill", gravity: "north" },
             { quality: "auto", fetch_format: "jpg" }
           ],
           sign_url: true,
