@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Send } from "lucide-react";
-import { FieldError } from "../ui";
+import { FieldError, SpamProtection, useSpamProtection } from "../ui";
 import { applyServerFieldErrors } from "../../utils/validation";
 
 export default function CommentForm({ onSubmit }) {
@@ -9,6 +9,7 @@ export default function CommentForm({ onSubmit }) {
   const [content, setContent] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [fieldErrors, setFieldErrors] = useState({});
+  const spamGuard = useSpamProtection();
 
   const submit = async (e) => {
     e.preventDefault();
@@ -19,13 +20,15 @@ export default function CommentForm({ onSubmit }) {
     if (Object.keys(nextErrors).length > 0) return;
     setSubmitting(true);
     try {
-      await onSubmit(content.trim());
+      await onSubmit(content.trim(), spamGuard.spam);
       setContent("");
       setFieldErrors({});
+      spamGuard.reset();
     } catch (err) {
       if (!applyServerFieldErrors(err, setFieldErrors)) {
         setFieldErrors({ content: err.response?.data?.error?.message || t("comments.publishError") });
       }
+      spamGuard.reset();
     } finally {
       setSubmitting(false);
     }
@@ -49,6 +52,7 @@ export default function CommentForm({ onSubmit }) {
         className="w-full resize-y rounded-xl border border-gray-200 dark:border-slate-700 px-3.5 py-3 text-base focus:border-transparent focus:outline-none focus:ring-2 focus:ring-teal-600 sm:px-4 sm:text-sm"
       />
       <FieldError id="new-comment-error" message={fieldErrors.content} />
+      <SpamProtection {...spamGuard.spamProps} />
       <div className="mt-2 flex items-center justify-between gap-3">
         <span className="shrink-0 text-xs text-gray-500 dark:text-slate-400">{content.length}/1000</span>
         <button

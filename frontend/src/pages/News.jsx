@@ -9,7 +9,7 @@ import useSeo from "../hooks/useSeo";
 import useDialog from "../hooks/useDialog";
 import { prefetchHandlers } from "../utils/prefetch";
 import { useAuth } from "../context/AuthContext";
-import { Reveal, SkeletonCard } from "../components/ui";
+import { Reveal, SkeletonCard, SpamProtection, useSpamProtection } from "../components/ui";
 
 const CATEGORY_SLUGS = [
   "all",
@@ -188,6 +188,7 @@ export default function News() {
   const [publishCategory, setPublishCategory] = useState("societe");
   const [publishing, setPublishing] = useState(false);
   const [publishImage, setPublishImage] = useState(null);
+  const spamGuard = useSpamProtection();
   const publishDialogRef = useDialog(() => setShowPublish(false), showPublish);
 
   useSeo({
@@ -480,8 +481,9 @@ export default function News() {
               rows={8}
               className="mb-4 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-base text-slate-900 placeholder:text-slate-400 focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-600/20 sm:text-sm dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100"
             />
-            <div className="flex justify-end gap-2">
-              <button type="button" onClick={() => setShowPublish(false)} className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 dark:border-slate-600 dark:text-slate-200 dark:hover:bg-slate-800">
+            <SpamProtection {...spamGuard.spamProps} />
+            <div className="mb-4 flex justify-end gap-2">
+              <button type="button" onClick={() => { spamGuard.reset(); setShowPublish(false); }} className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 dark:border-slate-600 dark:text-slate-200 dark:hover:bg-slate-800">
                 {t("common.cancel")}
               </button>
               <button
@@ -494,12 +496,14 @@ export default function News() {
                     if (publishImage) {
                       const formData = new FormData();
                       formData.append("image", publishImage);
+                      formData.append("website", spamGuard.spam.website);
                       const uploadRes = await client.post("/news/user-articles/image", formData, {
                         headers: { "Content-Type": "multipart/form-data" }
                       });
                       imageUrl = uploadRes.data.url;
                     }
-                    await client.post("/news/user-articles", { title: publishTitle, content: publishContent, category: publishCategory, imageUrl });
+                    await client.post("/news/user-articles", { title: publishTitle, content: publishContent, category: publishCategory, imageUrl, ...spamGuard.spam });
+                    spamGuard.reset();
                     setShowPublish(false);
                     setPublishTitle("");
                     setPublishContent("");
@@ -507,6 +511,7 @@ export default function News() {
                     await load(true);
                   } catch {
                     alert(t("news.publishError"));
+                    spamGuard.reset();
                   } finally {
                     setPublishing(false);
                   }

@@ -5,7 +5,7 @@ import { uploadDocument, suggestDocumentCategory, checkDocumentDuplicate } from 
 import { generateDescription, suggestMetadata } from "../api/ai";
 import toast from "react-hot-toast";
 import { UploadCloud, FileText, X, CheckCircle2, Globe2, Lock, Lightbulb, Tag, PenLine, ArrowRight, Send, Loader2 } from "lucide-react";
-import { Input, Button, FieldError } from "../components/ui";
+import { Input, Button, FieldError, SpamProtection, useSpamProtection } from "../components/ui";
 import { useSiteSettings } from "../context/SiteSettingsContext";
 import { useAuth } from "../context/AuthContext";
 import WhatsAppPublishButton from "../components/documents/WhatsAppPublishButton";
@@ -62,6 +62,7 @@ export default function Upload({ selling = false }) {
   const [duplicateInfo, setDuplicateInfo] = useState(null);
   const [checkingDuplicate, setCheckingDuplicate] = useState(false);
   const [fieldErrors, setFieldErrors] = useState({});
+  const spamGuard = useSpamProtection();
   const inputRef = useRef(null);
   const fileCheckIdRef = useRef(0);
 
@@ -214,6 +215,8 @@ export default function Upload({ selling = false }) {
     formData.append("visibility", selling ? "public" : visibility);
     if (price.trim()) formData.append("price", price.trim());
     if (sellerWhatsapp.trim()) formData.append("sellerWhatsapp", sellerWhatsapp.trim());
+    formData.append("website", spamGuard.spam.website);
+    if (spamGuard.spam.turnstileToken) formData.append("turnstileToken", spamGuard.spam.turnstileToken);
     setLoading(true);
     setProgress(0);
     try {
@@ -247,6 +250,7 @@ export default function Upload({ selling = false }) {
       setTags("");
       setVisibility("public");
       setFieldErrors({});
+      spamGuard.reset();
       if (inputRef.current) inputRef.current.value = "";
     } catch (err) {
       const apiError = err.response?.data?.error;
@@ -263,6 +267,7 @@ export default function Upload({ selling = false }) {
       } else if (!applyServerFieldErrors(err, setFieldErrors)) {
         toast.error(apiError?.message || t("upload.toastError"));
       }
+      spamGuard.reset();
     } finally {
       setLoading(false);
       setProgress(0);
@@ -635,6 +640,7 @@ export default function Upload({ selling = false }) {
                 </div>
               </div>
             )}
+            <SpamProtection {...spamGuard.spamProps} />
             <Button
               type="submit"
               className="flex w-full items-center justify-center gap-2 sm:w-auto sm:px-8"

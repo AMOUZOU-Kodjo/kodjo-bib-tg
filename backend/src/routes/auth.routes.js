@@ -5,7 +5,8 @@ import jwt from "jsonwebtoken";
 import { ensureSecuritySchema, query } from "../config/db.js";
 import { config } from "../config/env.js";
 import { authRequired, optionalAuth } from "../middlewares/auth.js";
-import { authLimiter } from "../middlewares/rateLimit.js";
+import { authLimiter, passwordResetLimiter, registerLimiter } from "../middlewares/rateLimit.js";
+import { honeypot, verifyTurnstile } from "../middlewares/spam.js";
 import { sendEmail, generateCode, hashCode } from "../services/email.service.js";
 import { buildVerificationEmail } from "../services/emailTemplates.js";
 import { ensureInitialCredits } from "../services/credits.service.js";
@@ -52,7 +53,7 @@ function publicUser(user) {
   };
 }
 
-router.post("/register", authLimiter, async (req, res, next) => {
+router.post("/register", authLimiter, registerLimiter, honeypot, verifyTurnstile, async (req, res, next) => {
   try {
     const email = normalizeEmail(req.body.email);
     const password = normalizePassword(req.body.password);
@@ -120,7 +121,7 @@ router.post("/register", authLimiter, async (req, res, next) => {
   }
 });
 
-router.post("/verify-email", authLimiter, async (req, res, next) => {
+router.post("/verify-email", authLimiter, honeypot, verifyTurnstile, async (req, res, next) => {
   try {
     const email = normalizeEmail(req.body.email);
     const code = normalizeCode(req.body.code);
@@ -162,7 +163,7 @@ router.post("/verify-email", authLimiter, async (req, res, next) => {
   }
 });
 
-router.post("/resend-code", authLimiter, async (req, res, next) => {
+router.post("/resend-code", authLimiter, passwordResetLimiter, honeypot, verifyTurnstile, async (req, res, next) => {
   try {
     const email = normalizeEmail(req.body.email);
     const fieldErrors = collectFieldErrors([
@@ -214,7 +215,7 @@ router.post("/resend-code", authLimiter, async (req, res, next) => {
   }
 });
 
-router.post("/login", authLimiter, async (req, res, next) => {
+router.post("/login", authLimiter, honeypot, verifyTurnstile, async (req, res, next) => {
   try {
     const email = normalizeEmail(req.body.email);
     const password = normalizePassword(req.body.password);
@@ -249,7 +250,7 @@ router.post("/logout", authRequired, (req, res) => {
   res.json({ ok: true });
 });
 
-router.post("/forgot-password", authLimiter, async (req, res, next) => {
+router.post("/forgot-password", authLimiter, passwordResetLimiter, honeypot, verifyTurnstile, async (req, res, next) => {
   try {
     const email = normalizeEmail(req.body.email);
     const fieldErrors = collectFieldErrors([
@@ -276,7 +277,7 @@ router.post("/forgot-password", authLimiter, async (req, res, next) => {
   }
 });
 
-router.post("/reset-password", authLimiter, async (req, res, next) => {
+router.post("/reset-password", authLimiter, passwordResetLimiter, honeypot, verifyTurnstile, async (req, res, next) => {
   try {
     const email = normalizeEmail(req.body.email);
     const rawCode = normalizeCode(req.body.code);

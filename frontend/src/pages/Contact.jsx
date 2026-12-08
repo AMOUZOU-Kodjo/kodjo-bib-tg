@@ -10,7 +10,7 @@ import { useAuth } from "../context/AuthContext";
 import { useSiteSettings } from "../context/SiteSettingsContext";
 import { sendSupportMessage } from "../api/contact";
 import useSeo from "../hooks/useSeo";
-import { FieldError } from "../components/ui";
+import { FieldError, SpamProtection, useSpamProtection } from "../components/ui";
 import { applyServerFieldErrors, isEmail } from "../utils/validation";
 
 const initialForm = { name: "", email: "", subject: "", message: "" };
@@ -29,6 +29,7 @@ export default function Contact() {
   const [sent, setSent] = useState(false);
   const [error, setError] = useState("");
   const [fieldErrors, setFieldErrors] = useState({});
+  const spamGuard = useSpamProtection();
 
   const topics = [
     { key: "support", label: t("contact.topics.support"), icon: LifeBuoy },
@@ -80,7 +81,8 @@ export default function Contact() {
         name: form.name.trim(),
         email: form.email.trim(),
         subject: form.subject.trim(),
-        message: form.message.trim()
+        message: form.message.trim(),
+        ...spamGuard.spam
       });
       setSent(true);
       toast.success(t("contact.sentToast"));
@@ -90,6 +92,7 @@ export default function Contact() {
         setError(message);
         toast.error(message);
       }
+      spamGuard.reset();
     } finally {
       setSending(false);
     }
@@ -104,6 +107,7 @@ export default function Contact() {
     setError("");
     setFieldErrors({});
     setSent(false);
+    spamGuard.reset();
   };
 
   return (
@@ -309,6 +313,8 @@ export default function Contact() {
                         <span>{error}</span>
                       </div>
                     )}
+
+                    <SpamProtection {...spamGuard.spamProps} />
 
                     <button
                       type="submit"

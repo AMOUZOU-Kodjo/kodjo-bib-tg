@@ -53,6 +53,10 @@ export const config = {
     subject: process.env.VAPID_SUBJECT || "https://biblio-archivia.me"
   },
   contactEmail: process.env.CONTACT_EMAIL || process.env.BREVO_SENDER_EMAIL || null,
+  turnstile: {
+    secretKey: process.env.TURNSTILE_SECRET_KEY || "",
+    siteKey: process.env.TURNSTILE_SITE_KEY || ""
+  },
   openAlexApiKey: process.env.OPENALEX_API_KEY || "",
   maxFileSizeMb: positiveNumber(process.env.MAX_FILE_SIZE_MB, 10),
   creditsInitiaux: nonNegativeInt(process.env.CREDITS_INITIAUX, 0),

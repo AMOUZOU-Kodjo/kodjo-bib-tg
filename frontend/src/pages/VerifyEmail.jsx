@@ -5,7 +5,7 @@ import { useTranslation } from "react-i18next";
 import { useAuth } from "../context/AuthContext";
 import toast from "react-hot-toast";
 import { Mail, ArrowLeft, AlertTriangle } from "lucide-react";
-import { FieldError, Input, Button } from "../components/ui";
+import { FieldError, Input, Button, SpamProtection, useSpamProtection } from "../components/ui";
 import { Link } from "react-router-dom";
 import useSeo from "../hooks/useSeo";
 import { applyServerFieldErrors } from "../utils/validation";
@@ -18,6 +18,7 @@ export default function VerifyEmail() {
   const [resendLoading, setResendLoading] = useState(false);
   const [cooldown, setCooldown] = useState(0);
   const [fieldErrors, setFieldErrors] = useState({});
+  const spamGuard = useSpamProtection();
   const location = useLocation();
   const [searchParams] = useSearchParams();
   const queryEmail = searchParams.get("email")?.trim().toLowerCase() || "";
@@ -51,7 +52,7 @@ export default function VerifyEmail() {
     if (Object.keys(nextErrors).length > 0) return;
     setLoading(true);
     try {
-      const res = await verifyEmail({ email, code });
+      const res = await verifyEmail({ email, code, ...spamGuard.spam });
       setUser(res.data.user);
       toast.success(t("auth.verifySuccess"));
       navigate("/");
@@ -59,6 +60,7 @@ export default function VerifyEmail() {
       if (!applyServerFieldErrors(err, setFieldErrors)) {
         toast.error(err.response?.data?.error?.message || t("auth.verifyError"));
       }
+      spamGuard.reset();
     } finally {
       setLoading(false);
     }
@@ -68,13 +70,14 @@ export default function VerifyEmail() {
     if (!email) return toast.error(t("auth.missingEmail"));
     setResendLoading(true);
     try {
-      await resendCode({ email });
+      await resendCode({ email, ...spamGuard.spam });
       setCooldown(60);
       toast.success(t("auth.newCodeSent"));
     } catch (err) {
       if (err.response?.data?.error?.code === "RATE_LIMIT") setCooldown(60);
       toast.error(err.response?.data?.error?.message || t("common.error"));
     } finally {
+      spamGuard.reset();
       setResendLoading(false);
     }
   };
@@ -121,6 +124,7 @@ export default function VerifyEmail() {
             />
             <FieldError id="verify-code-error" message={fieldErrors.code} />
           </div>
+          <SpamProtection {...spamGuard.spamProps} />
           <Button type="submit" className="w-full" disabled={loading}>
             {loading ? t("auth.verifying") : t("auth.verifyBtn")}
           </Button>

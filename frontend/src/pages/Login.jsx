@@ -5,7 +5,7 @@ import { useSiteSettings } from "../context/SiteSettingsContext";
 import { useNavigate, useLocation, Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { Eye, EyeOff, Lock, LogIn, Mail } from "lucide-react";
-import { Spinner } from "../components/ui";
+import { Spinner, SpamProtection, useSpamProtection } from "../components/ui";
 import AuthLayout, { AuthConsent, authErrorClass, authInputClass, authLabelClass } from "../components/layout/AuthLayout";
 import useSeo from "../hooks/useSeo";
 import { applyServerFieldErrors, isEmail } from "../utils/validation";
@@ -18,6 +18,7 @@ export default function Login() {
   const [loading, setLoading] = useState(false);
   const [fieldErrors, setFieldErrors] = useState({});
   const [formError, setFormError] = useState("");
+  const spamGuard = useSpamProtection();
   const { setUser } = useAuth();
   const { siteName, allowRegistrations } = useSiteSettings();
   const navigate = useNavigate();
@@ -40,7 +41,7 @@ export default function Login() {
     if (Object.keys(nextErrors).length > 0) return;
     setLoading(true);
     try {
-      const res = await login({ email, password });
+      const res = await login({ email, password, ...spamGuard.spam });
       setUser(res.data.user);
       navigate(from, { replace: true });
     } catch (err) {
@@ -50,6 +51,7 @@ export default function Login() {
       }
       const mapped = applyServerFieldErrors(err, setFieldErrors);
       setFormError(mapped ? "" : err.response?.data?.error?.message || t("auth.loginError"));
+      spamGuard.reset();
     } finally {
       setLoading(false);
     }
@@ -153,6 +155,8 @@ export default function Login() {
           }}
           error={fieldErrors.consent}
         />
+
+        <SpamProtection {...spamGuard.spamProps} />
 
         <button
           type="submit"

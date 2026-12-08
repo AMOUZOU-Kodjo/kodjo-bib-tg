@@ -4,6 +4,7 @@ import { ensureFeatureSchema, pool, query } from "../config/db.js";
 import { authRequired, optionalAuth, requireVerified } from "../middlewares/auth.js";
 import { uploadSingle } from "../middlewares/upload.js";
 import { uploadLimiter, contactLimiter } from "../middlewares/rateLimit.js";
+import { honeypot, verifyTurnstile } from "../middlewares/spam.js";
 import { uploadRaw, uploadPreview, deleteRaw, deletePreview, getSignedDownloadUrl, getSignedViewUrl, getDocumentThumbnailUrl } from "../services/cloudinary.service.js";
 import { addCreditsOnUpload } from "../services/credits.service.js";
 import { sendEmail } from "../services/email.service.js";
@@ -384,7 +385,7 @@ router.get("/:id", optionalAuth, async (req, res, next) => {
   }
 });
 
-router.post("/", authRequired, requireVerified, uploadLimiter, uploadSingle("file"), async (req, res, next) => {
+router.post("/", authRequired, requireVerified, uploadLimiter, uploadSingle("file"), honeypot, verifyTurnstile, async (req, res, next) => {
   const { visibility = "public" } = req.body;
   const priceRaw = asString(req.body.price).trim();
   const price = priceRaw ? Number(priceRaw) : null;
@@ -956,7 +957,7 @@ router.get("/:id/view-file", authRequired, requireVerified, async (req, res, nex
   }
 });
 
-router.post("/:id/contact", authRequired, requireVerified, contactLimiter, async (req, res, next) => {
+router.post("/:id/contact", authRequired, requireVerified, contactLimiter, honeypot, verifyTurnstile, async (req, res, next) => {
   try {
     const safeSubject = asString(req.body.subject).replace(/[\r\n]+/g, " ").trim();
     const message = asString(req.body.message).trim();

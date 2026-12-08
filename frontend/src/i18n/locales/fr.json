@@ -1081,6 +1081,9 @@
           "body": [
             {
               "p": "Des mesures raisonnables sont mises en place : mots de passe hashés, connexion HTTPS, accès limité aux données. Aucun système n'est parfait, mais la sécurité du site est prise au sérieux."
+            },
+            {
+              "p": "Les formulaires sont protégés contre les robots et le spam par un champ piège invisible, des limites d'envoi et, si nécessaire, Cloudflare Turnstile. Turnstile ne dépose pas de cookie publicitaire et ne suit pas votre navigation."
             }
           ]
         },

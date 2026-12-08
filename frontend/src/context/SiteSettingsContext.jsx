@@ -14,7 +14,8 @@ const DEFAULTS = {
   creditPacks: [],
   tMoneyNumber: "",
   moovNumber: "",
-  beneficiaryName: ""
+  beneficiaryName: "",
+  turnstileSiteKey: ""
 };
 
 const SiteSettingsContext = createContext({ ...DEFAULTS, refreshSettings: async () => {} });

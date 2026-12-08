@@ -5,7 +5,7 @@ import { resetPassword } from "../api/auth";
 import { ArrowLeft, Eye, EyeOff, Hash, KeyRound, Lock, Mail } from "lucide-react";
 import toast from "react-hot-toast";
 import AuthLayout, { authErrorClass, authInputClass, authLabelClass } from "../components/layout/AuthLayout";
-import { FieldError, Spinner } from "../components/ui";
+import { FieldError, Spinner, SpamProtection, useSpamProtection } from "../components/ui";
 import useSeo from "../hooks/useSeo";
 import { applyServerFieldErrors, isEmail } from "../utils/validation";
 
@@ -21,6 +21,7 @@ export default function ResetPassword() {
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [fieldErrors, setFieldErrors] = useState({});
+  const spamGuard = useSpamProtection();
 
   const submit = async (e) => {
     e.preventDefault();
@@ -37,13 +38,14 @@ export default function ResetPassword() {
     if (Object.keys(nextErrors).length > 0) return;
     setLoading(true);
     try {
-      await resetPassword({ email, code, password });
+      await resetPassword({ email, code, password, ...spamGuard.spam });
       toast.success(t("auth.resetSuccess"));
       navigate("/login");
     } catch (err) {
       if (!applyServerFieldErrors(err, setFieldErrors)) {
         toast.error(err.response?.data?.error?.message || t("common.error"));
       }
+      spamGuard.reset();
     } finally {
       setLoading(false);
     }
@@ -162,6 +164,8 @@ export default function ResetPassword() {
             <FieldError id="reset-confirm-error" message={fieldErrors.confirm} className={authErrorClass} />
           </div>
         </div>
+
+        <SpamProtection {...spamGuard.spamProps} />
 
         <button
           type="submit"

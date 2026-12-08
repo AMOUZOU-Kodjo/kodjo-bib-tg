@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import toast from "react-hot-toast";
 import { contactAuthor } from "../../api/documents";
 import useDialog from "../../hooks/useDialog";
-import { FieldError } from "../ui";
+import { FieldError, SpamProtection, useSpamProtection } from "../ui";
 import { applyServerFieldErrors } from "../../utils/validation";
 
 export default function ContactModal({ open, onClose, documentId, documentTitle, authorName }) {
@@ -14,12 +14,14 @@ export default function ContactModal({ open, onClose, documentId, documentTitle,
   const [message, setMessage] = useState("");
   const [sending, setSending] = useState(false);
   const [fieldErrors, setFieldErrors] = useState({});
+  const spamGuard = useSpamProtection();
 
   useEffect(() => {
     if (!open) return;
     setSubject(t("contactModal.aboutSubject", { title: documentTitle }));
     setMessage("");
     setFieldErrors({});
+    spamGuard.reset();
   }, [open, documentTitle, t]);
 
   if (!open) return null;
@@ -35,13 +37,14 @@ export default function ContactModal({ open, onClose, documentId, documentTitle,
     if (Object.keys(nextErrors).length > 0) return;
     setSending(true);
     try {
-      await contactAuthor(documentId, { subject: subject.trim(), message: message.trim() });
+      await contactAuthor(documentId, { subject: subject.trim(), message: message.trim(), ...spamGuard.spam });
       toast.success(t("contactModal.sent"));
       onClose();
     } catch (err) {
       if (!applyServerFieldErrors(err, setFieldErrors)) {
         toast.error(err.response?.data?.error?.message || t("contactModal.sendError"));
       }
+      spamGuard.reset();
     } finally {
       setSending(false);
     }
@@ -84,6 +87,7 @@ export default function ContactModal({ open, onClose, documentId, documentTitle,
             <textarea id="contact-message" value={message} onChange={(e) => { setMessage(e.target.value); setFieldErrors((x) => ({ ...x, message: "" })); }} rows={5} aria-invalid={Boolean(fieldErrors.message)} aria-describedby={fieldErrors.message ? "contact-modal-message-error" : undefined} className="w-full px-4 py-2.5 border border-gray-200 dark:border-slate-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-600 focus:border-transparent resize-y" placeholder={t("contactModal.placeholder")} maxLength={2000} required />
             <FieldError id="contact-modal-message-error" message={fieldErrors.message} />
           </div>
+          <SpamProtection {...spamGuard.spamProps} />
           <div className="flex flex-col-reverse gap-2 pt-1 sm:flex-row sm:items-center sm:justify-end">
             <button type="button" onClick={onClose} className="w-full rounded-lg bg-gray-100 dark:bg-slate-800 px-4 py-2.5 text-sm font-medium text-gray-700 dark:text-slate-300 transition-colors hover:bg-gray-200 dark:hover:bg-slate-700 sm:w-auto">{t("common.cancel")}</button>
             <button type="submit" disabled={sending} className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-teal-700 px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-teal-800 disabled:opacity-50 sm:w-auto">

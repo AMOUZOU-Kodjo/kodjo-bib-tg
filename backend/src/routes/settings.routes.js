@@ -1,4 +1,5 @@
 import express from "express";
+import { config } from "../config/env.js";
 import { getSettings } from "../services/settings.service.js";
 
 const router = express.Router();
@@ -18,7 +19,10 @@ router.get("/", async (req, res, next) => {
       creditPacks: settings.creditPacks,
       tMoneyNumber: settings.tMoneyNumber,
       moovNumber: settings.moovNumber,
-      beneficiaryName: settings.beneficiaryName
+      beneficiaryName: settings.beneficiaryName,
+      // Clé publique Turnstile : le widget ne s'affiche que si la protection
+      // est réellement active côté serveur (clé secrète + clé publique).
+      turnstileSiteKey: config.turnstile.secretKey ? config.turnstile.siteKey : ""
     });
   } catch (err) {
     next(err);

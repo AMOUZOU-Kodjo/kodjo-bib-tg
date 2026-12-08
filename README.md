@@ -87,6 +87,7 @@ Voir `backend/.env.example`.
 | `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY` | Clés API R2 (ne jamais committer) |
 | `BREVO_*` | Clé API et expéditeur Brevo |
 | `CONTACT_EMAIL` | Destinataire du formulaire de contact (sinon `BREVO_SENDER_EMAIL`) |
+| `TURNSTILE_SECRET_KEY`, `TURNSTILE_SITE_KEY` | Protection anti-robots Cloudflare Turnstile (optionnelle, voir ci-dessous) |
 | `MAX_FILE_SIZE_MB` | Taille maximale par défaut des fichiers |
 | `CREDITS_INITIAUX` | Crédits offerts à l'inscription |
 | `CREDITS_PAR_UPLOAD` | Crédits gagnés par document déposé |
@@ -108,6 +109,19 @@ Voir `frontend/.env.example`.
 | `VITE_FACEBOOK_URL`, `VITE_LINKEDIN_URL`, `VITE_TIKTOK_URL` | Réseaux sociaux optionnels |
 
 ## Configuration des services
+
+### Protection anti-spam
+
+Les formulaires sont protégés par défaut, sans configuration :
+
+- un **champ piège invisible** (`website`) rejette les robots qui remplissent tous les champs ;
+- des **limites d'envoi** par IP ou par utilisateur s'appliquent aux inscriptions, connexions, réinitialisations de mot de passe, contacts, commentaires, signalements, candidatures vendeur, retraits, commandes de crédits, publications et uploads.
+
+**Turnstile** (Cloudflare) est proposé en option pour renforcer la protection. Il ne dépose pas de cookie publicitaire et ne suit pas la navigation : c'est une alternative respectueuse de la vie privée à reCAPTCHA.
+
+- Créer un widget sur le tableau de bord Cloudflare Turnstile.
+- Renseigner `TURNSTILE_SECRET_KEY` et `TURNSTILE_SITE_KEY` côté backend : le widget apparaît automatiquement sur les formulaires et le backend vérifie le jeton.
+- Laisser les deux variables vides pour désactiver Turnstile : le honeypot et les limites restent actifs.
 
 ### Cloudinary
 

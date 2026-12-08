@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 
 export { Pagination } from "./Pagination";
 export { default as FieldError } from "./FieldError";
+export { default as SpamProtection, useSpamProtection } from "./SpamProtection";
 
 export function Button({ children, variant = "primary", className = "", ...props }) {
   const baseClasses = "px-6 py-2.5 rounded-lg font-medium transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2";

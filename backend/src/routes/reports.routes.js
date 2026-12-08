@@ -1,6 +1,8 @@
 import express from "express";
 import { ensureFeatureSchema, query } from "../config/db.js";
 import { authRequired, requireVerified } from "../middlewares/auth.js";
+import { reportLimiter } from "../middlewares/rateLimit.js";
+import { honeypot, verifyTurnstile } from "../middlewares/spam.js";
 import { collectFieldErrors, hasFieldErrors, validationError } from "../utils/validation.js";
 
 const router = express.Router();
@@ -14,7 +16,7 @@ function canAccessDocument(doc, user) {
   return String(user.id) === String(doc.owner_id);
 }
 
-router.post("/", authRequired, requireVerified, async (req, res, next) => {
+router.post("/", authRequired, requireVerified, reportLimiter, honeypot, verifyTurnstile, async (req, res, next) => {
   try {
     await ensureFeatureSchema();
     const documentId = typeof req.body.documentId === "string" ? req.body.documentId.trim() : null;

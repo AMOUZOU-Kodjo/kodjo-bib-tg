@@ -1,5 +1,7 @@
 import express from "express";
 import { authRequired } from "../middlewares/auth.js";
+import { newsArticleLimiter, uploadLimiter } from "../middlewares/rateLimit.js";
+import { honeypot, verifyTurnstile } from "../middlewares/spam.js";
 import { uploadSingle } from "../middlewares/upload.js";
 import { uploadArticleImage } from "../services/cloudinary.service.js";
 import { config } from "../config/env.js";
@@ -150,7 +152,7 @@ router.get("/user-article", async (req, res, next) => {
   }
 });
 
-router.post("/user-articles", authRequired, async (req, res, next) => {
+router.post("/user-articles", authRequired, newsArticleLimiter, honeypot, verifyTurnstile, async (req, res, next) => {
   try {
     const { title, content, category, imageUrl } = req.body || {};
     if (!title || !content) {
@@ -170,7 +172,7 @@ router.post("/user-articles", authRequired, async (req, res, next) => {
   }
 });
 
-router.post("/user-articles/image", authRequired, uploadSingle("image"), async (req, res, next) => {
+router.post("/user-articles/image", authRequired, uploadLimiter, uploadSingle("image"), honeypot, async (req, res, next) => {
   try {
     if (!req.file) return res.status(400).json({ error: "Image requise" });
     const result = await uploadArticleImage(req.file.buffer, req.user.id);

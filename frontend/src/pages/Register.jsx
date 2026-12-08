@@ -4,7 +4,7 @@ import { useNavigate, Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import toast from "react-hot-toast";
 import { Eye, EyeOff, Lock, Mail, User, UserPlus } from "lucide-react";
-import { Spinner } from "../components/ui";
+import { Spinner, SpamProtection, useSpamProtection } from "../components/ui";
 import { useSiteSettings } from "../context/SiteSettingsContext";
 import AuthLayout, { AuthConsent, authErrorClass, authInputClass, authLabelClass } from "../components/layout/AuthLayout";
 import useSeo from "../hooks/useSeo";
@@ -21,6 +21,7 @@ export default function Register() {
   const [loading, setLoading] = useState(false);
   const [fieldErrors, setFieldErrors] = useState({});
   const [formError, setFormError] = useState("");
+  const spamGuard = useSpamProtection();
   const navigate = useNavigate();
   const { allowRegistrations } = useSiteSettings();
   const { t } = useTranslation();
@@ -42,7 +43,7 @@ export default function Register() {
     if (Object.keys(nextErrors).length > 0) return;
     setLoading(true);
     try {
-      const res = await register({ email, password, displayName });
+      const res = await register({ email, password, displayName, ...spamGuard.spam });
       const emailSent = res.data.emailSent !== false;
       if (emailSent) {
         toast.success(t("auth.registerSuccess"));
@@ -53,6 +54,7 @@ export default function Register() {
     } catch (err) {
       const mapped = applyServerFieldErrors(err, setFieldErrors);
       setFormError(mapped ? "" : err.response?.data?.error?.message || t("auth.registerError"));
+      spamGuard.reset();
     } finally {
       setLoading(false);
     }
@@ -233,6 +235,8 @@ export default function Register() {
           }}
           error={fieldErrors.consent}
         />
+
+        <SpamProtection {...spamGuard.spamProps} />
 
         <button
           type="submit"

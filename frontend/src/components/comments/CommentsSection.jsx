@@ -49,9 +49,9 @@ export default function CommentsSection({ documentId, initialCount = 0, isOwner 
     return () => { active = false; };
   }, [documentId, initialCount, t, liveVersion]);
 
-  const submit = async (content) => {
+  const submit = async (content, spam = {}) => {
     try {
-      const res = await addComment(documentId, { content });
+      const res = await addComment(documentId, { content, ...spam });
       setComments((prev) => [res.data.comment, ...prev]);
       setTotal((n) => n + 1);
       toast.success(t("comments.published"));

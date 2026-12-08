@@ -1081,6 +1081,9 @@
           "body": [
             {
               "p": "Reasonable measures are in place: hashed passwords, HTTPS, and limited access to data. No system is perfect, but site security is taken seriously."
+            },
+            {
+              "p": "Forms are protected against bots and spam by an invisible honeypot field, submission limits and, when needed, Cloudflare Turnstile. Turnstile does not set advertising cookies and does not track your browsing."
             }
           ]
         },

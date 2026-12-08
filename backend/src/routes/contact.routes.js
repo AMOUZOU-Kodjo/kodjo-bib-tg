@@ -1,6 +1,7 @@
 import express from "express";
 import { authRequired, requireVerified } from "../middlewares/auth.js";
 import { contactLimiter } from "../middlewares/rateLimit.js";
+import { honeypot, verifyTurnstile } from "../middlewares/spam.js";
 import { pool } from "../config/db.js";
 import { sendEmail } from "../services/email.service.js";
 import { buildContactEmail } from "../services/emailTemplates.js";
@@ -15,7 +16,7 @@ function asString(value) {
   return typeof value === "string" ? value : "";
 }
 
-router.post("/support", contactLimiter, async (req, res, next) => {
+router.post("/support", contactLimiter, honeypot, verifyTurnstile, async (req, res, next) => {
   try {
     const name = asString(req.body.name).replace(/[\r\n]+/g, " ").trim();
     const email = asString(req.body.email).trim().toLowerCase();
@@ -81,7 +82,7 @@ router.post("/support", contactLimiter, async (req, res, next) => {
   }
 });
 
-router.post("/", authRequired, requireVerified, contactLimiter, async (req, res, next) => {
+router.post("/", authRequired, requireVerified, contactLimiter, honeypot, verifyTurnstile, async (req, res, next) => {
   try {
     const toUserId = asString(req.body.toUserId).trim();
     const documentId = req.body.documentId ? asString(req.body.documentId).trim() : null;

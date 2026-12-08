@@ -4,7 +4,7 @@ import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import { ensureFeatureSchema, ensureSecuritySchema, query } from "../config/db.js";
 import { authRequired, optionalAuth, requireVerified } from "../middlewares/auth.js";
-import { authLimiter, uploadLimiter } from "../middlewares/rateLimit.js";
+import { authLimiter, creditOrderLimiter, uploadLimiter } from "../middlewares/rateLimit.js";
 import { uploadAvatarSingle, validateAvatarBuffer } from "../middlewares/upload.js";
 import { deleteAvatar, deletePreview, deleteRaw, getDocumentThumbnailUrl, uploadAvatar } from "../services/cloudinary.service.js";
 import { config } from "../config/env.js";
@@ -218,7 +218,7 @@ router.get("/me/credit-orders", authRequired, async (req, res, next) => {
   }
 });
 
-router.post("/me/credit-orders", authRequired, async (req, res, next) => {
+router.post("/me/credit-orders", authRequired, creditOrderLimiter, async (req, res, next) => {
   try {
     await ensureFeatureSchema();
     const operator = normalizeOperator(req.body.operator) || "tmoney";

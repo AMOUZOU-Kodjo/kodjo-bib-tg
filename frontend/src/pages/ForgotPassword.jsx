@@ -5,7 +5,7 @@ import { forgotPassword } from "../api/auth";
 import { ArrowLeft, CheckCircle2, Mail } from "lucide-react";
 import toast from "react-hot-toast";
 import AuthLayout, { authErrorClass, authInputClass, authLabelClass } from "../components/layout/AuthLayout";
-import { FieldError, Spinner } from "../components/ui";
+import { FieldError, Spinner, SpamProtection, useSpamProtection } from "../components/ui";
 import useSeo from "../hooks/useSeo";
 import { applyServerFieldErrors, isEmail } from "../utils/validation";
 
@@ -16,6 +16,7 @@ export default function ForgotPassword() {
   const [loading, setLoading] = useState(false);
   const [sent, setSent] = useState(false);
   const [fieldErrors, setFieldErrors] = useState({});
+  const spamGuard = useSpamProtection();
   const navigate = useNavigate();
 
   const submit = async (e) => {
@@ -27,13 +28,14 @@ export default function ForgotPassword() {
     if (Object.keys(nextErrors).length > 0) return;
     setLoading(true);
     try {
-      await forgotPassword({ email });
+      await forgotPassword({ email, ...spamGuard.spam });
       setSent(true);
       toast.success(t("auth.codeSentIfExists"));
     } catch (err) {
       if (!applyServerFieldErrors(err, setFieldErrors)) {
         toast.error(err.response?.data?.error?.message || t("common.error"));
       }
+      spamGuard.reset();
     } finally {
       setLoading(false);
     }
@@ -77,6 +79,8 @@ export default function ForgotPassword() {
             <FieldError id="forgot-email-error" message={fieldErrors.email} className={authErrorClass} />
           </div>
 
+          <SpamProtection {...spamGuard.spamProps} />
+
           <button
             type="submit"
             disabled={loading}
@@ -114,7 +118,10 @@ export default function ForgotPassword() {
           </button>
           <button
             type="button"
-            onClick={() => setSent(false)}
+            onClick={() => {
+              spamGuard.reset();
+              setSent(false);
+            }}
             className="w-full text-center text-sm font-medium text-slate-600 transition-colors hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200"
           >
             {t("auth.resendCode")}

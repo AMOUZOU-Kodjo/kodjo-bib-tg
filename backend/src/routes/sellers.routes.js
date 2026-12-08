@@ -1,6 +1,8 @@
 import express from "express";
 import { ensureFeatureSchema, pool, query } from "../config/db.js";
 import { authRequired, requireVerified } from "../middlewares/auth.js";
+import { payoutLimiter, sellerApplyLimiter } from "../middlewares/rateLimit.js";
+import { honeypot, verifyTurnstile } from "../middlewares/spam.js";
 import { createPayout, verifyPayout } from "../services/saspay.service.js";
 import { collectFieldErrors, hasFieldErrors, validationError } from "../utils/validation.js";
 
@@ -26,7 +28,7 @@ router.get("/me", authRequired, async (req, res, next) => {
   }
 });
 
-router.post("/apply", authRequired, requireVerified, async (req, res, next) => {
+router.post("/apply", authRequired, requireVerified, sellerApplyLimiter, honeypot, verifyTurnstile, async (req, res, next) => {
   try {
     await ensureFeatureSchema();
     const network = String(req.body?.network || "").trim().toLowerCase();
@@ -113,7 +115,7 @@ router.get("/me/dashboard", authRequired, async (req, res, next) => {
   }
 });
 
-router.post("/me/payouts", authRequired, requireVerified, async (req, res, next) => {
+router.post("/me/payouts", authRequired, requireVerified, payoutLimiter, honeypot, verifyTurnstile, async (req, res, next) => {
   try {
     await ensureFeatureSchema();
     const profileRes = await query("SELECT * FROM seller_profiles WHERE user_id = $1", [req.user.id]);

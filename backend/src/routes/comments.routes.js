@@ -1,6 +1,8 @@
 import express from "express";
 import { query, pool } from "../config/db.js";
 import { authRequired, optionalAuth, requireVerified } from "../middlewares/auth.js";
+import { commentLimiter } from "../middlewares/rateLimit.js";
+import { honeypot, verifyTurnstile } from "../middlewares/spam.js";
 import { getSettings } from "../services/settings.service.js";
 import { notifyDocumentComment } from "../services/notificationCenter.service.js";
 import { collectFieldErrors, hasFieldErrors, validationError } from "../utils/validation.js";
@@ -50,7 +52,7 @@ router.get("/documents/:id/comments", optionalAuth, async (req, res, next) => {
   }
 });
 
-router.post("/documents/:id/comments", authRequired, requireVerified, async (req, res, next) => {
+router.post("/documents/:id/comments", authRequired, requireVerified, commentLimiter, honeypot, verifyTurnstile, async (req, res, next) => {
   try {
     const content = typeof req.body.content === "string" ? req.body.content.trim() : "";
     const fieldErrors = collectFieldErrors([

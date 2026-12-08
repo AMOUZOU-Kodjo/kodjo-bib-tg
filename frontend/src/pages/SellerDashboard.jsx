@@ -4,7 +4,7 @@ import { useAuth } from "../context/AuthContext";
 import { applySeller, getSellerDashboard, requestSellerPayout } from "../api/sellers";
 import { useTranslation } from "react-i18next";
 import { Wallet, Download, Coins, ShieldCheck, Clock, XCircle, ArrowRight, Store } from "lucide-react";
-import { Button, Input, Select, FieldError } from "../components/ui";
+import { Button, Input, Select, FieldError, SpamProtection, useSpamProtection } from "../components/ui";
 import { toast } from "react-hot-toast";
 import { formatDate } from "../utils/format";
 import useSeo from "../hooks/useSeo";
@@ -34,6 +34,8 @@ export default function SellerDashboard() {
   const [country, setCountry] = useState("TG");
   const [applying, setApplying] = useState(false);
   const [fieldErrors, setFieldErrors] = useState({});
+  const applySpamGuard = useSpamProtection();
+  const payoutSpamGuard = useSpamProtection();
 
   const load = async () => {
     setLoading(true);
@@ -71,14 +73,17 @@ export default function SellerDashboard() {
       await applySeller({
         network,
         msisdn: msisdn.trim(),
-        country: country.trim().toUpperCase()
+        country: country.trim().toUpperCase(),
+        ...applySpamGuard.spam
       });
       toast.success(t("seller.applySuccess"));
+      applySpamGuard.reset();
       await load();
     } catch (err) {
       if (!applyServerFieldErrors(err, setFieldErrors)) {
         toast.error(err.response?.data?.error?.message || t("seller.applyError"));
       }
+      applySpamGuard.reset();
     } finally {
       setApplying(false);
     }
@@ -97,14 +102,16 @@ export default function SellerDashboard() {
     setFieldErrors({});
     setRequesting(true);
     try {
-      await requestSellerPayout({ amount: value });
+      await requestSellerPayout({ amount: value, ...payoutSpamGuard.spam });
       toast.success(t("seller.payoutSuccess"));
       setAmount("");
+      payoutSpamGuard.reset();
       await load();
     } catch (err) {
       if (!applyServerFieldErrors(err, setFieldErrors)) {
         toast.error(err.response?.data?.error?.message || t("common.error"));
       }
+      payoutSpamGuard.reset();
     } finally {
       setRequesting(false);
     }
@@ -197,6 +204,7 @@ export default function SellerDashboard() {
             />
             <FieldError id="seller-country-error" message={fieldErrors.country} />
           </div>
+          <SpamProtection {...applySpamGuard.spamProps} />
           <Button type="submit" className="mt-4" disabled={applying}>
             {applying ? t("seller.applying") : t("seller.apply")}
           </Button>
@@ -245,6 +253,7 @@ export default function SellerDashboard() {
               {requesting ? t("seller.payoutRequesting") : t("seller.payoutRequest")}
             </Button>
           </div>
+          <SpamProtection {...payoutSpamGuard.spamProps} />
           <FieldError id="seller-amount-error" message={fieldErrors.amount} />
         </div>
       ) : seller ? (
