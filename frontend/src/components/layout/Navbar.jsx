@@ -125,10 +125,10 @@ export default function Navbar() {
                   <ChevronDown className={`h-3.5 w-3.5 shrink-0 transition-transform ${accountOpen ? "rotate-180" : ""}`} />
                 </button>
                 {accountOpen && (
-                  <div role="menu" className="absolute right-0 top-full z-[70] mt-2 w-64 overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-2xl dark:border-slate-700 dark:bg-slate-800">
-                    <div className="border-b border-gray-100 px-4 py-3 dark:border-slate-700">
-                      <p className="truncate text-sm font-semibold text-gray-900 dark:text-slate-100">{user.name || user.email}</p>
-                      <p className="mt-0.5 text-xs text-gray-500 dark:text-slate-400">{t("nav.credits", { count: user.credits })}</p>
+                  <div role="menu" className="absolute right-0 top-full z-[70] mt-2 w-64 overflow-hidden rounded-2xl border border-slate-100 bg-white shadow-2xl dark:border-slate-700 dark:bg-slate-800">
+                    <div className="border-b border-slate-100 px-4 py-3 dark:border-slate-700">
+                      <p className="truncate text-sm font-semibold text-slate-900 dark:text-slate-100">{user.name || user.email}</p>
+                      <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">{t("nav.credits", { count: user.credits })}</p>
                     </div>
                     <div className="p-1.5">
                       {!user.email_verified && (

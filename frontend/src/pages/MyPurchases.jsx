@@ -91,9 +91,9 @@ export default function MyPurchases() {
       <header className="space-y-2">
         <div className="flex items-center gap-2">
           <Receipt className="h-5 w-5 text-teal-600 dark:text-teal-400" />
-          <h1 className="text-2xl font-bold text-gray-900 dark:text-slate-100 sm:text-3xl">{t("purchases.title")}</h1>
+          <h1 className="text-2xl font-bold text-slate-900 dark:text-slate-100 sm:text-3xl">{t("purchases.title")}</h1>
         </div>
-        <p className="text-sm text-gray-600 dark:text-slate-400">
+        <p className="text-sm text-slate-600 dark:text-slate-400">
           {t("purchases.desc")}
         </p>
       </header>
@@ -111,10 +111,10 @@ export default function MyPurchases() {
           ))}
         </div>
       ) : purchases.length === 0 ? (
-        <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-gray-200 bg-white px-6 py-12 text-center dark:border-slate-700 dark:bg-slate-900">
-          <Receipt className="mb-3 h-10 w-10 text-gray-400 dark:text-slate-500" />
-          <h2 className="text-lg font-semibold text-gray-900 dark:text-slate-100">{t("purchases.emptyTitle")}</h2>
-          <p className="mt-1 max-w-md text-sm text-gray-600 dark:text-slate-400">
+        <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-slate-200 bg-white px-6 py-12 text-center dark:border-slate-700 dark:bg-slate-900">
+          <Receipt className="mb-3 h-10 w-10 text-slate-400 dark:text-slate-500" />
+          <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-100">{t("purchases.emptyTitle")}</h2>
+          <p className="mt-1 max-w-md text-sm text-slate-600 dark:text-slate-400">
             {t("purchases.emptyDesc")}
           </p>
           <Link
@@ -132,7 +132,7 @@ export default function MyPurchases() {
             return (
               <article
                 key={purchase.purchaseId}
-                className="flex flex-col rounded-2xl border border-gray-200 bg-white p-4 shadow-sm dark:border-slate-700 dark:bg-slate-900"
+                className="flex flex-col rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-700 dark:bg-slate-900"
               >
                 <div className="mb-3 flex items-start gap-3">
                   <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-teal-50 text-teal-700 dark:bg-teal-500/10 dark:text-teal-300">
@@ -141,24 +141,24 @@ export default function MyPurchases() {
                   <div className="min-w-0">
                     <Link
                       to={`/documents/${purchase.id}`}
-                      className="line-clamp-2 text-sm font-semibold text-gray-900 hover:text-teal-700 dark:text-slate-100 dark:hover:text-teal-300"
+                      className="line-clamp-2 text-sm font-semibold text-slate-900 hover:text-teal-700 dark:text-slate-100 dark:hover:text-teal-300"
                     >
                       {purchase.title}
                     </Link>
-                    <p className="mt-1 truncate text-xs text-gray-500 dark:text-slate-400">
+                    <p className="mt-1 truncate text-xs text-slate-500 dark:text-slate-400">
                       {purchase.author_name || t("purchases.unknownAuthor")}
                     </p>
                   </div>
                 </div>
 
-                <div className="mb-3 space-y-1.5 text-xs text-gray-600 dark:text-slate-400">
+                <div className="mb-3 space-y-1.5 text-xs text-slate-600 dark:text-slate-400">
                   <div className="flex items-center justify-between">
                     <span>{t("purchases.purchasedOn")}</span>
-                    <span className="font-medium text-gray-800 dark:text-slate-200">{formatDate(purchase.purchasedAt)}</span>
+                    <span className="font-medium text-slate-800 dark:text-slate-200">{formatDate(purchase.purchasedAt)}</span>
                   </div>
                   <div className="flex items-center justify-between">
                     <span>{t("purchases.amount")}</span>
-                    <span className="font-medium text-gray-800 dark:text-slate-200">{formatAmount(purchase.order?.amount ?? purchase.price)}</span>
+                    <span className="font-medium text-slate-800 dark:text-slate-200">{formatAmount(purchase.order?.amount ?? purchase.price)}</span>
                   </div>
                   <div className="flex items-center justify-between">
                     <span>{t("purchases.status")}</span>

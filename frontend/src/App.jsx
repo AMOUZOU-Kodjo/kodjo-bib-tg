@@ -42,11 +42,11 @@ function PageFallback() {
   const { t } = useTranslation();
   return (
     <div className="animate-pulse" aria-busy="true" aria-label={t("common.loading")}>
-      <div className="h-8 w-56 max-w-full rounded-lg bg-gray-200 dark:bg-slate-700" />
-      <div className="mt-3 h-4 w-80 max-w-full rounded bg-gray-200 dark:bg-slate-700" />
+      <div className="h-8 w-56 max-w-full rounded-lg bg-slate-200 dark:bg-slate-700" />
+      <div className="mt-3 h-4 w-80 max-w-full rounded bg-slate-200 dark:bg-slate-700" />
       <div className="mt-6 grid grid-cols-1 gap-4 min-[360px]:grid-cols-2 sm:grid-cols-3 lg:grid-cols-4">
         {Array.from({ length: 8 }).map((_, index) => (
-          <div key={index} className="h-44 rounded-2xl bg-gray-100 dark:bg-slate-800" />
+          <div key={index} className="h-44 rounded-2xl bg-slate-100 dark:bg-slate-800" />
         ))}
       </div>
     </div>

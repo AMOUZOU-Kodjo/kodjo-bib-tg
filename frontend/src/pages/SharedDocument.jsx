@@ -126,8 +126,8 @@ export default function SharedDocument() {
         <div className="w-14 h-14 rounded-full bg-red-50 dark:bg-red-950/40 flex items-center justify-center mx-auto mb-4">
           <Lock className="w-7 h-7 text-red-500" />
         </div>
-        <h1 className="text-xl font-bold text-gray-900 dark:text-slate-100 mb-2">{t("share.unavailable")}</h1>
-        <p className="text-gray-600 dark:text-slate-400 mb-6">{error || t("share.expired")}</p>
+        <h1 className="text-xl font-bold text-slate-900 dark:text-slate-100 mb-2">{t("share.unavailable")}</h1>
+        <p className="text-slate-600 dark:text-slate-400 mb-6">{error || t("share.expired")}</p>
         <Link to="/" className="inline-flex items-center gap-2 bg-teal-700 text-white px-4 py-2.5 rounded-lg text-sm font-medium hover:bg-teal-800">
           {t("share.backHome")}
         </Link>
@@ -140,15 +140,15 @@ export default function SharedDocument() {
 
   return (
     <div className="max-w-5xl mx-auto">
-      <div className="inline-flex items-center gap-2 rounded-full bg-gray-900 text-white px-3 py-1 text-xs font-medium mb-5">
+      <div className="inline-flex items-center gap-2 rounded-full bg-slate-900 text-white px-3 py-1 text-xs font-medium mb-5">
         <Lock className="w-3.5 h-3.5" />
         {t("share.badge")}
       </div>
 
       <div className="mb-10 grid grid-cols-1 gap-6 lg:grid-cols-[320px_1fr] lg:gap-8">
         <aside>
-          <div className="mx-auto mb-4 w-full max-w-[240px] overflow-hidden rounded-2xl border border-gray-100 dark:border-slate-700 bg-white dark:bg-slate-800 shadow-sm sm:max-w-[280px] lg:max-w-none">
-            <div className="relative aspect-[3/4] bg-gray-100 dark:bg-slate-800">
+          <div className="mx-auto mb-4 w-full max-w-[240px] overflow-hidden rounded-2xl border border-slate-100 dark:border-slate-700 bg-white dark:bg-slate-800 shadow-sm sm:max-w-[280px] lg:max-w-none">
+            <div className="relative aspect-[3/4] bg-slate-100 dark:bg-slate-800">
               {doc.thumbnail && !thumbnailFailed ? (
                 <img
                   src={doc.thumbnail}
@@ -162,8 +162,8 @@ export default function SharedDocument() {
               ) : (
                 <div className="absolute inset-0 flex flex-col items-center justify-center text-center px-6 bg-gradient-to-br from-slate-50 dark:from-slate-900 via-white dark:via-slate-800 to-teal-50 dark:to-slate-900">
                   <FileText className="w-12 h-12 text-teal-700 dark:text-teal-300 mb-3" />
-                  <p className="text-sm font-semibold text-gray-800 dark:text-slate-200 line-clamp-4">{doc.title}</p>
-                  <p className="mt-3 text-[11px] uppercase tracking-widest text-gray-500 dark:text-slate-400">{doc.original_filename?.split(".").pop() || "DOC"}</p>
+                  <p className="text-sm font-semibold text-slate-800 dark:text-slate-200 line-clamp-4">{doc.title}</p>
+                  <p className="mt-3 text-[11px] uppercase tracking-widest text-slate-500 dark:text-slate-400">{doc.original_filename?.split(".").pop() || "DOC"}</p>
                 </div>
               )}
             </div>
@@ -207,27 +207,27 @@ export default function SharedDocument() {
           )}
           <button
             onClick={copyLink}
-            className="w-full flex items-center justify-center gap-2 bg-white dark:bg-slate-800 text-gray-700 dark:text-slate-300 px-6 py-2.5 rounded-xl font-medium hover:bg-gray-50 dark:hover:bg-slate-900 border border-gray-200 dark:border-slate-700 transition-colors"
+            className="w-full flex items-center justify-center gap-2 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 px-6 py-2.5 rounded-xl font-medium hover:bg-slate-50 dark:hover:bg-slate-900 border border-slate-200 dark:border-slate-700 transition-colors"
           >
             <Copy className="w-4 h-4" />
             {t("share.copyLink")}
           </button>
           <Link
             to="/documents"
-            className="mt-3 w-full flex items-center justify-center gap-2 bg-white dark:bg-slate-800 text-gray-700 dark:text-slate-300 px-6 py-2.5 rounded-xl font-medium hover:bg-gray-50 dark:hover:bg-slate-900 border border-gray-200 dark:border-slate-700 transition-colors"
+            className="mt-3 w-full flex items-center justify-center gap-2 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 px-6 py-2.5 rounded-xl font-medium hover:bg-slate-50 dark:hover:bg-slate-900 border border-slate-200 dark:border-slate-700 transition-colors"
           >
             <Compass className="w-4 h-4" />
             {t("share.explore")}
           </Link>
 
-          <p className="mt-4 text-xs text-gray-500 dark:text-slate-400 leading-relaxed">
+          <p className="mt-4 text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
             {t("share.warning")}
           </p>
         </aside>
 
         <main>
           <header className="mb-6">
-            <h1 className="mb-3 text-xl font-bold text-gray-900 dark:text-slate-100 sm:text-2xl md:text-3xl lg:text-4xl">{doc.title}</h1>
+            <h1 className="mb-3 text-xl font-bold text-slate-900 dark:text-slate-100 sm:text-2xl md:text-3xl lg:text-4xl">{doc.title}</h1>
             <div className="flex flex-wrap items-center gap-3">
               {doc.category && (
                 <Link
@@ -240,32 +240,32 @@ export default function SharedDocument() {
             </div>
           </header>
 
-          <section className="mb-6 rounded-2xl border border-gray-100 dark:border-slate-700 bg-white dark:bg-slate-800 p-5 shadow-sm sm:p-6">
-            <h2 className="mb-4 text-lg font-bold text-gray-900 dark:text-slate-100 sm:text-xl">{t("share.info")}</h2>
+          <section className="mb-6 rounded-2xl border border-slate-100 dark:border-slate-700 bg-white dark:bg-slate-800 p-5 shadow-sm sm:p-6">
+            <h2 className="mb-4 text-lg font-bold text-slate-900 dark:text-slate-100 sm:text-xl">{t("share.info")}</h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="flex min-w-0 items-center gap-3">
                 <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-teal-50 dark:bg-teal-950/40">
                   <User className="w-5 h-5 text-teal-700 dark:text-teal-300" />
                 </div>
                 <div className="min-w-0">
-                  <p className="text-sm text-gray-500 dark:text-slate-400">{t("share.sharedBy")}</p>
+                  <p className="text-sm text-slate-500 dark:text-slate-400">{t("share.sharedBy")}</p>
                   {doc.owner_id ? (
                     <Link to={`/authors/${doc.owner_id}`} className="font-medium text-teal-700 dark:text-teal-300 break-words hover:underline">
                       {doc.author_name}
                     </Link>
                   ) : (
-                    <p className="font-medium text-gray-900 dark:text-slate-100 break-words">{doc.author_name}</p>
+                    <p className="font-medium text-slate-900 dark:text-slate-100 break-words">{doc.author_name}</p>
                   )}
                 </div>
               </div>
               <div className="flex min-w-0 items-center gap-3">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gray-100 dark:bg-slate-800">
-                  <FileText className="w-5 h-5 text-gray-600 dark:text-slate-400" />
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-slate-100 dark:bg-slate-800">
+                  <FileText className="w-5 h-5 text-slate-600 dark:text-slate-400" />
                 </div>
                 <div className="min-w-0">
-                  <p className="text-sm text-gray-500 dark:text-slate-400">{t("share.file")}</p>
-                  <p className="font-medium text-gray-900 dark:text-slate-100 break-all">{doc.original_filename}</p>
-                  <p className="text-xs text-gray-500 dark:text-slate-400">{formatSize(doc.size_bytes)}</p>
+                  <p className="text-sm text-slate-500 dark:text-slate-400">{t("share.file")}</p>
+                  <p className="font-medium text-slate-900 dark:text-slate-100 break-all">{doc.original_filename}</p>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">{formatSize(doc.size_bytes)}</p>
                 </div>
               </div>
               <div className="flex min-w-0 items-center gap-3">
@@ -273,19 +273,19 @@ export default function SharedDocument() {
                   <Calendar className="w-5 h-5 text-amber-700 dark:text-amber-300" />
                 </div>
                 <div className="min-w-0">
-                  <p className="text-sm text-gray-500 dark:text-slate-400">{t("share.added")}</p>
-                  <p className="font-medium text-gray-900 dark:text-slate-100">{formatDate(doc.created_at)}</p>
+                  <p className="text-sm text-slate-500 dark:text-slate-400">{t("share.added")}</p>
+                  <p className="font-medium text-slate-900 dark:text-slate-100">{formatDate(doc.created_at)}</p>
                 </div>
               </div>
             </div>
             {doc.description && (
-              <p className="mt-5 text-gray-700 dark:text-slate-300 whitespace-pre-line">{doc.description}</p>
+              <p className="mt-5 text-slate-700 dark:text-slate-300 whitespace-pre-line">{doc.description}</p>
             )}
           </section>
 
-          <section className="rounded-2xl border border-gray-100 dark:border-slate-700 bg-white dark:bg-slate-800 p-5 shadow-sm sm:p-6">
+          <section className="rounded-2xl border border-slate-100 dark:border-slate-700 bg-white dark:bg-slate-800 p-5 shadow-sm sm:p-6">
             <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-              <h2 className="text-lg font-bold text-gray-900 dark:text-slate-100 sm:text-xl">{t("share.preview")}</h2>
+              <h2 className="text-lg font-bold text-slate-900 dark:text-slate-100 sm:text-xl">{t("share.preview")}</h2>
               {canPreview && fullPreview && (
                 <button
                   onClick={() => setFullPreview(false)}
@@ -301,10 +301,10 @@ export default function SharedDocument() {
                   src={fileUrl}
                   title={doc.title}
                   referrerPolicy="no-referrer"
-                  className="h-[60vh] min-h-[360px] w-full rounded-xl border border-gray-200 dark:border-slate-700 bg-gray-50 dark:bg-slate-900 sm:h-[70vh]"
+                  className="h-[60vh] min-h-[360px] w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 sm:h-[70vh]"
                 />
               ) : (
-                <div className="relative overflow-hidden rounded-xl border border-gray-200 dark:border-slate-700 bg-gray-50 dark:bg-slate-900">
+                <div className="relative overflow-hidden rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900">
                   {doc.thumbnail && !thumbnailFailed ? (
                     <img
                       src={doc.thumbnail}
@@ -315,8 +315,8 @@ export default function SharedDocument() {
                     />
                   ) : (
                     <div className="flex h-[40vh] min-h-[240px] flex-col items-center justify-center gap-3 px-6 text-center">
-                      <FileText className="h-12 w-12 text-gray-500 dark:text-slate-400" />
-                      <p className="text-sm text-gray-600 dark:text-slate-400">
+                      <FileText className="h-12 w-12 text-slate-500 dark:text-slate-400" />
+                      <p className="text-sm text-slate-600 dark:text-slate-400">
                         {t("share.previewUnavailable")}
                       </p>
                     </div>
@@ -334,7 +334,7 @@ export default function SharedDocument() {
                 </div>
               )
             ) : (
-              <p className="text-sm text-gray-600 dark:text-slate-400">
+              <p className="text-sm text-slate-600 dark:text-slate-400">
                 {t("share.noPreview")}
               </p>
             )}
@@ -345,7 +345,7 @@ export default function SharedDocument() {
       {related.length > 0 && (
         <section className="mt-10">
           <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-            <h2 className="text-lg font-bold text-gray-900 dark:text-slate-100 sm:text-xl">
+            <h2 className="text-lg font-bold text-slate-900 dark:text-slate-100 sm:text-xl">
               {t("share.moreInCategory", { category: formatCategoryName(doc.category, t) })}
             </h2>
             <Link

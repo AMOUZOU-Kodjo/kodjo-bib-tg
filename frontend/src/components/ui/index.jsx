@@ -8,7 +8,7 @@ export function Button({ children, variant = "primary", className = "", ...props
   const baseClasses = "px-6 py-2.5 rounded-lg font-medium transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2";
   const variants = {
     primary: "bg-primary-600 text-white hover:bg-primary-700 hover:shadow-lg hover:shadow-primary-500/25",
-    secondary: "bg-gray-100 dark:bg-slate-800 text-gray-700 dark:text-slate-300 hover:bg-gray-200 dark:hover:bg-slate-700",
+    secondary: "bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700",
     outline: "border-2 border-primary-600 text-primary-600 dark:text-primary-100 hover:bg-primary-50 dark:hover:bg-primary-900/30",
     danger: "bg-red-600 text-white hover:bg-red-700"
   };
@@ -20,13 +20,13 @@ export function Button({ children, variant = "primary", className = "", ...props
 }
 
 export function Input({ className = "", ...props }) {
-  return <input className={`w-full px-4 py-2.5 border border-gray-200 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-900 text-gray-900 dark:text-slate-100 placeholder-gray-500 dark:placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all ${className}`} {...props} />;
+  return <input className={`w-full px-4 py-2.5 border border-slate-200 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 placeholder-slate-500 dark:placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all ${className}`} {...props} />;
 }
 
 export function Select({ className = "", children, ...props }) {
   return (
     <select
-      className={`w-full px-4 py-2.5 border border-gray-200 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-900 text-gray-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all ${className}`}
+      className={`w-full px-4 py-2.5 border border-slate-200 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all ${className}`}
       {...props}
     >
       {children}
@@ -38,12 +38,12 @@ export function Toggle({ checked, onChange, label, description, disabled = false
   return (
     <label className={`flex items-start justify-between gap-4 ${disabled ? "cursor-not-allowed opacity-60" : "cursor-pointer"}`}>
       <span className="min-w-0">
-        <span className="block text-sm font-medium text-gray-900 dark:text-slate-100">{label}</span>
-        {description && <span className="mt-0.5 block text-xs leading-relaxed text-gray-500 dark:text-slate-400">{description}</span>}
+        <span className="block text-sm font-medium text-slate-900 dark:text-slate-100">{label}</span>
+        {description && <span className="mt-0.5 block text-xs leading-relaxed text-slate-500 dark:text-slate-400">{description}</span>}
       </span>
       <span className="relative mt-0.5 inline-flex shrink-0 items-center">
         <input type="checkbox" className="peer sr-only" checked={checked} onChange={onChange} disabled={disabled} />
-        <span className="h-6 w-11 rounded-full bg-gray-300 transition-colors duration-200 peer-focus-visible:ring-2 peer-focus-visible:ring-primary-500 peer-focus-visible:ring-offset-2 dark:bg-slate-600 dark:peer-focus-visible:ring-offset-slate-800 peer-checked:bg-teal-600" />
+        <span className="h-6 w-11 rounded-full bg-slate-300 transition-colors duration-200 peer-focus-visible:ring-2 peer-focus-visible:ring-primary-500 peer-focus-visible:ring-offset-2 dark:bg-slate-600 dark:peer-focus-visible:ring-offset-slate-800 peer-checked:bg-teal-600" />
         <span className="pointer-events-none absolute left-0.5 top-0.5 h-5 w-5 rounded-full bg-white shadow transition-transform duration-200 peer-checked:translate-x-5" />
       </span>
     </label>
@@ -57,12 +57,12 @@ export function Spinner({ size = "md", tone = "primary", className = "" }) {
 }
 
 export function Skeleton({ className = "" }) {
-  return <div className={`animate-pulse rounded-md bg-gray-200 dark:bg-slate-700 ${className}`} />;
+  return <div className={`animate-pulse rounded-md bg-slate-200 dark:bg-slate-700 ${className}`} />;
 }
 
 export function SkeletonCard() {
   return (
-    <div className="h-64 md:h-72 overflow-hidden rounded-2xl shadow-sm bg-gray-100 dark:bg-slate-800">
+    <div className="h-64 md:h-72 overflow-hidden rounded-2xl shadow-sm bg-slate-100 dark:bg-slate-800">
       <Skeleton className="h-full w-full rounded-none" />
     </div>
   );
@@ -255,9 +255,9 @@ export function BackToTop() {
 
 export function EmptyState({ message, title, description, icon: Icon }) {
   return (
-    <div className="flex flex-col items-center gap-3 px-4 py-10 text-center text-gray-500 dark:text-slate-400 sm:py-12">
-      {Icon && <Icon className="w-12 h-12 text-gray-500 dark:text-slate-400" />}
-      {(title || message) && <p className="text-base font-medium text-gray-900 dark:text-slate-100 sm:text-lg">{title || message}</p>}
+    <div className="flex flex-col items-center gap-3 px-4 py-10 text-center text-slate-500 dark:text-slate-400 sm:py-12">
+      {Icon && <Icon className="w-12 h-12 text-slate-500 dark:text-slate-400" />}
+      {(title || message) && <p className="text-base font-medium text-slate-900 dark:text-slate-100 sm:text-lg">{title || message}</p>}
       {description && <p className="max-w-md text-sm sm:text-base">{description}</p>}
     </div>
   );
@@ -265,7 +265,7 @@ export function EmptyState({ message, title, description, icon: Icon }) {
 
 export function Card({ children, className = "" }) {
   return (
-    <div className={`bg-white dark:bg-slate-800 rounded-xl shadow-sm border border-gray-100 dark:border-slate-700 hover:shadow-md transition-shadow duration-200 ${className}`}>
+    <div className={`bg-white dark:bg-slate-800 rounded-xl shadow-sm border border-slate-100 dark:border-slate-700 hover:shadow-md transition-shadow duration-200 ${className}`}>
       {children}
     </div>
   );

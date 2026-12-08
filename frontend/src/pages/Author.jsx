@@ -99,7 +99,7 @@ export default function Author() {
 
   return (
     <div className="space-y-6">
-      <section className="overflow-hidden rounded-3xl border border-gray-100 bg-white shadow-sm dark:border-slate-700 dark:bg-slate-800">
+      <section className="overflow-hidden rounded-3xl border border-slate-100 bg-white shadow-sm dark:border-slate-700 dark:bg-slate-800">
         <div className="h-28 bg-gradient-to-r from-teal-900 via-teal-700 to-emerald-600 sm:h-36" />
         <div className="px-5 pb-6 sm:px-8">
           <div className="-mt-12 flex flex-col gap-5 sm:-mt-14 sm:flex-row sm:items-end sm:justify-between">
@@ -115,10 +115,10 @@ export default function Author() {
                 <p className="text-xs font-semibold uppercase tracking-[0.16em] text-teal-700 dark:text-teal-300">
                   {t("author.profileLabel", { defaultValue: "Auteur" })}
                 </p>
-                <h1 className="truncate text-2xl font-bold text-gray-900 dark:text-slate-100 sm:text-3xl">
+                <h1 className="truncate text-2xl font-bold text-slate-900 dark:text-slate-100 sm:text-3xl">
                   {author.display_name}
                 </h1>
-                <p className="mt-1 flex items-center gap-1.5 text-sm text-gray-500 dark:text-slate-400">
+                <p className="mt-1 flex items-center gap-1.5 text-sm text-slate-500 dark:text-slate-400">
                   <Calendar className="h-4 w-4" />
                   {t("author.memberSince", { date: formatDate(author.created_at) })}
                 </p>
@@ -127,7 +127,7 @@ export default function Author() {
                     <BookOpen className="h-3.5 w-3.5" />
                     {author.document_count} {t(author.document_count > 1 ? "author.docCount_plural" : "author.docCount")}
                   </span>
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-gray-100 px-3 py-1 text-xs font-semibold text-gray-700 dark:bg-slate-700 dark:text-slate-200">
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-700 dark:bg-slate-700 dark:text-slate-200">
                     {author.follower_count} {t(author.follower_count > 1 ? "author.followers_plural" : "author.followers")}
                   </span>
                 </div>
@@ -135,7 +135,7 @@ export default function Author() {
             </div>
 
             {author.is_self ? (
-              <Link to="/profile" className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-gray-200 bg-white px-5 py-2.5 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700 sm:w-auto">
+              <Link to="/profile" className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-5 py-2.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700 sm:w-auto">
                 {t("author.myProfile")}
               </Link>
             ) : user ? (
@@ -160,25 +160,25 @@ export default function Author() {
           </div>
 
           <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-3">
-            <div className="rounded-2xl bg-gray-50 p-4 dark:bg-slate-900/60">
-              <p className="text-xs font-medium text-gray-500 dark:text-slate-400">{t("author.publications")}</p>
-              <p className="mt-1 text-2xl font-bold text-gray-900 dark:text-slate-100">{total}</p>
+            <div className="rounded-2xl bg-slate-50 p-4 dark:bg-slate-900/60">
+              <p className="text-xs font-medium text-slate-500 dark:text-slate-400">{t("author.publications")}</p>
+              <p className="mt-1 text-2xl font-bold text-slate-900 dark:text-slate-100">{total}</p>
             </div>
-            <div className="rounded-2xl bg-gray-50 p-4 dark:bg-slate-900/60">
-              <p className="text-xs font-medium text-gray-500 dark:text-slate-400">{t(author.document_count > 1 ? "author.docCount_plural" : "author.docCount")}</p>
-              <p className="mt-1 text-2xl font-bold text-gray-900 dark:text-slate-100">{author.document_count}</p>
+            <div className="rounded-2xl bg-slate-50 p-4 dark:bg-slate-900/60">
+              <p className="text-xs font-medium text-slate-500 dark:text-slate-400">{t(author.document_count > 1 ? "author.docCount_plural" : "author.docCount")}</p>
+              <p className="mt-1 text-2xl font-bold text-slate-900 dark:text-slate-100">{author.document_count}</p>
             </div>
-            <div className="rounded-2xl bg-gray-50 p-4 dark:bg-slate-900/60">
-              <p className="text-xs font-medium text-gray-500 dark:text-slate-400">{t(author.follower_count > 1 ? "author.followers_plural" : "author.followers")}</p>
-              <p className="mt-1 text-2xl font-bold text-gray-900 dark:text-slate-100">{author.follower_count}</p>
+            <div className="rounded-2xl bg-slate-50 p-4 dark:bg-slate-900/60">
+              <p className="text-xs font-medium text-slate-500 dark:text-slate-400">{t(author.follower_count > 1 ? "author.followers_plural" : "author.followers")}</p>
+              <p className="mt-1 text-2xl font-bold text-slate-900 dark:text-slate-100">{author.follower_count}</p>
             </div>
           </div>
         </div>
       </section>
 
       <div className="flex items-center justify-between gap-3">
-        <h2 className="text-lg font-bold text-gray-900 dark:text-slate-100 sm:text-xl">{t("author.publications")}</h2>
-        <span className="text-sm text-gray-500 dark:text-slate-400">{total}</span>
+        <h2 className="text-lg font-bold text-slate-900 dark:text-slate-100 sm:text-xl">{t("author.publications")}</h2>
+        <span className="text-sm text-slate-500 dark:text-slate-400">{total}</span>
       </div>
 
       {docsLoading ? (

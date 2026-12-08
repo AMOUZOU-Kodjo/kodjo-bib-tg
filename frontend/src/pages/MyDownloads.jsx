@@ -66,9 +66,9 @@ export default function MyDownloads() {
       <header className="space-y-2">
         <div className="flex items-center gap-2">
           <Download className="h-5 w-5 text-teal-600 dark:text-teal-400" />
-          <h1 className="text-2xl font-bold text-gray-900 dark:text-slate-100 sm:text-3xl">{t("downloads.title")}</h1>
+          <h1 className="text-2xl font-bold text-slate-900 dark:text-slate-100 sm:text-3xl">{t("downloads.title")}</h1>
         </div>
-        <p className="text-sm text-gray-600 dark:text-slate-400">
+        <p className="text-sm text-slate-600 dark:text-slate-400">
           {t("downloads.desc")}
         </p>
       </header>
@@ -86,10 +86,10 @@ export default function MyDownloads() {
           ))}
         </div>
       ) : downloads.length === 0 ? (
-        <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-gray-200 bg-white px-6 py-12 text-center dark:border-slate-700 dark:bg-slate-900">
-          <Download className="mb-3 h-10 w-10 text-gray-400 dark:text-slate-500" />
-          <h2 className="text-lg font-semibold text-gray-900 dark:text-slate-100">{t("downloads.emptyTitle")}</h2>
-          <p className="mt-1 max-w-md text-sm text-gray-600 dark:text-slate-400">
+        <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-slate-200 bg-white px-6 py-12 text-center dark:border-slate-700 dark:bg-slate-900">
+          <Download className="mb-3 h-10 w-10 text-slate-400 dark:text-slate-500" />
+          <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-100">{t("downloads.emptyTitle")}</h2>
+          <p className="mt-1 max-w-md text-sm text-slate-600 dark:text-slate-400">
             {t("downloads.emptyDesc")}
           </p>
           <Link

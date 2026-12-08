@@ -66,17 +66,17 @@ export default function WhatsAppPublishButton({ doc, className = "" }) {
             className="w-full max-w-lg overflow-hidden rounded-2xl bg-white dark:bg-slate-800 shadow-xl focus:outline-none"
             onClick={(event) => event.stopPropagation()}
           >
-            <div className="flex items-center justify-between border-b border-gray-100 dark:border-slate-700 px-5 py-4">
-              <h2 id="whatsapp-publish-title" className="font-semibold text-gray-900 dark:text-slate-100">{t("whatsapp.modalTitle")}</h2>
-              <button type="button" onClick={() => setOpen(false)} aria-label={t("common.close")} className="rounded-lg p-1.5 text-gray-500 dark:text-slate-400 transition-colors hover:bg-gray-100 dark:hover:bg-slate-800 hover:text-gray-700 dark:hover:text-slate-300"><X className="h-5 w-5" /></button>
+            <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-700 px-5 py-4">
+              <h2 id="whatsapp-publish-title" className="font-semibold text-slate-900 dark:text-slate-100">{t("whatsapp.modalTitle")}</h2>
+              <button type="button" onClick={() => setOpen(false)} aria-label={t("common.close")} className="rounded-lg p-1.5 text-slate-500 dark:text-slate-400 transition-colors hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-700 dark:hover:text-slate-300"><X className="h-5 w-5" /></button>
             </div>
             <div className="space-y-4 p-5">
-              <ol className="list-decimal space-y-1 pl-5 text-sm text-gray-600 dark:text-slate-400">
+              <ol className="list-decimal space-y-1 pl-5 text-sm text-slate-600 dark:text-slate-400">
                 <li>{t("whatsapp.step1")}</li><li>{t("whatsapp.step2")}</li><li>{t("whatsapp.step3")}</li>
               </ol>
-              <textarea readOnly value={message} rows={8} onFocus={(event) => event.target.select()} className="w-full resize-none rounded-xl border border-gray-200 dark:border-slate-700 bg-gray-50 dark:bg-slate-900 p-3 text-sm text-gray-800 dark:text-slate-200 focus:border-teal-500 focus:outline-none" />
+              <textarea readOnly value={message} rows={8} onFocus={(event) => event.target.select()} className="w-full resize-none rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 p-3 text-sm text-slate-800 dark:text-slate-200 focus:border-teal-500 focus:outline-none" />
               <div className="grid gap-2 sm:grid-cols-2">
-                <button type="button" onClick={copyMessage} className="inline-flex items-center justify-center gap-2 rounded-xl bg-gray-100 dark:bg-slate-800 px-4 py-2.5 text-sm font-medium text-gray-800 dark:text-slate-200 transition-colors hover:bg-gray-200 dark:hover:bg-slate-700"><Copy className="h-4 w-4" />{t("whatsapp.copyMessage")}</button>
+                <button type="button" onClick={copyMessage} className="inline-flex items-center justify-center gap-2 rounded-xl bg-slate-100 dark:bg-slate-800 px-4 py-2.5 text-sm font-medium text-slate-800 dark:text-slate-200 transition-colors hover:bg-slate-200 dark:hover:bg-slate-700"><Copy className="h-4 w-4" />{t("whatsapp.copyMessage")}</button>
                 <a href={WHATSAPP_CHANNEL_URL} target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#0b7a52] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#096b48]"><ExternalLink className="h-4 w-4" />{t("whatsapp.openChannel")}</a>
               </div>
               <a href={`https://wa.me/?text=${encodeURIComponent(message)}`} target="_blank" rel="noopener noreferrer" className="block text-center text-sm font-medium text-teal-700 dark:text-teal-300 hover:text-teal-800 dark:hover:text-teal-200">{t("whatsapp.shareVia")}</a>

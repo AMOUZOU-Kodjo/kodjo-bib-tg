@@ -14,7 +14,7 @@ function TickerItems({ articles, duplicate = false }) {
           state={{ article }}
           tabIndex={duplicate ? -1 : undefined}
           aria-hidden={duplicate || undefined}
-          className="inline-flex max-w-[min(80vw,28rem)] items-center gap-2 whitespace-nowrap text-sm text-gray-700 transition-colors hover:text-teal-700 dark:text-slate-300 dark:hover:text-teal-300"
+          className="inline-flex max-w-[min(80vw,28rem)] items-center gap-2 whitespace-nowrap text-sm text-slate-700 transition-colors hover:text-teal-700 dark:text-slate-300 dark:hover:text-teal-300"
         >
           <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-teal-500" />
           <span className="truncate">{article.title}</span>

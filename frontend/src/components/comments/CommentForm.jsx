@@ -49,12 +49,12 @@ export default function CommentForm({ onSubmit }) {
         placeholder={t("comments.placeholder")}
         aria-invalid={Boolean(fieldErrors.content)}
         aria-describedby={fieldErrors.content ? "new-comment-error" : undefined}
-        className="w-full resize-y rounded-xl border border-gray-200 dark:border-slate-700 px-3.5 py-3 text-base focus:border-transparent focus:outline-none focus:ring-2 focus:ring-teal-600 sm:px-4 sm:text-sm"
+        className="w-full resize-y rounded-xl border border-slate-200 dark:border-slate-700 px-3.5 py-3 text-base focus:border-transparent focus:outline-none focus:ring-2 focus:ring-teal-600 sm:px-4 sm:text-sm"
       />
       <FieldError id="new-comment-error" message={fieldErrors.content} />
       <SpamProtection {...spamGuard.spamProps} />
       <div className="mt-2 flex items-center justify-between gap-3">
-        <span className="shrink-0 text-xs text-gray-500 dark:text-slate-400">{content.length}/1000</span>
+        <span className="shrink-0 text-xs text-slate-500 dark:text-slate-400">{content.length}/1000</span>
         <button
           type="submit"
           disabled={submitting}

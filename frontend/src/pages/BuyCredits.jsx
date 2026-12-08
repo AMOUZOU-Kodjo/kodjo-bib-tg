@@ -40,7 +40,7 @@ const statusStyles = {
   pending: "bg-blue-50 text-blue-700 dark:bg-blue-500/10 dark:text-blue-300",
   approved: "bg-emerald-50 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-300",
   rejected: "bg-red-50 text-red-700 dark:bg-red-500/10 dark:text-red-300",
-  cancelled: "bg-gray-100 text-gray-600 dark:bg-slate-700 dark:text-slate-300"
+  cancelled: "bg-slate-100 text-slate-600 dark:bg-slate-700 dark:text-slate-300"
 };
 
 const statusIcons = {
@@ -430,11 +430,11 @@ export default function BuyCredits() {
     <div className="mx-auto max-w-5xl">
       <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="flex items-center gap-2.5 text-2xl font-bold text-gray-900 dark:text-slate-100 sm:text-3xl">
+          <h1 className="flex items-center gap-2.5 text-2xl font-bold text-slate-900 dark:text-slate-100 sm:text-3xl">
             <Coins className="h-7 w-7 text-amber-500" />
             {t("creditsPage.title")}
           </h1>
-          <p className="mt-2 max-w-2xl text-sm text-gray-600 dark:text-slate-400 sm:text-base">
+          <p className="mt-2 max-w-2xl text-sm text-slate-600 dark:text-slate-400 sm:text-base">
             {t("creditsPage.subtitle")}
           </p>
         </div>
@@ -445,7 +445,7 @@ export default function BuyCredits() {
       </div>
 
       {loading ? (
-        <Card className="flex items-center justify-center gap-3 p-10 text-sm text-gray-500 dark:text-slate-400">
+        <Card className="flex items-center justify-center gap-3 p-10 text-sm text-slate-500 dark:text-slate-400">
           <RefreshCw className="h-4 w-4 animate-spin" />
           {t("common.loading")}
         </Card>
@@ -455,7 +455,7 @@ export default function BuyCredits() {
             <div className="flex items-start justify-between gap-3">
               <div>
                 <p className="text-xs font-semibold uppercase tracking-wide text-teal-700 dark:text-teal-300">{t("creditsPage.paymentStep")}</p>
-                <h2 className="mt-1 text-lg font-semibold text-gray-900 dark:text-slate-100">{t("creditsPage.payTitle")}</h2>
+                <h2 className="mt-1 text-lg font-semibold text-slate-900 dark:text-slate-100">{t("creditsPage.payTitle")}</h2>
               </div>
               <span className={`rounded-full px-2.5 py-1 text-xs font-medium ${statusStyles[activeOrder.status] || statusStyles.pending}`}>
                 {t(`creditsPage.status.${activeOrder.status}`, { defaultValue: activeOrder.status })}
@@ -466,9 +466,9 @@ export default function BuyCredits() {
               <li className="flex gap-3">
                 <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-teal-700 text-xs font-bold text-white">1</span>
                 <div className="min-w-0">
-                  <p className="text-sm font-medium text-gray-900 dark:text-slate-100">{t("creditsPage.payAmount")}</p>
+                  <p className="text-sm font-medium text-slate-900 dark:text-slate-100">{t("creditsPage.payAmount")}</p>
                   <p className="mt-1 text-2xl font-bold text-teal-700 dark:text-teal-300">{formatPrice(activeOrder.amount)}</p>
-                  <p className="mt-1 text-sm text-gray-600 dark:text-slate-400">
+                  <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
                     {activeOrder.credits} {t("creditsPage.credits")} · {activeOrder.pack_label}
                   </p>
                 </div>
@@ -477,14 +477,14 @@ export default function BuyCredits() {
                 <li className="flex gap-3">
                   <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-teal-700 text-xs font-bold text-white">2</span>
                   <div className="min-w-0">
-                    <p className="text-sm font-medium text-gray-900 dark:text-slate-100">
+                    <p className="text-sm font-medium text-slate-900 dark:text-slate-100">
                       {isSoftPayOrder ? t("creditsPage.softpayStepTitle") : t("creditsPage.onlineStepTitle")}
                     </p>
-                    <p className="mt-1 text-sm leading-6 text-gray-600 dark:text-slate-400">
+                    <p className="mt-1 text-sm leading-6 text-slate-600 dark:text-slate-400">
                       {isSoftPayOrder ? t("creditsPage.softpayStepDesc") : t("creditsPage.onlineStepDesc")}
                     </p>
                     {isSoftPayOrder && (
-                      <p className="mt-2 flex items-center gap-2 text-sm font-medium text-gray-900 dark:text-slate-100">
+                      <p className="mt-2 flex items-center gap-2 text-sm font-medium text-slate-900 dark:text-slate-100">
                         <Smartphone className="h-4 w-4 text-teal-700 dark:text-teal-300" />
                         {activeOrder.saspay_network === "togocel" ? "Togocel Money" : "Moov Money"} · {activeOrder.customer_phone || phone}
                       </p>
@@ -506,7 +506,7 @@ export default function BuyCredits() {
                       </a>
                     )}
                     {activeOrder.provider_status && (
-                      <p className="mt-2 text-xs text-gray-500 dark:text-slate-400">
+                      <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
                         {t(`creditsPage.providerStatus.${activeOrder.provider_status}`, { defaultValue: activeOrder.provider_status })}
                       </p>
                     )}
@@ -517,25 +517,25 @@ export default function BuyCredits() {
                   <li className="flex gap-3">
                     <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-teal-700 text-xs font-bold text-white">2</span>
                     <div className="min-w-0">
-                      <p className="text-sm font-medium text-gray-900 dark:text-slate-100">{t("creditsPage.sendTo")}</p>
-                      <p className="mt-1 flex items-center gap-2 text-lg font-semibold text-gray-900 dark:text-slate-100">
+                      <p className="text-sm font-medium text-slate-900 dark:text-slate-100">{t("creditsPage.sendTo")}</p>
+                      <p className="mt-1 flex items-center gap-2 text-lg font-semibold text-slate-900 dark:text-slate-100">
                         <Smartphone className="h-4 w-4 text-teal-700 dark:text-teal-300" />
                         {activeOrder.operator === "tmoney" ? "T-Money" : "Moov Money"} · {activeOrder.operator === "tmoney" ? tMoneyNumber : moovNumber}
                       </p>
-                      {beneficiaryName && <p className="mt-1 text-sm text-gray-600 dark:text-slate-400">{beneficiaryName}</p>}
+                      {beneficiaryName && <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">{beneficiaryName}</p>}
                     </div>
                   </li>
                   <li className="flex gap-3">
                     <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-teal-700 text-xs font-bold text-white">3</span>
                     <div className="min-w-0 flex-1">
-                      <p className="text-sm font-medium text-gray-900 dark:text-slate-100">{t("creditsPage.referenceLabel")}</p>
+                      <p className="text-sm font-medium text-slate-900 dark:text-slate-100">{t("creditsPage.referenceLabel")}</p>
                       <div className="mt-2 flex items-center gap-2 rounded-xl border border-dashed border-teal-300 bg-teal-50/60 px-3 py-2 dark:border-teal-700 dark:bg-teal-500/10">
                         <code className="min-w-0 flex-1 break-all font-mono text-sm font-semibold text-teal-800 dark:text-teal-200">{activeOrder.reference}</code>
                         <button type="button" onClick={copyReference} className="rounded-lg p-1.5 text-teal-700 hover:bg-teal-100 dark:text-teal-300 dark:hover:bg-teal-500/20" aria-label={t("creditsPage.copyReference")}>
                           <Copy className="h-4 w-4" />
                         </button>
                       </div>
-                      <p className="mt-2 text-xs text-gray-500 dark:text-slate-400">{t("creditsPage.referenceHint")}</p>
+                      <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">{t("creditsPage.referenceHint")}</p>
                     </div>
                   </li>
                 </>
@@ -549,10 +549,10 @@ export default function BuyCredits() {
                 <div className="flex h-12 w-12 items-center justify-center rounded-full bg-blue-50 text-blue-700 dark:bg-blue-500/10 dark:text-blue-300">
                   {activeOrder.status === "approved" ? <Check className="h-6 w-6" /> : ["rejected", "cancelled"].includes(activeOrder.status) ? <XCircle className="h-6 w-6" /> : <Loader2 className="h-6 w-6 animate-spin" />}
                 </div>
-                <h2 className="mt-4 text-lg font-semibold text-gray-900 dark:text-slate-100">
+                <h2 className="mt-4 text-lg font-semibold text-slate-900 dark:text-slate-100">
                   {t(`creditsPage.state.${activeOrder.status}`, { defaultValue: t("creditsPage.state.pending") })}
                 </h2>
-                <p className="mt-2 text-sm leading-6 text-gray-600 dark:text-slate-400">
+                <p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-400">
                   {activeOrder.status === "approved"
                     ? t("creditsPage.paymentSuccess", { credits: activeOrder.credits })
                     : ["rejected", "cancelled"].includes(activeOrder.status)
@@ -560,13 +560,13 @@ export default function BuyCredits() {
                       : t("creditsPage.paymentPending")}
                 </p>
                 {activeOrder.admin_note && (
-                  <p className="mt-3 rounded-xl bg-gray-50 px-3 py-2 text-sm text-gray-600 dark:bg-slate-900/60 dark:text-slate-300">
+                  <p className="mt-3 rounded-xl bg-slate-50 px-3 py-2 text-sm text-slate-600 dark:bg-slate-900/60 dark:text-slate-300">
                     {activeOrder.admin_note}
                   </p>
                 )}
                 {isSoftPayOrder && !activeOrder.saspay_payment_id && (
                   <form onSubmit={(event) => { event.preventDefault(); resumeSoftPay(prepaymentOtp); }} className="mt-4 space-y-3" noValidate>
-                    <label htmlFor="prepayment-otp" className="block text-sm font-medium text-gray-700 dark:text-slate-300">
+                    <label htmlFor="prepayment-otp" className="block text-sm font-medium text-slate-700 dark:text-slate-300">
                       {t("creditsPage.prepaymentOtpLabel")}
                     </label>
                     <Input
@@ -591,7 +591,7 @@ export default function BuyCredits() {
                 )}
                 {isSoftPayOrder && activeOrder.saspay_payment_id && ["awaiting_payment", "processing"].includes(activeOrder.status) && (
                   <form onSubmit={confirmOtp} className="mt-4 space-y-3" noValidate>
-                    <label htmlFor="post-otp" className="block text-sm font-medium text-gray-700 dark:text-slate-300">
+                    <label htmlFor="post-otp" className="block text-sm font-medium text-slate-700 dark:text-slate-300">
                       {t("creditsPage.postOtpLabel")}
                     </label>
                     <Input
@@ -671,11 +671,11 @@ export default function BuyCredits() {
             ) : activeOrder.status === "awaiting_payment" ? (
               <form onSubmit={confirmPayment} className="space-y-4" noValidate>
                 <div>
-                  <h2 className="text-lg font-semibold text-gray-900 dark:text-slate-100">{t("creditsPage.confirmTitle")}</h2>
-                  <p className="mt-1 text-sm text-gray-600 dark:text-slate-400">{t("creditsPage.confirmDesc")}</p>
+                  <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-100">{t("creditsPage.confirmTitle")}</h2>
+                  <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">{t("creditsPage.confirmDesc")}</p>
                 </div>
                 <div>
-                  <label htmlFor="credit-transaction" className="mb-1 block text-sm font-medium text-gray-700 dark:text-slate-300">
+                  <label htmlFor="credit-transaction" className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-300">
                     {t("creditsPage.transactionLabel")}
                   </label>
                   <Input
@@ -695,7 +695,7 @@ export default function BuyCredits() {
                   <FieldError id="credit-transaction-error" message={fieldErrors.transactionId} />
                 </div>
                 <div>
-                  <label htmlFor="credit-payer" className="mb-1 block text-sm font-medium text-gray-700 dark:text-slate-300">
+                  <label htmlFor="credit-payer" className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-300">
                     {t("creditsPage.payerLabel")}
                   </label>
                   <Input
@@ -729,10 +729,10 @@ export default function BuyCredits() {
                 <div className="flex h-12 w-12 items-center justify-center rounded-full bg-emerald-50 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-300">
                   {activeOrder.status === "approved" ? <Check className="h-6 w-6" /> : activeOrder.status === "rejected" ? <XCircle className="h-6 w-6" /> : <Clock className="h-6 w-6" />}
                 </div>
-                <h2 className="mt-4 text-lg font-semibold text-gray-900 dark:text-slate-100">
+                <h2 className="mt-4 text-lg font-semibold text-slate-900 dark:text-slate-100">
                   {t(`creditsPage.state.${activeOrder.status}`, { defaultValue: t("creditsPage.state.pending") })}
                 </h2>
-                <p className="mt-2 text-sm leading-6 text-gray-600 dark:text-slate-400">
+                <p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-400">
                   {activeOrder.status === "approved"
                     ? t("creditsPage.approvedDesc", { credits: activeOrder.credits })
                     : activeOrder.status === "rejected"
@@ -740,7 +740,7 @@ export default function BuyCredits() {
                       : t("creditsPage.pendingDesc")}
                 </p>
                 {activeOrder.admin_note && (
-                  <p className="mt-3 rounded-xl bg-gray-50 px-3 py-2 text-sm text-gray-600 dark:bg-slate-900/60 dark:text-slate-300">
+                  <p className="mt-3 rounded-xl bg-slate-50 px-3 py-2 text-sm text-slate-600 dark:bg-slate-900/60 dark:text-slate-300">
                     {activeOrder.admin_note}
                   </p>
                 )}
@@ -758,8 +758,8 @@ export default function BuyCredits() {
       ) : (
         <div className="grid gap-6 lg:grid-cols-[1.35fr_0.65fr]">
           <Card className="p-5 sm:p-6">
-            <h2 className="text-lg font-semibold text-gray-900 dark:text-slate-100">{t("creditsPage.choosePack")}</h2>
-            <p className="mt-1 text-sm text-gray-600 dark:text-slate-400">{t("creditsPage.choosePackDesc")}</p>
+            <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-100">{t("creditsPage.choosePack")}</h2>
+            <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">{t("creditsPage.choosePackDesc")}</p>
             {packs.length === 0 ? (
               <div className="mt-5 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800 dark:border-amber-500/20 dark:bg-amber-500/10 dark:text-amber-200">
                 {t("creditsPage.noPacks")}
@@ -778,17 +778,17 @@ export default function BuyCredits() {
                       }}
                       className={`rounded-2xl border p-4 text-left transition ${active
                         ? "border-teal-500 bg-teal-50 ring-2 ring-teal-500/20 dark:border-teal-400 dark:bg-teal-500/10"
-                        : "border-gray-200 bg-white hover:border-teal-300 dark:border-slate-700 dark:bg-slate-800 dark:hover:border-teal-700"}`}
+                        : "border-slate-200 bg-white hover:border-teal-300 dark:border-slate-700 dark:bg-slate-800 dark:hover:border-teal-700"}`}
                     >
                       <div className="flex items-start justify-between gap-2">
                         <div>
-                          <p className="text-sm font-semibold text-gray-900 dark:text-slate-100">{pack.label}</p>
+                          <p className="text-sm font-semibold text-slate-900 dark:text-slate-100">{pack.label}</p>
                           <p className="mt-1 text-2xl font-bold text-teal-700 dark:text-teal-300">{pack.credits}</p>
-                          <p className="text-xs text-gray-500 dark:text-slate-400">{t("creditsPage.credits")}</p>
+                          <p className="text-xs text-slate-500 dark:text-slate-400">{t("creditsPage.credits")}</p>
                         </div>
                         {active && <ShieldCheck className="h-5 w-5 text-teal-700 dark:text-teal-300" />}
                       </div>
-                      <p className="mt-3 text-lg font-semibold text-gray-900 dark:text-slate-100">{formatPrice(pack.price)}</p>
+                      <p className="mt-3 text-lg font-semibold text-slate-900 dark:text-slate-100">{formatPrice(pack.price)}</p>
                     </button>
                   );
                 })}
@@ -797,7 +797,7 @@ export default function BuyCredits() {
             <FieldError id="credit-pack-error" message={fieldErrors.packId} />
 
             <div className="mt-6">
-              <p className="mb-2 text-sm font-medium text-gray-700 dark:text-slate-300">{t("creditsPage.paymentMethodLabel")}</p>
+              <p className="mb-2 text-sm font-medium text-slate-700 dark:text-slate-300">{t("creditsPage.paymentMethodLabel")}</p>
               <div className="grid gap-3 sm:grid-cols-3">
                 {[
                   { value: "saspay", label: t("creditsPage.checkoutBadge"), icon: CreditCard },
@@ -815,7 +815,7 @@ export default function BuyCredits() {
                       }}
                       className={`flex items-center gap-2 rounded-xl border px-3 py-3 text-left text-sm transition ${active
                         ? "border-teal-500 bg-teal-50 font-semibold text-teal-800 dark:border-teal-400 dark:bg-teal-500/10 dark:text-teal-200"
-                        : "border-gray-200 text-gray-700 hover:border-teal-300 dark:border-slate-700 dark:text-slate-300"}`}
+                        : "border-slate-200 text-slate-700 hover:border-teal-300 dark:border-slate-700 dark:text-slate-300"}`}
                     >
                       <Icon className="h-4 w-4 shrink-0" />
                       {label}
@@ -830,7 +830,7 @@ export default function BuyCredits() {
 
             {paymentMethod !== "saspay" && (
               <div className="mt-6">
-                <p className="mb-2 text-sm font-medium text-gray-700 dark:text-slate-300">{t("creditsPage.operatorLabel")}</p>
+                <p className="mb-2 text-sm font-medium text-slate-700 dark:text-slate-300">{t("creditsPage.operatorLabel")}</p>
                 <div className="grid gap-3 sm:grid-cols-2">
                   {["tmoney", "moov"].map((value) => {
                     const configured = paymentMethod === "manual" && (value === "tmoney" ? Boolean(tMoneyNumber) : Boolean(moovNumber));
@@ -846,7 +846,7 @@ export default function BuyCredits() {
                         }}
                         className={`rounded-xl border px-4 py-3 text-left text-sm transition disabled:cursor-not-allowed disabled:opacity-40 ${active
                           ? "border-teal-500 bg-teal-50 font-semibold text-teal-800 dark:border-teal-400 dark:bg-teal-500/10 dark:text-teal-200"
-                          : "border-gray-200 text-gray-700 hover:border-teal-300 dark:border-slate-700 dark:text-slate-300"}`}
+                          : "border-slate-200 text-slate-700 hover:border-teal-300 dark:border-slate-700 dark:text-slate-300"}`}
                       >
                         {value === "tmoney" ? "T-Money / Togocel" : "Moov Money"}
                       </button>
@@ -860,7 +860,7 @@ export default function BuyCredits() {
             {paymentMethod === "softpay" && (
               <div className="mt-6 space-y-3">
                 <div>
-                  <label htmlFor="softpay-phone" className="mb-1 block text-sm font-medium text-gray-700 dark:text-slate-300">
+                  <label htmlFor="softpay-phone" className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-300">
                     {t("creditsPage.phoneLabel")}
                   </label>
                   <Input
@@ -878,11 +878,11 @@ export default function BuyCredits() {
                     required
                   />
                   <FieldError id="softpay-phone-error" message={fieldErrors.phone} />
-                  <p className="mt-1 text-xs text-gray-500 dark:text-slate-400">{t("creditsPage.phoneHint")}</p>
+                  <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{t("creditsPage.phoneHint")}</p>
                 </div>
                 {selectedRate?.otpRequired && (
                   <div>
-                    <label htmlFor="softpay-prepayment-otp" className="mb-1 block text-sm font-medium text-gray-700 dark:text-slate-300">
+                    <label htmlFor="softpay-prepayment-otp" className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-300">
                       {t("creditsPage.prepaymentOtpLabel")}
                     </label>
                     <Input
@@ -919,20 +919,20 @@ export default function BuyCredits() {
           </Card>
 
           <Card className="p-5 sm:p-6">
-            <h2 className="flex items-center gap-2 text-lg font-semibold text-gray-900 dark:text-slate-100">
+            <h2 className="flex items-center gap-2 text-lg font-semibold text-slate-900 dark:text-slate-100">
               <ShieldCheck className="h-5 w-5 text-teal-700 dark:text-teal-300" />
               {t("creditsPage.howItWorks")}
             </h2>
-            <ol className="mt-4 space-y-4 text-sm text-gray-600 dark:text-slate-400">
+            <ol className="mt-4 space-y-4 text-sm text-slate-600 dark:text-slate-400">
               {howKeys.map((key, index) => (
                 <li key={key} className="flex gap-3">
-                  <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-gray-100 text-xs font-bold text-gray-700 dark:bg-slate-700 dark:text-slate-200">{index + 1}</span>
+                  <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-slate-100 text-xs font-bold text-slate-700 dark:bg-slate-700 dark:text-slate-200">{index + 1}</span>
                   <span>{t(`creditsPage.${key}`)}</span>
                 </li>
               ))}
             </ol>
             {paymentMethod === "manual" && beneficiaryName && (
-              <p className="mt-5 rounded-xl bg-gray-50 px-3 py-2 text-xs text-gray-600 dark:bg-slate-900/60 dark:text-slate-400">
+              <p className="mt-5 rounded-xl bg-slate-50 px-3 py-2 text-xs text-slate-600 dark:bg-slate-900/60 dark:text-slate-400">
                 {t("creditsPage.beneficiary", { name: beneficiaryName })}
               </p>
             )}
@@ -942,7 +942,7 @@ export default function BuyCredits() {
 
       <Card className="mt-6 p-5 sm:p-6">
         <div className="mb-4 flex items-center justify-between gap-3">
-          <h2 className="flex items-center gap-2 text-lg font-semibold text-gray-900 dark:text-slate-100">
+          <h2 className="flex items-center gap-2 text-lg font-semibold text-slate-900 dark:text-slate-100">
             <Clock className="h-5 w-5 text-teal-700 dark:text-teal-300" />
             {t("creditsPage.history")}
           </h2>
@@ -951,31 +951,31 @@ export default function BuyCredits() {
           </Link>
         </div>
         {orders.length === 0 ? (
-          <p className="py-6 text-sm text-gray-500 dark:text-slate-400">{t("creditsPage.noOrders")}</p>
+          <p className="py-6 text-sm text-slate-500 dark:text-slate-400">{t("creditsPage.noOrders")}</p>
         ) : (
           <div className="space-y-2">
             {orders.map((order) => {
               const StatusIcon = statusIcons[order.status] || Clock;
               return (
-                <article key={order.id} className="flex flex-col gap-3 rounded-xl border border-gray-100 px-3 py-3 dark:border-slate-700 sm:flex-row sm:items-center sm:justify-between">
+                <article key={order.id} className="flex flex-col gap-3 rounded-xl border border-slate-100 px-3 py-3 dark:border-slate-700 sm:flex-row sm:items-center sm:justify-between">
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
                       <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium ${statusStyles[order.status] || statusStyles.pending}`}>
                         <StatusIcon className="h-3 w-3" />
                         {t(`creditsPage.status.${order.status}`, { defaultValue: order.status })}
                       </span>
-                      <code className="text-xs text-gray-500 dark:text-slate-400">{order.reference}</code>
+                      <code className="text-xs text-slate-500 dark:text-slate-400">{order.reference}</code>
                     </div>
-                    <p className="mt-1 text-sm font-medium text-gray-900 dark:text-slate-100">
+                    <p className="mt-1 text-sm font-medium text-slate-900 dark:text-slate-100">
                       {order.pack_label} · {order.credits} {t("creditsPage.credits")} · {formatPrice(order.amount)}
                     </p>
-                    <p className="text-xs text-gray-500 dark:text-slate-400">
+                    <p className="text-xs text-slate-500 dark:text-slate-400">
                       {order.payment_provider === "saspay"
                         ? t(order.checkout_session_id ? "creditsPage.checkoutBadge" : "creditsPage.softpayBadge")
                         : order.operator === "tmoney" ? "T-Money" : "Moov Money"}{" "}
                       · {formatDate(order.created_at)}
                     </p>
-                    {order.admin_note && <p className="mt-1 text-xs text-gray-500 dark:text-slate-400">{order.admin_note}</p>}
+                    {order.admin_note && <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{order.admin_note}</p>}
                   </div>
                   {(order.status === "awaiting_payment" ||
                     (order.payment_provider === "saspay" && order.status === "processing") ||

@@ -78,7 +78,7 @@ function PageCanvas({ pdf, pageNumber, width, ratio, rootRef }) {
 
   if (error) {
     return (
-      <div className="flex min-h-[120px] items-center justify-center text-sm text-gray-500 dark:text-slate-400">
+      <div className="flex min-h-[120px] items-center justify-center text-sm text-slate-500 dark:text-slate-400">
         {pageNumber}
       </div>
     );
@@ -91,7 +91,7 @@ function PageCanvas({ pdf, pageNumber, width, ratio, rootRef }) {
       {!active && (
         <div
           style={{ height: placeholderHeight }}
-          className="w-full rounded-lg bg-gray-100 dark:bg-slate-800/60"
+          className="w-full rounded-lg bg-slate-100 dark:bg-slate-800/60"
         />
       )}
       {active && loading && (
@@ -178,9 +178,9 @@ export default function PdfPreview({ src, title, compact = false }) {
 
   if (error) {
     return (
-      <div className={`flex flex-col items-center justify-center gap-3 rounded-xl border border-gray-200 bg-gray-50 p-6 text-center dark:border-slate-700 dark:bg-slate-900 ${compact ? "h-full min-h-[240px]" : "min-h-[320px]"}`}>
-        <FileText className="h-10 w-10 text-gray-500 dark:text-slate-400" />
-        <p className="text-sm text-gray-600 dark:text-slate-400">{t("document.pdfPreviewError")}</p>
+      <div className={`flex flex-col items-center justify-center gap-3 rounded-xl border border-slate-200 bg-slate-50 p-6 text-center dark:border-slate-700 dark:bg-slate-900 ${compact ? "h-full min-h-[240px]" : "min-h-[320px]"}`}>
+        <FileText className="h-10 w-10 text-slate-500 dark:text-slate-400" />
+        <p className="text-sm text-slate-600 dark:text-slate-400">{t("document.pdfPreviewError")}</p>
         <a
           href={src}
           target="_blank"
@@ -194,14 +194,14 @@ export default function PdfPreview({ src, title, compact = false }) {
   }
 
   return (
-    <div className={`min-w-0 overflow-hidden rounded-xl border border-gray-200 bg-gray-50 dark:border-slate-700 dark:bg-slate-950 ${compact ? "h-full" : ""}`}>
+    <div className={`min-w-0 overflow-hidden rounded-xl border border-slate-200 bg-slate-50 dark:border-slate-700 dark:bg-slate-950 ${compact ? "h-full" : ""}`}>
       <div ref={wrapperRef} className={`min-w-0 ${compact ? "h-full w-full" : "w-full"}`}>
         <div
           ref={scrollRef}
           className={`relative w-full min-w-0 overscroll-contain overflow-auto ${compact ? "h-full min-h-[240px]" : "max-h-[65vh] min-h-[320px] md:max-h-[900px]"}`}
         >
           {loading && (
-            <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-white/80 text-sm text-gray-600 dark:bg-slate-900/80 dark:text-slate-400" aria-live="polite">
+            <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-white/80 text-sm text-slate-600 dark:bg-slate-900/80 dark:text-slate-400" aria-live="polite">
               <div className="h-7 w-7 animate-spin rounded-full border-2 border-teal-600 border-t-transparent" />
               {t("document.loadingFullPreview")}
             </div>

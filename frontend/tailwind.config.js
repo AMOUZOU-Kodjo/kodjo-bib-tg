@@ -11,13 +11,15 @@ export default {
         sans: ['Quicksand', 'Quicksand Fallback', 'system-ui', 'sans-serif'],
       },
       colors: {
+        // Le "primary" du design system pointe sur l'échelle teal du site
+        // (600 = teal-700 pour garantir le contraste du texte blanc).
         primary: {
-          50: '#eef2ff',
-          100: '#e0e7ff',
-          500: '#6366f1',
-          600: '#4f46e5',
-          700: '#4338ca',
-          900: '#312e81',
+          50: '#f0fdfa',
+          100: '#ccfbf1',
+          500: '#14b8a6',
+          600: '#0f766e',
+          700: '#115e59',
+          900: '#042f2e',
         }
       }
     },

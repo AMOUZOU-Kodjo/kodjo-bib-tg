@@ -84,18 +84,18 @@ export default function VerifyEmail() {
 
   return (
     <div className="mx-auto max-w-md py-6 sm:py-10">
-      <Link to={user ? "/profile" : "/login"} className="mb-6 inline-flex items-center gap-2 py-1 text-sm text-gray-600 dark:text-slate-400 hover:text-primary-600 dark:hover:text-primary-100">
+      <Link to={user ? "/profile" : "/login"} className="mb-6 inline-flex items-center gap-2 py-1 text-sm text-slate-600 dark:text-slate-400 hover:text-primary-600 dark:hover:text-primary-100">
         <ArrowLeft className="w-4 h-4" />
         {user ? t("auth.backToProfile") : t("auth.backToLogin")}
       </Link>
-      <div className="rounded-2xl border border-gray-100 dark:border-slate-700 bg-white dark:bg-slate-800 p-5 shadow-sm sm:p-8">
+      <div className="rounded-2xl border border-slate-100 dark:border-slate-700 bg-white dark:bg-slate-800 p-5 shadow-sm sm:p-8">
         <div className="mb-6 text-center">
           <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-primary-50 dark:bg-primary-900/30">
             <Mail className="w-6 h-6 text-primary-600 dark:text-primary-100" />
           </div>
-          <h1 className="mb-2 text-xl font-bold text-gray-900 dark:text-slate-100 sm:text-2xl">{t("auth.verifyTitle")}</h1>
-          <p className="text-sm text-gray-600 dark:text-slate-400 sm:text-base">
-            {t("auth.verifyDesc")} <span className="font-medium text-gray-900 dark:text-slate-100 break-all">{email || user?.email || t("auth.yourEmail")}</span>
+          <h1 className="mb-2 text-xl font-bold text-slate-900 dark:text-slate-100 sm:text-2xl">{t("auth.verifyTitle")}</h1>
+          <p className="text-sm text-slate-600 dark:text-slate-400 sm:text-base">
+            {t("auth.verifyDesc")} <span className="font-medium text-slate-900 dark:text-slate-100 break-all">{email || user?.email || t("auth.yourEmail")}</span>
           </p>
         </div>
         {!emailSent && (
@@ -106,7 +106,7 @@ export default function VerifyEmail() {
         )}
         <form onSubmit={submit} className="space-y-4" noValidate>
           <div>
-            <label className="block text-sm font-medium text-gray-700 dark:text-slate-300 mb-2">{t("auth.verifyCode")}</label>
+            <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">{t("auth.verifyCode")}</label>
             <Input
               value={code}
               onChange={(e) => {

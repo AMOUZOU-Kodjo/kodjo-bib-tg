@@ -138,7 +138,7 @@ export default function SellerDashboard() {
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div>
           <h1 className="text-2xl font-bold">{t("seller.title")}</h1>
-          <p className="mt-1 text-sm text-gray-500 dark:text-slate-400">{t("seller.subtitle")}</p>
+          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">{t("seller.subtitle")}</p>
         </div>
         <Link
           to="/vendre"
@@ -165,12 +165,12 @@ export default function SellerDashboard() {
       )}
 
       {canApply && (
-        <form onSubmit={submitApplication} className="rounded-2xl border border-gray-100 bg-white p-5 shadow-sm dark:border-slate-700 dark:bg-slate-800" noValidate>
+        <form onSubmit={submitApplication} className="rounded-2xl border border-slate-100 bg-white p-5 shadow-sm dark:border-slate-700 dark:bg-slate-800" noValidate>
           <h2 className="text-lg font-semibold">{isRejected ? t("seller.resubmit") : t("seller.onboardingTitle")}</h2>
-          <p className="mt-1 text-sm text-gray-500 dark:text-slate-400">{t("seller.onboardingDesc")}</p>
+          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">{t("seller.onboardingDesc")}</p>
           <div className="mt-4 grid gap-4 sm:grid-cols-2">
             <div>
-              <label className="mb-2 block text-sm font-semibold text-gray-900 dark:text-slate-100">{t("seller.network")}</label>
+              <label className="mb-2 block text-sm font-semibold text-slate-900 dark:text-slate-100">{t("seller.network")}</label>
               <Select value={network} onChange={(event) => { setNetwork(event.target.value); setFieldErrors((x) => ({ ...x, network: "" })); }} aria-invalid={Boolean(fieldErrors.network)} aria-describedby={fieldErrors.network ? "seller-network-error" : undefined} required>
                 {NETWORKS.map((item) => (
                   <option key={item.value} value={item.value}>{t(item.labelKey)}</option>
@@ -179,7 +179,7 @@ export default function SellerDashboard() {
               <FieldError id="seller-network-error" message={fieldErrors.network} />
             </div>
             <div>
-              <label className="mb-2 block text-sm font-semibold text-gray-900 dark:text-slate-100">{t("seller.msisdn")}</label>
+              <label className="mb-2 block text-sm font-semibold text-slate-900 dark:text-slate-100">{t("seller.msisdn")}</label>
               <Input
                 type="tel"
                 value={msisdn}
@@ -193,7 +193,7 @@ export default function SellerDashboard() {
             </div>
           </div>
           <div className="mt-4 max-w-[10rem]">
-            <label className="mb-2 block text-sm font-semibold text-gray-900 dark:text-slate-100">{t("seller.country")}</label>
+            <label className="mb-2 block text-sm font-semibold text-slate-900 dark:text-slate-100">{t("seller.country")}</label>
             <Input
               value={country}
               onChange={(event) => { setCountry(event.target.value); setFieldErrors((x) => ({ ...x, country: "" })); }}
@@ -231,15 +231,15 @@ export default function SellerDashboard() {
 
       <div className="grid gap-4 sm:grid-cols-3">
         <div className="rounded-xl border p-4 dark:border-slate-700">
-          <div className="flex items-center gap-2 text-sm text-gray-500 dark:text-slate-400"><Wallet className="h-4 w-4" /> {t("seller.balance")}</div>
+          <div className="flex items-center gap-2 text-sm text-slate-500 dark:text-slate-400"><Wallet className="h-4 w-4" /> {t("seller.balance")}</div>
           <div className="mt-2 text-2xl font-bold">{Number(data.balance || 0).toLocaleString("fr-FR")} FCFA</div>
         </div>
         <div className="rounded-xl border p-4 dark:border-slate-700">
-          <div className="flex items-center gap-2 text-sm text-gray-500 dark:text-slate-400"><Download className="h-4 w-4" /> {t("seller.sales")}</div>
+          <div className="flex items-center gap-2 text-sm text-slate-500 dark:text-slate-400"><Download className="h-4 w-4" /> {t("seller.sales")}</div>
           <div className="mt-2 text-2xl font-bold">{data.sales?.length || 0}</div>
         </div>
         <div className="rounded-xl border p-4 dark:border-slate-700">
-          <div className="flex items-center gap-2 text-sm text-gray-500 dark:text-slate-400"><Coins className="h-4 w-4" /> {t("seller.payouts")}</div>
+          <div className="flex items-center gap-2 text-sm text-slate-500 dark:text-slate-400"><Coins className="h-4 w-4" /> {t("seller.payouts")}</div>
           <div className="mt-2 text-2xl font-bold">{data.payouts?.length || 0}</div>
         </div>
       </div>
@@ -257,7 +257,7 @@ export default function SellerDashboard() {
           <FieldError id="seller-amount-error" message={fieldErrors.amount} />
         </div>
       ) : seller ? (
-        <p className="rounded-xl border border-dashed border-gray-200 p-4 text-sm text-gray-500 dark:border-slate-700 dark:text-slate-400">
+        <p className="rounded-xl border border-dashed border-slate-200 p-4 text-sm text-slate-500 dark:border-slate-700 dark:text-slate-400">
           {t("seller.payoutUnavailable")}
         </p>
       ) : null}
@@ -271,7 +271,7 @@ export default function SellerDashboard() {
               <span className="shrink-0">{Number(sale.seller_share_xof).toLocaleString("fr-FR")} FCFA</span>
             </div>
           ))}
-          {(!data.sales || data.sales.length === 0) && <p className="text-gray-500 dark:text-slate-400">{t("seller.noSales")}</p>}
+          {(!data.sales || data.sales.length === 0) && <p className="text-slate-500 dark:text-slate-400">{t("seller.noSales")}</p>}
         </div>
       </div>
 
@@ -284,7 +284,7 @@ export default function SellerDashboard() {
               <span>{payout.status}</span>
             </div>
           ))}
-          {(!data.payouts || data.payouts.length === 0) && <p className="text-gray-500 dark:text-slate-400">{t("seller.noPayouts")}</p>}
+          {(!data.payouts || data.payouts.length === 0) && <p className="text-slate-500 dark:text-slate-400">{t("seller.noPayouts")}</p>}
         </div>
       </div>
     </div>

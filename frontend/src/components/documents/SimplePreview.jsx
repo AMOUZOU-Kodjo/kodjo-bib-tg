@@ -21,7 +21,7 @@ export function supportsSimplePreview(mimeType = "", filename = "") {
 
 function TextPreview({ text }) {
   return (
-    <pre className="whitespace-pre-wrap break-words font-sans text-sm leading-6 text-gray-800 dark:text-slate-200">
+    <pre className="whitespace-pre-wrap break-words font-sans text-sm leading-6 text-slate-800 dark:text-slate-200">
       {text}
     </pre>
   );
@@ -29,16 +29,16 @@ function TextPreview({ text }) {
 
 function TablePreview({ data, t }) {
   if (!data.rows?.length) {
-    return <p className="py-8 text-center text-sm text-gray-500 dark:text-slate-400">{t("document.previewEmpty")}</p>;
+    return <p className="py-8 text-center text-sm text-slate-500 dark:text-slate-400">{t("document.previewEmpty")}</p>;
   }
   return (
-    <div className="overflow-auto rounded-lg border border-gray-200 dark:border-slate-700">
+    <div className="overflow-auto rounded-lg border border-slate-200 dark:border-slate-700">
       <table className="min-w-full border-collapse text-left text-xs sm:text-sm">
         <tbody>
           {data.rows.map((row, rowIndex) => (
-            <tr key={rowIndex} className={rowIndex === 0 ? "bg-gray-50 font-medium dark:bg-slate-800" : "bg-white dark:bg-slate-900"}>
+            <tr key={rowIndex} className={rowIndex === 0 ? "bg-slate-50 font-medium dark:bg-slate-800" : "bg-white dark:bg-slate-900"}>
               {row.map((cell, cellIndex) => (
-                <td key={cellIndex} className="max-w-[240px] whitespace-pre-wrap break-words border-b border-gray-100 px-3 py-2 align-top dark:border-slate-700">
+                <td key={cellIndex} className="max-w-[240px] whitespace-pre-wrap break-words border-b border-slate-100 px-3 py-2 align-top dark:border-slate-700">
                   {cell || "\u00a0"}
                 </td>
               ))}
@@ -52,23 +52,23 @@ function TablePreview({ data, t }) {
 
 function SlidesPreview({ data, t }) {
   if (!data.slides?.length) {
-    return <p className="py-8 text-center text-sm text-gray-500 dark:text-slate-400">{t("document.previewEmpty")}</p>;
+    return <p className="py-8 text-center text-sm text-slate-500 dark:text-slate-400">{t("document.previewEmpty")}</p>;
   }
   return (
     <div className="space-y-3">
       {data.slides.map((slide) => (
-        <section key={slide.number} className="rounded-lg border border-gray-200 bg-gray-50 p-3 dark:border-slate-700 dark:bg-slate-800">
+        <section key={slide.number} className="rounded-lg border border-slate-200 bg-slate-50 p-3 dark:border-slate-700 dark:bg-slate-800">
           <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-teal-700 dark:text-teal-300">
             {t("document.previewSlide", { number: slide.number })}
           </h3>
           {slide.lines.length ? (
-            <ul className="list-disc space-y-1 pl-5 text-sm text-gray-800 dark:text-slate-200">
+            <ul className="list-disc space-y-1 pl-5 text-sm text-slate-800 dark:text-slate-200">
               {slide.lines.map((line, index) => (
                 <li key={index}>{line}</li>
               ))}
             </ul>
           ) : (
-            <p className="text-sm text-gray-500 dark:text-slate-400">{t("document.previewEmpty")}</p>
+            <p className="text-sm text-slate-500 dark:text-slate-400">{t("document.previewEmpty")}</p>
           )}
         </section>
       ))}
@@ -109,7 +109,7 @@ export default function SimplePreview({ doc, enabled = true, compact = false }) 
 
   if (loading) {
     return (
-      <div className="flex h-full min-h-[240px] flex-col items-center justify-center gap-2 text-sm text-gray-600 dark:text-slate-400">
+      <div className="flex h-full min-h-[240px] flex-col items-center justify-center gap-2 text-sm text-slate-600 dark:text-slate-400">
         <Loader2 className="h-7 w-7 animate-spin text-teal-700 dark:text-teal-300" />
         {t("document.loadingFullPreview")}
       </div>
@@ -118,7 +118,7 @@ export default function SimplePreview({ doc, enabled = true, compact = false }) 
 
   if (error) {
     return (
-      <div className="flex h-full min-h-[240px] flex-col items-center justify-center gap-3 px-6 text-center text-sm text-gray-600 dark:text-slate-400">
+      <div className="flex h-full min-h-[240px] flex-col items-center justify-center gap-3 px-6 text-center text-sm text-slate-600 dark:text-slate-400">
         <AlertCircle className="h-8 w-8 text-amber-600 dark:text-amber-400" />
         <p>{error}</p>
         <a
@@ -138,7 +138,7 @@ export default function SimplePreview({ doc, enabled = true, compact = false }) 
 
   return (
     <div className={`h-full max-h-[900px] overflow-auto bg-white dark:bg-slate-900 ${compact ? "min-h-[240px] p-3" : "min-h-[380px] p-4 sm:p-6"}`}>
-      <div className="mb-3 flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-slate-400">
+      <div className="mb-3 flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
         <FileText className="h-4 w-4" />
         {t("document.simplifiedPreview")}
       </div>
@@ -146,7 +146,7 @@ export default function SimplePreview({ doc, enabled = true, compact = false }) 
       {data.kind === "table" && <TablePreview data={data} t={t} />}
       {data.kind === "slides" && <SlidesPreview data={data} t={t} />}
       {data.truncated && (
-        <p className="mt-3 text-xs text-gray-500 dark:text-slate-400">{t("document.previewTruncated")}</p>
+        <p className="mt-3 text-xs text-slate-500 dark:text-slate-400">{t("document.previewTruncated")}</p>
       )}
     </div>
   );

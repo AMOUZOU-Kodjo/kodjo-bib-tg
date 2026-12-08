@@ -434,7 +434,7 @@ export default function DocumentDetail() {
   return (
     <div>
       <ReadingProgress />
-      <nav className="mb-4 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-gray-500 dark:text-slate-400 sm:mb-6 sm:text-sm">
+      <nav className="mb-4 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-500 dark:text-slate-400 sm:mb-6 sm:text-sm">
         <Link to="/" className="inline-flex min-h-11 items-center px-1 py-1 hover:text-teal-700 dark:hover:text-teal-300">{t("document.home")}</Link>
         <ChevronRight className="w-4 h-4" />
         <Link to="/documents" className="inline-flex min-h-11 items-center px-1 py-1 hover:text-teal-700 dark:hover:text-teal-300">{t("document.books")}</Link>
@@ -447,13 +447,13 @@ export default function DocumentDetail() {
           </>
         )}
         <ChevronRight className="w-4 h-4" />
-        <span className="text-gray-900 dark:text-slate-100 line-clamp-1">{doc.title}</span>
+        <span className="text-slate-900 dark:text-slate-100 line-clamp-1">{doc.title}</span>
       </nav>
 
       <div className="mb-10 grid grid-cols-1 gap-6 lg:grid-cols-[320px_minmax(0,1fr)] lg:gap-8">
         <aside>
-          <div className="mx-auto mb-4 w-full max-w-[240px] overflow-hidden rounded-2xl border border-gray-100 dark:border-slate-700 bg-white dark:bg-slate-800 shadow-sm sm:max-w-[280px] lg:max-w-none">
-            <div className="relative aspect-[3/4] bg-gray-100 dark:bg-slate-800">
+          <div className="mx-auto mb-4 w-full max-w-[240px] overflow-hidden rounded-2xl border border-slate-100 dark:border-slate-700 bg-white dark:bg-slate-800 shadow-sm sm:max-w-[280px] lg:max-w-none">
+            <div className="relative aspect-[3/4] bg-slate-100 dark:bg-slate-800">
               {doc.thumbnail && !thumbnailFailed ? (
                 <img
                   src={doc.thumbnail}
@@ -469,8 +469,8 @@ export default function DocumentDetail() {
                   <div className="w-14 h-14 rounded-full bg-white dark:bg-slate-800 shadow-sm flex items-center justify-center mb-4">
                     <FileText className="w-7 h-7 text-teal-700 dark:text-teal-300" />
                   </div>
-                  <p className="text-sm font-semibold text-gray-800 dark:text-slate-200 line-clamp-4 px-2">{doc.title}</p>
-                  <p className="mt-4 text-[11px] uppercase tracking-widest text-gray-500 dark:text-slate-400">{doc.original_filename?.split('.').pop() || "DOC"}</p>
+                  <p className="text-sm font-semibold text-slate-800 dark:text-slate-200 line-clamp-4 px-2">{doc.title}</p>
+                  <p className="mt-4 text-[11px] uppercase tracking-widest text-slate-500 dark:text-slate-400">{doc.original_filename?.split('.').pop() || "DOC"}</p>
                 </div>
               )}
               <span className={`absolute top-4 left-4 px-3 py-1 rounded-full text-xs font-medium text-white ${isPaid ? "bg-amber-700" : "bg-teal-700"}`}>
@@ -479,7 +479,7 @@ export default function DocumentDetail() {
             </div>
           </div>
           {showViewCount && (
-            <div className="flex items-center justify-center gap-4 text-sm text-gray-600 dark:text-slate-400 mb-4">
+            <div className="flex items-center justify-center gap-4 text-sm text-slate-600 dark:text-slate-400 mb-4">
               <span className="inline-flex items-center gap-2">
                 <Eye className="w-4 h-4" />
                 <span>{t("document.views", { count: doc.view_count || 0 })}</span>
@@ -561,7 +561,7 @@ export default function DocumentDetail() {
           <button
             onClick={share}
             disabled={doc.visibility !== "public" && !user?.email_verified}
-            className="w-full flex min-h-11 items-center justify-center gap-2 bg-gray-100 dark:bg-slate-800 text-gray-700 dark:text-slate-300 px-6 py-2.5 rounded-xl font-medium hover:bg-gray-200 dark:hover:bg-slate-700 transition-colors mb-3 disabled:opacity-50 disabled:cursor-not-allowed"
+            className="w-full flex min-h-11 items-center justify-center gap-2 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 px-6 py-2.5 rounded-xl font-medium hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors mb-3 disabled:opacity-50 disabled:cursor-not-allowed"
           >
             <Share2 className="w-4 h-4" />
             {doc.visibility !== "public" && user && !user.email_verified
@@ -571,7 +571,7 @@ export default function DocumentDetail() {
           {doc.visibility === "public" && (
             <button
               onClick={() => setShareOpen(true)}
-              className="w-full flex min-h-11 items-center justify-center gap-2 bg-white dark:bg-slate-800 text-gray-700 dark:text-slate-300 px-6 py-2.5 rounded-xl font-medium hover:bg-gray-50 dark:hover:bg-slate-900 border border-gray-200 dark:border-slate-700 transition-colors mb-3"
+              className="w-full flex min-h-11 items-center justify-center gap-2 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 px-6 py-2.5 rounded-xl font-medium hover:bg-slate-50 dark:hover:bg-slate-900 border border-slate-200 dark:border-slate-700 transition-colors mb-3"
             >
               <Share2 className="w-4 h-4" />
               {t("document.shareOnSocial")}
@@ -582,7 +582,7 @@ export default function DocumentDetail() {
             className={`w-full flex min-h-11 items-center justify-center gap-2 px-6 py-2.5 rounded-xl font-medium transition-colors mb-3 ${
               doc.favoritedByMe
                 ? "bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-200 border border-amber-200 dark:border-amber-900 hover:bg-amber-100 dark:hover:bg-amber-900/40"
-                : "bg-white dark:bg-slate-800 text-gray-700 dark:text-slate-300 border border-gray-200 dark:border-slate-700 hover:bg-gray-50 dark:hover:bg-slate-900"
+                : "bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-900"
             }`}
           >
             <Bookmark className={`w-4 h-4 ${doc.favoritedByMe ? "fill-current" : ""}`} />
@@ -598,7 +598,7 @@ export default function DocumentDetail() {
             </button>
           )}
           {!doc.isOwner && (
-            <button onClick={openReport} className="mt-2 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl px-6 py-2 text-sm font-medium text-gray-500 dark:text-slate-400 transition-colors hover:bg-red-50 dark:hover:bg-red-950/40 hover:text-red-600">
+            <button onClick={openReport} className="mt-2 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl px-6 py-2 text-sm font-medium text-slate-500 dark:text-slate-400 transition-colors hover:bg-red-50 dark:hover:bg-red-950/40 hover:text-red-600">
               <Flag className="w-4 h-4" />
               {t("document.reportDocument")}
             </button>
@@ -607,16 +607,16 @@ export default function DocumentDetail() {
 
         <main className="min-w-0">
           <header className="mb-6">
-            <h1 className="mb-3 text-xl font-bold text-gray-900 dark:text-slate-100 sm:text-2xl md:text-3xl lg:text-4xl">{doc.title}</h1>
+            <h1 className="mb-3 text-xl font-bold text-slate-900 dark:text-slate-100 sm:text-2xl md:text-3xl lg:text-4xl">{doc.title}</h1>
             <div className="mb-4 flex flex-wrap items-center gap-3">
-              <p className="text-base text-gray-600 dark:text-slate-400 sm:text-lg">
+              <p className="text-base text-slate-600 dark:text-slate-400 sm:text-lg">
                 {t("document.by")}{" "}
                 <Link to={`/authors/${doc.owner_id}`} className="font-medium text-teal-700 dark:text-teal-300 hover:underline">
                   {doc.author_name}
                 </Link>
               </p>
               {doc.visibility === "private" && (
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-gray-900 px-3 py-1 text-xs font-medium text-white">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-900 px-3 py-1 text-xs font-medium text-white">
                   <Lock className="w-3 h-3" />
                   {t("document.privateDoc")}
                 </span>
@@ -638,27 +638,27 @@ export default function DocumentDetail() {
                 <Link
                   key={tag}
                   to={`/documents?tag=${encodeURIComponent(tag)}`}
-                  className="inline-flex min-h-11 items-center rounded-full border border-gray-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3.5 py-1 text-sm text-gray-700 dark:text-slate-300 transition-colors hover:bg-gray-50 dark:hover:bg-slate-900 hover:text-teal-700 dark:hover:text-teal-300"
+                  className="inline-flex min-h-11 items-center rounded-full border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3.5 py-1 text-sm text-slate-700 dark:text-slate-300 transition-colors hover:bg-slate-50 dark:hover:bg-slate-900 hover:text-teal-700 dark:hover:text-teal-300"
                 >
                   #{tag}
                 </Link>
               ))}
-              <button onClick={like} className={`inline-flex min-h-11 items-center gap-2 rounded-full border px-3.5 py-1 text-sm transition-colors ${doc.likedByMe ? "bg-red-50 dark:bg-red-950/40 text-red-600 border-red-200 dark:border-red-900" : "bg-white dark:bg-slate-800 text-gray-700 dark:text-slate-300 border-gray-200 dark:border-slate-700 hover:bg-gray-50 dark:hover:bg-slate-900"}`}>
+              <button onClick={like} className={`inline-flex min-h-11 items-center gap-2 rounded-full border px-3.5 py-1 text-sm transition-colors ${doc.likedByMe ? "bg-red-50 dark:bg-red-950/40 text-red-600 border-red-200 dark:border-red-900" : "bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-900"}`}>
                 <Heart className={`w-4 h-4 ${doc.likedByMe ? "fill-current" : ""}`} />
                 {doc.like_count || 0}
               </button>
             </div>
           </header>
 
-          <section className="mb-6 rounded-2xl border border-gray-100 dark:border-slate-700 bg-white dark:bg-slate-800 p-5 shadow-sm sm:p-6">
-            <h2 className="mb-4 text-lg font-bold text-gray-900 dark:text-slate-100 sm:text-xl">{t("document.info")}</h2>
+          <section className="mb-6 rounded-2xl border border-slate-100 dark:border-slate-700 bg-white dark:bg-slate-800 p-5 shadow-sm sm:p-6">
+            <h2 className="mb-4 text-lg font-bold text-slate-900 dark:text-slate-100 sm:text-xl">{t("document.info")}</h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="flex min-w-0 items-center gap-3">
                 <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-teal-50 dark:bg-teal-950/40">
                   <User className="w-5 h-5 text-teal-700 dark:text-teal-300" />
                 </div>
                 <div className="min-w-0">
-                  <p className="text-sm text-gray-500 dark:text-slate-400">{t("document.author")}</p>
+                  <p className="text-sm text-slate-500 dark:text-slate-400">{t("document.author")}</p>
                   <Link to={`/authors/${doc.owner_id}`} className="inline-flex min-h-11 items-center py-0.5 font-medium text-teal-700 dark:text-teal-300 break-words hover:underline">
                     {doc.author_name}
                   </Link>
@@ -669,8 +669,8 @@ export default function DocumentDetail() {
                   <FileText className="w-5 h-5 text-blue-700 dark:text-blue-300" />
                 </div>
                 <div className="min-w-0">
-                  <p className="text-sm text-gray-500 dark:text-slate-400">{t("document.category")}</p>
-                  <p className="font-medium text-gray-900 dark:text-slate-100">{doc.category ? formatCategoryName(doc.category, t) : "-"}</p>
+                  <p className="text-sm text-slate-500 dark:text-slate-400">{t("document.category")}</p>
+                  <p className="font-medium text-slate-900 dark:text-slate-100">{doc.category ? formatCategoryName(doc.category, t) : "-"}</p>
                 </div>
               </div>
               <div className="flex min-w-0 items-center gap-3">
@@ -678,8 +678,8 @@ export default function DocumentDetail() {
                   <Download className="w-5 h-5 text-emerald-700 dark:text-emerald-300" />
                 </div>
                 <div className="min-w-0">
-                  <p className="text-sm text-gray-500 dark:text-slate-400">{t("document.availability")}</p>
-                  <p className="font-medium text-gray-900 dark:text-slate-100">{t("document.free")}</p>
+                  <p className="text-sm text-slate-500 dark:text-slate-400">{t("document.availability")}</p>
+                  <p className="font-medium text-slate-900 dark:text-slate-100">{t("document.free")}</p>
                 </div>
               </div>
               <div className="flex min-w-0 items-center gap-3">
@@ -687,17 +687,17 @@ export default function DocumentDetail() {
                   <Calendar className="w-5 h-5 text-amber-700 dark:text-amber-300" />
                 </div>
                 <div className="min-w-0">
-                  <p className="text-sm text-gray-500 dark:text-slate-400">{t("document.added")}</p>
-                  <p className="font-medium text-gray-900 dark:text-slate-100">{formatDate(doc.created_at)}</p>
+                  <p className="text-sm text-slate-500 dark:text-slate-400">{t("document.added")}</p>
+                  <p className="font-medium text-slate-900 dark:text-slate-100">{formatDate(doc.created_at)}</p>
                 </div>
               </div>
             </div>
           </section>
 
           {(doc.description || doc.title || summary || summaryLoading || translation) && (
-            <section className="mb-6 rounded-2xl border border-gray-100 dark:border-slate-700 bg-white dark:bg-slate-800 p-5 shadow-sm sm:p-6">
+            <section className="mb-6 rounded-2xl border border-slate-100 dark:border-slate-700 bg-white dark:bg-slate-800 p-5 shadow-sm sm:p-6">
               <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-                <h2 className="text-lg font-bold text-gray-900 dark:text-slate-100 sm:text-xl">{t("document.about")}</h2>
+                <h2 className="text-lg font-bold text-slate-900 dark:text-slate-100 sm:text-xl">{t("document.about")}</h2>
                 <div className="flex flex-wrap items-center gap-2">
                   {!summary && !summaryLoading && (doc.description || doc.title) && (
                     <button
@@ -715,7 +715,7 @@ export default function DocumentDetail() {
                         type="button"
                         onClick={() => handleTranslate("en")}
                         disabled={translationLoading}
-                        className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-xs font-medium text-gray-700 transition-colors hover:bg-gray-50 disabled:opacity-60 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+                        className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-50 disabled:opacity-60 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
                       >
                         {translationLoading && translationLang !== "fr" ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Languages className="h-3.5 w-3.5" />}
                         EN
@@ -724,7 +724,7 @@ export default function DocumentDetail() {
                         type="button"
                         onClick={() => handleTranslate("fr")}
                         disabled={translationLoading}
-                        className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-xs font-medium text-gray-700 transition-colors hover:bg-gray-50 disabled:opacity-60 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+                        className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-50 disabled:opacity-60 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
                       >
                         {translationLoading && translationLang === "fr" ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Languages className="h-3.5 w-3.5" />}
                         FR
@@ -742,26 +742,26 @@ export default function DocumentDetail() {
               {summary && (
                 <div className="mb-4 rounded-xl border border-teal-100 bg-teal-50/70 p-4 dark:border-teal-900/40 dark:bg-teal-950/20">
                   <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-teal-700 dark:text-teal-300">{t("document.aiSummary")}</p>
-                  <p className="text-sm leading-relaxed text-gray-800 dark:text-slate-200">{summary}</p>
+                  <p className="text-sm leading-relaxed text-slate-800 dark:text-slate-200">{summary}</p>
                 </div>
               )}
               {translation && (
-                <div className="mb-4 rounded-xl border border-gray-200 bg-gray-50 p-4 dark:border-slate-700 dark:bg-slate-900/40">
-                  <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-gray-600 dark:text-slate-400">{t("document.translation", { lang: translationLang.toUpperCase() })}</p>
-                  <p className="text-sm leading-relaxed text-gray-800 dark:text-slate-200">{translation}</p>
+                <div className="mb-4 rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-700 dark:bg-slate-900/40">
+                  <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-slate-600 dark:text-slate-400">{t("document.translation", { lang: translationLang.toUpperCase() })}</p>
+                  <p className="text-sm leading-relaxed text-slate-800 dark:text-slate-200">{translation}</p>
                 </div>
               )}
               {doc.description ? (
-                <p className="text-gray-700 dark:text-slate-300 leading-relaxed whitespace-pre-wrap">{doc.description}</p>
+                <p className="text-slate-700 dark:text-slate-300 leading-relaxed whitespace-pre-wrap">{doc.description}</p>
               ) : !summary && !summaryLoading ? (
-                <p className="text-sm text-gray-500 dark:text-slate-400">{t("document.noDescription")}</p>
+                <p className="text-sm text-slate-500 dark:text-slate-400">{t("document.noDescription")}</p>
               ) : null}
             </section>
           )}
 
-          <section className="min-w-0 rounded-2xl border border-gray-100 dark:border-slate-700 bg-white dark:bg-slate-800 p-5 shadow-sm sm:p-6">
+          <section className="min-w-0 rounded-2xl border border-slate-100 dark:border-slate-700 bg-white dark:bg-slate-800 p-5 shadow-sm sm:p-6">
             <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-              <h2 className="text-lg font-bold text-gray-900 dark:text-slate-100 sm:text-xl">{t("document.previewTitle")}</h2>
+              <h2 className="text-lg font-bold text-slate-900 dark:text-slate-100 sm:text-xl">{t("document.previewTitle")}</h2>
               {showPreview && (
                 <a href={previewSrc || getDocumentViewFile(id)} target="_blank" rel="noreferrer" className="flex items-center gap-1 text-sm font-medium text-teal-700 dark:text-teal-300 hover:underline">
                   <Maximize2 className="w-4 h-4" />
@@ -775,7 +775,7 @@ export default function DocumentDetail() {
               </p>
             )}
             {showPreview ? (
-              <div className={previewSrc && isPdfDoc ? "relative" : "relative overflow-hidden rounded-xl border border-gray-200 dark:border-slate-700 bg-white dark:bg-slate-800"}>
+              <div className={previewSrc && isPdfDoc ? "relative" : "relative overflow-hidden rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800"}>
                 {!previewSrc && !simplePreviewDoc && doc.thumbnail && (
                   <img
                     src={doc.thumbnail}
@@ -790,7 +790,7 @@ export default function DocumentDetail() {
                 ) : previewSrc ? (
                   isPdfDoc ? (
                     <Suspense fallback={(
-                      <div className="flex min-h-[320px] flex-col items-center justify-center gap-2 rounded-xl border border-gray-200 bg-gray-50 text-sm text-gray-600 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-400">
+                      <div className="flex min-h-[320px] flex-col items-center justify-center gap-2 rounded-xl border border-slate-200 bg-slate-50 text-sm text-slate-600 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-400">
                         <div className="h-7 w-7 animate-spin rounded-full border-2 border-teal-600 border-t-transparent" />
                         {t("document.loadingFullPreview")}
                       </div>
@@ -801,7 +801,7 @@ export default function DocumentDetail() {
                     <img
                       src={previewSrc}
                       alt={t("document.thumbnailAlt", { title: doc.title })}
-                      className="max-h-[75vh] w-full bg-gray-50 object-contain md:max-h-[900px]"
+                      className="max-h-[75vh] w-full bg-slate-50 object-contain md:max-h-[900px]"
                     />
                   ) : (
                     <object
@@ -811,8 +811,8 @@ export default function DocumentDetail() {
                       aria-label={doc.title}
                     >
                       <div className="flex h-full flex-col items-center justify-center gap-3 p-6 text-center">
-                        <FileText className="h-10 w-10 text-gray-500 dark:text-slate-400" />
-                        <p className="text-sm text-gray-600 dark:text-slate-400">
+                        <FileText className="h-10 w-10 text-slate-500 dark:text-slate-400" />
+                        <p className="text-sm text-slate-600 dark:text-slate-400">
                           {t("document.previewFrameError")}
                         </p>
                         <a
@@ -828,17 +828,17 @@ export default function DocumentDetail() {
                   )
                 ) : null}
                 {previewLoading && (
-                  <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-white/80 dark:bg-slate-800/80 text-sm text-gray-600 dark:text-slate-400" aria-live="polite">
+                  <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-white/80 dark:bg-slate-800/80 text-sm text-slate-600 dark:text-slate-400" aria-live="polite">
                     <div className="h-7 w-7 animate-spin rounded-full border-2 border-teal-600 border-t-transparent" />
                     {t("document.loadingFullPreview")}
                   </div>
                 )}
               </div>
             ) : (
-              <div className="relative aspect-[16/10] rounded-xl overflow-hidden bg-gradient-to-br from-gray-100 dark:from-slate-800 to-gray-50 dark:to-slate-900 border border-gray-100 dark:border-slate-700">
+              <div className="relative aspect-[16/10] rounded-xl overflow-hidden bg-gradient-to-br from-slate-100 dark:from-slate-800 to-slate-50 dark:to-slate-900 border border-slate-100 dark:border-slate-700">
                 <div className="absolute inset-0 flex flex-col items-center justify-center text-center px-6">
-                  <FileText className="w-12 h-12 text-gray-500 dark:text-slate-400 mb-3" />
-                  <p className="text-gray-600 dark:text-slate-400 mb-4">{user?.email_verified ? t("document.clickToPreview") : t("document.verifyToPreviewOnline")}</p>
+                  <FileText className="w-12 h-12 text-slate-500 dark:text-slate-400 mb-3" />
+                  <p className="text-slate-600 dark:text-slate-400 mb-4">{user?.email_verified ? t("document.clickToPreview") : t("document.verifyToPreviewOnline")}</p>
                   <button onClick={previewAction} disabled={previewLoading} className="inline-flex min-h-11 items-center rounded-lg border border-teal-200 bg-white px-4 py-2 text-teal-700 shadow-sm transition-colors hover:bg-teal-50 disabled:opacity-50 dark:border-teal-800 dark:bg-slate-800 dark:text-teal-300 dark:hover:bg-slate-900">
                     {previewLoading ? t("common.loading") : user?.email_verified ? t("document.loadPreview") : user ? t("document.verifyEmailBtn") : t("document.loginToPreview")}
                   </button>
@@ -846,7 +846,7 @@ export default function DocumentDetail() {
               </div>
             )}
             {doc.size_bytes && (
-              <p className="text-sm text-gray-500 dark:text-slate-400 mt-3">{t("document.fileMeta", { size: formatSize(doc.size_bytes), format: doc.mime_type?.split("/")[1]?.toUpperCase() || "-" })}</p>
+              <p className="text-sm text-slate-500 dark:text-slate-400 mt-3">{t("document.fileMeta", { size: formatSize(doc.size_bytes), format: doc.mime_type?.split("/")[1]?.toUpperCase() || "-" })}</p>
             )}
           </section>
 
@@ -898,8 +898,8 @@ export default function DocumentDetail() {
             <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-full bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300">
               <Download className="h-5 w-5" />
             </div>
-            <h2 id="credits-dialog-title" className="text-lg font-semibold text-gray-900 dark:text-slate-100">{t("document.insufficientCredits")}</h2>
-            <p className="mt-2 text-sm leading-6 text-gray-600 dark:text-slate-400">
+            <h2 id="credits-dialog-title" className="text-lg font-semibold text-slate-900 dark:text-slate-100">{t("document.insufficientCredits")}</h2>
+            <p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-400">
               {t("document.creditsInfo")}
             </p>
             <div className="mt-6 flex flex-col gap-2">
@@ -918,7 +918,7 @@ export default function DocumentDetail() {
               <button
                 type="button"
                 onClick={() => setCreditsOpen(false)}
-                className="inline-flex items-center justify-center rounded-xl px-4 py-2 text-sm font-medium text-gray-500 transition-colors hover:bg-gray-50 dark:text-slate-400 dark:hover:bg-slate-900"
+                className="inline-flex items-center justify-center rounded-xl px-4 py-2 text-sm font-medium text-slate-500 transition-colors hover:bg-slate-50 dark:text-slate-400 dark:hover:bg-slate-900"
               >
                 {t("common.close")}
               </button>
@@ -929,7 +929,7 @@ export default function DocumentDetail() {
 
       {related.length > 0 && (
         <section>
-          <h2 className="mb-5 text-lg font-bold text-gray-900 dark:text-slate-100 sm:text-xl md:text-2xl">{t("document.sameCategory")}</h2>
+          <h2 className="mb-5 text-lg font-bold text-slate-900 dark:text-slate-100 sm:text-xl md:text-2xl">{t("document.sameCategory")}</h2>
           <div className="grid grid-cols-1 gap-4 min-[360px]:grid-cols-2 sm:gap-5 lg:grid-cols-3">
             {related.map((item) => (
               <DocumentCard key={item.id} doc={item} />

@@ -116,7 +116,7 @@ function EditDocumentModal({ doc, onClose, onSaved }) {
 
   return (
     <div className="fixed inset-0 z-[60] flex items-end sm:items-center justify-center p-0 sm:p-4">
-      <div className="absolute inset-0 bg-gray-900/60 backdrop-blur-sm" onClick={onClose} />
+      <div className="absolute inset-0 bg-slate-900/60 backdrop-blur-sm" onClick={onClose} />
       <div
         ref={dialogRef}
         role="dialog"
@@ -126,14 +126,14 @@ function EditDocumentModal({ doc, onClose, onSaved }) {
         className="relative w-full sm:max-w-lg bg-white dark:bg-slate-800 rounded-t-2xl sm:rounded-2xl shadow-2xl p-5 sm:p-6 max-h-[90dvh] overflow-y-auto focus:outline-none"
       >
         <div className="flex items-center justify-between gap-3 mb-5">
-          <h2 id="edit-doc-modal-title" className="text-lg font-bold text-gray-900 dark:text-slate-100">{t("profile.editDoc")}</h2>
-          <button onClick={onClose} className="p-2 rounded-lg text-gray-500 dark:text-slate-400 hover:text-gray-700 dark:hover:text-slate-300 hover:bg-gray-100 dark:hover:bg-slate-800" aria-label={t("common.close")}>
+          <h2 id="edit-doc-modal-title" className="text-lg font-bold text-slate-900 dark:text-slate-100">{t("profile.editDoc")}</h2>
+          <button onClick={onClose} className="p-2 rounded-lg text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800" aria-label={t("common.close")}>
             <X className="w-5 h-5" />
           </button>
         </div>
         <form onSubmit={submit} className="space-y-4" noValidate>
           <div>
-            <label htmlFor="edit-title" className="block text-sm font-medium text-gray-700 dark:text-slate-300 mb-1">{t("profile.docTitle")}</label>
+            <label htmlFor="edit-title" className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">{t("profile.docTitle")}</label>
             <input
               id="edit-title"
               value={title}
@@ -144,13 +144,13 @@ function EditDocumentModal({ doc, onClose, onSaved }) {
               maxLength={200}
               aria-invalid={Boolean(fieldErrors.title)}
               aria-describedby={fieldErrors.title ? "edit-title-error" : undefined}
-              className="w-full px-4 py-2.5 border border-gray-200 dark:border-slate-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-600 focus:border-transparent"
+              className="w-full px-4 py-2.5 border border-slate-200 dark:border-slate-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-600 focus:border-transparent"
               required
             />
             <FieldError id="edit-title-error" message={fieldErrors.title} />
           </div>
           <div>
-            <label htmlFor="edit-category" className="block text-sm font-medium text-gray-700 dark:text-slate-300 mb-1">{t("profile.category")}</label>
+            <label htmlFor="edit-category" className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">{t("profile.category")}</label>
             <select
               id="edit-category"
               value={categoryId}
@@ -162,7 +162,7 @@ function EditDocumentModal({ doc, onClose, onSaved }) {
                 setCategoryId(nextId);
                 setCategory(selected?.name || "");
               }}
-              className="w-full px-4 py-2.5 border border-gray-200 dark:border-slate-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-600 focus:border-transparent bg-white dark:bg-slate-800"
+              className="w-full px-4 py-2.5 border border-slate-200 dark:border-slate-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-600 focus:border-transparent bg-white dark:bg-slate-800"
             >
               <option value="">{t("upload.selectCategory")}</option>
               {categories.map((root) => (
@@ -176,7 +176,7 @@ function EditDocumentModal({ doc, onClose, onSaved }) {
             </select>
           </div>
           <div>
-            <label htmlFor="edit-tags" className="block text-sm font-medium text-gray-700 dark:text-slate-300 mb-1">{t("profile.tags")}</label>
+            <label htmlFor="edit-tags" className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">{t("profile.tags")}</label>
             <input
               id="edit-tags"
               value={tags}
@@ -187,14 +187,14 @@ function EditDocumentModal({ doc, onClose, onSaved }) {
               maxLength={240}
               aria-invalid={Boolean(fieldErrors.tags)}
               aria-describedby={fieldErrors.tags ? "edit-tags-error" : undefined}
-              className="w-full px-4 py-2.5 border border-gray-200 dark:border-slate-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-600 focus:border-transparent"
+              className="w-full px-4 py-2.5 border border-slate-200 dark:border-slate-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-600 focus:border-transparent"
               placeholder={t("upload.tagsPlaceholder")}
             />
             <FieldError id="edit-tags-error" message={fieldErrors.tags} />
-            <p className="mt-1 text-xs text-gray-500 dark:text-slate-400">{t("upload.tagsHint")}</p>
+            <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{t("upload.tagsHint")}</p>
           </div>
           <div>
-            <span className="block text-sm font-medium text-gray-700 dark:text-slate-300 mb-2">{t("profile.visibility")}</span>
+            <span className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">{t("profile.visibility")}</span>
             <div className="grid grid-cols-2 gap-3">
               <button
                 type="button"
@@ -203,7 +203,7 @@ function EditDocumentModal({ doc, onClose, onSaved }) {
                 className={`flex items-center gap-2 rounded-lg border px-3 py-2.5 text-sm font-medium transition-colors ${
                   visibility === "public"
                     ? "border-teal-600 bg-teal-50 dark:bg-teal-950/40 text-teal-800 dark:text-teal-200 ring-1 ring-teal-600"
-                    : "border-gray-200 dark:border-slate-700 text-gray-700 dark:text-slate-300 hover:border-gray-300 dark:hover:border-slate-600"
+                    : "border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:border-slate-300 dark:hover:border-slate-600"
                 }`}
               >
                 <Globe2 className="w-4 h-4" />
@@ -216,7 +216,7 @@ function EditDocumentModal({ doc, onClose, onSaved }) {
                 className={`flex items-center gap-2 rounded-lg border px-3 py-2.5 text-sm font-medium transition-colors ${
                   visibility === "private"
                     ? "border-teal-600 bg-teal-50 dark:bg-teal-950/40 text-teal-800 dark:text-teal-200 ring-1 ring-teal-600"
-                    : "border-gray-200 dark:border-slate-700 text-gray-700 dark:text-slate-300 hover:border-gray-300 dark:hover:border-slate-600"
+                    : "border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:border-slate-300 dark:hover:border-slate-600"
                 }`}
               >
                 <Lock className="w-4 h-4" />
@@ -229,7 +229,7 @@ function EditDocumentModal({ doc, onClose, onSaved }) {
           </div>
           <div>
             <div className="mb-1 flex items-center justify-between">
-              <label htmlFor="edit-description" className="block text-sm font-medium text-gray-700 dark:text-slate-300">{t("profile.description")}</label>
+              <label htmlFor="edit-description" className="block text-sm font-medium text-slate-700 dark:text-slate-300">{t("profile.description")}</label>
               <button
                 type="button"
                 onClick={handleImproveDescription}
@@ -251,13 +251,13 @@ function EditDocumentModal({ doc, onClose, onSaved }) {
               maxLength={2000}
               aria-invalid={Boolean(fieldErrors.description)}
               aria-describedby={fieldErrors.description ? "edit-description-error" : undefined}
-              className="w-full px-4 py-2.5 border border-gray-200 dark:border-slate-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-600 focus:border-transparent resize-y"
+              className="w-full px-4 py-2.5 border border-slate-200 dark:border-slate-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-600 focus:border-transparent resize-y"
               placeholder={t("profile.descPlaceholder")}
             />
             <FieldError id="edit-description-error" message={fieldErrors.description} />
           </div>
           <div className="flex flex-col-reverse gap-2 pt-1 sm:flex-row sm:items-center sm:justify-end">
-            <button type="button" onClick={onClose} className="w-full rounded-lg bg-gray-100 dark:bg-slate-800 px-4 py-2.5 text-sm font-medium text-gray-700 dark:text-slate-300 hover:bg-gray-200 dark:hover:bg-slate-700 sm:w-auto">
+            <button type="button" onClick={onClose} className="w-full rounded-lg bg-slate-100 dark:bg-slate-800 px-4 py-2.5 text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 sm:w-auto">
               {t("common.cancel")}
             </button>
             <button type="submit" disabled={saving} className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-teal-700 px-5 py-2.5 text-sm font-medium text-white hover:bg-teal-800 disabled:opacity-50 sm:w-auto">
@@ -351,7 +351,7 @@ function ShareDocumentModal({ doc, onClose, onChanged }) {
 
   return (
     <div className="fixed inset-0 z-[60] flex items-end sm:items-center justify-center p-0 sm:p-4">
-      <div className="absolute inset-0 bg-gray-900/60 backdrop-blur-sm" onClick={onClose} />
+      <div className="absolute inset-0 bg-slate-900/60 backdrop-blur-sm" onClick={onClose} />
       <div
         ref={dialogRef}
         role="dialog"
@@ -366,20 +366,20 @@ function ShareDocumentModal({ doc, onClose, onChanged }) {
               <Share2 className="w-5 h-5 text-teal-700 dark:text-teal-300" />
             </div>
             <div className="min-w-0">
-              <h2 id="share-doc-modal-title" className="text-lg font-bold text-gray-900 dark:text-slate-100">{t("profile.shareDoc")}</h2>
-              <p className="text-sm text-gray-500 dark:text-slate-400 line-clamp-1">{doc.title}</p>
+              <h2 id="share-doc-modal-title" className="text-lg font-bold text-slate-900 dark:text-slate-100">{t("profile.shareDoc")}</h2>
+              <p className="text-sm text-slate-500 dark:text-slate-400 line-clamp-1">{doc.title}</p>
             </div>
           </div>
-          <button onClick={onClose} className="p-2 rounded-lg text-gray-500 dark:text-slate-400 hover:text-gray-700 dark:hover:text-slate-300 hover:bg-gray-100 dark:hover:bg-slate-800" aria-label={t("common.close")}>
+          <button onClick={onClose} className="p-2 rounded-lg text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800" aria-label={t("common.close")}>
             <X className="w-5 h-5" />
           </button>
         </div>
 
-        <div className="rounded-xl border border-gray-200 dark:border-slate-700 bg-gray-50 dark:bg-slate-900 p-4 mb-5">
-          <p className="text-sm text-gray-700 dark:text-slate-300">
+        <div className="rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 p-4 mb-5">
+          <p className="text-sm text-slate-700 dark:text-slate-300">
             {t("profile.shareWarning1")}
           </p>
-          <p className="mt-1 text-xs text-gray-500 dark:text-slate-400">{t("profile.shareWarning2")}</p>
+          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{t("profile.shareWarning2")}</p>
         </div>
 
         {loading ? (
@@ -398,16 +398,16 @@ function ShareDocumentModal({ doc, onClose, onChanged }) {
         ) : enabled && url ? (
           <div className="space-y-4">
             <div>
-              <label htmlFor="share-url" className="block text-sm font-medium text-gray-700 dark:text-slate-300 mb-1">{t("profile.shareLink")}</label>
+              <label htmlFor="share-url" className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">{t("profile.shareLink")}</label>
               <div className="flex flex-col gap-2 sm:flex-row">
                 <div className="relative min-w-0 flex-1">
-                  <Link2 className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500 dark:text-slate-400" />
+                  <Link2 className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500 dark:text-slate-400" />
                   <input
                     id="share-url"
                     value={url}
                     readOnly
                     onFocus={(e) => e.target.select()}
-                    className="w-full pl-9 pr-3 py-2.5 border border-gray-200 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-800 text-xs font-mono text-gray-700 dark:text-slate-300 focus:outline-none focus:ring-2 focus:ring-teal-600"
+                    className="w-full pl-9 pr-3 py-2.5 border border-slate-200 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-800 text-xs font-mono text-slate-700 dark:text-slate-300 focus:outline-none focus:ring-2 focus:ring-teal-600"
                   />
                 </div>
                 <button onClick={copyLink} className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-teal-700 px-4 py-2.5 text-sm font-medium text-white hover:bg-teal-800 sm:w-auto">
@@ -417,7 +417,7 @@ function ShareDocumentModal({ doc, onClose, onChanged }) {
               </div>
             </div>
             <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
-              <button onClick={() => createLink(true)} disabled={busy} className="inline-flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium text-gray-700 dark:text-slate-300 bg-gray-100 dark:bg-slate-800 hover:bg-gray-200 dark:hover:bg-slate-700 disabled:opacity-50">
+              <button onClick={() => createLink(true)} disabled={busy} className="inline-flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium text-slate-700 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 disabled:opacity-50">
                 <RotateCw className="w-4 h-4" />
                 {t("profile.regenerate")}
               </button>
@@ -429,7 +429,7 @@ function ShareDocumentModal({ doc, onClose, onChanged }) {
           </div>
         ) : (
           <div className="space-y-4">
-            <p className="text-sm text-gray-600 dark:text-slate-400">{t("profile.noActiveLink")}</p>
+            <p className="text-sm text-slate-600 dark:text-slate-400">{t("profile.noActiveLink")}</p>
             <button onClick={() => createLink(false)} disabled={busy} className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-sm font-medium bg-teal-700 text-white hover:bg-teal-800 disabled:opacity-50">
               <Share2 className="w-4 h-4" />
               {busy ? t("profile.creating") : t("profile.createLink")}
@@ -460,13 +460,13 @@ function PreferenceToggle({ label, description, checked, onChange, disabled = fa
       aria-checked={checked}
       disabled={disabled}
       onClick={() => onChange(!checked)}
-      className="flex w-full items-start justify-between gap-3 rounded-xl border border-gray-100 dark:border-slate-700 bg-gray-50/60 dark:bg-slate-900/60 px-3.5 py-3 text-left transition-colors hover:border-gray-200 dark:hover:border-slate-700 disabled:cursor-not-allowed disabled:opacity-50"
+      className="flex w-full items-start justify-between gap-3 rounded-xl border border-slate-100 dark:border-slate-700 bg-slate-50/60 dark:bg-slate-900/60 px-3.5 py-3 text-left transition-colors hover:border-slate-200 dark:hover:border-slate-700 disabled:cursor-not-allowed disabled:opacity-50"
     >
       <span className="min-w-0">
-        <span className="block text-sm font-medium text-gray-900 dark:text-slate-100">{label}</span>
-        <span className="mt-0.5 block text-xs leading-relaxed text-gray-500 dark:text-slate-400">{description}</span>
+        <span className="block text-sm font-medium text-slate-900 dark:text-slate-100">{label}</span>
+        <span className="mt-0.5 block text-xs leading-relaxed text-slate-500 dark:text-slate-400">{description}</span>
       </span>
-      <span className={`relative mt-0.5 inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors ${checked ? "bg-teal-600" : "bg-gray-300 dark:bg-slate-600"}`}>
+      <span className={`relative mt-0.5 inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors ${checked ? "bg-teal-600" : "bg-slate-300 dark:bg-slate-600"}`}>
         <span className={`inline-block h-5 w-5 rounded-full bg-white dark:bg-slate-800 shadow transition-transform ${checked ? "translate-x-5" : "translate-x-0.5"}`} />
       </span>
     </button>
@@ -862,8 +862,8 @@ export default function Profile() {
   return (
     <div className="mx-auto max-w-7xl pb-6">
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[260px_minmax(0,1fr)] lg:items-start">
-        <aside className="hidden overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm dark:border-slate-700 dark:bg-slate-800 lg:fixed lg:left-[max(2rem,calc(50%_-_40rem_+_2rem))] lg:top-[125px] lg:z-20 lg:block lg:max-h-[calc(100vh-140px)] lg:w-[260px] lg:overflow-y-auto">
-          <div className="border-b border-gray-100 p-4 dark:border-slate-700">
+        <aside className="hidden overflow-hidden rounded-2xl border border-slate-100 bg-white shadow-sm dark:border-slate-700 dark:bg-slate-800 lg:fixed lg:left-[max(2rem,calc(50%_-_40rem_+_2rem))] lg:top-[125px] lg:z-20 lg:block lg:max-h-[calc(100vh-140px)] lg:w-[260px] lg:overflow-y-auto">
+          <div className="border-b border-slate-100 p-4 dark:border-slate-700">
             <div className="flex items-center gap-3">
               <div className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-teal-50 text-base font-bold text-teal-800 dark:bg-teal-950/40 dark:text-teal-200">
                 {user?.avatar_url ? (
@@ -873,8 +873,8 @@ export default function Profile() {
                 )}
               </div>
               <div className="min-w-0">
-                <p className="truncate text-sm font-semibold text-gray-900 dark:text-slate-100">{user?.display_name || t("profile.title")}</p>
-                <p className="truncate text-xs text-gray-500 dark:text-slate-400">{user?.email}</p>
+                <p className="truncate text-sm font-semibold text-slate-900 dark:text-slate-100">{user?.display_name || t("profile.title")}</p>
+                <p className="truncate text-xs text-slate-500 dark:text-slate-400">{user?.email}</p>
               </div>
             </div>
           </div>
@@ -890,13 +890,13 @@ export default function Profile() {
                   className={`flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-sm font-medium transition-colors ${
                     active
                       ? "bg-teal-700 text-white shadow-sm"
-                      : "text-gray-600 hover:bg-gray-50 hover:text-gray-900 dark:text-slate-300 dark:hover:bg-slate-900 dark:hover:text-slate-100"
+                      : "text-slate-600 hover:bg-slate-50 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-900 dark:hover:text-slate-100"
                   }`}
                 >
                   <tab.icon className="h-4 w-4 shrink-0" />
                   <span className="min-w-0 flex-1 truncate">{tab.label}</span>
                   {typeof tab.badge === "number" && tab.badge > 0 && (
-                    <span className={`rounded-full px-1.5 py-0.5 text-[11px] font-bold leading-none ${active ? "bg-teal-800 text-white" : "bg-gray-100 text-gray-600 dark:bg-slate-700 dark:text-slate-200"}`}>
+                    <span className={`rounded-full px-1.5 py-0.5 text-[11px] font-bold leading-none ${active ? "bg-teal-800 text-white" : "bg-slate-100 text-slate-600 dark:bg-slate-700 dark:text-slate-200"}`}>
                       {tab.badge}
                     </span>
                   )}
@@ -904,7 +904,7 @@ export default function Profile() {
               );
             })}
           </nav>
-          <div className="border-t border-gray-100 p-3 dark:border-slate-700">
+          <div className="border-t border-slate-100 p-3 dark:border-slate-700">
             <Link to="/upload" className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-teal-200 bg-white px-3 py-2.5 text-sm font-medium text-teal-700 transition-colors hover:bg-teal-50 dark:border-teal-800 dark:bg-slate-800 dark:text-teal-300 dark:hover:bg-slate-700">
               <Upload className="h-4 w-4" />
               {t("nav.upload")}
@@ -1073,7 +1073,7 @@ export default function Profile() {
                 className={`flex min-h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-lg px-3.5 py-2 text-sm font-medium transition-colors ${
                   activeTab === tab.id
                     ? "bg-teal-700 text-white shadow-sm"
-                    : "border border-gray-200 bg-white text-gray-700 hover:bg-gray-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-900"
+                    : "border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-900"
                 }`}
               >
                 <tab.icon className="h-4 w-4" />
@@ -1084,73 +1084,73 @@ export default function Profile() {
 
           {activeTab === "overview" && (
             <div className="space-y-6">
-              <section className="rounded-2xl border border-gray-100 bg-white p-5 shadow-sm dark:border-slate-700 dark:bg-slate-800 sm:p-6">
-                <h2 className="flex items-center gap-2 text-lg font-bold text-gray-900 dark:text-slate-100">
+              <section className="rounded-2xl border border-slate-100 bg-white p-5 shadow-sm dark:border-slate-700 dark:bg-slate-800 sm:p-6">
+                <h2 className="flex items-center gap-2 text-lg font-bold text-slate-900 dark:text-slate-100">
                   <LayoutDashboard className="h-4 w-4 text-teal-700 dark:text-teal-300" />
                   {t("profile.quickAccess")}
                 </h2>
-                <p className="mt-1 text-sm text-gray-500 dark:text-slate-400">{t("profile.overviewDesc")}</p>
+                <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">{t("profile.overviewDesc")}</p>
                 <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
-                  <Link to="/downloads" className="group flex items-center gap-3 rounded-xl border border-gray-100 bg-gray-50/60 p-3.5 transition-colors hover:border-teal-200 hover:bg-teal-50/50 dark:border-slate-700 dark:bg-slate-900/60 dark:hover:border-teal-800 dark:hover:bg-teal-950/20">
+                  <Link to="/downloads" className="group flex items-center gap-3 rounded-xl border border-slate-100 bg-slate-50/60 p-3.5 transition-colors hover:border-teal-200 hover:bg-teal-50/50 dark:border-slate-700 dark:bg-slate-900/60 dark:hover:border-teal-800 dark:hover:bg-teal-950/20">
                     <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-white text-teal-700 shadow-sm dark:bg-slate-800 dark:text-teal-300">
                       <Download className="h-4 w-4" />
                     </span>
-                    <span className="min-w-0 flex-1 truncate text-sm font-medium text-gray-900 dark:text-slate-100">{t("profile.quickDownloads")}</span>
-                    <ChevronRight className="h-4 w-4 shrink-0 text-gray-500 dark:text-slate-400 transition-transform group-hover:translate-x-0.5" />
+                    <span className="min-w-0 flex-1 truncate text-sm font-medium text-slate-900 dark:text-slate-100">{t("profile.quickDownloads")}</span>
+                    <ChevronRight className="h-4 w-4 shrink-0 text-slate-500 dark:text-slate-400 transition-transform group-hover:translate-x-0.5" />
                   </Link>
                   {SALES_ENABLED && (
-                    <Link to="/mes-achats" className="group flex items-center gap-3 rounded-xl border border-gray-100 bg-gray-50/60 p-3.5 transition-colors hover:border-teal-200 hover:bg-teal-50/50 dark:border-slate-700 dark:bg-slate-900/60 dark:hover:border-teal-800 dark:hover:bg-teal-950/20">
+                    <Link to="/mes-achats" className="group flex items-center gap-3 rounded-xl border border-slate-100 bg-slate-50/60 p-3.5 transition-colors hover:border-teal-200 hover:bg-teal-50/50 dark:border-slate-700 dark:bg-slate-900/60 dark:hover:border-teal-800 dark:hover:bg-teal-950/20">
                       <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-white text-teal-700 shadow-sm dark:bg-slate-800 dark:text-teal-300">
                         <ShoppingBag className="h-4 w-4" />
                       </span>
-                      <span className="min-w-0 flex-1 truncate text-sm font-medium text-gray-900 dark:text-slate-100">{t("profile.quickPurchases")}</span>
-                      <ChevronRight className="h-4 w-4 shrink-0 text-gray-500 dark:text-slate-400 transition-transform group-hover:translate-x-0.5" />
+                      <span className="min-w-0 flex-1 truncate text-sm font-medium text-slate-900 dark:text-slate-100">{t("profile.quickPurchases")}</span>
+                      <ChevronRight className="h-4 w-4 shrink-0 text-slate-500 dark:text-slate-400 transition-transform group-hover:translate-x-0.5" />
                     </Link>
                   )}
                   {SALES_ENABLED && (
-                    <Link to="/vendeur" className="group flex items-center gap-3 rounded-xl border border-gray-100 bg-gray-50/60 p-3.5 transition-colors hover:border-teal-200 hover:bg-teal-50/50 dark:border-slate-700 dark:bg-slate-900/60 dark:hover:border-teal-800 dark:hover:bg-teal-950/20">
+                    <Link to="/vendeur" className="group flex items-center gap-3 rounded-xl border border-slate-100 bg-slate-50/60 p-3.5 transition-colors hover:border-teal-200 hover:bg-teal-50/50 dark:border-slate-700 dark:bg-slate-900/60 dark:hover:border-teal-800 dark:hover:bg-teal-950/20">
                       <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-white text-teal-700 shadow-sm dark:bg-slate-800 dark:text-teal-300">
                         <Store className="h-4 w-4" />
                       </span>
-                      <span className="min-w-0 flex-1 truncate text-sm font-medium text-gray-900 dark:text-slate-100">{t("profile.quickSeller")}</span>
-                      <ChevronRight className="h-4 w-4 shrink-0 text-gray-500 dark:text-slate-400 transition-transform group-hover:translate-x-0.5" />
+                      <span className="min-w-0 flex-1 truncate text-sm font-medium text-slate-900 dark:text-slate-100">{t("profile.quickSeller")}</span>
+                      <ChevronRight className="h-4 w-4 shrink-0 text-slate-500 dark:text-slate-400 transition-transform group-hover:translate-x-0.5" />
                     </Link>
                   )}
-                  <Link to="/credits" className="group flex items-center gap-3 rounded-xl border border-gray-100 bg-gray-50/60 p-3.5 transition-colors hover:border-teal-200 hover:bg-teal-50/50 dark:border-slate-700 dark:bg-slate-900/60 dark:hover:border-teal-800 dark:hover:bg-teal-950/20">
+                  <Link to="/credits" className="group flex items-center gap-3 rounded-xl border border-slate-100 bg-slate-50/60 p-3.5 transition-colors hover:border-teal-200 hover:bg-teal-50/50 dark:border-slate-700 dark:bg-slate-900/60 dark:hover:border-teal-800 dark:hover:bg-teal-950/20">
                     <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-white text-teal-700 shadow-sm dark:bg-slate-800 dark:text-teal-300">
                       <Coins className="h-4 w-4" />
                     </span>
-                    <span className="min-w-0 flex-1 truncate text-sm font-medium text-gray-900 dark:text-slate-100">{t("profile.quickCredits")}</span>
-                    <ChevronRight className="h-4 w-4 shrink-0 text-gray-500 dark:text-slate-400 transition-transform group-hover:translate-x-0.5" />
+                    <span className="min-w-0 flex-1 truncate text-sm font-medium text-slate-900 dark:text-slate-100">{t("profile.quickCredits")}</span>
+                    <ChevronRight className="h-4 w-4 shrink-0 text-slate-500 dark:text-slate-400 transition-transform group-hover:translate-x-0.5" />
                   </Link>
                 </div>
               </section>
 
-              <section className="rounded-2xl border border-gray-100 bg-white p-5 shadow-sm dark:border-slate-700 dark:bg-slate-800 sm:p-6">
-                <h2 className="flex items-center gap-2 text-lg font-bold text-gray-900 dark:text-slate-100">
+              <section className="rounded-2xl border border-slate-100 bg-white p-5 shadow-sm dark:border-slate-700 dark:bg-slate-800 sm:p-6">
+                <h2 className="flex items-center gap-2 text-lg font-bold text-slate-900 dark:text-slate-100">
                   <User className="h-4 w-4 text-teal-700 dark:text-teal-300" />
                   {t("profile.accountSettings")}
                 </h2>
                 <div className="mt-4 space-y-3 text-sm">
                   <div className="flex items-center justify-between gap-3">
-                    <span className="inline-flex items-center gap-2 text-gray-600 dark:text-slate-400"><Mail className="h-4 w-4" />{t("profile.email")}</span>
+                    <span className="inline-flex items-center gap-2 text-slate-600 dark:text-slate-400"><Mail className="h-4 w-4" />{t("profile.email")}</span>
                     <span className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${user?.email_verified ? "bg-green-50 text-green-700 dark:bg-green-950/40 dark:text-green-300" : "bg-amber-50 text-amber-700 dark:bg-amber-950/40 dark:text-amber-300"}`}>
                       {user?.email_verified ? t("profile.verified") : t("profile.unverified")}
                     </span>
                   </div>
                   <div className="flex items-center justify-between gap-3">
-                    <span className="inline-flex items-center gap-2 text-gray-600 dark:text-slate-400"><Shield className="h-4 w-4" />{t("profile.role")}</span>
-                    <span className="font-medium text-gray-900 dark:text-slate-100">{user?.role === "admin" ? t("profile.roleAdmin") : t("profile.roleUser")}</span>
+                    <span className="inline-flex items-center gap-2 text-slate-600 dark:text-slate-400"><Shield className="h-4 w-4" />{t("profile.role")}</span>
+                    <span className="font-medium text-slate-900 dark:text-slate-100">{user?.role === "admin" ? t("profile.roleAdmin") : t("profile.roleUser")}</span>
                   </div>
                   {user?.created_at && (
                     <div className="flex items-center justify-between gap-3">
-                      <span className="inline-flex items-center gap-2 text-gray-600 dark:text-slate-400"><CalendarDays className="h-4 w-4" />{t("profile.memberSince", { date: formatDate(user.created_at) })}</span>
+                      <span className="inline-flex items-center gap-2 text-slate-600 dark:text-slate-400"><CalendarDays className="h-4 w-4" />{t("profile.memberSince", { date: formatDate(user.created_at) })}</span>
                     </div>
                   )}
                   {SALES_ENABLED && (
                     <div className="flex items-center justify-between gap-3">
-                      <span className="inline-flex items-center gap-2 text-gray-600 dark:text-slate-400"><Store className="h-4 w-4" />{t("profile.sellerCardTitle")}</span>
-                      <span className="font-medium text-gray-900 dark:text-slate-100">{sellerStatusLabel || t("profile.sellerCardNone")}</span>
+                      <span className="inline-flex items-center gap-2 text-slate-600 dark:text-slate-400"><Store className="h-4 w-4" />{t("profile.sellerCardTitle")}</span>
+                      <span className="font-medium text-slate-900 dark:text-slate-100">{sellerStatusLabel || t("profile.sellerCardNone")}</span>
                     </div>
                   )}
                 </div>
@@ -1167,11 +1167,11 @@ export default function Profile() {
           )}
 
           {activeTab === "documents" && (
-          <section id="profile-documents" className="scroll-mt-36 bg-white dark:bg-slate-800 rounded-2xl border border-gray-100 dark:border-slate-700 shadow-sm p-5 sm:p-6">
+          <section id="profile-documents" className="scroll-mt-36 bg-white dark:bg-slate-800 rounded-2xl border border-slate-100 dark:border-slate-700 shadow-sm p-5 sm:p-6">
             <div className="flex items-center justify-between gap-3 mb-5 sm:gap-4">
               <div className="min-w-0">
-                <h2 className="text-lg font-bold text-gray-900 dark:text-slate-100">{t("profile.myDocs")}</h2>
-                <p className="text-sm text-gray-500 dark:text-slate-400">{t("profile.docsTotal", { count: docs.length })}</p>
+                <h2 className="text-lg font-bold text-slate-900 dark:text-slate-100">{t("profile.myDocs")}</h2>
+                <p className="text-sm text-slate-500 dark:text-slate-400">{t("profile.docsTotal", { count: docs.length })}</p>
               </div>
               <Link to="/upload" className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-lg bg-teal-700 px-3.5 py-2 text-sm font-medium text-white transition-colors hover:bg-teal-800 sm:px-4">
                 <Upload className="w-4 h-4" />
@@ -1215,14 +1215,14 @@ export default function Profile() {
           )}
 
           {activeTab === "favorites" && (
-          <section id="profile-reading-list" className="bg-white dark:bg-slate-800 rounded-2xl border border-gray-100 dark:border-slate-700 shadow-sm p-5 sm:p-6">
+          <section id="profile-reading-list" className="bg-white dark:bg-slate-800 rounded-2xl border border-slate-100 dark:border-slate-700 shadow-sm p-5 sm:p-6">
             <div className="mb-5 flex items-center justify-between gap-3">
               <div className="min-w-0">
-                <h2 className="flex items-center gap-2 text-lg font-bold text-gray-900 dark:text-slate-100">
+                <h2 className="flex items-center gap-2 text-lg font-bold text-slate-900 dark:text-slate-100">
                   <Bookmark className="h-4 w-4 text-amber-600" />
                   {t("profile.readingList")}
                 </h2>
-                <p className="text-sm text-gray-500 dark:text-slate-400">
+                <p className="text-sm text-slate-500 dark:text-slate-400">
                   {t("profile.favoritesCount", { count: favoritesTotal })}
                 </p>
               </div>
@@ -1257,14 +1257,14 @@ export default function Profile() {
           )}
 
           {activeTab === "seller" && SALES_ENABLED && (
-            <section className="rounded-2xl border border-gray-100 bg-white p-5 shadow-sm dark:border-slate-700 dark:bg-slate-800 sm:p-6">
+            <section className="rounded-2xl border border-slate-100 bg-white p-5 shadow-sm dark:border-slate-700 dark:bg-slate-800 sm:p-6">
               <div className="flex items-start gap-3">
                 <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-50 text-amber-700 dark:bg-amber-950/40 dark:text-amber-300">
                   <Store className="h-4 w-4" />
                 </span>
                 <div className="min-w-0">
-                  <h2 className="font-bold text-gray-900 dark:text-slate-100">{t("profile.sellerCardTitle")}</h2>
-                  <p className="mt-0.5 text-xs leading-relaxed text-gray-500 dark:text-slate-400">
+                  <h2 className="font-bold text-slate-900 dark:text-slate-100">{t("profile.sellerCardTitle")}</h2>
+                  <p className="mt-0.5 text-xs leading-relaxed text-slate-500 dark:text-slate-400">
                     {seller ? t("profile.sellerCardDesc") : t("profile.sellerCardIntro")}
                   </p>
                 </div>
@@ -1282,7 +1282,7 @@ export default function Profile() {
                     {sellerStatusLabel}
                   </span>
                 ) : (
-                  <span className="text-xs text-gray-500 dark:text-slate-400">{t("profile.sellerCardNone")}</span>
+                  <span className="text-xs text-slate-500 dark:text-slate-400">{t("profile.sellerCardNone")}</span>
                 )}
                 <Link
                   to="/vendeur"
@@ -1296,20 +1296,20 @@ export default function Profile() {
           )}
 
           {activeTab === "settings" && (
-          <section id="profile-settings" className="bg-white dark:bg-slate-800 rounded-2xl border border-gray-100 dark:border-slate-700 shadow-sm p-5 sm:p-6">
+          <section id="profile-settings" className="bg-white dark:bg-slate-800 rounded-2xl border border-slate-100 dark:border-slate-700 shadow-sm p-5 sm:p-6">
             <div className="mb-5 flex items-start gap-3">
               <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-teal-50 text-teal-700 dark:bg-teal-950/40 dark:text-teal-300">
                 <Settings2 className="h-4 w-4" />
               </span>
               <div className="min-w-0">
-                <h2 className="font-bold text-gray-900 dark:text-slate-100">{t("profile.accountSettings")}</h2>
-                <p className="mt-0.5 text-xs leading-relaxed text-gray-500 dark:text-slate-400">{t("profile.accountSettingsDesc")}</p>
+                <h2 className="font-bold text-slate-900 dark:text-slate-100">{t("profile.accountSettings")}</h2>
+                <p className="mt-0.5 text-xs leading-relaxed text-slate-500 dark:text-slate-400">{t("profile.accountSettingsDesc")}</p>
               </div>
             </div>
 
             <div className="space-y-3 text-sm">
               <div className="flex items-center justify-between">
-                <span className="inline-flex items-center gap-2 text-gray-600 dark:text-slate-400"><Mail className="w-4 h-4" />{t("profile.email")}</span>
+                <span className="inline-flex items-center gap-2 text-slate-600 dark:text-slate-400"><Mail className="w-4 h-4" />{t("profile.email")}</span>
                 {user?.email_verified ? (
                   <span className="px-2.5 py-0.5 bg-green-50 dark:bg-green-950/40 text-green-700 dark:text-green-300 rounded-full text-xs font-medium">{t("profile.verified")}</span>
                 ) : (
@@ -1317,20 +1317,20 @@ export default function Profile() {
                 )}
               </div>
               <div className="flex items-center justify-between">
-                <span className="inline-flex items-center gap-2 text-gray-600 dark:text-slate-400"><Shield className="w-4 h-4" />{t("profile.role")}</span>
-                <span className="text-gray-900 dark:text-slate-100 font-medium">{user?.role === "admin" ? t("profile.roleAdmin") : t("profile.roleUser")}</span>
+                <span className="inline-flex items-center gap-2 text-slate-600 dark:text-slate-400"><Shield className="w-4 h-4" />{t("profile.role")}</span>
+                <span className="text-slate-900 dark:text-slate-100 font-medium">{user?.role === "admin" ? t("profile.roleAdmin") : t("profile.roleUser")}</span>
               </div>
               <div className="flex items-center justify-between">
-                <span className="inline-flex items-center gap-2 text-gray-600 dark:text-slate-400"><Coins className="w-4 h-4" />{t("profile.credits")}</span>
-                <span className="text-gray-900 dark:text-slate-100 font-semibold">{credits}</span>
+                <span className="inline-flex items-center gap-2 text-slate-600 dark:text-slate-400"><Coins className="w-4 h-4" />{t("profile.credits")}</span>
+                <span className="text-slate-900 dark:text-slate-100 font-semibold">{credits}</span>
               </div>
             </div>
 
-            <form onSubmit={saveName} className="mt-5 pt-5 border-t border-gray-100 dark:border-slate-700" noValidate>
-              <label htmlFor="profile-name" className="block text-sm font-medium text-gray-700 dark:text-slate-300 mb-1">{t("profile.displayName")}</label>
+            <form onSubmit={saveName} className="mt-5 pt-5 border-t border-slate-100 dark:border-slate-700" noValidate>
+              <label htmlFor="profile-name" className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">{t("profile.displayName")}</label>
               <div className="flex gap-2">
                 <div className="relative min-w-0 flex-1">
-                  <User className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500 dark:text-slate-400" />
+                  <User className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500 dark:text-slate-400" />
                   <input
                     id="profile-name"
                     value={name}
@@ -1341,7 +1341,7 @@ export default function Profile() {
                     maxLength={60}
                     aria-invalid={Boolean(nameFieldErrors.displayName || nameFieldErrors.display_name)}
                     aria-describedby={nameFieldErrors.displayName || nameFieldErrors.display_name ? "profile-name-error" : undefined}
-                    className="w-full pl-9 pr-3 py-2 border border-gray-200 dark:border-slate-700 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-teal-600 focus:border-transparent"
+                    className="w-full pl-9 pr-3 py-2 border border-slate-200 dark:border-slate-700 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-teal-600 focus:border-transparent"
                     required
                   />
                 </div>
@@ -1371,13 +1371,13 @@ export default function Profile() {
           )}
 
           {activeTab === "notifications" && (
-          <section className="bg-white dark:bg-slate-800 rounded-2xl border border-gray-100 dark:border-slate-700 shadow-sm p-5 sm:p-6">
+          <section className="bg-white dark:bg-slate-800 rounded-2xl border border-slate-100 dark:border-slate-700 shadow-sm p-5 sm:p-6">
             <div className="mb-4">
-              <h2 className="flex items-center gap-2 font-bold text-gray-900 dark:text-slate-100">
+              <h2 className="flex items-center gap-2 font-bold text-slate-900 dark:text-slate-100">
                 <Bell className="h-4 w-4 text-teal-700 dark:text-teal-300" />
                 {t("profile.notifications")}
               </h2>
-              <p className="mt-1 text-xs leading-relaxed text-gray-500 dark:text-slate-400">
+              <p className="mt-1 text-xs leading-relaxed text-slate-500 dark:text-slate-400">
                 {t("profile.notifyIntro")}
               </p>
             </div>
@@ -1424,15 +1424,15 @@ export default function Profile() {
           )}
 
           {activeTab === "credits" && (
-          <section id="profile-credits" className="bg-white dark:bg-slate-800 rounded-2xl border border-gray-100 dark:border-slate-700 shadow-sm p-5 sm:p-6">
+          <section id="profile-credits" className="bg-white dark:bg-slate-800 rounded-2xl border border-slate-100 dark:border-slate-700 shadow-sm p-5 sm:p-6">
             <div className="flex items-center justify-between mb-4">
-              <h2 className="font-bold text-gray-900 dark:text-slate-100 flex items-center gap-2">
+              <h2 className="font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2">
                 <History className="w-4 h-4 text-teal-700 dark:text-teal-300" />
                 {t("profile.credits")}
               </h2>
               <span className="text-2xl font-bold text-teal-700 dark:text-teal-300">{credits}</span>
             </div>
-            <p className="text-sm text-gray-500 dark:text-slate-400 mb-4">
+            <p className="text-sm text-slate-500 dark:text-slate-400 mb-4">
               {t("profile.creditsSummary", { count: creditsParUpload })}
             </p>
             <Link
@@ -1453,23 +1453,23 @@ export default function Profile() {
                 ))}
               </div>
             ) : history.length === 0 ? (
-              <p className="text-sm text-gray-500 dark:text-slate-400 py-2">{t("profile.noCreditsHistory")}</p>
+              <p className="text-sm text-slate-500 dark:text-slate-400 py-2">{t("profile.noCreditsHistory")}</p>
             ) : (
               <ul className="max-h-72 overflow-y-auto -mx-1 px-1">
                 {history.map((item) => (
-                  <li key={item.id} className="flex items-start justify-between gap-3 py-2.5 border-b border-gray-50 dark:border-slate-800 last:border-0">
+                  <li key={item.id} className="flex items-start justify-between gap-3 py-2.5 border-b border-slate-50 dark:border-slate-800 last:border-0">
                     <div className="min-w-0">
-                      <p className="text-sm font-medium text-gray-900 dark:text-slate-100">{t(`profile.reason.${item.reason}`, { defaultValue: item.reason })}</p>
+                      <p className="text-sm font-medium text-slate-900 dark:text-slate-100">{t(`profile.reason.${item.reason}`, { defaultValue: item.reason })}</p>
                       {item.document_title && (
                         item.document_id ? (
                           <Link to={`/documents/${item.document_id}`} className="text-xs text-teal-700 dark:text-teal-300 hover:underline line-clamp-1">
                             {item.document_title}
                           </Link>
                         ) : (
-                          <p className="text-xs text-gray-500 dark:text-slate-400 line-clamp-1">{item.document_title}</p>
+                          <p className="text-xs text-slate-500 dark:text-slate-400 line-clamp-1">{item.document_title}</p>
                         )
                       )}
-                      <p className="text-xs text-gray-500 dark:text-slate-400">{formatDate(item.created_at)}</p>
+                      <p className="text-xs text-slate-500 dark:text-slate-400">{formatDate(item.created_at)}</p>
                     </div>
                     <span className={`text-sm font-semibold shrink-0 ${item.delta > 0 ? "text-emerald-700 dark:text-emerald-300" : "text-red-600 dark:text-red-400"}`}>
                       {item.delta > 0 ? `+${item.delta}` : item.delta}
@@ -1490,12 +1490,12 @@ export default function Profile() {
               </span>
               <ChevronDown className="h-4 w-4 shrink-0 text-red-400 transition-transform group-open:rotate-180" />
             </summary>
-            <p className="mt-3 text-sm leading-relaxed text-gray-600 dark:text-slate-400">
+            <p className="mt-3 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
               {t("profile.deleteAccountDesc")}
             </p>
             <form onSubmit={removeAccount} className="mt-4 space-y-3" noValidate>
               <div>
-                <label htmlFor="delete-account-password" className="mb-1 block text-sm font-medium text-gray-700 dark:text-slate-300">
+                <label htmlFor="delete-account-password" className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-300">
                   {t("profile.deleteAccountPassword")}
                 </label>
                 <input
@@ -1510,7 +1510,7 @@ export default function Profile() {
                   disabled={deletingAccount}
                   aria-invalid={Boolean(deleteFieldErrors.password)}
                   aria-describedby={deleteFieldErrors.password ? "delete-account-password-error" : undefined}
-                  className="w-full rounded-lg border border-gray-200 dark:border-slate-700 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-transparent disabled:opacity-60"
+                  className="w-full rounded-lg border border-slate-200 dark:border-slate-700 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-transparent disabled:opacity-60"
                   required
                 />
                 <FieldError id="delete-account-password-error" message={deleteFieldErrors.password} />

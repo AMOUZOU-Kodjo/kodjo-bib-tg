@@ -51,18 +51,18 @@ export function ConfirmProvider({ children }) {
             aria-labelledby="confirm-dialog-title"
             aria-describedby={options.message ? "confirm-dialog-desc" : undefined}
             tabIndex={-1}
-            className="w-full rounded-t-2xl border border-gray-100 bg-white p-5 shadow-2xl focus:outline-none dark:border-slate-700 dark:bg-slate-800 sm:max-w-md sm:rounded-2xl"
+            className="w-full rounded-t-2xl border border-slate-100 bg-white p-5 shadow-2xl focus:outline-none dark:border-slate-700 dark:bg-slate-800 sm:max-w-md sm:rounded-2xl"
           >
             <div className="flex items-start gap-3">
               <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${options.tone === "danger" ? "bg-red-50 text-red-600 dark:bg-red-950/40 dark:text-red-300" : "bg-teal-50 text-teal-700 dark:bg-teal-950/40 dark:text-teal-300"}`}>
                 <AlertTriangle className="h-5 w-5" />
               </span>
               <div className="min-w-0">
-                <h2 id="confirm-dialog-title" className="text-base font-bold text-gray-900 dark:text-slate-100">
+                <h2 id="confirm-dialog-title" className="text-base font-bold text-slate-900 dark:text-slate-100">
                   {options.title}
                 </h2>
                 {options.message && (
-                  <p id="confirm-dialog-desc" className="mt-1 whitespace-pre-line text-sm leading-relaxed text-gray-600 dark:text-slate-400">
+                  <p id="confirm-dialog-desc" className="mt-1 whitespace-pre-line text-sm leading-relaxed text-slate-600 dark:text-slate-400">
                     {options.message}
                   </p>
                 )}
@@ -72,7 +72,7 @@ export function ConfirmProvider({ children }) {
               <button
                 type="button"
                 onClick={() => close(false)}
-                className="w-full rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-900 sm:w-auto"
+                className="w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-900 sm:w-auto"
               >
                 {options.cancelLabel}
               </button>

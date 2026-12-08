@@ -384,7 +384,7 @@ export default function Documents({ forSale = false }) {
             <Reveal>
               <section className="mb-10">
                 <div className="mb-4 flex items-center justify-between">
-                  <h2 className="text-xl font-bold text-gray-900 dark:text-slate-100 sm:text-2xl">{t("documents.featured")}</h2>
+                  <h2 className="text-xl font-bold text-slate-900 dark:text-slate-100 sm:text-2xl">{t("documents.featured")}</h2>
                 </div>
                 <div className="grid grid-cols-1 gap-4 min-[360px]:grid-cols-2 sm:grid-cols-3 sm:gap-5 lg:grid-cols-4 xl:grid-cols-6">
                   {featured.map((doc) => <DocumentCard key={doc.id} doc={doc} />)}
@@ -396,7 +396,7 @@ export default function Documents({ forSale = false }) {
           {list.length > 0 && (
             <section>
               <div className="mb-4 flex items-center justify-between">
-                <h2 className="text-xl font-bold text-gray-900 dark:text-slate-100 sm:text-2xl">{t("documents.results")}</h2>
+                <h2 className="text-xl font-bold text-slate-900 dark:text-slate-100 sm:text-2xl">{t("documents.results")}</h2>
               </div>
               <div className="grid grid-cols-1 gap-4 min-[360px]:grid-cols-2 sm:grid-cols-3 sm:gap-5 lg:grid-cols-4 xl:grid-cols-6">
                 {list.map((doc) => <DocumentCard key={doc.id} doc={doc} />)}

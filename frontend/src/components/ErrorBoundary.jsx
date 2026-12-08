@@ -18,14 +18,14 @@ export default class ErrorBoundary extends React.Component {
 
     return (
       <div className="flex min-h-screen items-center justify-center bg-slate-50 px-4 py-10 dark:bg-slate-900">
-        <div className="w-full max-w-md rounded-2xl border border-gray-100 bg-white p-6 text-center shadow-sm dark:border-slate-700 dark:bg-slate-800">
+        <div className="w-full max-w-md rounded-2xl border border-slate-100 bg-white p-6 text-center shadow-sm dark:border-slate-700 dark:bg-slate-800">
           <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-amber-50 text-amber-700 dark:bg-amber-950/40 dark:text-amber-300">
             <AlertTriangle className="h-7 w-7" />
           </div>
-          <h1 className="mt-4 text-xl font-bold text-gray-900 dark:text-slate-100">
+          <h1 className="mt-4 text-xl font-bold text-slate-900 dark:text-slate-100">
             {i18n.t("common.errorTitle")}
           </h1>
-          <p className="mt-2 text-sm leading-relaxed text-gray-600 dark:text-slate-400">
+          <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
             {i18n.t("common.errorDesc")}
           </p>
           <button

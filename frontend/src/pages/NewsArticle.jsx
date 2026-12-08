@@ -86,10 +86,10 @@ export default function NewsArticle() {
 
       {loading ? (
         <div className="mt-6 space-y-4">
-          <div className="h-5 w-32 animate-pulse rounded bg-gray-200 dark:bg-slate-700" />
-          <div className="h-9 w-full animate-pulse rounded bg-gray-200 dark:bg-slate-700" />
-          <div className="h-56 w-full animate-pulse rounded-2xl bg-gray-200 dark:bg-slate-700" />
-          <div className="flex items-center justify-center py-10 text-gray-500 dark:text-slate-400">
+          <div className="h-5 w-32 animate-pulse rounded bg-slate-200 dark:bg-slate-700" />
+          <div className="h-9 w-full animate-pulse rounded bg-slate-200 dark:bg-slate-700" />
+          <div className="h-56 w-full animate-pulse rounded-2xl bg-slate-200 dark:bg-slate-700" />
+          <div className="flex items-center justify-center py-10 text-slate-500 dark:text-slate-400">
             <Loader2 className="mr-2 h-5 w-5 animate-spin" />
             {t("news.articleLoading")}
           </div>
@@ -111,14 +111,14 @@ export default function NewsArticle() {
               {sourceName}
             </span>
             {publishedAt && (
-              <span className="inline-flex items-center gap-1 text-gray-500 dark:text-slate-400">
+              <span className="inline-flex items-center gap-1 text-slate-500 dark:text-slate-400">
                 <CalendarDays className="h-3.5 w-3.5" />
                 {formatNewsDate(publishedAt, i18n.resolvedLanguage)}
               </span>
             )}
           </div>
 
-          <h1 className="text-2xl font-bold leading-tight text-gray-900 dark:text-slate-100 sm:text-3xl">
+          <h1 className="text-2xl font-bold leading-tight text-slate-900 dark:text-slate-100 sm:text-3xl">
             {article.title}
           </h1>
 
@@ -160,15 +160,15 @@ export default function NewsArticle() {
               onClick={async () => {
                 try { await navigator.clipboard.writeText(`https://archivia.onrender.com/share/news?url=${encodeURIComponent(url)}`); } catch {}
               }}
-              className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-gray-300 px-3.5 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-slate-600 dark:text-slate-200 dark:hover:bg-slate-700"
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-slate-300 px-3.5 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-600 dark:text-slate-200 dark:hover:bg-slate-700"
             >
               <Copy className="h-4 w-4" />
               {t("news.copyLink")}
             </button>
           </div>
 
-          <div className="mt-8 flex flex-col gap-3 border-t border-gray-200 pt-6 dark:border-slate-700 sm:flex-row sm:items-center sm:justify-between">
-            <p className="flex items-center gap-2 text-xs text-gray-500 dark:text-slate-400">
+          <div className="mt-8 flex flex-col gap-3 border-t border-slate-200 pt-6 dark:border-slate-700 sm:flex-row sm:items-center sm:justify-between">
+            <p className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
               <Newspaper className="h-4 w-4" />
               {t("news.sourceNotice", { source: sourceName })}
             </p>

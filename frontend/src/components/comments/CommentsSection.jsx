@@ -95,17 +95,17 @@ export default function CommentsSection({ documentId, initialCount = 0, isOwner 
   };
 
   return (
-    <section className="rounded-2xl border border-gray-100 dark:border-slate-700 bg-white dark:bg-slate-800 p-5 shadow-sm sm:p-6">
+    <section className="rounded-2xl border border-slate-100 dark:border-slate-700 bg-white dark:bg-slate-800 p-5 shadow-sm sm:p-6">
       <div className="mb-5 flex items-center gap-2">
         <MessageSquare className="w-5 h-5 text-teal-700 dark:text-teal-300" />
-        <h2 className="text-lg font-bold text-gray-900 dark:text-slate-100 sm:text-xl">{t("comments.title")}</h2>
-        <span className="px-2 py-0.5 rounded-full bg-gray-100 dark:bg-slate-800 text-xs font-medium text-gray-600 dark:text-slate-400">{total}</span>
+        <h2 className="text-lg font-bold text-slate-900 dark:text-slate-100 sm:text-xl">{t("comments.title")}</h2>
+        <span className="px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-xs font-medium text-slate-600 dark:text-slate-400">{total}</span>
       </div>
 
       {user?.email_verified ? (
         <CommentForm onSubmit={submit} />
       ) : (
-        <div className="mb-6 rounded-xl border border-gray-100 dark:border-slate-700 bg-gray-50 dark:bg-slate-900 p-4 text-sm text-gray-600 dark:text-slate-400">
+        <div className="mb-6 rounded-xl border border-slate-100 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 p-4 text-sm text-slate-600 dark:text-slate-400">
           {user ? (
             <>
               {t("comments.verifyToComment")}{" "}

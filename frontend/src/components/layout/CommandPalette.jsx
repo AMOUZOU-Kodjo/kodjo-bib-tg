@@ -154,23 +154,23 @@ export default function CommandPalette({ open, onClose }) {
         className="absolute inset-0 cursor-default bg-slate-950/60 backdrop-blur-sm"
       />
 
-      <div className="relative w-full max-w-xl overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-2xl dark:border-slate-700 dark:bg-slate-900">
-        <div className="flex items-center gap-3 border-b border-gray-100 px-4 dark:border-slate-700">
-          <Search className="h-5 w-5 shrink-0 text-gray-500 dark:text-slate-400" />
+      <div className="relative w-full max-w-xl overflow-hidden rounded-2xl border border-slate-100 bg-white shadow-2xl dark:border-slate-700 dark:bg-slate-900">
+        <div className="flex items-center gap-3 border-b border-slate-100 px-4 dark:border-slate-700">
+          <Search className="h-5 w-5 shrink-0 text-slate-500 dark:text-slate-400" />
           <input
             ref={inputRef}
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             onKeyDown={handleKeyDown}
             placeholder={t("palette.placeholder")}
-            className="h-14 flex-1 bg-transparent text-sm text-gray-900 outline-none placeholder:text-gray-500 dark:text-slate-100 dark:placeholder:text-slate-400"
+            className="h-14 flex-1 bg-transparent text-sm text-slate-900 outline-none placeholder:text-slate-500 dark:text-slate-100 dark:placeholder:text-slate-400"
           />
-          {loading && <Loader2 className="h-4 w-4 shrink-0 animate-spin text-gray-500 dark:text-slate-400" />}
+          {loading && <Loader2 className="h-4 w-4 shrink-0 animate-spin text-slate-500 dark:text-slate-400" />}
           <button
             type="button"
             onClick={onClose}
             aria-label={t("common.close")}
-            className="rounded-md p-1.5 text-gray-500 dark:text-slate-400 transition-colors hover:bg-gray-100 hover:text-gray-700 dark:hover:bg-slate-800 dark:hover:text-slate-200"
+            className="rounded-md p-1.5 text-slate-500 dark:text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-slate-800 dark:hover:text-slate-200"
           >
             <X className="h-4 w-4" />
           </button>
@@ -178,7 +178,7 @@ export default function CommandPalette({ open, onClose }) {
 
         <div className="max-h-[60vh] overflow-y-auto p-2">
           {results.length === 0 ? (
-            <p className="px-3 py-8 text-center text-sm text-gray-500 dark:text-slate-400">
+            <p className="px-3 py-8 text-center text-sm text-slate-500 dark:text-slate-400">
               {query.trim().length > 0 ? t("palette.noResults") : t("palette.startTyping")}
             </p>
           ) : (
@@ -194,7 +194,7 @@ export default function CommandPalette({ open, onClose }) {
                   className={`flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm transition-colors ${
                     isActive
                       ? "bg-teal-50 text-teal-800 dark:bg-teal-500/10 dark:text-teal-200"
-                      : "text-gray-700 hover:bg-gray-50 dark:text-slate-300 dark:hover:bg-slate-800"
+                      : "text-slate-700 hover:bg-slate-50 dark:text-slate-300 dark:hover:bg-slate-800"
                   }`}
                 >
                   <Icon className="h-4 w-4 shrink-0" />
@@ -202,7 +202,7 @@ export default function CommandPalette({ open, onClose }) {
                     {item.type === "nav" ? item.label : item.title}
                   </span>
                   {item.type === "doc" && (
-                    <span className="hidden shrink-0 truncate text-xs text-gray-500 dark:text-slate-400 sm:block">
+                    <span className="hidden shrink-0 truncate text-xs text-slate-500 dark:text-slate-400 sm:block">
                       {item.author_name}
                     </span>
                   )}
@@ -213,9 +213,9 @@ export default function CommandPalette({ open, onClose }) {
           )}
         </div>
 
-        <div className="flex items-center justify-between border-t border-gray-100 px-4 py-2 text-xs text-gray-500 dark:border-slate-700 dark:text-slate-400">
+        <div className="flex items-center justify-between border-t border-slate-100 px-4 py-2 text-xs text-slate-500 dark:border-slate-700 dark:text-slate-400">
           <span>{t("palette.navigate")}</span>
-          <span className="rounded border border-gray-200 px-1.5 py-0.5 dark:border-slate-700">{t("palette.escape")}</span>
+          <span className="rounded border border-slate-200 px-1.5 py-0.5 dark:border-slate-700">{t("palette.escape")}</span>
         </div>
       </div>
     </div>

@@ -47,7 +47,7 @@ export default function ReportModal({ documentId, commentId, targetLabel, onClos
 
   return (
     <div className="fixed inset-0 z-[60] flex items-end justify-center p-0 sm:items-center sm:p-4">
-      <div className="absolute inset-0 bg-gray-900/60 backdrop-blur-sm" onClick={onClose} />
+      <div className="absolute inset-0 bg-slate-900/60 backdrop-blur-sm" onClick={onClose} />
       <div
         ref={dialogRef}
         role="dialog"
@@ -60,28 +60,28 @@ export default function ReportModal({ documentId, commentId, targetLabel, onClos
           <div className="flex min-w-0 items-start gap-3">
             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-red-50 dark:bg-red-950/40"><Flag className="h-5 w-5 text-red-600" /></div>
             <div className="min-w-0">
-              <h2 id="report-modal-title" className="text-lg font-bold text-gray-900 dark:text-slate-100">{t("report.title")}</h2>
-              {targetLabel && <p className="line-clamp-1 text-sm text-gray-500 dark:text-slate-400">{targetLabel}</p>}
+              <h2 id="report-modal-title" className="text-lg font-bold text-slate-900 dark:text-slate-100">{t("report.title")}</h2>
+              {targetLabel && <p className="line-clamp-1 text-sm text-slate-500 dark:text-slate-400">{targetLabel}</p>}
             </div>
           </div>
-          <button onClick={onClose} className="inline-flex h-10 w-10 items-center justify-center rounded-lg text-gray-500 dark:text-slate-400 hover:bg-gray-100 dark:hover:bg-slate-800 hover:text-gray-700 dark:hover:text-slate-300" aria-label={t("common.close")}><X className="h-5 w-5" /></button>
+          <button onClick={onClose} className="inline-flex h-10 w-10 items-center justify-center rounded-lg text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-700 dark:hover:text-slate-300" aria-label={t("common.close")}><X className="h-5 w-5" /></button>
         </div>
         <form onSubmit={submit} className="space-y-4" noValidate>
           <div>
-            <label htmlFor="report-reason" className="mb-1 block text-sm font-medium text-gray-700 dark:text-slate-300">{t("report.reason")}</label>
-            <select id="report-reason" value={reason} onChange={(e) => { setReason(e.target.value); setFieldErrors((x) => ({ ...x, reason: "" })); }} aria-invalid={Boolean(fieldErrors.reason)} aria-describedby={fieldErrors.reason ? "report-reason-error" : undefined} className="w-full rounded-lg border border-gray-200 dark:border-slate-700 px-3 py-2.5 text-base focus:border-transparent focus:outline-none focus:ring-2 focus:ring-teal-600 sm:text-sm">
+            <label htmlFor="report-reason" className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-300">{t("report.reason")}</label>
+            <select id="report-reason" value={reason} onChange={(e) => { setReason(e.target.value); setFieldErrors((x) => ({ ...x, reason: "" })); }} aria-invalid={Boolean(fieldErrors.reason)} aria-describedby={fieldErrors.reason ? "report-reason-error" : undefined} className="w-full rounded-lg border border-slate-200 dark:border-slate-700 px-3 py-2.5 text-base focus:border-transparent focus:outline-none focus:ring-2 focus:ring-teal-600 sm:text-sm">
               {reasons.map((r) => (<option key={r.value} value={r.value}>{r.label}</option>))}
             </select>
             <FieldError id="report-reason-error" message={fieldErrors.reason} />
           </div>
           <div>
-            <label htmlFor="report-details" className="mb-1 block text-sm font-medium text-gray-700 dark:text-slate-300">{t("report.details")}</label>
-            <textarea id="report-details" value={details} onChange={(e) => { setDetails(e.target.value); setFieldErrors((x) => ({ ...x, details: "" })); }} rows={4} maxLength={1000} aria-invalid={Boolean(fieldErrors.details)} aria-describedby={fieldErrors.details ? "report-details-error" : undefined} placeholder={t("report.detailsPlaceholder")} className="w-full resize-y rounded-lg border border-gray-200 dark:border-slate-700 px-3 py-2.5 text-base focus:border-transparent focus:outline-none focus:ring-2 focus:ring-teal-600 sm:text-sm" />
+            <label htmlFor="report-details" className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-300">{t("report.details")}</label>
+            <textarea id="report-details" value={details} onChange={(e) => { setDetails(e.target.value); setFieldErrors((x) => ({ ...x, details: "" })); }} rows={4} maxLength={1000} aria-invalid={Boolean(fieldErrors.details)} aria-describedby={fieldErrors.details ? "report-details-error" : undefined} placeholder={t("report.detailsPlaceholder")} className="w-full resize-y rounded-lg border border-slate-200 dark:border-slate-700 px-3 py-2.5 text-base focus:border-transparent focus:outline-none focus:ring-2 focus:ring-teal-600 sm:text-sm" />
             <FieldError id="report-details-error" message={fieldErrors.details} />
           </div>
           <SpamProtection {...spamGuard.spamProps} />
           <div className="flex flex-col-reverse gap-2 pt-1 sm:flex-row sm:justify-end">
-            <button type="button" onClick={onClose} className="w-full rounded-lg bg-gray-100 dark:bg-slate-800 px-4 py-2.5 text-sm font-medium text-gray-700 dark:text-slate-300 hover:bg-gray-200 dark:hover:bg-slate-700 sm:w-auto">{t("common.cancel")}</button>
+            <button type="button" onClick={onClose} className="w-full rounded-lg bg-slate-100 dark:bg-slate-800 px-4 py-2.5 text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 sm:w-auto">{t("common.cancel")}</button>
             <button type="submit" disabled={sending} className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-red-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-red-700 disabled:opacity-50 sm:w-auto"><Flag className="h-4 w-4" />{sending ? t("report.sending") : t("report.submit")}</button>
           </div>
         </form>

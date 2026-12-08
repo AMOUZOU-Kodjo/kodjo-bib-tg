@@ -39,7 +39,7 @@ export default function Layout({ children }) {
 
   return (
     <div
-      className={`flex w-full flex-col overflow-x-clip bg-white text-gray-900 transition-colors dark:bg-slate-900 dark:text-slate-100 ${
+      className={`flex w-full flex-col overflow-x-clip bg-white text-slate-900 transition-colors dark:bg-slate-900 dark:text-slate-100 ${
         isAuth ? "h-[100dvh] overflow-hidden" : "min-h-screen"
       }`}
     >

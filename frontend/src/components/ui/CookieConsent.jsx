@@ -41,13 +41,13 @@ export default function CookieConsent() {
       aria-labelledby="cookie-consent-title"
       aria-describedby="cookie-consent-desc"
     >
-      <div className="mx-auto flex max-w-7xl flex-col gap-4 rounded-2xl border border-gray-200 bg-white/95 p-4 shadow-2xl backdrop-blur-sm dark:border-slate-700 dark:bg-slate-800/95 sm:p-5 lg:flex-row lg:items-center lg:justify-between">
+      <div className="mx-auto flex max-w-7xl flex-col gap-4 rounded-2xl border border-slate-200 bg-white/95 p-4 shadow-2xl backdrop-blur-sm dark:border-slate-700 dark:bg-slate-800/95 sm:p-5 lg:flex-row lg:items-center lg:justify-between">
         <div className="flex items-start gap-3">
           <span className="mt-0.5 hidden rounded-full bg-teal-50 p-2 text-teal-700 dark:bg-teal-500/10 dark:text-teal-300 sm:inline-flex">
             <Cookie className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
           </span>
-          <div className="text-sm leading-relaxed text-gray-700 dark:text-slate-300">
-            <p id="cookie-consent-title" className="font-semibold text-gray-900 dark:text-slate-100">
+          <div className="text-sm leading-relaxed text-slate-700 dark:text-slate-300">
+            <p id="cookie-consent-title" className="font-semibold text-slate-900 dark:text-slate-100">
               {t("cookies.title")}
             </p>
             <p id="cookie-consent-desc" className="mt-1">

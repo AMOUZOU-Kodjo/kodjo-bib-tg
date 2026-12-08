@@ -778,7 +778,7 @@ export default function AdminDashboard() {
       className={`flex min-h-11 shrink-0 items-center gap-2 rounded-lg px-3.5 py-2 text-sm font-medium transition-all whitespace-nowrap sm:px-4 lg:w-full lg:justify-start ${
         activeTab === tab.id
           ? "bg-primary-600 text-white shadow-sm"
-          : "bg-white dark:bg-slate-800 text-gray-700 dark:text-slate-300 hover:bg-gray-50 dark:hover:bg-slate-900 border border-gray-200 dark:border-slate-700"
+          : "bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-900 border border-slate-200 dark:border-slate-700"
       }`}
     >
       <tab.icon className="w-4 h-4" />
@@ -792,21 +792,21 @@ export default function AdminDashboard() {
   );
 
   return (
-    <div className="min-h-[calc(100vh-65px)] bg-gray-50 dark:bg-slate-950">
-      <aside className="fixed bottom-0 left-0 top-[65px] z-30 hidden w-64 flex-col border-r border-gray-200 bg-white dark:border-slate-700 dark:bg-slate-900 lg:flex">
-        <div className="border-b border-gray-200 p-4 dark:border-slate-700">
+    <div className="min-h-[calc(100vh-65px)] bg-slate-50 dark:bg-slate-950">
+      <aside className="fixed bottom-0 left-0 top-[65px] z-30 hidden w-64 flex-col border-r border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-900 lg:flex">
+        <div className="border-b border-slate-200 p-4 dark:border-slate-700">
           <div className="flex items-center gap-2.5">
             <Shield className="h-6 w-6 shrink-0 text-primary-600 dark:text-primary-100" />
             <div className="min-w-0">
-              <h1 className="truncate text-base font-bold text-gray-900 dark:text-slate-100">{t("admin.title")}</h1>
-              <p className="truncate text-xs text-gray-500 dark:text-slate-400">{t("admin.subtitle")}</p>
+              <h1 className="truncate text-base font-bold text-slate-900 dark:text-slate-100">{t("admin.title")}</h1>
+              <p className="truncate text-xs text-slate-500 dark:text-slate-400">{t("admin.subtitle")}</p>
             </div>
           </div>
         </div>
         <nav className="flex-1 space-y-1 overflow-y-auto p-3">
           {tabs.map((tab) => renderTabButton(tab))}
         </nav>
-        <div className="border-t border-gray-200 p-3 dark:border-slate-700">
+        <div className="border-t border-slate-200 p-3 dark:border-slate-700">
           <Button variant="secondary" className="w-full" onClick={() => { loadData(); setAnalyticsRefresh((value) => value + 1); }} disabled={loading || analyticsLoading}>
             <RefreshCw className={`w-4 h-4 ${loading || analyticsLoading ? "animate-spin" : ""}`} />
             {t("admin.refresh")}
@@ -822,9 +822,9 @@ export default function AdminDashboard() {
                 <div className="min-w-0">
                   <div className="flex items-center gap-2">
                     <Shield className="h-5 w-5 shrink-0 text-primary-600 dark:text-primary-100" />
-                    <h1 className="truncate text-xl font-bold text-gray-900 dark:text-slate-100">{t("admin.title")}</h1>
+                    <h1 className="truncate text-xl font-bold text-slate-900 dark:text-slate-100">{t("admin.title")}</h1>
                   </div>
-                  <p className="mt-1 text-xs text-gray-500 dark:text-slate-400">{t("admin.subtitle")}</p>
+                  <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{t("admin.subtitle")}</p>
                 </div>
                 <Button variant="secondary" onClick={() => { loadData(); setAnalyticsRefresh((value) => value + 1); }} disabled={loading || analyticsLoading}>
                   <RefreshCw className={`w-4 h-4 ${loading || analyticsLoading ? "animate-spin" : ""}`} />
@@ -842,8 +842,8 @@ export default function AdminDashboard() {
               <Card key={card.title} className="p-4 sm:p-6">
                 <div className="flex items-center justify-between">
                   <div>
-                    <p className="text-sm text-gray-600 dark:text-slate-400 mb-1">{card.title}</p>
-                    <p className="text-2xl font-bold text-gray-900 dark:text-slate-100">{loading ? "..." : card.value}</p>
+                    <p className="text-sm text-slate-600 dark:text-slate-400 mb-1">{card.title}</p>
+                    <p className="text-2xl font-bold text-slate-900 dark:text-slate-100">{loading ? "..." : card.value}</p>
                   </div>
                   <div className={`p-3 rounded-lg ${card.color}`}>
                     <card.icon className="w-6 h-6" />
@@ -859,15 +859,15 @@ export default function AdminDashboard() {
                   <BarChart3 className="h-5 w-5 text-primary-600 dark:text-primary-100" />
                   {t("admin.recent")}
                 </h2>
-                <p className="mt-1 text-sm text-gray-600 dark:text-slate-400">{t("admin.analyticsSubtitle")}</p>
+                <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">{t("admin.analyticsSubtitle")}</p>
               </div>
-              <div className="flex flex-wrap items-center gap-1 rounded-lg bg-gray-100 dark:bg-slate-800 p-1">
+              <div className="flex flex-wrap items-center gap-1 rounded-lg bg-slate-100 dark:bg-slate-800 p-1">
                 {[7, 30, 90].map((days) => (
                   <button
                     key={days}
                     onClick={() => setAnalyticsDays(days)}
                     className={`inline-flex min-h-11 min-w-11 items-center justify-center rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${
-                      analyticsDays === days ? "bg-white dark:bg-slate-800 text-gray-900 dark:text-slate-100 shadow-sm" : "text-gray-600 dark:text-slate-400 hover:text-gray-900 dark:hover:text-slate-100"
+                      analyticsDays === days ? "bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 shadow-sm" : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100"
                     }`}
                   >
                     {days} {t("admin.daysShort")}
@@ -882,7 +882,7 @@ export default function AdminDashboard() {
                   key={metric.id}
                   onClick={() => setActivityMetric(metric.id)}
                   className={`inline-flex min-h-11 items-center gap-2 rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors ${
-                    activityMetric === metric.id ? "bg-gray-900 text-white" : "bg-gray-50 dark:bg-slate-900 text-gray-600 dark:text-slate-400 hover:bg-gray-100 dark:hover:bg-slate-800"
+                    activityMetric === metric.id ? "bg-slate-900 text-white" : "bg-slate-50 dark:bg-slate-900 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800"
                   }`}
                 >
                   <span className={`h-2 w-2 rounded-full ${metric.color}`} />
@@ -892,7 +892,7 @@ export default function AdminDashboard() {
             </div>
 
             {analyticsLoading ? (
-              <div className="flex h-40 items-center justify-center text-sm text-gray-500 dark:text-slate-400">{t("common.loading")}</div>
+              <div className="flex h-40 items-center justify-center text-sm text-slate-500 dark:text-slate-400">{t("common.loading")}</div>
             ) : (
               <>
                 <div className="flex h-40 items-end gap-[2px] sm:gap-1">
@@ -913,14 +913,14 @@ export default function AdminDashboard() {
                     );
                   })}
                 </div>
-                <div className="mt-2 flex justify-between text-xs text-gray-500 dark:text-slate-400">
+                <div className="mt-2 flex justify-between text-xs text-slate-500 dark:text-slate-400">
                   <span>{analytics?.series?.[0] ? formatDate(analytics.series[0].date) : "—"}</span>
                   <span>{analytics?.series?.length ? formatDate(analytics.series[analytics.series.length - 1].date) : "—"}</span>
                 </div>
               </>
             )}
 
-            <div className="mt-5 grid grid-cols-2 gap-3 border-t border-gray-100 dark:border-slate-700 pt-4 sm:grid-cols-4">
+            <div className="mt-5 grid grid-cols-2 gap-3 border-t border-slate-100 dark:border-slate-700 pt-4 sm:grid-cols-4">
               {[
                 { label: t("admin.newUsers"), value: activityTotal.users, color: "text-blue-600" },
                 { label: t("admin.newDocs"), value: activityTotal.documents, color: "text-emerald-600" },
@@ -928,7 +928,7 @@ export default function AdminDashboard() {
                 { label: t("admin.statsComments"), value: activityTotal.comments, color: "text-orange-600" }
               ].map((item) => (
                 <div key={item.label}>
-                  <p className="text-xs text-gray-500 dark:text-slate-400">{item.label}</p>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">{item.label}</p>
                   <p className={`text-xl font-bold ${item.color}`}>{analyticsLoading ? "…" : item.value}</p>
                 </div>
               ))}
@@ -942,56 +942,56 @@ export default function AdminDashboard() {
                   <Eye className="h-5 w-5 text-primary-600 dark:text-primary-100" />
                   {t("admin.audience")}
                 </h2>
-                <p className="mt-1 text-sm text-gray-600 dark:text-slate-400">{t("admin.audienceSubtitle")}</p>
+                <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">{t("admin.audienceSubtitle")}</p>
               </div>
               <div className="sm:text-right">
-                <p className="text-xs uppercase tracking-wide text-gray-500 dark:text-slate-400">{t("admin.pageviews")}</p>
-                <p className="text-2xl font-bold text-gray-900 dark:text-slate-100">
+                <p className="text-xs uppercase tracking-wide text-slate-500 dark:text-slate-400">{t("admin.pageviews")}</p>
+                <p className="text-2xl font-bold text-slate-900 dark:text-slate-100">
                   {analyticsLoading ? "…" : analytics?.audience?.totalPageviews || 0}
                 </p>
               </div>
             </div>
 
             {analyticsLoading ? (
-              <p className="py-4 text-sm text-gray-500 dark:text-slate-400">{t("common.loading")}</p>
+              <p className="py-4 text-sm text-slate-500 dark:text-slate-400">{t("common.loading")}</p>
             ) : !analytics?.audience?.totalPageviews ? (
-              <p className="py-4 text-sm text-gray-500 dark:text-slate-400">{t("admin.noAudienceYet")}</p>
+              <p className="py-4 text-sm text-slate-500 dark:text-slate-400">{t("admin.noAudienceYet")}</p>
             ) : (
-              <div className="grid grid-cols-1 gap-6 border-t border-gray-100 pt-4 dark:border-slate-700 lg:grid-cols-3">
+              <div className="grid grid-cols-1 gap-6 border-t border-slate-100 pt-4 dark:border-slate-700 lg:grid-cols-3">
                 <div>
-                  <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-slate-400">{t("admin.topPages")}</h3>
+                  <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">{t("admin.topPages")}</h3>
                   <div className="space-y-1.5">
                     {(analytics.audience.topPages || []).map((page) => (
                       <div key={page.path} className="flex items-center justify-between gap-3 text-sm">
-                        <span className="truncate text-gray-700 dark:text-slate-300" title={page.path}>{page.path}</span>
-                        <span className="shrink-0 font-medium text-gray-900 dark:text-slate-100">{page.views}</span>
+                        <span className="truncate text-slate-700 dark:text-slate-300" title={page.path}>{page.path}</span>
+                        <span className="shrink-0 font-medium text-slate-900 dark:text-slate-100">{page.views}</span>
                       </div>
                     ))}
                   </div>
                 </div>
                 <div>
-                  <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-slate-400">{t("admin.devices")}</h3>
+                  <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">{t("admin.devices")}</h3>
                   <div className="space-y-1.5">
                     {(analytics.audience.devices || []).map((item) => (
                       <div key={item.device} className="flex items-center justify-between gap-3 text-sm">
-                        <span className="text-gray-700 dark:text-slate-300">
+                        <span className="text-slate-700 dark:text-slate-300">
                           {item.device === "mobile" ? t("admin.deviceMobile") : item.device === "tablet" ? t("admin.deviceTablet") : t("admin.deviceDesktop")}
                         </span>
-                        <span className="shrink-0 font-medium text-gray-900 dark:text-slate-100">{item.views}</span>
+                        <span className="shrink-0 font-medium text-slate-900 dark:text-slate-100">{item.views}</span>
                       </div>
                     ))}
                   </div>
                 </div>
                 <div>
-                  <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-slate-400">{t("admin.referrers")}</h3>
+                  <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">{t("admin.referrers")}</h3>
                   <div className="space-y-1.5">
                     {(analytics.audience.referrers || []).length === 0 ? (
-                      <p className="text-sm text-gray-500 dark:text-slate-400">{t("admin.directTraffic")}</p>
+                      <p className="text-sm text-slate-500 dark:text-slate-400">{t("admin.directTraffic")}</p>
                     ) : (
                       analytics.audience.referrers.map((item) => (
                         <div key={item.host} className="flex items-center justify-between gap-3 text-sm">
-                          <span className="truncate text-gray-700 dark:text-slate-300" title={item.host}>{item.host}</span>
-                          <span className="shrink-0 font-medium text-gray-900 dark:text-slate-100">{item.views}</span>
+                          <span className="truncate text-slate-700 dark:text-slate-300" title={item.host}>{item.host}</span>
+                          <span className="shrink-0 font-medium text-slate-900 dark:text-slate-100">{item.views}</span>
                         </div>
                       ))
                     )}
@@ -1008,9 +1008,9 @@ export default function AdminDashboard() {
                 {t("admin.topDocs")}
               </h2>
               {analyticsLoading ? (
-                <p className="py-4 text-sm text-gray-500 dark:text-slate-400">{t("common.loading")}</p>
+                <p className="py-4 text-sm text-slate-500 dark:text-slate-400">{t("common.loading")}</p>
               ) : (analytics?.topDocuments || []).length === 0 ? (
-                <p className="py-4 text-sm text-gray-500 dark:text-slate-400">{t("admin.noDocsYet")}</p>
+                <p className="py-4 text-sm text-slate-500 dark:text-slate-400">{t("admin.noDocsYet")}</p>
               ) : (
                 <div className="space-y-2">
                   {analytics.topDocuments.map((doc, index) => (
@@ -1019,16 +1019,16 @@ export default function AdminDashboard() {
                       to={`/documents/${doc.id}`}
                       target="_blank"
                       rel="noreferrer"
-                      className="flex items-center gap-3 rounded-lg px-2 py-2 hover:bg-gray-50 dark:hover:bg-slate-900"
+                      className="flex items-center gap-3 rounded-lg px-2 py-2 hover:bg-slate-50 dark:hover:bg-slate-900"
                     >
-                      <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-gray-100 dark:bg-slate-800 text-xs font-semibold text-gray-600 dark:text-slate-400">
+                      <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-slate-100 dark:bg-slate-800 text-xs font-semibold text-slate-600 dark:text-slate-400">
                         {index + 1}
                       </span>
                       <div className="min-w-0 flex-1">
-                        <p className="truncate text-sm font-medium text-gray-900 dark:text-slate-100">{doc.title}</p>
-                        <p className="truncate text-xs text-gray-500 dark:text-slate-400">{doc.author_name}</p>
+                        <p className="truncate text-sm font-medium text-slate-900 dark:text-slate-100">{doc.title}</p>
+                        <p className="truncate text-xs text-slate-500 dark:text-slate-400">{doc.author_name}</p>
                       </div>
-                      <div className="shrink-0 text-right text-xs text-gray-500 dark:text-slate-400">
+                      <div className="shrink-0 text-right text-xs text-slate-500 dark:text-slate-400">
                         <p>{doc.view_count || 0} {t("admin.viewsShort")}</p>
                         <p>{doc.download_count || 0} {t("admin.downloadsShort")}</p>
                       </div>
@@ -1044,28 +1044,28 @@ export default function AdminDashboard() {
                 {t("admin.storageModeration")}
               </h2>
               {analyticsLoading ? (
-                <p className="py-4 text-sm text-gray-500 dark:text-slate-400">{t("common.loading")}</p>
+                <p className="py-4 text-sm text-slate-500 dark:text-slate-400">{t("common.loading")}</p>
               ) : (
                 <div className="space-y-4">
                   <div>
-                    <p className="text-sm text-gray-500 dark:text-slate-400">{t("admin.storageUsed")}</p>
-                    <p className="text-2xl font-bold text-gray-900 dark:text-slate-100">{formatSize(analytics?.storage?.totalBytes || 0)}</p>
-                    <p className="text-xs text-gray-500 dark:text-slate-400">
+                    <p className="text-sm text-slate-500 dark:text-slate-400">{t("admin.storageUsed")}</p>
+                    <p className="text-2xl font-bold text-slate-900 dark:text-slate-100">{formatSize(analytics?.storage?.totalBytes || 0)}</p>
+                    <p className="text-xs text-slate-500 dark:text-slate-400">
                       {t("admin.storageSummary", { count: analytics?.storage?.documents || 0, size: formatSize(analytics?.storage?.averageBytes || 0) })}
                     </p>
                   </div>
-                  <div className="grid grid-cols-3 gap-3 border-t border-gray-100 dark:border-slate-700 pt-4">
+                  <div className="grid grid-cols-3 gap-3 border-t border-slate-100 dark:border-slate-700 pt-4">
                     <div>
-                      <p className="text-xs text-gray-500 dark:text-slate-400">{t("admin.publicPlural")}</p>
+                      <p className="text-xs text-slate-500 dark:text-slate-400">{t("admin.publicPlural")}</p>
                       <p className="text-lg font-semibold text-teal-700 dark:text-teal-300">{analytics?.storage?.publicDocuments || 0}</p>
                     </div>
                     <div>
-                      <p className="text-xs text-gray-500 dark:text-slate-400">{t("admin.privatePlural")}</p>
-                      <p className="text-lg font-semibold text-gray-700 dark:text-slate-300">{analytics?.storage?.privateDocuments || 0}</p>
+                      <p className="text-xs text-slate-500 dark:text-slate-400">{t("admin.privatePlural")}</p>
+                      <p className="text-lg font-semibold text-slate-700 dark:text-slate-300">{analytics?.storage?.privateDocuments || 0}</p>
                     </div>
                     <div>
-                      <p className="text-xs text-gray-500 dark:text-slate-400">{t("admin.reports")}</p>
-                      <p className={`text-lg font-semibold ${analytics?.pendingReports > 0 ? "text-red-600" : "text-gray-700 dark:text-slate-300"}`}>
+                      <p className="text-xs text-slate-500 dark:text-slate-400">{t("admin.reports")}</p>
+                      <p className={`text-lg font-semibold ${analytics?.pendingReports > 0 ? "text-red-600" : "text-slate-700 dark:text-slate-300"}`}>
                         {analytics?.pendingReports || 0}
                       </p>
                     </div>
@@ -1083,9 +1083,9 @@ export default function AdminDashboard() {
                   {t("admin.viewAll")}
                 </button>
               </div>
-              <div className="divide-y divide-gray-50 dark:divide-slate-800">
+              <div className="divide-y divide-slate-50 dark:divide-slate-800">
                 {!loading && users.length === 0 && (
-                  <p className="py-4 text-sm text-gray-500 dark:text-slate-400">{t("admin.noUsersYet")}</p>
+                  <p className="py-4 text-sm text-slate-500 dark:text-slate-400">{t("admin.noUsersYet")}</p>
                 )}
                 {users.slice(0, 5).map(u => (
                   <div key={u.id} className="flex items-center justify-between gap-3 py-3">
@@ -1094,15 +1094,15 @@ export default function AdminDashboard() {
                         {(u.display_name || "?").charAt(0).toUpperCase()}
                       </span>
                       <div className="min-w-0">
-                        <p className="truncate text-sm font-medium text-gray-900 dark:text-slate-100">{u.display_name}</p>
-                        <p className="truncate text-xs text-gray-500 dark:text-slate-400">{u.email}</p>
+                        <p className="truncate text-sm font-medium text-slate-900 dark:text-slate-100">{u.display_name}</p>
+                        <p className="truncate text-xs text-slate-500 dark:text-slate-400">{u.email}</p>
                       </div>
                     </div>
                     <div className="flex shrink-0 items-center gap-1.5">
-                      <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${u.role === "admin" ? "bg-primary-50 text-primary-700 dark:bg-primary-900/30 dark:text-primary-100" : "bg-gray-100 text-gray-600 dark:bg-slate-700 dark:text-slate-300"}`}>
+                      <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${u.role === "admin" ? "bg-primary-50 text-primary-700 dark:bg-primary-900/30 dark:text-primary-100" : "bg-slate-100 text-slate-600 dark:bg-slate-700 dark:text-slate-300"}`}>
                         {userRoleLabel(u.role, t)}
                       </span>
-                      <button type="button" onClick={() => { setActiveTab("users"); setEditUserId(u.id); }} className="rounded-lg p-1.5 text-gray-500 hover:bg-gray-100 dark:text-slate-400 dark:hover:bg-slate-700" aria-label={`${t("admin.edit")} ${u.display_name}`}>
+                      <button type="button" onClick={() => { setActiveTab("users"); setEditUserId(u.id); }} className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-700" aria-label={`${t("admin.edit")} ${u.display_name}`}>
                         <Pencil className="h-3.5 w-3.5" />
                       </button>
                       <button type="button" onClick={() => handleDeleteUser(u)} disabled={u.id === currentUser?.id} className="rounded-lg p-1.5 text-red-600 hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-40 dark:text-red-300 dark:hover:bg-red-950/40" aria-label={`${t("admin.delete")} ${u.display_name}`}>
@@ -1117,15 +1117,15 @@ export default function AdminDashboard() {
               <h2 className="text-lg font-semibold mb-4">{t("admin.recentDocs")}</h2>
               <div className="space-y-3">
                 {!loading && docs.length === 0 && (
-                  <p className="text-sm text-gray-500 dark:text-slate-400 py-4">{t("admin.noDocsYet")}</p>
+                  <p className="text-sm text-slate-500 dark:text-slate-400 py-4">{t("admin.noDocsYet")}</p>
                 )}
                 {docs.slice(0, 5).map(d => (
-                  <div key={d.id} className="flex items-center justify-between py-2 border-b border-gray-50 dark:border-slate-800 last:border-0">
+                  <div key={d.id} className="flex items-center justify-between py-2 border-b border-slate-50 dark:border-slate-800 last:border-0">
                     <div className="flex-1 min-w-0">
-                      <p className="font-medium text-gray-900 dark:text-slate-100 truncate">{d.title}</p>
-                      <p className="text-sm text-gray-500 dark:text-slate-400">{d.author_name}</p>
+                      <p className="font-medium text-slate-900 dark:text-slate-100 truncate">{d.title}</p>
+                      <p className="text-sm text-slate-500 dark:text-slate-400">{d.author_name}</p>
                     </div>
-                    <span className="shrink-0 pl-3 text-xs text-gray-500 dark:text-slate-400">{formatDate(d.created_at)}</span>
+                    <span className="shrink-0 pl-3 text-xs text-slate-500 dark:text-slate-400">{formatDate(d.created_at)}</span>
                   </div>
                 ))}
               </div>
@@ -1143,7 +1143,7 @@ export default function AdminDashboard() {
                   <Users className="h-5 w-5" />
                   {t("admin.usersManagement")}
                 </h2>
-                <p className="mt-1 text-sm text-gray-600 dark:text-slate-400">
+                <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
                   {t("admin.usersShown", { count: filteredUsers.length, total: users.length })}
                 </p>
               </div>
@@ -1155,7 +1155,7 @@ export default function AdminDashboard() {
 
             <div className="mt-5 grid grid-cols-1 gap-2 sm:grid-cols-[minmax(0,1fr)_auto]">
               <div className="relative">
-                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-500 dark:text-slate-400" />
+                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500 dark:text-slate-400" />
                 <Input
                   type="search"
                   placeholder={t("admin.searchUserPlaceholder")}
@@ -1173,7 +1173,7 @@ export default function AdminDashboard() {
             <div className="mt-5 hidden">
               <table className="w-full min-w-[860px] border-collapse text-sm">
                 <thead>
-                  <tr className="border-b border-gray-200 bg-gray-50 text-left text-xs uppercase tracking-wide text-gray-500 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-400">
+                  <tr className="border-b border-slate-200 bg-slate-50 text-left text-xs uppercase tracking-wide text-slate-500 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-400">
                     <th className="px-3 py-3 font-semibold">{t("admin.user")}</th>
                     <th className="px-3 py-3 font-semibold">{t("admin.role")}</th>
                     <th className="px-3 py-3 font-semibold">{t("admin.credits")}</th>
@@ -1184,9 +1184,9 @@ export default function AdminDashboard() {
                     <th className="px-3 py-3 text-right font-semibold">{t("admin.actions")}</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-gray-100 dark:divide-slate-700">
+                <tbody className="divide-y divide-slate-100 dark:divide-slate-700">
                   {pagedUsers.map((u) => (
-                    <tr key={u.id} className="transition-colors hover:bg-gray-50 dark:hover:bg-slate-900/60">
+                    <tr key={u.id} className="transition-colors hover:bg-slate-50 dark:hover:bg-slate-900/60">
                       <td className="px-3 py-3">
                         <div className="flex items-center gap-3">
                           <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-teal-50 text-sm font-semibold text-teal-700 dark:bg-teal-950/40 dark:text-teal-300">
@@ -1194,19 +1194,19 @@ export default function AdminDashboard() {
                           </span>
                           <div className="min-w-0">
                             <Link to={`/authors/${u.id}`} className="truncate font-medium text-teal-700 hover:underline dark:text-teal-300">{u.display_name}</Link>
-                            <p className="truncate text-xs text-gray-500 dark:text-slate-400">{u.email}</p>
+                            <p className="truncate text-xs text-slate-500 dark:text-slate-400">{u.email}</p>
                           </div>
                         </div>
                       </td>
                       <td className="px-3 py-3">
-                        <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium ${u.role === "admin" ? "bg-primary-50 text-primary-700 dark:bg-primary-900/30 dark:text-primary-100" : "bg-gray-100 text-gray-700 dark:bg-slate-700 dark:text-slate-200"}`}>
+                        <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium ${u.role === "admin" ? "bg-primary-50 text-primary-700 dark:bg-primary-900/30 dark:text-primary-100" : "bg-slate-100 text-slate-700 dark:bg-slate-700 dark:text-slate-200"}`}>
                           {u.role === "admin" && <Shield className="h-3 w-3" />}
                           {userRoleLabel(u.role, t)}
                         </span>
                       </td>
-                      <td className="px-3 py-3 text-gray-700 dark:text-slate-300">{u.credits}</td>
-                      <td className="px-3 py-3 text-gray-700 dark:text-slate-300">{u.uploads || 0}</td>
-                      <td className="px-3 py-3 text-gray-700 dark:text-slate-300">{u.downloads || 0}</td>
+                      <td className="px-3 py-3 text-slate-700 dark:text-slate-300">{u.credits}</td>
+                      <td className="px-3 py-3 text-slate-700 dark:text-slate-300">{u.uploads || 0}</td>
+                      <td className="px-3 py-3 text-slate-700 dark:text-slate-300">{u.downloads || 0}</td>
                       <td className="px-3 py-3">
                         <button
                           type="button"
@@ -1218,10 +1218,10 @@ export default function AdminDashboard() {
                           {u.email_verified ? t("admin.verified") : t("admin.unverified")}
                         </button>
                       </td>
-                      <td className="px-3 py-3 text-gray-600 dark:text-slate-400">{formatDate(u.created_at)}</td>
+                      <td className="px-3 py-3 text-slate-600 dark:text-slate-400">{formatDate(u.created_at)}</td>
                       <td className="px-3 py-3">
                         <div className="flex items-center justify-end gap-2">
-                          <button type="button" onClick={() => setEditUserId(u.id)} className="inline-flex items-center gap-1 rounded-lg border border-gray-200 px-2.5 py-1.5 text-xs font-medium text-gray-700 transition-colors hover:bg-gray-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-700">
+                          <button type="button" onClick={() => setEditUserId(u.id)} className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-700">
                             <Pencil className="h-3.5 w-3.5" /> {t("admin.edit")}
                           </button>
                           <button type="button" onClick={() => handleDeleteUser(u)} disabled={u.id === currentUser?.id} title={u.id === currentUser?.id ? t("admin.cannotDeleteSelf") : t("admin.delete")} className="inline-flex items-center gap-1 rounded-lg border border-red-200 px-2.5 py-1.5 text-xs font-medium text-red-600 transition-colors hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-40 dark:border-red-900 dark:text-red-300 dark:hover:bg-red-950/40">
@@ -1233,7 +1233,7 @@ export default function AdminDashboard() {
                   ))}
                   {pagedUsers.length === 0 && (
                     <tr>
-                      <td colSpan={8} className="px-3 py-10 text-center text-sm text-gray-500 dark:text-slate-400">
+                      <td colSpan={8} className="px-3 py-10 text-center text-sm text-slate-500 dark:text-slate-400">
                         {users.length === 0 ? t("admin.noUsersYet") : t("admin.noUsersMatch")}
                       </td>
                     </tr>
@@ -1244,7 +1244,7 @@ export default function AdminDashboard() {
 
             <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {pagedUsers.map((u) => (
-                <article key={u.id} className="rounded-xl border border-gray-200 p-4 dark:border-slate-700">
+                <article key={u.id} className="rounded-xl border border-slate-200 p-4 dark:border-slate-700">
                   <div className="flex items-start justify-between gap-2">
                     <Link to={`/authors/${u.id}`} className="flex min-w-0 items-center gap-3">
                       <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-teal-50 text-sm font-semibold text-teal-700 dark:bg-teal-950/40 dark:text-teal-300">
@@ -1252,14 +1252,14 @@ export default function AdminDashboard() {
                       </span>
                       <div className="min-w-0">
                         <p className="truncate font-semibold text-teal-700 hover:underline dark:text-teal-300">{u.display_name}</p>
-                        <p className="truncate text-xs text-gray-500 dark:text-slate-400">{u.email}</p>
+                        <p className="truncate text-xs text-slate-500 dark:text-slate-400">{u.email}</p>
                       </div>
                     </Link>
-                    <span className={`shrink-0 rounded-full px-2 py-1 text-xs font-medium ${u.role === "admin" ? "bg-primary-50 text-primary-700 dark:bg-primary-900/30 dark:text-primary-100" : "bg-gray-100 text-gray-700 dark:bg-slate-700 dark:text-slate-200"}`}>
+                    <span className={`shrink-0 rounded-full px-2 py-1 text-xs font-medium ${u.role === "admin" ? "bg-primary-50 text-primary-700 dark:bg-primary-900/30 dark:text-primary-100" : "bg-slate-100 text-slate-700 dark:bg-slate-700 dark:text-slate-200"}`}>
                       {userRoleLabel(u.role, t)}
                     </span>
                   </div>
-                  <div className="mt-3 flex flex-wrap items-center gap-2 text-xs text-gray-600 dark:text-slate-400">
+                  <div className="mt-3 flex flex-wrap items-center gap-2 text-xs text-slate-600 dark:text-slate-400">
                     <button type="button" onClick={() => handleToggleVerified(u)} className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 font-medium ${u.email_verified ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300" : "bg-amber-50 text-amber-700 dark:bg-amber-950/40 dark:text-amber-300"}`}>
                       {u.email_verified ? <MailCheck className="h-3 w-3" /> : <MailX className="h-3 w-3" />}
                       {u.email_verified ? t("admin.verified") : t("admin.unverified")}
@@ -1269,7 +1269,7 @@ export default function AdminDashboard() {
                     <span>{t("admin.downloadsCount", { count: u.downloads || 0 })}</span>
                   </div>
                   <div className="mt-3 flex gap-2">
-                    <button type="button" onClick={() => setEditUserId(u.id)} className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-gray-200 px-3 py-2 text-xs font-medium text-gray-700 dark:border-slate-700 dark:text-slate-200">
+                    <button type="button" onClick={() => setEditUserId(u.id)} className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-slate-200 px-3 py-2 text-xs font-medium text-slate-700 dark:border-slate-700 dark:text-slate-200">
                       <Pencil className="h-3.5 w-3.5" /> {t("admin.edit")}
                     </button>
                     <button type="button" onClick={() => handleDeleteUser(u)} disabled={u.id === currentUser?.id} className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-red-200 px-3 py-2 text-xs font-medium text-red-600 disabled:opacity-40 dark:border-red-900 dark:text-red-300">
@@ -1279,7 +1279,7 @@ export default function AdminDashboard() {
                 </article>
               ))}
               {pagedUsers.length === 0 && (
-                <p className="col-span-full rounded-xl border border-dashed border-gray-200 p-6 text-center text-sm text-gray-500 dark:border-slate-700 dark:text-slate-400">
+                <p className="col-span-full rounded-xl border border-dashed border-slate-200 p-6 text-center text-sm text-slate-500 dark:border-slate-700 dark:text-slate-400">
                   {users.length === 0 ? t("admin.noUsersYet") : t("admin.noUsersMatch")}
                 </p>
               )}
@@ -1287,17 +1287,17 @@ export default function AdminDashboard() {
 
             <div className="mt-4 space-y-3 md:hidden hidden">
               {pagedUsers.map((u) => (
-                <article key={u.id} className="rounded-xl border border-gray-200 p-4 dark:border-slate-700">
+                <article key={u.id} className="rounded-xl border border-slate-200 p-4 dark:border-slate-700">
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
                       <Link to={`/authors/${u.id}`} className="truncate font-semibold text-teal-700 hover:underline dark:text-teal-300">{u.display_name}</Link>
-                      <p className="truncate text-xs text-gray-500 dark:text-slate-400">{u.email}</p>
+                      <p className="truncate text-xs text-slate-500 dark:text-slate-400">{u.email}</p>
                     </div>
-                    <span className={`shrink-0 rounded-full px-2 py-1 text-xs font-medium ${u.role === "admin" ? "bg-primary-50 text-primary-700 dark:bg-primary-900/30 dark:text-primary-100" : "bg-gray-100 text-gray-700 dark:bg-slate-700 dark:text-slate-200"}`}>
+                    <span className={`shrink-0 rounded-full px-2 py-1 text-xs font-medium ${u.role === "admin" ? "bg-primary-50 text-primary-700 dark:bg-primary-900/30 dark:text-primary-100" : "bg-slate-100 text-slate-700 dark:bg-slate-700 dark:text-slate-200"}`}>
                       {userRoleLabel(u.role, t)}
                     </span>
                   </div>
-                  <div className="mt-3 flex flex-wrap items-center gap-2 text-xs text-gray-600 dark:text-slate-400">
+                  <div className="mt-3 flex flex-wrap items-center gap-2 text-xs text-slate-600 dark:text-slate-400">
                     <button type="button" onClick={() => handleToggleVerified(u)} className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 font-medium ${u.email_verified ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300" : "bg-amber-50 text-amber-700 dark:bg-amber-950/40 dark:text-amber-300"}`}>
                       {u.email_verified ? <MailCheck className="h-3 w-3" /> : <MailX className="h-3 w-3" />}
                       {u.email_verified ? t("admin.verified") : t("admin.unverified")}
@@ -1308,7 +1308,7 @@ export default function AdminDashboard() {
                     <span>{t("admin.registeredOn", { date: formatDate(u.created_at) })}</span>
                   </div>
                   <div className="mt-3 flex gap-2">
-                    <button type="button" onClick={() => setEditUserId(u.id)} className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-gray-200 px-3 py-2 text-xs font-medium text-gray-700 dark:border-slate-700 dark:text-slate-200">
+                    <button type="button" onClick={() => setEditUserId(u.id)} className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-slate-200 px-3 py-2 text-xs font-medium text-slate-700 dark:border-slate-700 dark:text-slate-200">
                       <Pencil className="h-3.5 w-3.5" /> {t("admin.edit")}
                     </button>
                     <button type="button" onClick={() => handleDeleteUser(u)} disabled={u.id === currentUser?.id} className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-red-200 px-3 py-2 text-xs font-medium text-red-600 disabled:opacity-40 dark:border-red-900 dark:text-red-300">
@@ -1318,15 +1318,15 @@ export default function AdminDashboard() {
                 </article>
               ))}
               {pagedUsers.length === 0 && (
-                <p className="rounded-xl border border-dashed border-gray-200 p-6 text-center text-sm text-gray-500 dark:border-slate-700 dark:text-slate-400">
+                <p className="rounded-xl border border-dashed border-slate-200 p-6 text-center text-sm text-slate-500 dark:border-slate-700 dark:text-slate-400">
                   {users.length === 0 ? t("admin.noUsersYet") : t("admin.noUsersMatch")}
                 </p>
               )}
             </div>
 
             {usersTotalPages > 1 && (
-              <div className="mt-4 flex flex-col gap-2 border-t border-gray-100 pt-4 dark:border-slate-700 sm:flex-row sm:items-center sm:justify-between">
-                <p className="text-xs text-gray-500 dark:text-slate-400">
+              <div className="mt-4 flex flex-col gap-2 border-t border-slate-100 pt-4 dark:border-slate-700 sm:flex-row sm:items-center sm:justify-between">
+                <p className="text-xs text-slate-500 dark:text-slate-400">
                   {t("admin.pageOf", { current: currentUsersPage, total: usersTotalPages })}
                 </p>
                 <Pagination page={currentUsersPage} totalPages={usersTotalPages} onPageChange={goToUsersPage} />
@@ -1349,16 +1349,16 @@ export default function AdminDashboard() {
               >
                 <div className="flex items-start justify-between gap-3">
                   <div>
-                    <h3 id="edit-user-title" className="text-lg font-semibold text-gray-900 dark:text-slate-100">{t("admin.editUser")}</h3>
-                    <p className="mt-1 text-sm text-gray-600 dark:text-slate-400">{t("admin.editUserDesc")}</p>
+                    <h3 id="edit-user-title" className="text-lg font-semibold text-slate-900 dark:text-slate-100">{t("admin.editUser")}</h3>
+                    <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">{t("admin.editUserDesc")}</p>
                   </div>
-                  <button type="button" onClick={closeEditUser} className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-gray-500 hover:bg-gray-100 dark:text-slate-400 dark:hover:bg-slate-700" aria-label={t("common.close")}>
+                  <button type="button" onClick={closeEditUser} className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-700" aria-label={t("common.close")}>
                     <X className="h-5 w-5" />
                   </button>
                 </div>
                 <form className="mt-5 space-y-4" onSubmit={handleSubmitEditUser} noValidate>
                   <div>
-                    <label htmlFor="edit-user-name" className="mb-1 block text-sm font-medium text-gray-700 dark:text-slate-300">{t("admin.fullName")}</label>
+                    <label htmlFor="edit-user-name" className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-300">{t("admin.fullName")}</label>
                     <Input
                       id="edit-user-name"
                       value={editDisplayName || ""}
@@ -1375,7 +1375,7 @@ export default function AdminDashboard() {
                     <FieldError id="edit-user-name-error" message={editFieldErrors.display_name} />
                   </div>
                   <div>
-                    <label htmlFor="edit-user-email" className="mb-1 block text-sm font-medium text-gray-700 dark:text-slate-300">{t("admin.emailAddress")}</label>
+                    <label htmlFor="edit-user-email" className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-300">{t("admin.emailAddress")}</label>
                     <Input
                       id="edit-user-email"
                       type="email"
@@ -1393,14 +1393,14 @@ export default function AdminDashboard() {
                   </div>
                   <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     <div>
-                      <label htmlFor="edit-user-role" className="mb-1 block text-sm font-medium text-gray-700 dark:text-slate-300">{t("admin.role")}</label>
+                      <label htmlFor="edit-user-role" className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-300">{t("admin.role")}</label>
                       <Select id="edit-user-role" value={editRole || "user"} onChange={(e) => setEditRole(e.target.value)}>
                         <option value="user">{t("admin.memberRole")}</option>
                         <option value="admin">{t("admin.adminRole")}</option>
                       </Select>
                     </div>
                     <div>
-                      <label htmlFor="edit-user-credits" className="mb-1 block text-sm font-medium text-gray-700 dark:text-slate-300">{t("admin.credits")}</label>
+                      <label htmlFor="edit-user-credits" className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-300">{t("admin.credits")}</label>
                       <Input
                         id="edit-user-credits"
                         type="number"
@@ -1419,8 +1419,8 @@ export default function AdminDashboard() {
                       <FieldError id="edit-user-credits-error" message={editFieldErrors.credits} />
                     </div>
                   </div>
-                  <label className="flex items-center gap-2 text-sm text-gray-700 dark:text-slate-300">
-                    <input type="checkbox" checked={editEmailVerified === "oui"} onChange={(e) => setEditEmailVerified(e.target.checked ? "oui" : "non")} className="h-4 w-4 rounded border-gray-300 text-teal-600 focus:ring-teal-500 dark:border-slate-600" />
+                  <label className="flex items-center gap-2 text-sm text-slate-700 dark:text-slate-300">
+                    <input type="checkbox" checked={editEmailVerified === "oui"} onChange={(e) => setEditEmailVerified(e.target.checked ? "oui" : "non")} className="h-4 w-4 rounded border-slate-300 text-teal-600 focus:ring-teal-500 dark:border-slate-600" />
                     {t("admin.emailVerified")}
                   </label>
                   {editUserId === currentUser?.id && editRole !== "admin" && (
@@ -1449,9 +1449,9 @@ export default function AdminDashboard() {
                 <BookOpen className="h-5 w-5 text-teal-600 dark:text-teal-400" />
                 {t("admin.docsManagement", { total: docs.length })}
               </h2>
-              <p className="mt-1 text-sm text-gray-500 dark:text-slate-400">{t("admin.docsManagementDesc")}</p>
+              <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">{t("admin.docsManagementDesc")}</p>
               <div className="mt-3 flex flex-wrap items-center gap-2">
-                <span className="rounded-full bg-gray-100 px-3 py-1 text-xs font-medium text-gray-700 dark:bg-slate-700 dark:text-slate-200">
+                <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-700 dark:bg-slate-700 dark:text-slate-200">
                   {t("admin.docsShown", { count: filteredDocs.length, total: docs.length })}
                 </span>
                 <span className="inline-flex items-center gap-1 rounded-full bg-teal-50 px-3 py-1 text-xs font-medium text-teal-700 dark:bg-teal-900/40 dark:text-teal-300">
@@ -1466,16 +1466,16 @@ export default function AdminDashboard() {
             </div>
             <button
               onClick={() => handleExport("documents")}
-              className="inline-flex shrink-0 items-center justify-center gap-2 self-start rounded-lg border border-gray-200 bg-white px-3 py-2.5 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-900"
+              className="inline-flex shrink-0 items-center justify-center gap-2 self-start rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-900"
             >
               <Download className="h-4 w-4" />
               {t("admin.exportCsv")}
             </button>
           </div>
 
-          <div className="mb-4 grid grid-cols-1 gap-2 rounded-xl border border-gray-100 bg-gray-50 p-3 dark:border-slate-700 dark:bg-slate-900 sm:grid-cols-2 lg:grid-cols-5">
+          <div className="mb-4 grid grid-cols-1 gap-2 rounded-xl border border-slate-100 bg-slate-50 p-3 dark:border-slate-700 dark:bg-slate-900 sm:grid-cols-2 lg:grid-cols-5">
             <div className="relative sm:col-span-2 lg:col-span-2">
-              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-500 dark:text-slate-400" />
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500 dark:text-slate-400" />
               <Input
                 placeholder={t("admin.searchDoc")}
                 value={searchDoc}
@@ -1521,16 +1521,16 @@ export default function AdminDashboard() {
                 disabled={!docsFiltersActive}
                 title={t("admin.clearFilters")}
                 aria-label={t("admin.clearFilters")}
-                className="inline-flex h-[42px] w-[42px] shrink-0 items-center justify-center rounded-lg border border-gray-200 bg-white text-gray-500 transition-colors hover:bg-gray-100 disabled:opacity-40 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-400 dark:hover:bg-slate-700"
+                className="inline-flex h-[42px] w-[42px] shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-500 transition-colors hover:bg-slate-100 disabled:opacity-40 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-400 dark:hover:bg-slate-700"
               >
                 <RotateCcw className="h-4 w-4" />
               </button>
             </div>
           </div>
 
-          <div className="mb-5 flex flex-col gap-3 rounded-xl border border-gray-100 dark:border-slate-700 bg-gray-50 dark:bg-slate-900 p-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="mb-5 flex flex-col gap-3 rounded-xl border border-slate-100 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 p-3 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-              <label className="inline-flex cursor-pointer items-center gap-2 text-sm font-medium text-gray-700 dark:text-slate-300">
+              <label className="inline-flex cursor-pointer items-center gap-2 text-sm font-medium text-slate-700 dark:text-slate-300">
                 <input
                   type="checkbox"
                   checked={allPageDocsSelected}
@@ -1539,7 +1539,7 @@ export default function AdminDashboard() {
                       ? prev.filter((id) => !pageDocIds.includes(id))
                       : [...new Set([...prev, ...pageDocIds])]);
                   }}
-                  className="h-4 w-4 rounded border-gray-300 dark:border-slate-600 text-primary-600 dark:text-primary-100"
+                  className="h-4 w-4 rounded border-slate-300 dark:border-slate-600 text-primary-600 dark:text-primary-100"
                 />
                 {t("admin.selectPage")}
               </label>
@@ -1558,7 +1558,7 @@ export default function AdminDashboard() {
             </div>
             {selectedDocIds.length > 0 ? (
               <div className="flex flex-wrap items-center gap-2">
-                <span className="text-xs font-medium text-gray-500 dark:text-slate-400">{selectedDocIds.length} {t("admin.selected")}</span>
+                <span className="text-xs font-medium text-slate-500 dark:text-slate-400">{selectedDocIds.length} {t("admin.selected")}</span>
                 <button
                   onClick={() => handleBulkVisibility("public")}
                   disabled={bulkBusy}
@@ -1570,7 +1570,7 @@ export default function AdminDashboard() {
                 <button
                   onClick={() => handleBulkVisibility("private")}
                   disabled={bulkBusy}
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-white dark:bg-slate-800 px-2.5 py-1.5 text-xs font-medium text-gray-700 dark:text-slate-300 ring-1 ring-gray-200 dark:ring-slate-700 hover:bg-gray-100 dark:hover:bg-slate-800 disabled:opacity-50"
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-white dark:bg-slate-800 px-2.5 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-300 ring-1 ring-slate-200 dark:ring-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-50"
                 >
                   <Lock className="h-3.5 w-3.5" />
                   {t("admin.private")}
@@ -1587,20 +1587,20 @@ export default function AdminDashboard() {
                   type="button"
                   onClick={() => setSelectedDocIds([])}
                   disabled={bulkBusy}
-                  className="inline-flex items-center gap-1 rounded-lg px-2 py-1.5 text-xs font-medium text-gray-500 hover:bg-gray-100 disabled:opacity-50 dark:text-slate-400 dark:hover:bg-slate-800"
+                  className="inline-flex items-center gap-1 rounded-lg px-2 py-1.5 text-xs font-medium text-slate-500 hover:bg-slate-100 disabled:opacity-50 dark:text-slate-400 dark:hover:bg-slate-800"
                 >
                   <X className="h-3.5 w-3.5" />
                   {t("admin.clearSelection")}
                 </button>
               </div>
             ) : (
-              <span className="text-xs text-gray-500 dark:text-slate-400">{t("admin.bulkHint")}</span>
+              <span className="text-xs text-slate-500 dark:text-slate-400">{t("admin.bulkHint")}</span>
             )}
           </div>
           {loading ? (
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
               {Array.from({ length: 8 }).map((_, index) => (
-                <div key={index} className="overflow-hidden rounded-2xl border border-gray-100 bg-white p-3 dark:border-slate-700 dark:bg-slate-800">
+                <div key={index} className="overflow-hidden rounded-2xl border border-slate-100 bg-white p-3 dark:border-slate-700 dark:bg-slate-800">
                   <Skeleton className="h-32 w-full rounded-xl" />
                   <Skeleton className="mt-4 h-4 w-4/5" />
                   <Skeleton className="mt-2 h-3 w-2/5" />
@@ -1611,10 +1611,10 @@ export default function AdminDashboard() {
             </div>
           ) : filteredDocs.length === 0 ? (
             <div className="flex flex-col items-center gap-3 py-14 text-center">
-              <div className="flex h-14 w-14 items-center justify-center rounded-full bg-gray-100 dark:bg-slate-700">
-                <BookOpen className="h-7 w-7 text-gray-500 dark:text-slate-400" />
+              <div className="flex h-14 w-14 items-center justify-center rounded-full bg-slate-100 dark:bg-slate-700">
+                <BookOpen className="h-7 w-7 text-slate-500 dark:text-slate-400" />
               </div>
-              <p className="font-medium text-gray-700 dark:text-slate-200">
+              <p className="font-medium text-slate-700 dark:text-slate-200">
                 {docsFiltersActive ? t("admin.noResults") : t("admin.noDocs")}
               </p>
               {docsFiltersActive && (
@@ -1661,7 +1661,7 @@ export default function AdminDashboard() {
                 <Flag className="h-5 w-5 text-red-600" />
                 {t("admin.reportsPending", { total: pendingReports })}
               </h2>
-              <p className="mt-1 text-sm text-gray-600 dark:text-slate-400">{t("admin.reportsSubtitle")}</p>
+              <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">{t("admin.reportsSubtitle")}</p>
             </div>
             <Button variant="secondary" onClick={loadData} disabled={loading}>
               <RefreshCw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} />
@@ -1670,9 +1670,9 @@ export default function AdminDashboard() {
           </div>
 
           {reportsLoading ? (
-            <div className="py-12 text-center text-sm text-gray-500 dark:text-slate-400">{t("common.loading")}</div>
+            <div className="py-12 text-center text-sm text-slate-500 dark:text-slate-400">{t("common.loading")}</div>
           ) : reports.length === 0 ? (
-            <div className="py-12 text-center text-sm text-gray-500 dark:text-slate-400">{t("admin.noReportsYet")}</div>
+            <div className="py-12 text-center text-sm text-slate-500 dark:text-slate-400">{t("admin.noReportsYet")}</div>
           ) : (
             <div className="space-y-3">
               {reports.map((report) => {
@@ -1681,10 +1681,10 @@ export default function AdminDashboard() {
                   ? "bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300"
                   : report.status === "resolved"
                     ? "bg-green-50 dark:bg-green-950/40 text-green-700 dark:text-green-300"
-                    : "bg-gray-100 dark:bg-slate-800 text-gray-600 dark:text-slate-400";
+                    : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400";
                 const statusLabel = report.status === "pending" ? t("admin.pending") : report.status === "resolved" ? t("admin.resolved") : t("admin.dismissed");
                 return (
-                  <article key={report.id} className="rounded-xl border border-gray-100 dark:border-slate-700 bg-white dark:bg-slate-800 p-4">
+                  <article key={report.id} className="rounded-xl border border-slate-100 dark:border-slate-700 bg-white dark:bg-slate-800 p-4">
                     <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                       <div className="min-w-0">
                         <div className="flex flex-wrap items-center gap-2">
@@ -1692,9 +1692,9 @@ export default function AdminDashboard() {
                           <span className="rounded-full bg-red-50 dark:bg-red-950/40 px-2.5 py-0.5 text-xs font-medium text-red-700 dark:text-red-300">
                             {reportReasonLabels[report.reason] || report.reason}
                           </span>
-                          <span className="text-xs text-gray-500 dark:text-slate-400">{formatDate(report.created_at)}</span>
+                          <span className="text-xs text-slate-500 dark:text-slate-400">{formatDate(report.created_at)}</span>
                         </div>
-                        <p className="mt-2 text-sm font-semibold text-gray-900 dark:text-slate-100">
+                        <p className="mt-2 text-sm font-semibold text-slate-900 dark:text-slate-100">
                           {report.document_id ? t("admin.reportedDocument") : t("admin.reportedComment")}
                           {targetDocId && (
                             <>
@@ -1706,17 +1706,17 @@ export default function AdminDashboard() {
                           )}
                         </p>
                         {report.comment_content && (
-                          <p className="mt-1 line-clamp-2 rounded-lg bg-gray-50 dark:bg-slate-900 px-3 py-2 text-sm text-gray-700 dark:text-slate-300">
+                          <p className="mt-1 line-clamp-2 rounded-lg bg-slate-50 dark:bg-slate-900 px-3 py-2 text-sm text-slate-700 dark:text-slate-300">
                             « {report.comment_content} »
-                            {report.comment_author_name && <span className="text-gray-500 dark:text-slate-400"> — {report.comment_author_name}</span>}
+                            {report.comment_author_name && <span className="text-slate-500 dark:text-slate-400"> — {report.comment_author_name}</span>}
                           </p>
                         )}
                         {report.details && (
-                          <p className="mt-2 text-sm text-gray-600 dark:text-slate-400">
-                            <span className="font-medium text-gray-700 dark:text-slate-300">{t("admin.details")}</span> {report.details}
+                          <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">
+                            <span className="font-medium text-slate-700 dark:text-slate-300">{t("admin.details")}</span> {report.details}
                           </p>
                         )}
-                        <p className="mt-2 text-xs text-gray-500 dark:text-slate-400">
+                        <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
                           {t("admin.reportedBy", { name: report.reporter_name, email: report.reporter_email })}
                         </p>
                       </div>
@@ -1733,7 +1733,7 @@ export default function AdminDashboard() {
                             </button>
                             <button
                               onClick={() => handleReportStatus(report, "dismissed")}
-                              className="inline-flex items-center gap-1.5 rounded-lg bg-gray-100 dark:bg-slate-800 px-3 py-2 text-xs font-medium text-gray-700 dark:text-slate-300 hover:bg-gray-200 dark:hover:bg-slate-700"
+                              className="inline-flex items-center gap-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 px-3 py-2 text-xs font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700"
                             >
                               <X className="h-3.5 w-3.5" />
                               {t("admin.dismiss")}
@@ -1742,7 +1742,7 @@ export default function AdminDashboard() {
                         ) : (
                           <button
                             onClick={() => handleReportStatus(report, "pending")}
-                            className="rounded-lg border border-gray-200 dark:border-slate-700 px-3 py-2 text-xs font-medium text-gray-600 dark:text-slate-400 hover:bg-gray-50 dark:hover:bg-slate-900"
+                            className="rounded-lg border border-slate-200 dark:border-slate-700 px-3 py-2 text-xs font-medium text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-900"
                           >
                             {t("admin.reopen")}
                           </button>
@@ -1765,7 +1765,7 @@ export default function AdminDashboard() {
                 <Wallet className="h-5 w-5 text-teal-700 dark:text-teal-300" />
                 {t("admin.creditOrdersTitle", { count: pendingCreditOrders })}
               </h2>
-              <p className="mt-1 text-sm text-gray-600 dark:text-slate-400">{t("admin.creditOrdersSubtitle")}</p>
+              <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">{t("admin.creditOrdersSubtitle")}</p>
             </div>
             <Button variant="secondary" onClick={loadData} disabled={loading || creditOrdersLoading}>
               <RefreshCw className={`h-4 w-4 ${loading || creditOrdersLoading ? "animate-spin" : ""}`} />
@@ -1781,7 +1781,7 @@ export default function AdminDashboard() {
                 onClick={() => setCreditOrdersFilter(value)}
                 className={`rounded-full px-3 py-1.5 text-xs font-medium transition ${creditOrdersFilter === value
                   ? "bg-teal-700 text-white"
-                  : "bg-gray-100 text-gray-700 hover:bg-gray-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700"}`}
+                  : "bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700"}`}
               >
                 {t(`admin.orderFilter.${value}`)}
               </button>
@@ -1789,9 +1789,9 @@ export default function AdminDashboard() {
           </div>
 
           {loading ? (
-            <div className="py-12 text-center text-sm text-gray-500 dark:text-slate-400">{t("common.loading")}</div>
+            <div className="py-12 text-center text-sm text-slate-500 dark:text-slate-400">{t("common.loading")}</div>
           ) : visibleCreditOrders.length === 0 ? (
-            <div className="py-12 text-center text-sm text-gray-500 dark:text-slate-400">{t("admin.noCreditOrders")}</div>
+            <div className="py-12 text-center text-sm text-slate-500 dark:text-slate-400">{t("admin.noCreditOrders")}</div>
           ) : (
             <div className="space-y-3">
               {visibleCreditOrders.map((order) => {
@@ -1801,30 +1801,30 @@ export default function AdminDashboard() {
                     ? "bg-red-50 text-red-700 dark:bg-red-500/10 dark:text-red-300"
                     : order.status === "pending"
                       ? "bg-amber-50 text-amber-700 dark:bg-amber-500/10 dark:text-amber-300"
-                      : "bg-gray-100 text-gray-600 dark:bg-slate-800 dark:text-slate-300";
+                      : "bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300";
                 return (
-                  <article key={order.id} className="rounded-xl border border-gray-100 bg-white p-4 dark:border-slate-700 dark:bg-slate-800">
+                  <article key={order.id} className="rounded-xl border border-slate-100 bg-white p-4 dark:border-slate-700 dark:bg-slate-800">
                     <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
                       <div className="min-w-0">
                         <div className="flex flex-wrap items-center gap-2">
                           <span className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${statusTone}`}>
                             {t(`creditsPage.status.${order.status}`, { defaultValue: order.status })}
                           </span>
-                          <code className="text-xs text-gray-500 dark:text-slate-400">{order.reference}</code>
-                          <span className="text-xs text-gray-500 dark:text-slate-400">{formatDate(order.created_at)}</span>
+                          <code className="text-xs text-slate-500 dark:text-slate-400">{order.reference}</code>
+                          <span className="text-xs text-slate-500 dark:text-slate-400">{formatDate(order.created_at)}</span>
                         </div>
-                        <p className="mt-2 text-sm font-semibold text-gray-900 dark:text-slate-100">
+                        <p className="mt-2 text-sm font-semibold text-slate-900 dark:text-slate-100">
                           {order.pack_label} · {order.credits} {t("admin.credits")} · {new Intl.NumberFormat("fr-FR").format(order.amount)} FCFA
                         </p>
-                        <p className="mt-1 text-xs text-gray-500 dark:text-slate-400">
+                        <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
                           {order.user_name} ({order.user_email}) · {order.operator === "tmoney" ? "T-Money" : "Moov Money"}
                         </p>
-                        <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-gray-600 dark:text-slate-400">
-                          <span>{t("admin.orderTransaction")} : <span className="font-mono font-medium text-gray-800 dark:text-slate-200">{order.transaction_id || "—"}</span></span>
+                        <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-600 dark:text-slate-400">
+                          <span>{t("admin.orderTransaction")} : <span className="font-mono font-medium text-slate-800 dark:text-slate-200">{order.transaction_id || "—"}</span></span>
                           {order.payer_name && <span>{t("admin.orderPayer")} : {order.payer_name}</span>}
                           {order.reviewer_name && <span>{t("admin.orderReviewedBy", { name: order.reviewer_name })}</span>}
                         </div>
-                        {order.admin_note && <p className="mt-2 text-xs text-gray-500 dark:text-slate-400">{order.admin_note}</p>}
+                        {order.admin_note && <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">{order.admin_note}</p>}
                       </div>
 
                       {order.status === "pending" && (
@@ -1866,7 +1866,7 @@ export default function AdminDashboard() {
                 <Users className="h-5 w-5 text-teal-700 dark:text-teal-300" />
                 Vendeurs
               </h2>
-              <p className="mt-1 text-sm text-gray-600 dark:text-slate-400">Validez les demandes et gérez les comptes vendeurs.</p>
+              <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">Validez les demandes et gérez les comptes vendeurs.</p>
             </div>
             <Button variant="secondary" onClick={loadSellers} disabled={sellersLoading}>
               <RefreshCw className={`h-4 w-4 ${sellersLoading ? "animate-spin" : ""}`} />
@@ -1875,9 +1875,9 @@ export default function AdminDashboard() {
           </div>
 
           {sellersLoading ? (
-            <div className="py-12 text-center text-sm text-gray-500 dark:text-slate-400">{t("common.loading")}</div>
+            <div className="py-12 text-center text-sm text-slate-500 dark:text-slate-400">{t("common.loading")}</div>
           ) : sellers.length === 0 ? (
-            <div className="py-12 text-center text-sm text-gray-500 dark:text-slate-400">Aucun vendeur pour le moment.</div>
+            <div className="py-12 text-center text-sm text-slate-500 dark:text-slate-400">Aucun vendeur pour le moment.</div>
           ) : (
             <div className="space-y-3">
               {sellers.map((seller) => {
@@ -1887,20 +1887,20 @@ export default function AdminDashboard() {
                     ? "bg-red-50 text-red-700 dark:bg-red-500/10 dark:text-red-300"
                     : "bg-amber-50 text-amber-700 dark:bg-amber-500/10 dark:text-amber-300";
                 return (
-                  <article key={seller.user_id} className="rounded-xl border border-gray-100 bg-white p-4 dark:border-slate-700 dark:bg-slate-800">
+                  <article key={seller.user_id} className="rounded-xl border border-slate-100 bg-white p-4 dark:border-slate-700 dark:bg-slate-800">
                     <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
                       <div className="min-w-0">
                         <div className="flex flex-wrap items-center gap-2">
                           <span className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${statusTone}`}>
                             {seller.status || "pending"}
                           </span>
-                          <span className="text-xs text-gray-500 dark:text-slate-400">{formatDate(seller.created_at)}</span>
+                          <span className="text-xs text-slate-500 dark:text-slate-400">{formatDate(seller.created_at)}</span>
                         </div>
-                        <p className="mt-2 text-sm font-semibold text-gray-900 dark:text-slate-100">
-                          {seller.display_name} <span className="font-normal text-gray-500 dark:text-slate-400">({seller.email})</span>
+                        <p className="mt-2 text-sm font-semibold text-slate-900 dark:text-slate-100">
+                          {seller.display_name} <span className="font-normal text-slate-500 dark:text-slate-400">({seller.email})</span>
                         </p>
-                        <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-gray-600 dark:text-slate-400">
-                          <span>Mobile Money : <span className="font-mono font-medium text-gray-800 dark:text-slate-200">{seller.msisdn || "—"}</span></span>
+                        <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-600 dark:text-slate-400">
+                          <span>Mobile Money : <span className="font-mono font-medium text-slate-800 dark:text-slate-200">{seller.msisdn || "—"}</span></span>
                           <span>Réseau : {seller.network || "—"}</span>
                           <span>Pays : {seller.country || "—"}</span>
                           <span>KYC : {seller.kyc_status || "—"}</span>
@@ -1947,7 +1947,7 @@ export default function AdminDashboard() {
                 <Coins className="h-5 w-5 text-teal-700 dark:text-teal-300" />
                 Retraits vendeurs
               </h2>
-              <p className="mt-1 text-sm text-gray-600 dark:text-slate-400">Approuvez ou annulez les demandes de retrait.</p>
+              <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">Approuvez ou annulez les demandes de retrait.</p>
             </div>
             <Button variant="secondary" onClick={loadSellerPayouts} disabled={sellerPayoutsLoading}>
               <RefreshCw className={`h-4 w-4 ${sellerPayoutsLoading ? "animate-spin" : ""}`} />
@@ -1956,9 +1956,9 @@ export default function AdminDashboard() {
           </div>
 
           {sellerPayoutsLoading ? (
-            <div className="py-12 text-center text-sm text-gray-500 dark:text-slate-400">{t("common.loading")}</div>
+            <div className="py-12 text-center text-sm text-slate-500 dark:text-slate-400">{t("common.loading")}</div>
           ) : sellerPayouts.length === 0 ? (
-            <div className="py-12 text-center text-sm text-gray-500 dark:text-slate-400">Aucun retrait pour le moment.</div>
+            <div className="py-12 text-center text-sm text-slate-500 dark:text-slate-400">Aucun retrait pour le moment.</div>
           ) : (
             <div className="space-y-3">
               {sellerPayouts.map((payout) => {
@@ -1971,22 +1971,22 @@ export default function AdminDashboard() {
                       : "bg-amber-50 text-amber-700 dark:bg-amber-500/10 dark:text-amber-300";
                 const actionable = payout.status === "requested" || payout.status === "approved";
                 return (
-                  <article key={payout.id} className="rounded-xl border border-gray-100 bg-white p-4 dark:border-slate-700 dark:bg-slate-800">
+                  <article key={payout.id} className="rounded-xl border border-slate-100 bg-white p-4 dark:border-slate-700 dark:bg-slate-800">
                     <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
                       <div className="min-w-0">
                         <div className="flex flex-wrap items-center gap-2">
                           <span className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${statusTone}`}>
                             {payout.status}
                           </span>
-                          <span className="text-xs text-gray-500 dark:text-slate-400">{formatDate(payout.created_at)}</span>
+                          <span className="text-xs text-slate-500 dark:text-slate-400">{formatDate(payout.created_at)}</span>
                         </div>
-                        <p className="mt-2 text-sm font-semibold text-gray-900 dark:text-slate-100">
+                        <p className="mt-2 text-sm font-semibold text-slate-900 dark:text-slate-100">
                           {new Intl.NumberFormat("fr-FR").format(payout.amount)} FCFA
                         </p>
-                        <p className="mt-1 text-xs text-gray-500 dark:text-slate-400">
+                        <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
                           {payout.display_name} ({payout.email})
                         </p>
-                        <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-gray-600 dark:text-slate-400">
+                        <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-600 dark:text-slate-400">
                           <span>Référence : <span className="font-mono">{payout.id.slice(0, 8)}</span></span>
                           {payout.paid_at && <span>Payé le : {formatDate(payout.paid_at)}</span>}
                           {payout.failure_reason && <span>Motif : {payout.failure_reason}</span>}
@@ -2031,12 +2031,12 @@ export default function AdminDashboard() {
                 <History className="h-5 w-5 text-primary-600 dark:text-primary-100" />
                 {t("admin.auditLog")}
               </h2>
-              <p className="mt-1 text-sm text-gray-600 dark:text-slate-400">{t("admin.auditSubtitle")}</p>
+              <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">{t("admin.auditSubtitle")}</p>
             </div>
             <div className="flex items-center gap-2">
               <button
                 onClick={() => handleExport("audit")}
-                className="inline-flex items-center justify-center gap-2 rounded-lg border border-gray-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2.5 text-sm font-medium text-gray-700 dark:text-slate-300 hover:bg-gray-50 dark:hover:bg-slate-900"
+                className="inline-flex items-center justify-center gap-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2.5 text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-900"
               >
                 <Download className="h-4 w-4" />
                 {t("admin.exportCsv")}
@@ -2049,9 +2049,9 @@ export default function AdminDashboard() {
           </div>
 
           {auditLoading ? (
-            <div className="py-12 text-center text-sm text-gray-500 dark:text-slate-400">{t("common.loading")}</div>
+            <div className="py-12 text-center text-sm text-slate-500 dark:text-slate-400">{t("common.loading")}</div>
           ) : audit.length === 0 ? (
-            <div className="py-12 text-center text-sm text-gray-500 dark:text-slate-400">{t("admin.noAuditYet")}</div>
+            <div className="py-12 text-center text-sm text-slate-500 dark:text-slate-400">{t("admin.noAuditYet")}</div>
           ) : (
             <div className="space-y-3">
               {audit.map((entry) => {
@@ -2062,24 +2062,24 @@ export default function AdminDashboard() {
                     ? "bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300"
                     : "bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-300";
                 return (
-                  <article key={entry.id} className="rounded-xl border border-gray-100 dark:border-slate-700 bg-white dark:bg-slate-800 p-4">
+                  <article key={entry.id} className="rounded-xl border border-slate-100 dark:border-slate-700 bg-white dark:bg-slate-800 p-4">
                     <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
                       <div className="min-w-0">
                         <div className="flex flex-wrap items-center gap-2">
                           <span className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${tone}`}>
                             {auditActionLabels[entry.action] || entry.action}
                           </span>
-                          <span className="text-xs text-gray-500 dark:text-slate-400">{formatDate(entry.created_at)}</span>
+                          <span className="text-xs text-slate-500 dark:text-slate-400">{formatDate(entry.created_at)}</span>
                         </div>
-                        <p className="mt-2 text-sm text-gray-900 dark:text-slate-100">
+                        <p className="mt-2 text-sm text-slate-900 dark:text-slate-100">
                           {t("admin.by")} <span className="font-medium">{entry.admin_name || t("admin.deletedAdmin")}</span>
-                          {entry.admin_email && <span className="text-gray-500 dark:text-slate-400"> ({entry.admin_email})</span>}
+                          {entry.admin_email && <span className="text-slate-500 dark:text-slate-400"> ({entry.admin_email})</span>}
                         </p>
-                        <p className="mt-1 text-xs text-gray-500 dark:text-slate-400">
+                        <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
                           {t("admin.targetLabel")}{entry.target_type || "—"}
                           {entry.target_id && <span className="ml-1 font-mono">{String(entry.target_id).slice(0, 8)}…</span>}
                         </p>
-                        {details && <p className="mt-2 text-sm text-gray-600 dark:text-slate-400">{details}</p>}
+                        {details && <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">{details}</p>}
                       </div>
                     </div>
                   </article>
@@ -2100,14 +2100,14 @@ export default function AdminDashboard() {
       )}
 
       {activeTab === "broadcast" && (
-        <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm dark:border-slate-700 dark:bg-slate-800">
-          <h2 className="mb-4 text-xl font-semibold text-gray-900 dark:text-slate-100">Message global</h2>
+        <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-700 dark:bg-slate-800">
+          <h2 className="mb-4 text-xl font-semibold text-slate-900 dark:text-slate-100">Message global</h2>
           <div className="space-y-4">
             <div>
-              <label htmlFor="broadcast-subject" className="mb-1 block text-sm font-medium text-gray-700 dark:text-slate-300">{t("admin.broadcastSubject")}</label>
+              <label htmlFor="broadcast-subject" className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-300">{t("admin.broadcastSubject")}</label>
               <input
                 id="broadcast-subject"
-                className="w-full rounded-lg border border-gray-300 px-3 py-2 dark:border-slate-600 dark:bg-slate-700 dark:text-slate-100"
+                className="w-full rounded-lg border border-slate-300 px-3 py-2 dark:border-slate-600 dark:bg-slate-700 dark:text-slate-100"
                 value={broadcastSubject}
                 onChange={(e) => {
                   setBroadcastSubject(e.target.value);
@@ -2120,10 +2120,10 @@ export default function AdminDashboard() {
               <FieldError id="broadcast-subject-error" message={broadcastFieldErrors.subject} />
             </div>
             <div>
-              <label htmlFor="broadcast-message" className="mb-1 block text-sm font-medium text-gray-700 dark:text-slate-300">{t("admin.broadcastMessage")}</label>
+              <label htmlFor="broadcast-message" className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-300">{t("admin.broadcastMessage")}</label>
               <textarea
                 id="broadcast-message"
-                className="w-full rounded-lg border border-gray-300 px-3 py-2 dark:border-slate-600 dark:bg-slate-700 dark:text-slate-100"
+                className="w-full rounded-lg border border-slate-300 px-3 py-2 dark:border-slate-600 dark:bg-slate-700 dark:text-slate-100"
                 rows={6}
                 value={broadcastMessage}
                 onChange={(e) => {
@@ -2140,7 +2140,7 @@ export default function AdminDashboard() {
               type="file"
               multiple
               onChange={(e) => setBroadcastFiles(Array.from(e.target.files || []))}
-              className="block w-full text-sm text-gray-600 dark:text-slate-300"
+              className="block w-full text-sm text-slate-600 dark:text-slate-300"
             />
             <Button
               onClick={handleBroadcast}
@@ -2161,7 +2161,7 @@ export default function AdminDashboard() {
                   <Settings className="h-5 w-5 shrink-0" />
                   {t("admin.siteSettings")}
                 </h2>
-                <p className="mt-1 text-sm text-gray-600 dark:text-slate-400">
+                <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
                   {t("admin.settingsIntro")}
                 </p>
               </div>
@@ -2182,13 +2182,13 @@ export default function AdminDashboard() {
                     <Globe2 className="h-5 w-5" />
                   </div>
                   <div className="min-w-0">
-                    <h3 className="font-semibold text-gray-900 dark:text-slate-100">{t("admin.siteIdentity")}</h3>
-                    <p className="text-xs text-gray-500 dark:text-slate-400">{t("admin.siteIdentityDesc")}</p>
+                    <h3 className="font-semibold text-slate-900 dark:text-slate-100">{t("admin.siteIdentity")}</h3>
+                    <p className="text-xs text-slate-500 dark:text-slate-400">{t("admin.siteIdentityDesc")}</p>
                   </div>
                 </div>
                 <div className="space-y-4">
                   <div>
-                    <label htmlFor="settings-site-name" className="mb-1 block text-sm text-gray-600 dark:text-slate-400">{t("admin.siteName")}</label>
+                    <label htmlFor="settings-site-name" className="mb-1 block text-sm text-slate-600 dark:text-slate-400">{t("admin.siteName")}</label>
                     <Input
                       id="settings-site-name"
                       value={settings.siteName}
@@ -2202,10 +2202,10 @@ export default function AdminDashboard() {
                       required
                     />
                     <FieldError id="settings-site-name-error" message={settingsFieldErrors.siteName} />
-                    <p className="mt-1 text-xs text-gray-500 dark:text-slate-400">{t("admin.charCount", { count: String(settings.siteName || "").length, max: 60 })}</p>
+                    <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{t("admin.charCount", { count: String(settings.siteName || "").length, max: 60 })}</p>
                   </div>
                   <div>
-                    <label htmlFor="settings-site-tagline" className="mb-1 block text-sm text-gray-600 dark:text-slate-400">{t("admin.shortDescription")}</label>
+                    <label htmlFor="settings-site-tagline" className="mb-1 block text-sm text-slate-600 dark:text-slate-400">{t("admin.shortDescription")}</label>
                     <Input
                       id="settings-site-tagline"
                       value={settings.siteTagline || ""}
@@ -2219,10 +2219,10 @@ export default function AdminDashboard() {
                       aria-describedby={settingsFieldErrors.siteTagline ? "settings-site-tagline-error" : undefined}
                     />
                     <FieldError id="settings-site-tagline-error" message={settingsFieldErrors.siteTagline} />
-                    <p className="mt-1 text-xs text-gray-500 dark:text-slate-400">{t("admin.charCount", { count: String(settings.siteTagline || "").length, max: 120 })}</p>
+                    <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{t("admin.charCount", { count: String(settings.siteTagline || "").length, max: 120 })}</p>
                   </div>
                   <div>
-                    <label htmlFor="settings-contact-email" className="mb-1 block text-sm text-gray-600 dark:text-slate-400">{t("admin.contactEmailLabel")}</label>
+                    <label htmlFor="settings-contact-email" className="mb-1 block text-sm text-slate-600 dark:text-slate-400">{t("admin.contactEmailLabel")}</label>
                     <Input
                       id="settings-contact-email"
                       type="email"
@@ -2236,12 +2236,12 @@ export default function AdminDashboard() {
                       required
                     />
                     <FieldError id="settings-contact-email-error" message={settingsFieldErrors.contactEmail} />
-                    <p className="mt-1 text-xs text-gray-500 dark:text-slate-400">{t("admin.contactEmailHint")}</p>
+                    <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{t("admin.contactEmailHint")}</p>
                   </div>
-                  <div className="rounded-xl border border-gray-100 bg-gray-50 p-3 dark:border-slate-700 dark:bg-slate-900/40">
-                    <p className="text-xs font-medium uppercase tracking-wide text-gray-500 dark:text-slate-400">{t("admin.preview")}</p>
-                    <p className="mt-1 truncate text-sm font-semibold text-gray-900 dark:text-slate-100">{settings.siteName || t("admin.siteName")}</p>
-                    <p className="truncate text-xs text-gray-500 dark:text-slate-400">{settings.siteTagline || t("admin.shortDescription")}</p>
+                  <div className="rounded-xl border border-slate-100 bg-slate-50 p-3 dark:border-slate-700 dark:bg-slate-900/40">
+                    <p className="text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400">{t("admin.preview")}</p>
+                    <p className="mt-1 truncate text-sm font-semibold text-slate-900 dark:text-slate-100">{settings.siteName || t("admin.siteName")}</p>
+                    <p className="truncate text-xs text-slate-500 dark:text-slate-400">{settings.siteTagline || t("admin.shortDescription")}</p>
                   </div>
                 </div>
               </Card>
@@ -2252,12 +2252,12 @@ export default function AdminDashboard() {
                     <HardDrive className="h-5 w-5" />
                   </div>
                   <div className="min-w-0">
-                    <h3 className="font-semibold text-gray-900 dark:text-slate-100">{t("admin.filesSection")}</h3>
-                    <p className="text-xs text-gray-500 dark:text-slate-400">{t("admin.filesSectionDesc")}</p>
+                    <h3 className="font-semibold text-slate-900 dark:text-slate-100">{t("admin.filesSection")}</h3>
+                    <p className="text-xs text-slate-500 dark:text-slate-400">{t("admin.filesSectionDesc")}</p>
                   </div>
                 </div>
                 <div>
-                  <label htmlFor="settings-max-upload" className="mb-1 block text-sm text-gray-600 dark:text-slate-400">{t("admin.maxFileSize")}</label>
+                  <label htmlFor="settings-max-upload" className="mb-1 block text-sm text-slate-600 dark:text-slate-400">{t("admin.maxFileSize")}</label>
                   <Input
                     id="settings-max-upload"
                     type="number"
@@ -2273,12 +2273,12 @@ export default function AdminDashboard() {
                     required
                   />
                   <FieldError id="settings-max-upload-error" message={settingsFieldErrors.maxUploadSizeMb} />
-                  <p className="mt-1 text-xs text-gray-500 dark:text-slate-400">
+                  <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
                     {t("admin.maxUploadHint")}
                   </p>
-                  <div className="mt-4 flex items-center justify-between rounded-xl border border-gray-100 bg-gray-50 px-3 py-2 text-xs text-gray-500 dark:border-slate-700 dark:bg-slate-900/40 dark:text-slate-400">
+                  <div className="mt-4 flex items-center justify-between rounded-xl border border-slate-100 bg-slate-50 px-3 py-2 text-xs text-slate-500 dark:border-slate-700 dark:bg-slate-900/40 dark:text-slate-400">
                     <span>1 {t("admin.mb")}</span>
-                    <span className="font-semibold text-gray-900 dark:text-slate-100">{settings.maxUploadSizeMb || 0} {t("admin.mb")}</span>
+                    <span className="font-semibold text-slate-900 dark:text-slate-100">{settings.maxUploadSizeMb || 0} {t("admin.mb")}</span>
                     <span>100 {t("admin.mb")}</span>
                   </div>
                 </div>
@@ -2290,13 +2290,13 @@ export default function AdminDashboard() {
                     <Coins className="h-5 w-5" />
                   </div>
                   <div className="min-w-0">
-                    <h3 className="font-semibold text-gray-900 dark:text-slate-100">{t("admin.credits")}</h3>
-                    <p className="text-xs text-gray-500 dark:text-slate-400">{t("admin.creditsSectionDesc")}</p>
+                    <h3 className="font-semibold text-slate-900 dark:text-slate-100">{t("admin.credits")}</h3>
+                    <p className="text-xs text-slate-500 dark:text-slate-400">{t("admin.creditsSectionDesc")}</p>
                   </div>
                 </div>
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <div>
-                    <label htmlFor="settings-credits-initial" className="mb-1 block text-sm text-gray-600 dark:text-slate-400">{t("admin.initialCredits")}</label>
+                    <label htmlFor="settings-credits-initial" className="mb-1 block text-sm text-slate-600 dark:text-slate-400">{t("admin.initialCredits")}</label>
                     <Input
                       id="settings-credits-initial"
                       type="number"
@@ -2312,10 +2312,10 @@ export default function AdminDashboard() {
                       required
                     />
                     <FieldError id="settings-credits-initial-error" message={settingsFieldErrors.creditsInitiaux} />
-                    <p className="mt-1 text-xs text-gray-500 dark:text-slate-400">{t("admin.initialCreditsHint")}</p>
+                    <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{t("admin.initialCreditsHint")}</p>
                   </div>
                   <div>
-                    <label htmlFor="settings-credits-upload" className="mb-1 block text-sm text-gray-600 dark:text-slate-400">{t("admin.creditsPerUpload")}</label>
+                    <label htmlFor="settings-credits-upload" className="mb-1 block text-sm text-slate-600 dark:text-slate-400">{t("admin.creditsPerUpload")}</label>
                     <Input
                       id="settings-credits-upload"
                       type="number"
@@ -2331,7 +2331,7 @@ export default function AdminDashboard() {
                       required
                     />
                     <FieldError id="settings-credits-upload-error" message={settingsFieldErrors.creditsParUpload} />
-                    <p className="mt-1 text-xs text-gray-500 dark:text-slate-400">{t("admin.creditsPerUploadHint")}</p>
+                    <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{t("admin.creditsPerUploadHint")}</p>
                   </div>
                 </div>
                 <div className="mt-4 rounded-xl border border-amber-100 bg-amber-50/60 p-3 text-xs text-amber-800 dark:border-amber-500/20 dark:bg-amber-500/10 dark:text-amber-200">
@@ -2345,14 +2345,14 @@ export default function AdminDashboard() {
                     <Wallet className="h-5 w-5" />
                   </div>
                   <div className="min-w-0">
-                    <h3 className="font-semibold text-gray-900 dark:text-slate-100">{t("admin.mobileMoneySection")}</h3>
-                    <p className="text-xs text-gray-500 dark:text-slate-400">{t("admin.mobileMoneySectionDesc")}</p>
+                    <h3 className="font-semibold text-slate-900 dark:text-slate-100">{t("admin.mobileMoneySection")}</h3>
+                    <p className="text-xs text-slate-500 dark:text-slate-400">{t("admin.mobileMoneySectionDesc")}</p>
                   </div>
                 </div>
 
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
                   <div>
-                    <label htmlFor="settings-tmoney" className="mb-1 flex items-center gap-1.5 text-sm text-gray-600 dark:text-slate-400">
+                    <label htmlFor="settings-tmoney" className="mb-1 flex items-center gap-1.5 text-sm text-slate-600 dark:text-slate-400">
                       <Smartphone className="h-3.5 w-3.5" />
                       {t("admin.tMoneyNumber")}
                     </label>
@@ -2371,7 +2371,7 @@ export default function AdminDashboard() {
                     <FieldError id="settings-tmoney-error" message={settingsFieldErrors.tMoneyNumber} />
                   </div>
                   <div>
-                    <label htmlFor="settings-moov" className="mb-1 flex items-center gap-1.5 text-sm text-gray-600 dark:text-slate-400">
+                    <label htmlFor="settings-moov" className="mb-1 flex items-center gap-1.5 text-sm text-slate-600 dark:text-slate-400">
                       <Smartphone className="h-3.5 w-3.5" />
                       {t("admin.moovNumber")}
                     </label>
@@ -2390,7 +2390,7 @@ export default function AdminDashboard() {
                     <FieldError id="settings-moov-error" message={settingsFieldErrors.moovNumber} />
                   </div>
                   <div>
-                    <label htmlFor="settings-beneficiary" className="mb-1 block text-sm text-gray-600 dark:text-slate-400">{t("admin.beneficiaryName")}</label>
+                    <label htmlFor="settings-beneficiary" className="mb-1 block text-sm text-slate-600 dark:text-slate-400">{t("admin.beneficiaryName")}</label>
                     <Input
                       id="settings-beneficiary"
                       value={settings.beneficiaryName || ""}
@@ -2407,10 +2407,10 @@ export default function AdminDashboard() {
                   </div>
                 </div>
 
-                <div className="mt-6 flex flex-col gap-2 border-t border-gray-100 pt-5 dark:border-slate-700 sm:flex-row sm:items-center sm:justify-between">
+                <div className="mt-6 flex flex-col gap-2 border-t border-slate-100 pt-5 dark:border-slate-700 sm:flex-row sm:items-center sm:justify-between">
                   <div>
-                    <p className="text-sm font-medium text-gray-900 dark:text-slate-100">{t("admin.creditPacks")}</p>
-                    <p className="text-xs text-gray-500 dark:text-slate-400">{t("admin.creditPacksDesc")}</p>
+                    <p className="text-sm font-medium text-slate-900 dark:text-slate-100">{t("admin.creditPacks")}</p>
+                    <p className="text-xs text-slate-500 dark:text-slate-400">{t("admin.creditPacksDesc")}</p>
                   </div>
                   <button
                     type="button"
@@ -2425,14 +2425,14 @@ export default function AdminDashboard() {
 
                 <div className="mt-3 space-y-2">
                   {(settings.creditPacks || []).length === 0 ? (
-                    <p className="rounded-xl border border-dashed border-gray-200 px-3 py-4 text-center text-sm text-gray-500 dark:border-slate-700 dark:text-slate-400">
+                    <p className="rounded-xl border border-dashed border-slate-200 px-3 py-4 text-center text-sm text-slate-500 dark:border-slate-700 dark:text-slate-400">
                       {t("admin.noCreditPacks")}
                     </p>
                   ) : (
                     (settings.creditPacks || []).map((pack, index) => (
-                      <div key={`${pack.id}-${index}`} className="grid grid-cols-1 gap-2 rounded-xl border border-gray-100 p-3 dark:border-slate-700 sm:grid-cols-[1.4fr_0.7fr_0.9fr_auto] sm:items-end">
+                      <div key={`${pack.id}-${index}`} className="grid grid-cols-1 gap-2 rounded-xl border border-slate-100 p-3 dark:border-slate-700 sm:grid-cols-[1.4fr_0.7fr_0.9fr_auto] sm:items-end">
                         <div>
-                          <label className="mb-1 block text-xs font-medium uppercase tracking-wide text-gray-500 dark:text-slate-400">{t("admin.packLabel")}</label>
+                          <label className="mb-1 block text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400">{t("admin.packLabel")}</label>
                           <Input
                             value={pack.label || ""}
                             onChange={(e) => updateCreditPack(index, "label", e.target.value)}
@@ -2444,7 +2444,7 @@ export default function AdminDashboard() {
                           <FieldError id={`pack-label-${index}-error`} message={settingsFieldErrors[`packLabel-${index}`]} />
                         </div>
                         <div>
-                          <label className="mb-1 block text-xs font-medium uppercase tracking-wide text-gray-500 dark:text-slate-400">{t("admin.packCredits")}</label>
+                          <label className="mb-1 block text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400">{t("admin.packCredits")}</label>
                           <Input
                             type="number"
                             min="1"
@@ -2459,7 +2459,7 @@ export default function AdminDashboard() {
                           <FieldError id={`pack-credits-${index}-error`} message={settingsFieldErrors[`packCredits-${index}`]} />
                         </div>
                         <div>
-                          <label className="mb-1 block text-xs font-medium uppercase tracking-wide text-gray-500 dark:text-slate-400">{t("admin.packPrice")}</label>
+                          <label className="mb-1 block text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400">{t("admin.packPrice")}</label>
                           <Input
                             type="number"
                             min="0"
@@ -2495,12 +2495,12 @@ export default function AdminDashboard() {
                     <Lock className="h-5 w-5" />
                   </div>
                   <div className="min-w-0">
-                    <h3 className="font-semibold text-gray-900 dark:text-slate-100">{t("admin.accessSection")}</h3>
-                    <p className="text-xs text-gray-500 dark:text-slate-400">{t("admin.accessSectionDesc")}</p>
+                    <h3 className="font-semibold text-slate-900 dark:text-slate-100">{t("admin.accessSection")}</h3>
+                    <p className="text-xs text-slate-500 dark:text-slate-400">{t("admin.accessSectionDesc")}</p>
                   </div>
                 </div>
                 <div className="space-y-4">
-                  <div className="rounded-xl border border-gray-100 p-3 dark:border-slate-700">
+                  <div className="rounded-xl border border-slate-100 p-3 dark:border-slate-700">
                     <Toggle
                       checked={Boolean(settings.allowRegistrations)}
                       onChange={(e) => setSettings({ ...settings, allowRegistrations: e.target.checked })}
@@ -2508,7 +2508,7 @@ export default function AdminDashboard() {
                       description={t("admin.allowRegistrationsDesc")}
                     />
                   </div>
-                  <div className="rounded-xl border border-gray-100 p-3 dark:border-slate-700">
+                  <div className="rounded-xl border border-slate-100 p-3 dark:border-slate-700">
                     <Toggle
                       checked={Boolean(settings.publicBrowsing)}
                       onChange={(e) => setSettings({ ...settings, publicBrowsing: e.target.checked })}
@@ -2522,7 +2522,7 @@ export default function AdminDashboard() {
 
             <div className="sticky bottom-3 z-10">
               <Card className="flex flex-col gap-3 p-3 shadow-lg sm:flex-row sm:items-center sm:justify-between sm:p-4">
-                <p className="text-xs text-gray-500 dark:text-slate-400">
+                <p className="text-xs text-slate-500 dark:text-slate-400">
                   {settingsDirty ? t("admin.unsavedChangesNotice") : t("admin.allSaved")}
                 </p>
                 <div className="flex flex-col gap-2 min-[420px]:flex-row">
