@@ -278,3 +278,76 @@ html.page-transition {
 @media (prefers-reduced-motion: reduce) {
   .home-news-marquee { animation: none; }
 }
+
+/* === Cadre animé autour de la photo (page À propos) === */
+.photo-orbit {
+  position: relative;
+  isolation: isolate;
+}
+
+.photo-orbit-glow {
+  background: radial-gradient(
+    closest-side,
+    rgba(20, 184, 166, 0.3),
+    rgba(20, 184, 166, 0.08) 62%,
+    transparent 80%
+  );
+  animation: photo-orbit-pulse 7s ease-in-out infinite;
+}
+
+.photo-orbit-sweep {
+  background: conic-gradient(
+    from 0deg,
+    rgba(20, 184, 166, 0) 0deg,
+    rgba(20, 184, 166, 0) 35deg,
+    rgba(20, 184, 166, 0.85) 120deg,
+    #99f6e4 190deg,
+    rgba(153, 246, 228, 0) 250deg,
+    rgba(153, 246, 228, 0) 360deg
+  );
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 11px), #000 calc(100% - 10px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 11px), #000 calc(100% - 10px));
+  animation: photo-orbit-spin 8s linear infinite;
+}
+
+.photo-orbit-sweep-reverse {
+  background: conic-gradient(
+    from 180deg,
+    rgba(34, 211, 238, 0) 0deg,
+    rgba(34, 211, 238, 0) 50deg,
+    rgba(34, 211, 238, 0.7) 135deg,
+    #a5f3fc 200deg,
+    rgba(165, 243, 252, 0) 270deg,
+    rgba(165, 243, 252, 0) 360deg
+  );
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 5px), #000 calc(100% - 4px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 5px), #000 calc(100% - 4px));
+  animation: photo-orbit-spin 13s linear infinite reverse;
+}
+
+.photo-orbit-dash {
+  animation: photo-orbit-spin 26s linear infinite reverse;
+}
+
+.photo-orbit-satellite {
+  animation: photo-orbit-spin 14s linear infinite;
+}
+
+@keyframes photo-orbit-spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes photo-orbit-pulse {
+  0%, 100% { opacity: 0.55; transform: scale(0.96); }
+  50% { opacity: 1; transform: scale(1.04); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .photo-orbit-glow,
+  .photo-orbit-sweep,
+  .photo-orbit-sweep-reverse,
+  .photo-orbit-dash,
+  .photo-orbit-satellite {
+    animation: none;
+  }
+}

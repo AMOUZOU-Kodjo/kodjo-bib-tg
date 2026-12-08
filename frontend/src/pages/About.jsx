@@ -42,16 +42,26 @@ export default function About() {
 
       <section className="mt-12 grid gap-10 border-t border-slate-200 pt-10 dark:border-slate-800 lg:grid-cols-12 lg:items-start lg:gap-12">
         <Reveal className="lg:col-span-4" delay={60}>
-          <div className="mx-auto aspect-square max-w-[280px] overflow-hidden rounded-full border-4 border-teal-600 bg-slate-100 shadow-lg shadow-teal-900/10 dark:border-teal-400 dark:bg-slate-900 sm:max-w-[320px] lg:mx-0">
-            <img
-              src={photo2}
-              alt={t("about.photoAlt", { name: NAME })}
-              width="640"
-              height="640"
-              loading="eager"
-              decoding="async"
-              className="h-full w-full object-cover object-center"
-            />
+          <div className="photo-orbit mx-auto aspect-square w-full max-w-[280px] sm:max-w-[320px] lg:mx-0">
+            <div aria-hidden="true" className="photo-orbit-glow pointer-events-none absolute -inset-10 rounded-full" />
+            <div aria-hidden="true" className="photo-orbit-sweep pointer-events-none absolute -inset-2.5 rounded-full" />
+            <div aria-hidden="true" className="photo-orbit-sweep-reverse pointer-events-none absolute -inset-4 rounded-full" />
+            <div aria-hidden="true" className="photo-orbit-dash pointer-events-none absolute -inset-6 rounded-full border-2 border-dashed border-teal-600/40 dark:border-teal-400/35" />
+            <div aria-hidden="true" className="photo-orbit-satellite pointer-events-none absolute -inset-6">
+              <span className="absolute left-1/2 top-0 h-2.5 w-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-teal-500 shadow-[0_0_14px_4px_rgba(20,184,166,0.45)] dark:bg-teal-300 dark:shadow-[0_0_16px_5px_rgba(94,234,212,0.35)]" />
+              <span className="absolute bottom-0 left-1/2 h-1.5 w-1.5 -translate-x-1/2 translate-y-1/2 rounded-full bg-teal-600/70 dark:bg-teal-400/70" />
+            </div>
+            <div className="relative h-full w-full overflow-hidden rounded-full border-4 border-teal-600 bg-slate-100 shadow-lg shadow-teal-900/10 dark:border-teal-400 dark:bg-slate-900">
+              <img
+                src={photo2}
+                alt={t("about.photoAlt", { name: NAME })}
+                width="640"
+                height="640"
+                loading="eager"
+                decoding="async"
+                className="h-full w-full object-cover object-center"
+              />
+            </div>
           </div>
         </Reveal>
 
