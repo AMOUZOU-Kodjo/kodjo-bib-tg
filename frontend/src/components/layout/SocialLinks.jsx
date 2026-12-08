@@ -67,10 +67,11 @@ const TONES = {
     "border-slate-200 bg-white text-slate-600 shadow-sm dark:border-slate-700 dark:bg-slate-900/60 dark:text-slate-300"
 };
 
-export default function SocialLinks({ className = "", tone = "dark" }) {
+export default function SocialLinks({ className = "", tone = "dark", exclude = [] }) {
+  const networks = NETWORKS.filter((network) => !exclude.includes(network.name));
   return (
     <div className={`flex flex-wrap items-center gap-2 ${className}`}>
-      {NETWORKS.map((network) => (
+      {networks.map((network) => (
         <a
           key={network.name}
           href={network.href}
