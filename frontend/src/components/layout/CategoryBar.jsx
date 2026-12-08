@@ -22,16 +22,7 @@ import {
 import useCategories from "../../hooks/useCategories";
 import { findCategoryByName, findCategoryBySlug, findCategoryParent } from "../../utils/categories";
 import { formatCategoryName } from "../../utils/document";
-
-const HIDDEN_PREFIXES = [
-  "/admin",
-  "/login",
-  "/register",
-  "/verify-email",
-  "/forgot-password",
-  "/reset-password",
-  "/share/"
-];
+import { CATEGORYLESS_PREFIXES, matchesPath } from "../../config/layout";
 
 const ICONS = {
   Atom,
@@ -103,7 +94,7 @@ export default function CategoryBar() {
   const closeTimeout = useRef(null);
   const barRef = useRef(null);
 
-  const hidden = HIDDEN_PREFIXES.some((prefix) => location.pathname.startsWith(prefix));
+  const hidden = matchesPath(location.pathname, CATEGORYLESS_PREFIXES);
 
   const activeRootId = useMemo(() => {
     const reference = new URLSearchParams(location.search).get("category");

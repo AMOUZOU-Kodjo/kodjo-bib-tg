@@ -4,15 +4,22 @@ import Navbar from "./Navbar";
 import CategoryBar from "./CategoryBar";
 import Footer from "./Footer";
 import CommandPalette from "./CommandPalette";
-
-const AUTH_ROUTES = ["/login", "/register", "/forgot-password", "/reset-password"];
+import {
+  AUTH_ROUTES,
+  FOCUS_ROUTES,
+  FOOTERLESS_PREFIXES,
+  matchesPath
+} from "../../config/layout";
 
 export default function Layout({ children }) {
   const [commandOpen, setCommandOpen] = useState(false);
   const location = useLocation();
   const isAdmin = location.pathname.startsWith("/admin");
   const isAuth = AUTH_ROUTES.includes(location.pathname);
-  const hideFooter = isAdmin || isAuth || location.pathname.startsWith("/profile");
+  const isFocus = FOCUS_ROUTES.includes(location.pathname);
+  const hideNavbar = isAuth || isFocus;
+  const hideFooter =
+    isAdmin || isAuth || matchesPath(location.pathname, FOOTERLESS_PREFIXES);
 
   useEffect(() => {
     const open = () => setCommandOpen(true);
@@ -36,11 +43,15 @@ export default function Layout({ children }) {
         isAuth ? "h-[100dvh] overflow-hidden" : "min-h-screen"
       }`}
     >
-      {!isAuth && <Navbar />}
+      {!hideNavbar && <Navbar />}
       {isAuth ? (
         <main className="flex h-full min-h-0 w-full flex-1">{children}</main>
       ) : (
-        <main className="min-h-screen w-full flex-1 pt-[65px] sm:pt-[69px] lg:pt-[65px]">
+        <main
+          className={`min-h-screen w-full flex-1 ${
+            hideNavbar ? "" : "pt-[65px] sm:pt-[69px] lg:pt-[65px]"
+          }`}
+        >
           {!isAdmin && <CategoryBar />}
           <div className={isAdmin ? "w-full" : "mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8"}>
             {children}
