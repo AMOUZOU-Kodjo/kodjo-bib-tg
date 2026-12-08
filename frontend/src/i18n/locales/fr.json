@@ -1362,6 +1362,8 @@
     "formation": "Physicien de formation",
     "skillsLabel": "Compétences",
     "photoAlt": "Portrait de {{name}}",
+    "socialLabel": "Réseaux & portfolio",
+    "portfolioCta": "Voir le portfolio",
     "locationLabel": "Basé à",
     "locationValue": "Lomé, Togo",
     "contactLabel": "Contact",

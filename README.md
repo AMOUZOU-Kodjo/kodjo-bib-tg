@@ -104,9 +104,10 @@ Voir `frontend/.env.example`.
 | Variable | Rôle |
 | --- | --- |
 | `VITE_API_URL` | URL complète de l'API, par exemple `https://mon-backend.onrender.com/api` |
-| `VITE_WHATSAPP_CHANNEL_URL` | Lien du canal WhatsApp affiché sur le site |
+| `VITE_WHATSAPP_CHANNEL_URL` | Lien du canal WhatsApp utilisé par la publication |
+| `VITE_WHATSAPP_URL` | Lien de contact WhatsApp affiché sur le site |
 | `VITE_TELEGRAM_CHANNEL_URL` | Lien du canal Telegram |
-| `VITE_FACEBOOK_URL`, `VITE_LINKEDIN_URL`, `VITE_TIKTOK_URL` | Réseaux sociaux optionnels |
+| `VITE_FACEBOOK_URL`, `VITE_LINKEDIN_URL`, `VITE_TIKTOK_URL`, `VITE_PORTFOLIO_URL` | Réseaux sociaux et portfolio |
 
 ## Configuration des services
 

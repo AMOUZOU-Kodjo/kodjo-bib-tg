@@ -1362,6 +1362,8 @@
     "formation": "Background in physics",
     "skillsLabel": "Skills",
     "photoAlt": "Portrait of {{name}}",
+    "socialLabel": "Social & portfolio",
+    "portfolioCta": "View portfolio",
     "locationLabel": "Based in",
     "locationValue": "Lomé, Togo",
     "contactLabel": "Contact",

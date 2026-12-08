@@ -1,10 +1,11 @@
-import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { ArrowUpRight, Mail, MapPin } from "lucide-react";
 import photo2 from "../assets/photo2-640.webp";
 import { useSiteSettings } from "../context/SiteSettingsContext";
 import useSeo from "../hooks/useSeo";
 import { Reveal, RevealGroup, RevealItem } from "../components/ui";
+import SocialLinks from "../components/layout/SocialLinks";
+import { PORTFOLIO_URL } from "../config/links";
 
 const NAME = "AMOUZOU Kodjo";
 const EMAIL = "phipsipy@gmail.com";
@@ -110,6 +111,13 @@ export default function About() {
               </dd>
             </div>
           </dl>
+
+          <div className="mt-8">
+            <p className="text-xs font-medium uppercase tracking-[0.14em] text-slate-500 dark:text-slate-400">
+              {t("about.socialLabel")}
+            </p>
+            <SocialLinks tone="light" className="mt-3 justify-center sm:justify-start" />
+          </div>
         </Reveal>
       </section>
 
@@ -155,13 +163,24 @@ export default function About() {
                 {t("about.contactText")}
               </p>
             </div>
-            <a
-              href={`mailto:${EMAIL}`}
-              className="inline-flex min-h-11 shrink-0 items-center gap-2 self-center rounded-xl bg-teal-700 px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-teal-800 active:scale-[0.98] sm:self-auto"
-            >
-              {t("about.contactCta")}
-              <ArrowUpRight className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
-            </a>
+            <div className="flex flex-col items-center gap-3 sm:flex-row sm:items-center">
+              <a
+                href={`mailto:${EMAIL}`}
+                className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-xl bg-teal-700 px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-teal-800 active:scale-[0.98]"
+              >
+                {t("about.contactCta")}
+                <ArrowUpRight className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+              </a>
+              <a
+                href={PORTFOLIO_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 transition-colors hover:border-teal-300 hover:text-teal-800 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-teal-700 dark:hover:text-teal-300"
+              >
+                {t("about.portfolioCta")}
+                <ArrowUpRight className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+              </a>
+            </div>
           </div>
         </div>
       </Reveal>
