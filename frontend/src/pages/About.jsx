@@ -27,14 +27,14 @@ export default function About() {
 
   return (
     <div className="mx-auto max-w-5xl py-10 sm:py-14">
-      <Reveal>
+      <Reveal className="text-center sm:text-left">
         <p className="text-xs font-semibold uppercase tracking-[0.18em] text-teal-700 dark:text-teal-400">
           {t("about.eyebrow")}
         </p>
-        <h1 className="mt-3 max-w-3xl text-balance text-3xl font-semibold leading-[1.15] tracking-tight text-slate-900 sm:text-4xl md:text-5xl dark:text-white">
+        <h1 className="mx-auto mt-3 max-w-3xl text-balance text-3xl font-semibold leading-[1.15] tracking-tight text-slate-900 sm:mx-0 sm:text-4xl md:text-5xl dark:text-white">
           {t("about.heading")}
         </h1>
-        <p className="mt-4 max-w-2xl text-sm leading-relaxed text-slate-600 sm:text-base dark:text-slate-400">
+        <p className="mx-auto mt-4 max-w-2xl text-sm leading-relaxed text-slate-600 sm:mx-0 sm:text-base dark:text-slate-400">
           {t("about.subtitle", { siteName })}
         </p>
       </Reveal>
@@ -54,7 +54,7 @@ export default function About() {
           </div>
         </Reveal>
 
-        <Reveal className="lg:col-span-8" delay={120}>
+        <Reveal className="text-center sm:text-left lg:col-span-8" delay={120}>
           <p className="text-xs font-semibold uppercase tracking-[0.16em] text-slate-500 dark:text-slate-400">
             {t("about.role")}
           </p>
@@ -64,7 +64,7 @@ export default function About() {
           <p className="mt-2 text-sm font-medium text-teal-700 dark:text-teal-400">
             {t("about.domain")}
           </p>
-          <p className="mt-5 max-w-prose text-sm leading-relaxed text-slate-600 sm:text-base dark:text-slate-400">
+          <p className="mx-auto mt-5 max-w-prose text-sm leading-relaxed text-slate-600 sm:mx-0 sm:text-base dark:text-slate-400">
             {t("about.bio")}
           </p>
           <p className="mt-4 text-sm font-medium text-slate-900 dark:text-slate-200">
@@ -75,7 +75,7 @@ export default function About() {
             <p className="text-xs font-medium uppercase tracking-[0.14em] text-slate-500 dark:text-slate-400">
               {t("about.skillsLabel")}
             </p>
-            <ul className="mt-3 flex flex-wrap gap-2">
+            <ul className="mt-3 flex flex-wrap justify-center gap-2 sm:justify-start">
               {SKILLS.map((skill) => (
                 <li
                   key={skill}
@@ -89,14 +89,14 @@ export default function About() {
 
           <dl className="mt-8 grid gap-5 border-t border-slate-200 pt-6 dark:border-slate-800 sm:grid-cols-2">
             <div>
-              <dt className="flex items-center gap-2 text-xs font-medium uppercase tracking-[0.14em] text-slate-500 dark:text-slate-400">
+              <dt className="flex items-center justify-center gap-2 text-xs font-medium uppercase tracking-[0.14em] text-slate-500 sm:justify-start dark:text-slate-400">
                 <MapPin className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
                 {t("about.locationLabel")}
               </dt>
               <dd className="mt-2 text-sm text-slate-900 dark:text-slate-200">{t("about.locationValue")}</dd>
             </div>
             <div>
-              <dt className="flex items-center gap-2 text-xs font-medium uppercase tracking-[0.14em] text-slate-500 dark:text-slate-400">
+              <dt className="flex items-center justify-center gap-2 text-xs font-medium uppercase tracking-[0.14em] text-slate-500 sm:justify-start dark:text-slate-400">
                 <Mail className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
                 {t("about.contactLabel")}
               </dt>
@@ -114,8 +114,8 @@ export default function About() {
       </section>
 
       <section className="mt-16 border-t border-slate-200 pt-10 dark:border-slate-800 sm:mt-20">
-        <Reveal>
-          <div className="max-w-2xl">
+        <Reveal className="text-center sm:text-left">
+          <div className="mx-auto max-w-2xl sm:mx-0">
             <p className="text-xs font-semibold uppercase tracking-[0.18em] text-teal-700 dark:text-teal-400">
               {t("about.missionTitle")}
             </p>
@@ -128,7 +128,7 @@ export default function About() {
         <RevealGroup className="mt-10 grid gap-x-10 gap-y-8 sm:grid-cols-3" stagger={0.08}>
           {values.map((value, index) => (
             <RevealItem key={value.title}>
-              <div className="border-t border-slate-200 pt-5 dark:border-slate-800">
+              <div className="border-t border-slate-200 pt-5 text-center sm:text-left dark:border-slate-800">
                 <p className="text-xs font-medium tabular-nums tracking-[0.16em] text-teal-700 dark:text-teal-400">
                   {String(index + 1).padStart(2, "0")}
                 </p>
@@ -146,8 +146,8 @@ export default function About() {
 
       <Reveal className="mt-16 sm:mt-20">
         <div className="rounded-2xl border border-slate-200 bg-slate-50 p-6 dark:border-slate-800 dark:bg-slate-900/60 sm:p-8">
-          <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
-            <div className="max-w-xl">
+          <div className="flex flex-col gap-5 text-center sm:flex-row sm:items-end sm:justify-between sm:text-left">
+            <div className="mx-auto max-w-xl sm:mx-0">
               <h2 className="text-lg font-semibold tracking-tight text-slate-900 dark:text-slate-100">
                 {t("about.contactTitle")}
               </h2>
@@ -157,7 +157,7 @@ export default function About() {
             </div>
             <a
               href={`mailto:${EMAIL}`}
-              className="inline-flex min-h-11 shrink-0 items-center gap-2 self-start rounded-xl bg-teal-700 px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-teal-800 active:scale-[0.98] sm:self-auto"
+              className="inline-flex min-h-11 shrink-0 items-center gap-2 self-center rounded-xl bg-teal-700 px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-teal-800 active:scale-[0.98] sm:self-auto"
             >
               {t("about.contactCta")}
               <ArrowUpRight className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />

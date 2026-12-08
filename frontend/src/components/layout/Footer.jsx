@@ -30,7 +30,7 @@ function SectionTitle({ label, controls, open, onToggle }) {
         aria-expanded={open}
         aria-controls={controls}
         onClick={onToggle}
-        className="flex min-h-11 w-full items-center justify-center gap-1.5 sm:hidden"
+        className="flex min-h-11 w-full items-center justify-center gap-1.5 uppercase sm:hidden"
       >
         {label}
         <ChevronDown

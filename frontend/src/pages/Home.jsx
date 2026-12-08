@@ -48,13 +48,16 @@ function formatStat(value) {
 }
 
 function SectionHeading({ title, description, align = "left", tone = "light" }) {
-  const alignClass = align === "center" ? "mx-auto text-center" : "";
   const isDark = tone === "dark";
+  const alignClass =
+    align === "center"
+      ? "mx-auto text-center"
+      : "mx-auto text-center sm:mx-0 sm:text-left";
   return (
     <div className={`max-w-3xl ${alignClass}`}>
       <h2 className={`text-2xl font-semibold tracking-tight sm:text-3xl md:text-[2.1rem] ${isDark ? "text-white" : "text-slate-900 dark:text-slate-100"}`}>{title}</h2>
       {description && (
-        <p className={`mt-3 max-w-prose text-sm leading-relaxed sm:text-base ${isDark ? "text-slate-300" : "text-slate-600 dark:text-slate-400"}`}>{description}</p>
+        <p className={`mx-auto mt-3 max-w-prose text-sm leading-relaxed sm:mx-0 sm:text-base ${isDark ? "text-slate-300" : "text-slate-600 dark:text-slate-400"}`}>{description}</p>
       )}
     </div>
   );
@@ -274,9 +277,9 @@ export default function Home() {
       <section className="full-bleed mt-4 border-b border-slate-200 bg-white sm:mt-6 dark:border-slate-800 dark:bg-slate-950">
         <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-14 lg:px-8 lg:py-20">
           <div className="grid gap-8 lg:grid-cols-12 lg:items-center lg:gap-12">
-            <RevealGroup className="min-w-0 lg:col-span-7" stagger={0.07}>
+            <RevealGroup className="min-w-0 text-center sm:text-left lg:col-span-7" stagger={0.07}>
               <RevealItem>
-                <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-semibold uppercase tracking-[0.18em] text-teal-700 dark:text-teal-400">
+                <p className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-xs font-semibold uppercase tracking-[0.18em] text-teal-700 sm:justify-start dark:text-teal-400">
                   <span>{t("home.free")}</span>
                   <span aria-hidden="true" className="text-slate-300 dark:text-slate-600">·</span>
                   <span>{SALES_ENABLED ? t("home.fairShare") : t("home.noAds")}</span>
@@ -284,20 +287,20 @@ export default function Home() {
               </RevealItem>
 
               <RevealItem>
-                <h1 className="mt-4 max-w-2xl text-balance text-3xl font-semibold leading-[1.12] tracking-tight text-slate-900 sm:text-4xl lg:text-[2.9rem] dark:text-white">
+                <h1 className="mx-auto mt-4 max-w-2xl text-balance text-3xl font-semibold leading-[1.12] tracking-tight text-slate-900 sm:mx-0 sm:text-4xl lg:text-[2.9rem] dark:text-white">
                   {t("home.heroTitle")}{" "}
                   <span className="text-teal-700 dark:text-teal-400">{t("home.heroAccent")}</span>
                 </h1>
               </RevealItem>
 
               <RevealItem>
-                <p className="mt-4 max-w-xl text-sm leading-relaxed text-slate-600 sm:text-base dark:text-slate-400">
+                <p className="mx-auto mt-4 max-w-xl text-sm leading-relaxed text-slate-600 sm:mx-0 sm:text-base dark:text-slate-400">
                   {t("home.heroDesc")}
                 </p>
               </RevealItem>
 
               <RevealItem>
-                <form onSubmit={submitSearch} className="mt-7 max-w-xl">
+                <form onSubmit={submitSearch} className="mx-auto mt-7 max-w-xl sm:mx-0">
                   <div className="flex items-center gap-2 rounded-xl border border-slate-300 bg-white p-1.5 transition-colors focus-within:border-teal-600 focus-within:ring-2 focus-within:ring-teal-600/20 dark:border-slate-700 dark:bg-slate-900">
                     <Search className="ml-2 h-5 w-5 shrink-0 text-slate-400" />
                     <input
@@ -344,7 +347,7 @@ export default function Home() {
               </RevealItem>
 
               <RevealItem>
-                <p className="mt-6 max-w-xl text-xs leading-relaxed text-slate-500 dark:text-slate-400">
+                <p className="mx-auto mt-6 max-w-xl text-xs leading-relaxed text-slate-500 sm:mx-0 dark:text-slate-400">
                   {t("home.reassurance")}
                 </p>
               </RevealItem>
@@ -364,7 +367,7 @@ export default function Home() {
                   className="aspect-[4/3] w-full object-cover"
                 />
               </div>
-              <figcaption className="mt-3 text-xs text-slate-500 dark:text-slate-400">
+              <figcaption className="mt-3 text-center text-xs text-slate-500 sm:text-left dark:text-slate-400">
                 {t("home.heroImageCaption")}
               </figcaption>
             </Reveal>
@@ -379,7 +382,7 @@ export default function Home() {
         <RevealGroup className={`mt-10 grid gap-x-8 gap-y-10 ${pathItems.length > 1 ? "sm:grid-cols-2 lg:grid-cols-3" : ""}`} stagger={0.08}>
           {pathItems.map(({ icon: Icon, title, desc, to, cta }) => (
             <RevealItem key={title} className="h-full">
-              <article className="flex h-full flex-col border-t border-slate-200 pt-6 dark:border-slate-800">
+              <article className="flex h-full flex-col items-center border-t border-slate-200 pt-6 text-center sm:items-start sm:text-left dark:border-slate-800">
                 <Icon className="h-5 w-5 text-teal-700 dark:text-teal-400" strokeWidth={1.75} />
                 <h3 className="mt-4 text-lg font-semibold tracking-tight text-slate-900 dark:text-slate-100">{title}</h3>
                 <p className="mt-2 flex-1 text-sm leading-relaxed text-slate-600 dark:text-slate-400">{desc}</p>
@@ -401,7 +404,7 @@ export default function Home() {
             <Reveal>
               <div className="mb-6 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between sm:gap-4">
                 <SectionHeading title={t("home.recentTitle")} description={t("home.recentDesc")} />
-                <Link to="/documents" className="inline-flex min-h-11 shrink-0 items-center gap-1 self-start py-1 text-sm font-medium text-teal-700 hover:underline dark:text-teal-300 sm:self-auto">
+                <Link to="/documents" className="inline-flex min-h-11 shrink-0 items-center gap-1 self-center py-1 text-sm font-medium text-teal-700 hover:underline sm:self-auto dark:text-teal-300">
                   {t("common.seeAll")} <ArrowRight className="h-4 w-4" />
                 </Link>
               </div>
@@ -448,7 +451,7 @@ export default function Home() {
           <RevealGroup className="mt-10 grid gap-x-10 gap-y-10 md:grid-cols-3" stagger={0.1}>
             {howSteps.map(({ icon: Icon, title, desc, step }) => (
               <RevealItem key={step}>
-                <div className="border-t border-slate-200 pt-6 dark:border-slate-800">
+                <div className="border-t border-slate-200 pt-6 text-center sm:text-left dark:border-slate-800">
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-medium tabular-nums tracking-[0.16em] text-teal-700 dark:text-teal-400">{step}</span>
                     <Icon className="h-5 w-5 text-slate-300 dark:text-slate-600" strokeWidth={1.5} />
@@ -468,8 +471,8 @@ export default function Home() {
           <RevealGroup className="mt-10 grid gap-x-12 gap-y-8 sm:grid-cols-2" stagger={0.06}>
             {whyItems.map(({ icon: Icon, title, desc }) => (
               <RevealItem key={title}>
-                <div className="border-t border-slate-200 pt-5 dark:border-slate-800">
-                  <div className="flex items-center gap-2.5">
+                <div className="border-t border-slate-200 pt-5 text-center sm:text-left dark:border-slate-800">
+                  <div className="flex items-center justify-center gap-2.5 sm:justify-start">
                     <Icon className="h-4 w-4 shrink-0 text-teal-700 dark:text-teal-400" strokeWidth={1.75} />
                     <h3 className="text-base font-semibold tracking-tight text-slate-900 dark:text-slate-100">{title}</h3>
                   </div>
@@ -484,7 +487,7 @@ export default function Home() {
           <Reveal>
             <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
               <SectionHeading title={t("home.discoverTitle")} description={t("home.discoverDesc")} />
-              <div className="flex flex-wrap gap-x-5 gap-y-2">
+              <div className="flex flex-wrap justify-center gap-x-5 gap-y-2 sm:justify-start">
                 <Link to="/documents" className="inline-flex min-h-11 items-center gap-1.5 py-1 text-sm font-medium text-teal-700 hover:underline dark:text-teal-300">
                   <BookOpen className="h-4 w-4" /> {t("home.viewCatalog")}
                 </Link>
