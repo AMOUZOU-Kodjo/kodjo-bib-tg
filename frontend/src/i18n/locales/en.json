@@ -811,7 +811,7 @@
     "mentions": {
       "title": "Legal notice",
       "subtitle": "Who publishes Biblio Archivia, who hosts the site, and how to report content.",
-      "updated": "December 7, 2026",
+      "updated": "December 8, 2026",
       "sections": [
         {
           "id": "editeur",
@@ -888,7 +888,7 @@
               "p": "How data is processed is described in detail in the privacy policy. In short: data is used to run your account and the library. It is **never sold or used for targeted advertising**."
             },
             {
-              "p": "Only **strictly necessary** cookies are used: an authentication session and a light/dark theme preference. You can change your choices at any time via \"Manage cookies\" at the bottom of the page."
+              "p": "Only **strictly necessary** cookies are used: an authentication session and a light/dark theme preference. An **internal, cookieless audience measurement** is only enabled after you accept it via the banner. You can change your choices at any time via \"Manage cookies\" at the bottom of the page."
             }
           ]
         },
@@ -911,7 +911,7 @@
       "eyebrow": "Personal data",
       "title": "Privacy policy",
       "intro": "This page explains in plain language what data {{siteName}} actually collects, why, for how long, and how to ask for deletion. No unnecessary jargon, no data resale.",
-      "updated": "7 December 2026",
+      "updated": "8 December 2026",
       "sections": [
         {
           "id": "controller",
@@ -1003,10 +1003,10 @@
               "p": "The site only uses **strictly necessary** cookies/storage for it to work (for example the login session and your display preferences)."
             },
             {
-              "p": "**No analytics tool** (Google Analytics, Matomo, advertising pixels, etc.) is used on the site. There is no advertising tracking."
+              "p": "An **internal audience measurement** is used only if you accept it via the banner. It sets no cookies and stores no IP address or visitor identifier: only the page path, referring domain, device type and day are aggregated as counters."
             },
             {
-              "p": "If an analytics tool is added later, this policy will be updated and, where required by law, your consent will be requested before activation."
+              "p": "It helps identify the most useful pages and improve the site. It feeds no advertising, profiling or data resale. You can refuse it or change your mind at any time via \"Manage cookies\"."
             }
           ]
         },
@@ -1102,7 +1102,7 @@
     "terms": {
       "title": "Terms of use and sale",
       "subtitle": "The rules that govern use of the library, document uploads, credits, and purchases between members.",
-      "updated": "7 December 2026",
+      "updated": "8 December 2026",
       "sections": [
         {
           "id": "purpose",
@@ -1316,7 +1316,7 @@
               "p": "The processing of your data is described in the **privacy policy**, available from the footer. It sets out the data collected, its purpose, retention period, and how to request deletion."
             },
             {
-              "p": "The site does not use analytics or advertising tracking. Only storage necessary for operation (session, preferences, cookie choice) is used."
+              "p": "The site uses an **internal, cookieless audience measurement**, only after you accept it, along with storage necessary for operation (session, preferences, cookie choice). No advertising tracking is performed."
             }
           ]
         },
@@ -1519,6 +1519,17 @@
     "search": "Search...",
     "contactEmailPlaceholder": "contact@example.com",
     "analyticsSubtitle": "New content and usage over the selected period.",
+    "audience": "Audience",
+    "audienceSubtitle": "Pageviews, with no cookies or personal data stored.",
+    "pageviews": "Pageviews",
+    "topPages": "Most viewed pages",
+    "devices": "Devices",
+    "referrers": "Traffic sources",
+    "directTraffic": "Direct access or source not provided",
+    "noAudienceYet": "No audience data for this period.",
+    "deviceDesktop": "Desktop",
+    "deviceMobile": "Mobile",
+    "deviceTablet": "Tablet",
     "storageUsed": "Storage used",
     "privatePlural": "Private",
     "searchUserPlaceholder": "Search by name, email, or role...",

@@ -3,6 +3,7 @@ import { Routes, Route, useLocation, useNavigationType } from "react-router-dom"
 import { useTranslation } from "react-i18next";
 import Layout from "./components/layout/Layout";
 import CookieConsent from "./components/ui/CookieConsent";
+import AnalyticsTracker from "./components/AnalyticsTracker";
 import ProtectedRoute from "./routes/ProtectedRoute";
 import AdminRoute from "./routes/AdminRoute";
 import { SALES_ENABLED } from "./config/features";
@@ -117,6 +118,7 @@ export default function App() {
       </Suspense>
       </Layout>
       <CookieConsent />
+      <AnalyticsTracker />
     </>
   );
 }

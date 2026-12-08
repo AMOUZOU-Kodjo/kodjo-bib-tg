@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { getStats, getAdminAnalytics, getUsers, updateUser, deleteUserAdmin, getAllDocuments, deleteDocumentAdmin, bulkDeleteDocuments, bulkUpdateDocumentsVisibility, getAdminSettings, updateAdminSettings, getAdminReports, updateAdminReportStatus, getAdminAudit, exportAdminData, getAdminCreditOrders, reviewAdminCreditOrder, broadcastAdmin, getAdminSellers, updateAdminSeller, getAdminSellerPayouts, updateAdminSellerPayout } from "../api/admin";
-import { Users, FileText, Download, MessageCircle, Shield, Trash2, Search, Settings, BookOpen, MailCheck, MailX, RefreshCw, Lock, Globe2, Flag, Check, X, History, BarChart3, HardDrive, Pencil, Coins, Save, RotateCcw, Wallet, Plus, Smartphone, FolderTree, Mail, Loader2 } from "lucide-react";
+import { Users, FileText, Download, MessageCircle, Shield, Trash2, Search, Settings, BookOpen, MailCheck, MailX, RefreshCw, Lock, Globe2, Flag, Check, X, History, BarChart3, HardDrive, Pencil, Coins, Save, RotateCcw, Wallet, Plus, Smartphone, FolderTree, Mail, Loader2, Eye } from "lucide-react";
 import { Card, Button, Input, Select, Pagination, Toggle, Skeleton, FieldError } from "../components/ui";
 import CategoryManager from "../components/categories/CategoryManager";
 import AdminDocumentCard from "../components/documents/AdminDocumentCard";
@@ -933,6 +933,72 @@ export default function AdminDashboard() {
                 </div>
               ))}
             </div>
+          </Card>
+
+          <Card className="mb-6 p-5 sm:p-6">
+            <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
+              <div>
+                <h2 className="flex items-center gap-2 text-lg font-semibold">
+                  <Eye className="h-5 w-5 text-primary-600 dark:text-primary-100" />
+                  {t("admin.audience")}
+                </h2>
+                <p className="mt-1 text-sm text-gray-600 dark:text-slate-400">{t("admin.audienceSubtitle")}</p>
+              </div>
+              <div className="sm:text-right">
+                <p className="text-xs uppercase tracking-wide text-gray-500 dark:text-slate-400">{t("admin.pageviews")}</p>
+                <p className="text-2xl font-bold text-gray-900 dark:text-slate-100">
+                  {analyticsLoading ? "…" : analytics?.audience?.totalPageviews || 0}
+                </p>
+              </div>
+            </div>
+
+            {analyticsLoading ? (
+              <p className="py-4 text-sm text-gray-500 dark:text-slate-400">{t("common.loading")}</p>
+            ) : !analytics?.audience?.totalPageviews ? (
+              <p className="py-4 text-sm text-gray-500 dark:text-slate-400">{t("admin.noAudienceYet")}</p>
+            ) : (
+              <div className="grid grid-cols-1 gap-6 border-t border-gray-100 pt-4 dark:border-slate-700 lg:grid-cols-3">
+                <div>
+                  <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-slate-400">{t("admin.topPages")}</h3>
+                  <div className="space-y-1.5">
+                    {(analytics.audience.topPages || []).map((page) => (
+                      <div key={page.path} className="flex items-center justify-between gap-3 text-sm">
+                        <span className="truncate text-gray-700 dark:text-slate-300" title={page.path}>{page.path}</span>
+                        <span className="shrink-0 font-medium text-gray-900 dark:text-slate-100">{page.views}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+                <div>
+                  <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-slate-400">{t("admin.devices")}</h3>
+                  <div className="space-y-1.5">
+                    {(analytics.audience.devices || []).map((item) => (
+                      <div key={item.device} className="flex items-center justify-between gap-3 text-sm">
+                        <span className="text-gray-700 dark:text-slate-300">
+                          {item.device === "mobile" ? t("admin.deviceMobile") : item.device === "tablet" ? t("admin.deviceTablet") : t("admin.deviceDesktop")}
+                        </span>
+                        <span className="shrink-0 font-medium text-gray-900 dark:text-slate-100">{item.views}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+                <div>
+                  <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-slate-400">{t("admin.referrers")}</h3>
+                  <div className="space-y-1.5">
+                    {(analytics.audience.referrers || []).length === 0 ? (
+                      <p className="text-sm text-gray-500 dark:text-slate-400">{t("admin.directTraffic")}</p>
+                    ) : (
+                      analytics.audience.referrers.map((item) => (
+                        <div key={item.host} className="flex items-center justify-between gap-3 text-sm">
+                          <span className="truncate text-gray-700 dark:text-slate-300" title={item.host}>{item.host}</span>
+                          <span className="shrink-0 font-medium text-gray-900 dark:text-slate-100">{item.views}</span>
+                        </div>
+                      ))
+                    )}
+                  </div>
+                </div>
+              </div>
+            )}
           </Card>
 
           <div className="mb-6 grid grid-cols-1 gap-6 lg:grid-cols-2">

@@ -15,6 +15,7 @@ import aiRoutes from "./routes/ai.routes.js";
 import eventsRoutes from "./routes/events.routes.js";
 import saspayWebhookRoutes from "./routes/saspay.routes.js";
 import sellersRoutes from "./routes/sellers.routes.js";
+import analyticsRoutes from "./routes/analytics.routes.js";
 import { globalLimiter } from "./middlewares/rateLimit.js";
 
 export function setupRoutes(app) {
@@ -38,6 +39,7 @@ export function setupRoutes(app) {
   app.use("/api", commentsRoutes);
   app.use("/api/contact", contactRoutes);
   app.use("/api/settings", settingsRoutes);
+  app.use("/api/analytics", analyticsRoutes);
   app.use("/api/share", shareRoutes);
   app.use("/share", shareRoutes);
   app.use(seoRoutes);

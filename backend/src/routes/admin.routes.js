@@ -1,5 +1,5 @@
 import express from "express";
-import { ensureFeatureSchema, pool, query } from "../config/db.js";
+import { ensureAnalyticsSchema, ensureFeatureSchema, pool, query } from "../config/db.js";
 import { config } from "../config/env.js";
 import { createNotification, notifyReportUpdate } from "../services/notificationCenter.service.js";
 import { authRequired } from "../middlewares/auth.js";
@@ -353,7 +353,9 @@ router.get("/analytics", async (req, res, next) => {
       [days]
     );
 
-    const [storageRes, topDocsRes, reportsRes] = await Promise.all([
+    await ensureAnalyticsSchema();
+
+    const [storageRes, topDocsRes, reportsRes, audienceSeriesRes, topPagesRes, audienceDevicesRes, audienceReferrersRes] = await Promise.all([
       query(
         `SELECT COUNT(*)::int AS documents,
                 COALESCE(SUM(size_bytes), 0)::bigint AS total_size,
@@ -370,7 +372,46 @@ router.get("/analytics", async (req, res, next) => {
          ORDER BY (d.view_count + d.download_count * 2 + d.like_count * 3) DESC, d.created_at DESC
          LIMIT 5`
       ),
-      query("SELECT COUNT(*) FILTER (WHERE status = 'pending')::int AS pending FROM reports")
+      query("SELECT COUNT(*) FILTER (WHERE status = 'pending')::int AS pending FROM reports"),
+      query(
+        `WITH days AS (
+           SELECT generate_series((CURRENT_DATE - ($1::int - 1)), CURRENT_DATE, interval '1 day')::date AS day
+         )
+         SELECT to_char(days.day, 'YYYY-MM-DD') AS date,
+                COALESCE(SUM(a.views), 0)::int AS pageviews
+         FROM days
+         LEFT JOIN analytics_daily a ON a.day = days.day
+         GROUP BY days.day
+         ORDER BY days.day`,
+        [days]
+      ),
+      query(
+        `SELECT path, SUM(views)::int AS views
+         FROM analytics_daily
+         WHERE day >= CURRENT_DATE - ($1::int - 1)
+         GROUP BY path
+         ORDER BY views DESC, path ASC
+         LIMIT 8`,
+        [days]
+      ),
+      query(
+        `SELECT device, SUM(views)::int AS views
+         FROM analytics_daily
+         WHERE day >= CURRENT_DATE - ($1::int - 1)
+         GROUP BY device
+         ORDER BY views DESC`,
+        [days]
+      ),
+      query(
+        `SELECT referrer_host AS host, SUM(views)::int AS views
+         FROM analytics_daily
+         WHERE day >= CURRENT_DATE - ($1::int - 1)
+           AND referrer_host <> ''
+         GROUP BY referrer_host
+         ORDER BY views DESC
+         LIMIT 8`,
+        [days]
+      )
     ]);
 
     const series = seriesRes.rows.map((row) => ({
@@ -390,12 +431,23 @@ router.get("/analytics", async (req, res, next) => {
       { users: 0, documents: 0, downloads: 0, comments: 0 }
     );
     const storage = storageRes.rows[0];
+    const audienceSeries = audienceSeriesRes.rows.map((row) => ({
+      date: row.date,
+      pageviews: Number(row.pageviews)
+    }));
 
     res.json({
       analytics: {
         days,
         series,
         totals,
+        audience: {
+          totalPageviews: audienceSeries.reduce((sum, row) => sum + row.pageviews, 0),
+          series: audienceSeries,
+          topPages: topPagesRes.rows.map((row) => ({ path: row.path, views: Number(row.views) })),
+          devices: audienceDevicesRes.rows.map((row) => ({ device: row.device, views: Number(row.views) })),
+          referrers: audienceReferrersRes.rows.map((row) => ({ host: row.host, views: Number(row.views) }))
+        },
         storage: {
           documents: Number(storage.documents),
           totalBytes: Number(storage.total_size),

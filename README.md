@@ -123,6 +123,16 @@ Les formulaires sont protégés par défaut, sans configuration :
 - Renseigner `TURNSTILE_SECRET_KEY` et `TURNSTILE_SITE_KEY` côté backend : le widget apparaît automatiquement sur les formulaires et le backend vérifie le jeton.
 - Laisser les deux variables vides pour désactiver Turnstile : le honeypot et les limites restent actifs.
 
+### Mesure d'audience
+
+Une mesure d'audience **interne et sans cookie** est intégrée au site. Elle n'est activée qu'après acceptation du bandeau de cookies et respecte `Do Not Track` / `Global Privacy Control`.
+
+- **Données conservées** : chemin de page normalisé (les identifiants sont remplacés par `:id`), domaine référent, type d'appareil, jour et nombre de vues.
+- **Jamais conservés** : adresse IP, user-agent, identifiant de visiteur, paramètres d'URL ou horodatage fin.
+- **Stockage** : table `analytics_daily`, uniquement des compteurs agrégés, créée automatiquement.
+- **Consultation** : Administration → Statistiques → Audience.
+- **Endpoint** : `POST /api/analytics/collect`, limité à 90 requêtes par minute et par IP.
+
 ### Cloudinary
 
 - Créer un compte gratuit et récupérer `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`.

@@ -337,6 +337,33 @@ export function ensureFeatureSchema() {
   return featureSchemaReady;
 }
 
+let analyticsSchemaReady;
+
+/*
+ * Mesure d'audience agrégée : une ligne par jour / page / source / appareil.
+ * Aucune adresse IP, aucun identifiant de visiteur et aucun horodatage fin ne
+ * sont conservés. Le détail des pages vues n'est donc pas réversible.
+ */
+export function ensureAnalyticsSchema() {
+  if (!analyticsSchemaReady) {
+    analyticsSchemaReady = query(`
+      CREATE TABLE IF NOT EXISTS analytics_daily (
+        day DATE NOT NULL,
+        path TEXT NOT NULL,
+        referrer_host TEXT NOT NULL DEFAULT '',
+        device TEXT NOT NULL DEFAULT 'desktop',
+        views INTEGER NOT NULL DEFAULT 0 CHECK (views >= 0),
+        PRIMARY KEY (day, path, referrer_host, device)
+      );
+      CREATE INDEX IF NOT EXISTS idx_analytics_daily_day ON analytics_daily (day);
+    `).catch((err) => {
+      analyticsSchemaReady = null;
+      throw err;
+    });
+  }
+  return analyticsSchemaReady;
+}
+
 let keepAliveTimer;
 
 export function startDatabaseKeepAlive() {

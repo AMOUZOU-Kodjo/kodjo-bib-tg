@@ -811,7 +811,7 @@
     "mentions": {
       "title": "Mentions légales",
       "subtitle": "Qui édite Biblio Archivia, qui héberge le site et comment signaler un contenu.",
-      "updated": "7 décembre 2026",
+      "updated": "8 décembre 2026",
       "sections": [
         {
           "id": "editeur",
@@ -888,7 +888,7 @@
               "p": "Le traitement des données est décrit en détail dans la politique de confidentialité. En résumé : les données servent à faire fonctionner votre compte et la bibliothèque. Elles **ne sont ni revendues, ni utilisées pour de la publicité ciblée**."
             },
             {
-              "p": "Seuls des **cookies strictement nécessaires** sont utilisés : session d'authentification et mémorisation du thème clair/sombre. Vous pouvez revenir sur vos choix à tout moment via « Gérer les cookies » en bas de page."
+              "p": "Seuls des **cookies strictement nécessaires** sont utilisés : session d'authentification et mémorisation du thème clair/sombre. Une **mesure d'audience interne, sans cookie**, n'est activée qu'après votre accord via le bandeau. Vous pouvez revenir sur vos choix à tout moment via « Gérer les cookies » en bas de page."
             }
           ]
         },
@@ -911,7 +911,7 @@
       "eyebrow": "Données personnelles",
       "title": "Politique de confidentialité",
       "intro": "Ici, on explique simplement quelles données {{siteName}} collecte vraiment, pourquoi, combien de temps, et comment demander leur suppression. Pas de jargon inutile, pas de revente de données.",
-      "updated": "7 décembre 2026",
+      "updated": "8 décembre 2026",
       "sections": [
         {
           "id": "responsable",
@@ -1003,10 +1003,10 @@
               "p": "Le site utilise uniquement des cookies/stockages **strictement nécessaires** à son fonctionnement (par exemple la session de connexion et vos préférences d'affichage)."
             },
             {
-              "p": "**Aucun outil de mesure d'audience** (Google Analytics, Matomo, pixel publicitaire, etc.) n'est utilisé sur le site. Il n'y a pas de suivi publicitaire."
+              "p": "Une **mesure d'audience interne** est utilisée uniquement si vous l'acceptez via le bandeau. Elle ne dépose aucun cookie et ne conserve aucune adresse IP ni identifiant de visiteur : seuls le chemin de la page, le domaine référent, le type d'appareil et le jour sont agrégés sous forme de compteurs."
             },
             {
-              "p": "Si un outil de mesure était ajouté plus tard, cette politique serait mise à jour et, lorsque la loi l'exige, votre consentement serait demandé avant activation."
+              "p": "Elle sert à connaître les pages les plus utiles et à améliorer le site. Elle n'alimente ni publicité, ni profilage, ni revente de données. Vous pouvez la refuser ou changer d'avis à tout moment via « Gérer les cookies »."
             }
           ]
         },
@@ -1102,7 +1102,7 @@
     "terms": {
       "title": "Conditions générales d'utilisation et de vente",
       "subtitle": "Les règles qui encadrent l'usage de la bibliothèque, le dépôt de documents, les crédits et les achats entre membres.",
-      "updated": "7 décembre 2026",
+      "updated": "8 décembre 2026",
       "sections": [
         {
           "id": "objet",
@@ -1316,7 +1316,7 @@
               "p": "Le traitement de vos données est décrit dans la **politique de confidentialité**, accessible depuis le pied de page. Elle précise les données collectées, leur finalité, leur durée de conservation et comment demander leur suppression."
             },
             {
-              "p": "Le site n'utilise pas d'outil de mesure d'audience ni de suivi publicitaire. Seuls des stockages nécessaires au fonctionnement (session, préférences, choix cookies) sont utilisés."
+              "p": "Le site utilise une **mesure d'audience interne sans cookie**, uniquement après votre accord, ainsi que les stockages nécessaires au fonctionnement (session, préférences, choix cookies). Aucun suivi publicitaire n'est effectué."
             }
           ]
         },
@@ -1519,6 +1519,17 @@
     "search": "Rechercher...",
     "contactEmailPlaceholder": "contact@exemple.com",
     "analyticsSubtitle": "Nouveaux contenus et usages sur la période sélectionnée.",
+    "audience": "Audience",
+    "audienceSubtitle": "Pages vues, sans cookie ni donnée personnelle conservée.",
+    "pageviews": "Pages vues",
+    "topPages": "Pages les plus consultées",
+    "devices": "Appareils",
+    "referrers": "Sources de trafic",
+    "directTraffic": "Accès direct ou source non transmise",
+    "noAudienceYet": "Aucune donnée d'audience pour cette période.",
+    "deviceDesktop": "Ordinateur",
+    "deviceMobile": "Mobile",
+    "deviceTablet": "Tablette",
     "storageUsed": "Espace utilisé",
     "privatePlural": "Privés",
     "searchUserPlaceholder": "Rechercher par nom, e-mail ou rôle...",

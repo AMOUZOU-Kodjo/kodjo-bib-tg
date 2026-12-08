@@ -99,6 +99,15 @@ export const uploadLimiter = createLimiter({
   message: "Limite d'upload atteinte"
 });
 
+// Mesure d'audience : large pour ne pas perdre de pages vues légitimes, mais
+// suffisant pour empêcher un script de gonfler les compteurs.
+export const analyticsLimiter = createLimiter({
+  windowMs: 60 * 1000,
+  max: 90,
+  message: "Limite de mesure d'audience atteinte",
+  keyGenerator: (req) => `ip:${req.ip}`
+});
+
 export const globalLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   max: 600,
