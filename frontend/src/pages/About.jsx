@@ -41,7 +41,7 @@ export default function About() {
 
       <section className="mt-12 grid gap-10 border-t border-slate-200 pt-10 dark:border-slate-800 lg:grid-cols-12 lg:items-start lg:gap-12">
         <Reveal className="lg:col-span-4" delay={60}>
-          <div className="mx-auto aspect-square max-w-[280px] overflow-hidden rounded-full border border-slate-200 bg-slate-100 dark:border-slate-800 dark:bg-slate-900 sm:max-w-[320px] lg:mx-0">
+          <div className="mx-auto aspect-square max-w-[280px] overflow-hidden rounded-full border-4 border-teal-600 bg-slate-100 shadow-lg shadow-teal-900/10 dark:border-teal-400 dark:bg-slate-900 sm:max-w-[320px] lg:mx-0">
             <img
               src={photo2}
               alt={t("about.photoAlt", { name: NAME })}
@@ -61,7 +61,7 @@ export default function About() {
           <h2 className="mt-3 text-2xl font-semibold tracking-tight text-slate-900 sm:text-3xl dark:text-white">
             {NAME}
           </h2>
-          <p className="mt-2 text-sm font-medium text-teal-700 dark:text-teal-400">
+          <p className="mt-2 text-sm font-medium uppercase tracking-[0.12em] text-teal-700 dark:text-teal-400">
             {t("about.domain")}
           </p>
           <p className="mx-auto mt-5 max-w-prose text-sm leading-relaxed text-slate-600 sm:mx-0 sm:text-base dark:text-slate-400">
