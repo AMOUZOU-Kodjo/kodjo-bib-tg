@@ -390,7 +390,7 @@
     "openNewTab": "Ouvrir dans un nouvel onglet",
     "clickToPreview": "L’aperçu ne s’est pas chargé automatiquement.",
     "verifyToPreviewOnline": "Vérifiez votre email pour consulter l'aperçu en ligne",
-    "loadPreview": "Réessayer l'aperçu",
+    "loadPreview": "Afficher l'aperçu",
     "verifyEmailBtn": "Vérifier mon email",
     "fileMeta": "Taille : {{size}} • Format : {{format}}",
     "quickPreviewAria": "Aperçu rapide de {{title}}",
@@ -2215,6 +2215,16 @@
   },
   "purchases": {
     "title": "Mes achats",
-    "seoDesc": "Retrouvez l'historique de vos achats de documents et téléchargez-les à nouveau."
+    "seoDesc": "Retrouvez l'historique de vos achats de documents et téléchargez-les à nouveau.",
+    "desc": "Retrouvez vos documents payants et téléchargez-les à tout moment.",
+    "emptyTitle": "Aucun achat pour le moment",
+    "emptyDesc": "Les documents que vous achetez apparaîtront ici avec leur statut et leur montant.",
+    "browseCta": "Voir les documents en vente",
+    "purchasedOn": "Acheté le",
+    "amount": "Montant",
+    "status": "Statut",
+    "paid": "Payé",
+    "unknownAuthor": "Auteur inconnu",
+    "downloading": "Téléchargement..."
   }
 }

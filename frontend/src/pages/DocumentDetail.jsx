@@ -207,6 +207,18 @@ export default function DocumentDetail() {
     }
   }, [id, previewBlobUrl, promptLogin, simplePreviewDoc, t, user]);
 
+  const previewAction = () => {
+    if (!user) {
+      promptLogin(t("document.loginToPreview"));
+      return;
+    }
+    if (!user.email_verified) {
+      navigate("/verify-email");
+      return;
+    }
+    loadPreview();
+  };
+
   useEffect(() => {
     const paid = SALES_ENABLED && Number(doc?.price) > 0;
     if (!doc?.id || !user || !paid) {
@@ -478,14 +490,10 @@ export default function DocumentDetail() {
               </span>
             </div>
           )}
-          <button onClick={loadPreview} disabled={previewLoading || !user?.email_verified} className="w-full flex items-center justify-center gap-2 bg-teal-700 text-white px-6 py-3 rounded-xl font-medium hover:bg-teal-800 transition-colors mb-3 disabled:opacity-50">
-            <FileText className="w-5 h-5" />
-            {previewLoading ? t("common.loading") : showPreview ? t("document.refreshPreview") : user?.email_verified ? t("document.loadPreview") : t("document.verifyEmail")}
-          </button>
           {canDownloadPaid ? (
-            <button onClick={download} className="w-full flex items-center justify-center gap-2 bg-white dark:bg-slate-800 text-gray-700 dark:text-slate-300 px-6 py-3 rounded-xl font-medium hover:bg-gray-50 dark:hover:bg-slate-900 border border-gray-200 dark:border-slate-700 transition-colors mb-3">
+            <button onClick={download} className="w-full flex items-center justify-center gap-2 bg-teal-700 text-white px-6 py-3 rounded-xl font-medium hover:bg-teal-800 transition-colors mb-3">
               <Download className="w-5 h-5" />
-              {t("common.download")}
+              {user ? t("common.download") : t("document.loginToDownload")}
             </button>
           ) : isPaid && user && !user?.email_verified ? (
             <div className="mb-3 rounded-xl border border-amber-200 bg-amber-50 p-3 text-center text-sm text-amber-900 dark:border-amber-900/50 dark:bg-amber-950/30 dark:text-amber-200">
@@ -535,6 +543,22 @@ export default function DocumentDetail() {
             </div>
           )}
           <button
+            onClick={previewAction}
+            disabled={previewLoading}
+            className="w-full flex min-h-11 items-center justify-center gap-2 bg-white dark:bg-slate-800 text-teal-700 dark:text-teal-300 px-6 py-2.5 rounded-xl font-medium hover:bg-teal-50 dark:hover:bg-slate-900 border border-teal-200 dark:border-teal-800 transition-colors mb-3 disabled:opacity-50"
+          >
+            <FileText className="w-4 h-4" />
+            {previewLoading
+              ? t("common.loading")
+              : showPreview
+                ? t("document.refreshPreview")
+                : user?.email_verified
+                  ? t("document.loadPreview")
+                  : user
+                    ? t("document.verifyEmailBtn")
+                    : t("document.loginToPreview")}
+          </button>
+          <button
             onClick={share}
             disabled={doc.visibility !== "public" && !user?.email_verified}
             className="w-full flex min-h-11 items-center justify-center gap-2 bg-gray-100 dark:bg-slate-800 text-gray-700 dark:text-slate-300 px-6 py-2.5 rounded-xl font-medium hover:bg-gray-200 dark:hover:bg-slate-700 transition-colors mb-3 disabled:opacity-50 disabled:cursor-not-allowed"
@@ -565,7 +589,7 @@ export default function DocumentDetail() {
             {doc.favoritedByMe ? t("document.inReadingList") : t("document.addToReadingList")}
           </button>
           {(doc.isOwner || user?.role === "admin") && (
-            <WhatsAppPublishButton doc={doc} className="mb-3 flex w-full items-center justify-center gap-2 rounded-xl bg-[#0b7a52] px-6 py-2.5 font-medium text-white transition-colors hover:bg-[#096b48] disabled:cursor-not-allowed disabled:opacity-50" />
+            <WhatsAppPublishButton doc={doc} className="mb-3 flex w-full items-center justify-center gap-2 rounded-xl border border-[#25D366] bg-white px-6 py-2.5 font-medium text-emerald-700 transition-colors hover:bg-[#25D366]/10 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-slate-800 dark:text-emerald-300" />
           )}
             {!doc.isOwner && (
             <button onClick={openContact} className="w-full flex min-h-11 items-center justify-center gap-2 bg-white dark:bg-slate-800 text-teal-700 dark:text-teal-300 px-6 py-2.5 rounded-xl font-medium hover:bg-teal-50 dark:hover:bg-teal-950/40 border border-teal-200 dark:border-teal-800 transition-colors">
@@ -815,8 +839,8 @@ export default function DocumentDetail() {
                 <div className="absolute inset-0 flex flex-col items-center justify-center text-center px-6">
                   <FileText className="w-12 h-12 text-gray-500 dark:text-slate-400 mb-3" />
                   <p className="text-gray-600 dark:text-slate-400 mb-4">{user?.email_verified ? t("document.clickToPreview") : t("document.verifyToPreviewOnline")}</p>
-                  <button onClick={loadPreview} disabled={previewLoading || !user?.email_verified} className="inline-flex min-h-11 items-center px-4 py-2 bg-teal-700 text-white rounded-lg shadow-sm hover:bg-teal-800 disabled:opacity-50">
-                    {previewLoading ? t("common.loading") : user?.email_verified ? t("document.loadPreview") : t("document.verifyEmailBtn")}
+                  <button onClick={previewAction} disabled={previewLoading} className="inline-flex min-h-11 items-center rounded-lg border border-teal-200 bg-white px-4 py-2 text-teal-700 shadow-sm transition-colors hover:bg-teal-50 disabled:opacity-50 dark:border-teal-800 dark:bg-slate-800 dark:text-teal-300 dark:hover:bg-slate-900">
+                    {previewLoading ? t("common.loading") : user?.email_verified ? t("document.loadPreview") : user ? t("document.verifyEmailBtn") : t("document.loginToPreview")}
                   </button>
                 </div>
               </div>

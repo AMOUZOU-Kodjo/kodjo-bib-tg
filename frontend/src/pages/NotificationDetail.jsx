@@ -154,7 +154,7 @@ export default function NotificationDetail() {
                                 href={file.download_url}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-teal-700 px-3 py-1.5 text-xs font-medium text-white hover:bg-teal-800 dark:bg-teal-700 dark:hover:bg-teal-800"
+                                className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-teal-200 bg-white px-3 py-1.5 text-xs font-medium text-teal-700 hover:bg-teal-50 dark:border-teal-800 dark:bg-slate-800 dark:text-teal-300 dark:hover:bg-teal-500/10"
                               >
                                 <Download className="h-3.5 w-3.5" />
                                 {t("notifications.downloadAttachment")}

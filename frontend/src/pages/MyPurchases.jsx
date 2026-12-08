@@ -73,7 +73,7 @@ export default function MyPurchases() {
       document.body.appendChild(link);
       link.click();
       link.remove();
-      toast.success("Téléchargement démarré");
+      toast.success(t("document.downloadStarted"));
     } catch (err) {
       toast.error(err.response?.data?.error?.message || t("common.error"));
     } finally {
@@ -91,10 +91,10 @@ export default function MyPurchases() {
       <header className="space-y-2">
         <div className="flex items-center gap-2">
           <Receipt className="h-5 w-5 text-teal-600 dark:text-teal-400" />
-          <h1 className="text-2xl font-bold text-gray-900 dark:text-slate-100 sm:text-3xl">Mes achats</h1>
+          <h1 className="text-2xl font-bold text-gray-900 dark:text-slate-100 sm:text-3xl">{t("purchases.title")}</h1>
         </div>
         <p className="text-sm text-gray-600 dark:text-slate-400">
-          Retrouvez vos documents payants et téléchargez-les à tout moment.
+          {t("purchases.desc")}
         </p>
       </header>
 
@@ -113,15 +113,15 @@ export default function MyPurchases() {
       ) : purchases.length === 0 ? (
         <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-gray-200 bg-white px-6 py-12 text-center dark:border-slate-700 dark:bg-slate-900">
           <Receipt className="mb-3 h-10 w-10 text-gray-400 dark:text-slate-500" />
-          <h2 className="text-lg font-semibold text-gray-900 dark:text-slate-100">Aucun achat pour le moment</h2>
+          <h2 className="text-lg font-semibold text-gray-900 dark:text-slate-100">{t("purchases.emptyTitle")}</h2>
           <p className="mt-1 max-w-md text-sm text-gray-600 dark:text-slate-400">
-            Les documents que vous achetez apparaîtront ici avec leur statut et leur montant.
+            {t("purchases.emptyDesc")}
           </p>
           <Link
             to="/en-vente"
             className="mt-4 inline-flex items-center gap-2 rounded-lg bg-teal-700 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-teal-800"
           >
-            Voir les documents en vente
+            {t("purchases.browseCta")}
           </Link>
         </div>
       ) : (
@@ -146,22 +146,22 @@ export default function MyPurchases() {
                       {purchase.title}
                     </Link>
                     <p className="mt-1 truncate text-xs text-gray-500 dark:text-slate-400">
-                      {purchase.author_name || "Auteur inconnu"}
+                      {purchase.author_name || t("purchases.unknownAuthor")}
                     </p>
                   </div>
                 </div>
 
                 <div className="mb-3 space-y-1.5 text-xs text-gray-600 dark:text-slate-400">
                   <div className="flex items-center justify-between">
-                    <span>Acheté le</span>
+                    <span>{t("purchases.purchasedOn")}</span>
                     <span className="font-medium text-gray-800 dark:text-slate-200">{formatDate(purchase.purchasedAt)}</span>
                   </div>
                   <div className="flex items-center justify-between">
-                    <span>Montant</span>
+                    <span>{t("purchases.amount")}</span>
                     <span className="font-medium text-gray-800 dark:text-slate-200">{formatAmount(purchase.order?.amount ?? purchase.price)}</span>
                   </div>
                   <div className="flex items-center justify-between">
-                    <span>Statut</span>
+                    <span>{t("purchases.status")}</span>
                     <span
                       className={`rounded-full px-2 py-0.5 text-[11px] font-medium ${
                         isPaid
@@ -169,7 +169,7 @@ export default function MyPurchases() {
                           : "bg-amber-50 text-amber-700 dark:bg-amber-500/10 dark:text-amber-300"
                       }`}
                     >
-                      {isPaid ? "Payé" : status}
+                      {isPaid ? t("purchases.paid") : status}
                     </span>
                   </div>
                 </div>
@@ -185,7 +185,7 @@ export default function MyPurchases() {
                   ) : (
                     <Download className="h-4 w-4" />
                   )}
-                  {downloadingId === purchase.id ? "Téléchargement..." : "Télécharger"}
+                  {downloadingId === purchase.id ? t("purchases.downloading") : t("common.download")}
                 </Button>
               </article>
             );

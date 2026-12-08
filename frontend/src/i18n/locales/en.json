@@ -390,7 +390,7 @@
     "openNewTab": "Open in a new tab",
     "clickToPreview": "The preview did not load automatically.",
     "verifyToPreviewOnline": "Verify your email to view the preview online",
-    "loadPreview": "Retry preview",
+    "loadPreview": "Show preview",
     "verifyEmailBtn": "Verify my email",
     "fileMeta": "Size: {{size}} • Format: {{format}}",
     "quickPreviewAria": "Quick preview of {{title}}",
@@ -2215,6 +2215,16 @@
   },
   "purchases": {
     "title": "My purchases",
-    "seoDesc": "Review your document purchases and download them again at any time."
+    "seoDesc": "Review your document purchases and download them again at any time.",
+    "desc": "Find your paid documents and download them again at any time.",
+    "emptyTitle": "No purchases yet",
+    "emptyDesc": "Documents you buy will appear here with their status and amount.",
+    "browseCta": "View documents for sale",
+    "purchasedOn": "Purchased on",
+    "amount": "Amount",
+    "status": "Status",
+    "paid": "Paid",
+    "unknownAuthor": "Unknown author",
+    "downloading": "Downloading..."
   }
 }

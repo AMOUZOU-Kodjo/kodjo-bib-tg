@@ -188,7 +188,7 @@ export default function SharedDocument() {
                   href={`https://wa.me/${String(doc.seller_whatsapp).replace(/[^0-9]/g, "")}?text=${encodeURIComponent(`Bonjour, je suis intéressé par "${doc.title}" au prix de ${Number(doc.price || 0).toLocaleString("fr-FR")} FCFA.\nAperçu: ${getPublicShareUrl(doc.id)}`)}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#0b7a52] px-4 py-2.5 font-semibold text-white hover:bg-[#096b48]"
+                  className="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-xl border border-[#25D366] bg-white px-4 py-2.5 font-semibold text-emerald-700 hover:bg-[#25D366]/10 dark:bg-slate-800 dark:text-emerald-300"
                 >
                   <MessageCircle className="w-4 h-4" />
                   {t("document.order")}
@@ -214,7 +214,7 @@ export default function SharedDocument() {
           </button>
           <Link
             to="/documents"
-            className="mt-3 w-full flex items-center justify-center gap-2 bg-gray-900 dark:bg-teal-700 text-white px-6 py-2.5 rounded-xl font-medium hover:bg-gray-800 dark:hover:bg-teal-800 transition-colors"
+            className="mt-3 w-full flex items-center justify-center gap-2 bg-white dark:bg-slate-800 text-gray-700 dark:text-slate-300 px-6 py-2.5 rounded-xl font-medium hover:bg-gray-50 dark:hover:bg-slate-900 border border-gray-200 dark:border-slate-700 transition-colors"
           >
             <Compass className="w-4 h-4" />
             {t("share.explore")}
@@ -325,7 +325,7 @@ export default function SharedDocument() {
                     <p className="text-sm text-white/90">{t("share.firstPage")}</p>
                     <button
                       onClick={() => setFullPreview(true)}
-                      className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-teal-700 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-teal-800"
+                      className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-white/60 bg-white/15 px-4 py-2 text-sm font-semibold text-white backdrop-blur-sm transition-colors hover:bg-white/25"
                     >
                       <ExternalLink className="h-4 w-4" />
                       {t("share.showDocument")}

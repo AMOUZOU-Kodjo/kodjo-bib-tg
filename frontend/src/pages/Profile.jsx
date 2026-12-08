@@ -905,7 +905,7 @@ export default function Profile() {
             })}
           </nav>
           <div className="border-t border-gray-100 p-3 dark:border-slate-700">
-            <Link to="/upload" className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-teal-700 px-3 py-2.5 text-sm font-medium text-white transition-colors hover:bg-teal-800">
+            <Link to="/upload" className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-teal-200 bg-white px-3 py-2.5 text-sm font-medium text-teal-700 transition-colors hover:bg-teal-50 dark:border-teal-800 dark:bg-slate-800 dark:text-teal-300 dark:hover:bg-slate-700">
               <Upload className="h-4 w-4" />
               {t("nav.upload")}
             </Link>

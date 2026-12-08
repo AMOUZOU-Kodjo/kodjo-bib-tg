@@ -308,7 +308,7 @@ export default function Home() {
                       aria-label={t("home.searchAria")}
                       className="min-w-0 flex-1 bg-transparent px-1 py-2 text-base text-slate-900 placeholder:text-slate-500 focus:outline-none dark:text-slate-100 dark:placeholder:text-slate-400"
                     />
-                    <button type="submit" className="min-h-11 shrink-0 rounded-lg bg-teal-700 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-teal-800 sm:px-5">
+                    <button type="submit" className="min-h-11 shrink-0 rounded-lg border border-teal-200 bg-white px-4 py-2.5 text-sm font-semibold text-teal-700 transition-colors hover:bg-teal-50 dark:border-teal-800 dark:bg-slate-800 dark:text-teal-300 dark:hover:bg-slate-700 sm:px-5">
                       {t("home.searchBtn")}
                     </button>
                   </div>

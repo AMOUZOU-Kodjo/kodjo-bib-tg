@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { Download } from "lucide-react";
 import { getMyDownloads } from "../api/users";
@@ -92,6 +92,12 @@ export default function MyDownloads() {
           <p className="mt-1 max-w-md text-sm text-gray-600 dark:text-slate-400">
             {t("downloads.emptyDesc")}
           </p>
+          <Link
+            to="/documents"
+            className="mt-4 inline-flex items-center gap-2 rounded-lg bg-teal-700 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-teal-800"
+          >
+            {t("home.secondaryCta")}
+          </Link>
         </div>
       ) : (
         <div className="grid grid-cols-1 gap-4 min-[360px]:grid-cols-2 sm:grid-cols-3 sm:gap-5 lg:grid-cols-4 xl:grid-cols-6">
