@@ -2,6 +2,7 @@ import express from "express";
 import { ensureFeatureSchema, pool, query } from "../config/db.js";
 import { authRequired, requireVerified } from "../middlewares/auth.js";
 import { createPayout, verifyPayout } from "../services/saspay.service.js";
+import { collectFieldErrors, hasFieldErrors, validationError } from "../utils/validation.js";
 
 const router = express.Router();
 
@@ -29,17 +30,14 @@ router.post("/apply", authRequired, requireVerified, async (req, res, next) => {
   try {
     await ensureFeatureSchema();
     const network = String(req.body?.network || "").trim().toLowerCase();
-    if (!["togocel", "moov_tg"].includes(network)) {
-      return res.status(400).json({ error: { code: "INVALID_NETWORK", message: "Réseau invalide" } });
-    }
     const msisdn = normalizePhone(req.body?.msisdn);
-    if (!msisdn) {
-      return res.status(400).json({ error: { code: "INVALID_PHONE", message: "Numéro de retrait invalide" } });
-    }
     const country = String(req.body?.country || "TG").trim().toUpperCase();
-    if (!/^[A-Z]{2}$/.test(country)) {
-      return res.status(400).json({ error: { code: "INVALID_COUNTRY", message: "Pays invalide" } });
-    }
+    const fieldErrors = collectFieldErrors([
+      ["network", !["togocel", "moov_tg"].includes(network), "Choisissez un réseau valide"],
+      ["msisdn", !msisdn, "Numéro de retrait invalide (8 à 15 chiffres)"],
+      ["country", !/^[A-Z]{2}$/.test(country), "Pays invalide"]
+    ]);
+    if (hasFieldErrors(fieldErrors)) return validationError(res, fieldErrors);
 
     const existing = await query("SELECT user_id, status FROM seller_profiles WHERE user_id = $1", [req.user.id]);
     if (existing.rows.length > 0 && existing.rows[0].status !== "rejected") {
@@ -129,7 +127,7 @@ router.post("/me/payouts", authRequired, requireVerified, async (req, res, next)
 
     const amount = Number(req.body?.amount);
     if (!Number.isFinite(amount) || amount <= 0) {
-      return res.status(400).json({ error: { code: "INVALID_AMOUNT", message: "Montant invalide" } });
+      return validationError(res, { amount: "Saisissez un montant valide supérieur à 0" }, { code: "INVALID_AMOUNT" });
     }
 
     const balanceRes = await query(
@@ -140,7 +138,7 @@ router.post("/me/payouts", authRequired, requireVerified, async (req, res, next)
     );
     const balance = Number(balanceRes.rows[0]?.balance || 0);
     if (amount > balance) {
-      return res.status(400).json({ error: { code: "INSUFFICIENT_BALANCE", message: "Solde disponible insuffisant" } });
+      return validationError(res, { amount: "Solde disponible insuffisant" }, { code: "INSUFFICIENT_BALANCE" });
     }
 
     const idempotencyKey = `payout-${req.user.id}-${Date.now()}`;

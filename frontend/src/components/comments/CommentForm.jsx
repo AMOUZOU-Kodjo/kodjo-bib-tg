@@ -1,43 +1,60 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Send } from "lucide-react";
+import { FieldError } from "../ui";
+import { applyServerFieldErrors } from "../../utils/validation";
 
 export default function CommentForm({ onSubmit }) {
   const { t } = useTranslation();
   const [content, setContent] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const [fieldErrors, setFieldErrors] = useState({});
 
   const submit = async (e) => {
     e.preventDefault();
-    if (!content.trim()) return;
+    const nextErrors = {};
+    if (!content.trim()) nextErrors.content = t("comments.contentRequired");
+    else if (content.trim().length > 1000) nextErrors.content = t("comments.contentTooLong");
+    setFieldErrors(nextErrors);
+    if (Object.keys(nextErrors).length > 0) return;
     setSubmitting(true);
     try {
       await onSubmit(content.trim());
       setContent("");
+      setFieldErrors({});
     } catch (err) {
+      if (!applyServerFieldErrors(err, setFieldErrors)) {
+        setFieldErrors({ content: err.response?.data?.error?.message || t("comments.publishError") });
+      }
     } finally {
       setSubmitting(false);
     }
   };
 
   return (
-    <form onSubmit={submit} className="mb-6">
+    <form onSubmit={submit} className="mb-6" noValidate>
       <label htmlFor="new-comment" className="sr-only">{t("comments.yourComment")}</label>
       <textarea
         id="new-comment"
         value={content}
-        onChange={(e) => setContent(e.target.value)}
+        onChange={(e) => {
+          setContent(e.target.value);
+          setFieldErrors((x) => ({ ...x, content: "" }));
+        }}
         rows={3}
         maxLength={1000}
         placeholder={t("comments.placeholder")}
-        className="w-full resize-y rounded-xl border border-gray-200 dark:border-slate-700 px-3.5 py-3 text-sm focus:border-transparent focus:outline-none focus:ring-2 focus:ring-teal-600 sm:px-4"
+        aria-invalid={Boolean(fieldErrors.content)}
+        aria-describedby={fieldErrors.content ? "new-comment-error" : undefined}
+        className="w-full resize-y rounded-xl border border-gray-200 dark:border-slate-700 px-3.5 py-3 text-base focus:border-transparent focus:outline-none focus:ring-2 focus:ring-teal-600 sm:px-4 sm:text-sm"
       />
+      <FieldError id="new-comment-error" message={fieldErrors.content} />
       <div className="mt-2 flex items-center justify-between gap-3">
-        <span className="shrink-0 text-xs text-gray-400">{content.length}/1000</span>
+        <span className="shrink-0 text-xs text-gray-500 dark:text-slate-400">{content.length}/1000</span>
         <button
           type="submit"
-          disabled={submitting || !content.trim()}
-          className="inline-flex shrink-0 items-center gap-2 rounded-lg bg-teal-700 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-teal-800 disabled:opacity-40"
+          disabled={submitting}
+          className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-lg bg-teal-700 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-teal-800 disabled:opacity-40"
         >
           <Send className="w-4 h-4" />
           {submitting ? t("comments.sending") : t("comments.publish")}

@@ -51,13 +51,13 @@ export default function UserArticle() {
   if (error || !article) return (
     <div className="mx-auto max-w-3xl px-4 py-10">
       <div className="rounded-2xl border border-red-200 bg-red-50 p-6 text-sm text-red-700">{error || t("news.articleError")}</div>
-      <Link to="/actualites" className="mt-4 inline-block text-teal-700 hover:underline">{t("news.back")}</Link>
+      <Link to="/actualites" className="mt-4 inline-block text-teal-700 hover:underline dark:text-teal-300">{t("news.back")}</Link>
     </div>
   );
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-8 sm:px-6">
-      <Link to="/actualites" className="mb-4 inline-flex items-center gap-1.5 text-sm text-teal-700 hover:underline">← {t("news.back")}</Link>
+      <Link to="/actualites" className="mb-4 inline-flex items-center gap-1.5 text-sm text-teal-700 hover:underline dark:text-teal-300">← {t("news.back")}</Link>
       <h1 className="mb-2 text-2xl font-bold text-gray-900 dark:text-slate-100 sm:text-3xl">{article.title}</h1>
       <p className="mb-6 text-xs text-gray-500 dark:text-slate-400">
         {article.author} · {article.publishedAt ? new Date(article.publishedAt).toLocaleDateString(i18n.resolvedLanguage === "en" ? "en-GB" : "fr-FR", { day: "numeric", month: "long", year: "numeric" }) : ""}
@@ -70,7 +70,7 @@ export default function UserArticle() {
           href={`https://wa.me/?text=${encodeURIComponent(`${article.title} - https://archivia.onrender.com/share/news?id=${encodeURIComponent(params.get("id") || "")}`)}`}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center gap-1.5 rounded-lg bg-[#25D366] px-3 py-2 text-sm font-medium text-white hover:bg-[#1ebe5b]"
+          className="inline-flex items-center gap-1.5 rounded-lg bg-[#0b7a52] px-3 py-2 text-sm font-medium text-white hover:bg-[#096b48]"
         >
           <MessageCircle className="h-4 w-4" />
           {t("news.shareWhatsApp")}

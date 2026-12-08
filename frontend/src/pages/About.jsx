@@ -79,7 +79,7 @@ export default function About() {
               {SKILLS.map((skill) => (
                 <li
                   key={skill}
-                  className="rounded-full border border-slate-200 bg-white px-3 py-1.5 text-sm text-slate-700 dark:border-slate-700 dark:bg-slate-900/60 dark:text-slate-300"
+                  className="rounded-full border border-slate-200 bg-white px-3.5 py-1.5 text-sm text-slate-700 dark:border-slate-700 dark:bg-slate-900/60 dark:text-slate-300"
                 >
                   {skill}
                 </li>
@@ -103,7 +103,7 @@ export default function About() {
               <dd className="mt-2 text-sm">
                 <a
                   href={`mailto:${EMAIL}`}
-                  className="text-slate-900 underline decoration-slate-300 underline-offset-4 transition-colors hover:decoration-teal-600 dark:text-slate-200 dark:decoration-slate-600 dark:hover:decoration-teal-400"
+                  className="inline-flex min-h-11 items-center py-1 text-slate-900 underline decoration-slate-300 underline-offset-4 transition-colors hover:decoration-teal-600 dark:text-slate-200 dark:decoration-slate-600 dark:hover:decoration-teal-400"
                 >
                   {EMAIL}
                 </a>
@@ -157,7 +157,7 @@ export default function About() {
             </div>
             <a
               href={`mailto:${EMAIL}`}
-              className="inline-flex shrink-0 items-center gap-2 self-start rounded-xl bg-teal-700 px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-teal-800 active:scale-[0.98] sm:self-auto"
+              className="inline-flex min-h-11 shrink-0 items-center gap-2 self-start rounded-xl bg-teal-700 px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-teal-800 active:scale-[0.98] sm:self-auto"
             >
               {t("about.contactCta")}
               <ArrowUpRight className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />

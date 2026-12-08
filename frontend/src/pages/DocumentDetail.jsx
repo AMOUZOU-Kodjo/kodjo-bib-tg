@@ -422,14 +422,14 @@ export default function DocumentDetail() {
   return (
     <div>
       <ReadingProgress />
-      <nav className="mb-4 flex flex-wrap items-center gap-2 text-xs text-gray-500 dark:text-slate-400 sm:mb-6 sm:text-sm">
-        <Link to="/" className="hover:text-teal-700 dark:hover:text-teal-300">{t("document.home")}</Link>
+      <nav className="mb-4 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-gray-500 dark:text-slate-400 sm:mb-6 sm:text-sm">
+        <Link to="/" className="inline-flex min-h-11 items-center px-1 py-1 hover:text-teal-700 dark:hover:text-teal-300">{t("document.home")}</Link>
         <ChevronRight className="w-4 h-4" />
-        <Link to="/documents" className="hover:text-teal-700 dark:hover:text-teal-300">{t("document.books")}</Link>
+        <Link to="/documents" className="inline-flex min-h-11 items-center px-1 py-1 hover:text-teal-700 dark:hover:text-teal-300">{t("document.books")}</Link>
         {doc.category && (
           <>
             <ChevronRight className="w-4 h-4" />
-            <Link to={`/documents?category=${encodeURIComponent(doc.category_slug || doc.category)}`} className="hover:text-teal-700 dark:hover:text-teal-300">
+            <Link to={`/documents?category=${encodeURIComponent(doc.category_slug || doc.category)}`} className="inline-flex min-h-11 items-center px-1 py-1 hover:text-teal-700 dark:hover:text-teal-300">
               {formatCategoryName(doc.category, t)}
             </Link>
           </>
@@ -453,15 +453,15 @@ export default function DocumentDetail() {
                   onError={() => setThumbnailFailed(true)}
                 />
               ) : (
-                <div className="absolute inset-0 flex flex-col items-center justify-center text-center px-6 bg-gradient-to-br from-slate-50 dark:from-slate-900 via-white to-teal-50">
+                <div className="absolute inset-0 flex flex-col items-center justify-center text-center px-6 bg-gradient-to-br from-slate-50 dark:from-slate-900 via-white dark:via-slate-800 to-teal-50 dark:to-slate-900">
                   <div className="w-14 h-14 rounded-full bg-white dark:bg-slate-800 shadow-sm flex items-center justify-center mb-4">
                     <FileText className="w-7 h-7 text-teal-700 dark:text-teal-300" />
                   </div>
                   <p className="text-sm font-semibold text-gray-800 dark:text-slate-200 line-clamp-4 px-2">{doc.title}</p>
-                  <p className="mt-4 text-[10px] uppercase tracking-widest text-gray-400">{doc.original_filename?.split('.').pop() || "DOC"}</p>
+                  <p className="mt-4 text-[11px] uppercase tracking-widest text-gray-500 dark:text-slate-400">{doc.original_filename?.split('.').pop() || "DOC"}</p>
                 </div>
               )}
-              <span className={`absolute top-4 left-4 px-3 py-1 rounded-full text-xs font-medium text-white ${isPaid ? "bg-amber-600" : "bg-teal-700"}`}>
+              <span className={`absolute top-4 left-4 px-3 py-1 rounded-full text-xs font-medium text-white ${isPaid ? "bg-amber-700" : "bg-teal-700"}`}>
                 {isPaid ? `${t("document.forSale")} · ${Number(doc.price).toLocaleString("fr-FR")} FCFA` : t("document.free")}
               </span>
             </div>
@@ -524,7 +524,7 @@ export default function DocumentDetail() {
               href={`https://wa.me/${String(doc.seller_whatsapp).replace(/[^0-9]/g, "")}?text=${encodeURIComponent(`Bonjour, je suis intéressé par "${doc.title}" au prix de ${Number(doc.price).toLocaleString("fr-FR")} FCFA.\nAperçu: ${getPublicShareUrl(doc.id)}`)}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="w-full flex items-center justify-center gap-2 bg-[#25D366] text-white px-6 py-3 rounded-xl font-semibold hover:bg-[#1ebe5b] transition-colors mb-3"
+              className="w-full flex items-center justify-center gap-2 bg-[#0b7a52] text-white px-6 py-3 rounded-xl font-semibold hover:bg-[#096b48] transition-colors mb-3"
             >
               <MessageCircle className="w-5 h-5" />
               {t("document.order")}
@@ -537,7 +537,7 @@ export default function DocumentDetail() {
           <button
             onClick={share}
             disabled={doc.visibility !== "public" && !user?.email_verified}
-            className="w-full flex items-center justify-center gap-2 bg-gray-100 dark:bg-slate-800 text-gray-700 dark:text-slate-300 px-6 py-2.5 rounded-xl font-medium hover:bg-gray-200 dark:hover:bg-slate-700 transition-colors mb-3 disabled:opacity-50 disabled:cursor-not-allowed"
+            className="w-full flex min-h-11 items-center justify-center gap-2 bg-gray-100 dark:bg-slate-800 text-gray-700 dark:text-slate-300 px-6 py-2.5 rounded-xl font-medium hover:bg-gray-200 dark:hover:bg-slate-700 transition-colors mb-3 disabled:opacity-50 disabled:cursor-not-allowed"
           >
             <Share2 className="w-4 h-4" />
             {doc.visibility !== "public" && user && !user.email_verified
@@ -547,7 +547,7 @@ export default function DocumentDetail() {
           {doc.visibility === "public" && (
             <button
               onClick={() => setShareOpen(true)}
-              className="w-full flex items-center justify-center gap-2 bg-white dark:bg-slate-800 text-gray-700 dark:text-slate-300 px-6 py-2.5 rounded-xl font-medium hover:bg-gray-50 dark:hover:bg-slate-900 border border-gray-200 dark:border-slate-700 transition-colors mb-3"
+              className="w-full flex min-h-11 items-center justify-center gap-2 bg-white dark:bg-slate-800 text-gray-700 dark:text-slate-300 px-6 py-2.5 rounded-xl font-medium hover:bg-gray-50 dark:hover:bg-slate-900 border border-gray-200 dark:border-slate-700 transition-colors mb-3"
             >
               <Share2 className="w-4 h-4" />
               {t("document.shareOnSocial")}
@@ -555,7 +555,7 @@ export default function DocumentDetail() {
           )}
           <button
             onClick={favorite}
-            className={`w-full flex items-center justify-center gap-2 px-6 py-2.5 rounded-xl font-medium transition-colors mb-3 ${
+            className={`w-full flex min-h-11 items-center justify-center gap-2 px-6 py-2.5 rounded-xl font-medium transition-colors mb-3 ${
               doc.favoritedByMe
                 ? "bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-200 border border-amber-200 dark:border-amber-900 hover:bg-amber-100 dark:hover:bg-amber-900/40"
                 : "bg-white dark:bg-slate-800 text-gray-700 dark:text-slate-300 border border-gray-200 dark:border-slate-700 hover:bg-gray-50 dark:hover:bg-slate-900"
@@ -565,16 +565,16 @@ export default function DocumentDetail() {
             {doc.favoritedByMe ? t("document.inReadingList") : t("document.addToReadingList")}
           </button>
           {(doc.isOwner || user?.role === "admin") && (
-            <WhatsAppPublishButton doc={doc} className="mb-3 flex w-full items-center justify-center gap-2 rounded-xl bg-[#25D366] px-6 py-2.5 font-medium text-white transition-colors hover:bg-[#1ebe5b] disabled:cursor-not-allowed disabled:opacity-50" />
+            <WhatsAppPublishButton doc={doc} className="mb-3 flex w-full items-center justify-center gap-2 rounded-xl bg-[#0b7a52] px-6 py-2.5 font-medium text-white transition-colors hover:bg-[#096b48] disabled:cursor-not-allowed disabled:opacity-50" />
           )}
             {!doc.isOwner && (
-            <button onClick={openContact} className="w-full flex items-center justify-center gap-2 bg-white dark:bg-slate-800 text-teal-700 dark:text-teal-300 px-6 py-2.5 rounded-xl font-medium hover:bg-teal-50 dark:hover:bg-teal-950/40 border border-teal-200 dark:border-teal-800 transition-colors">
+            <button onClick={openContact} className="w-full flex min-h-11 items-center justify-center gap-2 bg-white dark:bg-slate-800 text-teal-700 dark:text-teal-300 px-6 py-2.5 rounded-xl font-medium hover:bg-teal-50 dark:hover:bg-teal-950/40 border border-teal-200 dark:border-teal-800 transition-colors">
               <Mail className="w-4 h-4" />
               {t("document.contactAuthor")}
             </button>
           )}
           {!doc.isOwner && (
-            <button onClick={openReport} className="mt-2 inline-flex w-full items-center justify-center gap-2 rounded-xl px-6 py-2 text-sm font-medium text-gray-500 dark:text-slate-400 transition-colors hover:bg-red-50 dark:hover:bg-red-950/40 hover:text-red-600">
+            <button onClick={openReport} className="mt-2 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl px-6 py-2 text-sm font-medium text-gray-500 dark:text-slate-400 transition-colors hover:bg-red-50 dark:hover:bg-red-950/40 hover:text-red-600">
               <Flag className="w-4 h-4" />
               {t("document.reportDocument")}
             </button>
@@ -606,7 +606,7 @@ export default function DocumentDetail() {
             </div>
             <div className="flex flex-wrap items-center gap-3">
               {doc.category && (
-                <Link to={`/documents?category=${encodeURIComponent(doc.category_slug || doc.category)}`} className={`px-3 py-1 rounded-full text-sm text-white ${getCategoryColor(doc.category)}`}>
+                <Link to={`/documents?category=${encodeURIComponent(doc.category_slug || doc.category)}`} className={`inline-flex min-h-11 items-center rounded-full px-3.5 py-1 text-sm text-white ${getCategoryColor(doc.category)}`}>
                   {formatCategoryName(doc.category, t)}
                 </Link>
               )}
@@ -614,12 +614,12 @@ export default function DocumentDetail() {
                 <Link
                   key={tag}
                   to={`/documents?tag=${encodeURIComponent(tag)}`}
-                  className="rounded-full border border-gray-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-1 text-sm text-gray-700 dark:text-slate-300 transition-colors hover:bg-gray-50 dark:hover:bg-slate-900 hover:text-teal-700 dark:hover:text-teal-300"
+                  className="inline-flex min-h-11 items-center rounded-full border border-gray-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3.5 py-1 text-sm text-gray-700 dark:text-slate-300 transition-colors hover:bg-gray-50 dark:hover:bg-slate-900 hover:text-teal-700 dark:hover:text-teal-300"
                 >
                   #{tag}
                 </Link>
               ))}
-              <button onClick={like} className={`flex items-center gap-2 px-3 py-1 rounded-full text-sm border transition-colors ${doc.likedByMe ? "bg-red-50 dark:bg-red-950/40 text-red-600 border-red-200 dark:border-red-900" : "bg-white dark:bg-slate-800 text-gray-700 dark:text-slate-300 border-gray-200 dark:border-slate-700 hover:bg-gray-50 dark:hover:bg-slate-900"}`}>
+              <button onClick={like} className={`inline-flex min-h-11 items-center gap-2 rounded-full border px-3.5 py-1 text-sm transition-colors ${doc.likedByMe ? "bg-red-50 dark:bg-red-950/40 text-red-600 border-red-200 dark:border-red-900" : "bg-white dark:bg-slate-800 text-gray-700 dark:text-slate-300 border-gray-200 dark:border-slate-700 hover:bg-gray-50 dark:hover:bg-slate-900"}`}>
                 <Heart className={`w-4 h-4 ${doc.likedByMe ? "fill-current" : ""}`} />
                 {doc.like_count || 0}
               </button>
@@ -635,7 +635,7 @@ export default function DocumentDetail() {
                 </div>
                 <div className="min-w-0">
                   <p className="text-sm text-gray-500 dark:text-slate-400">{t("document.author")}</p>
-                  <Link to={`/authors/${doc.owner_id}`} className="font-medium text-teal-700 dark:text-teal-300 break-words hover:underline">
+                  <Link to={`/authors/${doc.owner_id}`} className="inline-flex min-h-11 items-center py-0.5 font-medium text-teal-700 dark:text-teal-300 break-words hover:underline">
                     {doc.author_name}
                   </Link>
                 </div>
@@ -679,7 +679,7 @@ export default function DocumentDetail() {
                     <button
                       type="button"
                       onClick={handleSummarize}
-                      className="inline-flex items-center gap-1.5 rounded-lg border border-teal-200 bg-teal-50 px-2.5 py-1.5 text-xs font-medium text-teal-800 transition-colors hover:bg-teal-100 dark:border-teal-900/50 dark:bg-teal-950/30 dark:text-teal-200 dark:hover:bg-teal-950/50"
+                      className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-teal-200 bg-teal-50 px-3 py-1.5 text-xs font-medium text-teal-800 transition-colors hover:bg-teal-100 dark:border-teal-900/50 dark:bg-teal-950/30 dark:text-teal-200 dark:hover:bg-teal-950/50"
                     >
                       <AlignLeft className="h-3.5 w-3.5" />
                       {t("document.aiSummary")}
@@ -691,7 +691,7 @@ export default function DocumentDetail() {
                         type="button"
                         onClick={() => handleTranslate("en")}
                         disabled={translationLoading}
-                        className="inline-flex items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-2.5 py-1.5 text-xs font-medium text-gray-700 transition-colors hover:bg-gray-50 disabled:opacity-60 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+                        className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-xs font-medium text-gray-700 transition-colors hover:bg-gray-50 disabled:opacity-60 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
                       >
                         {translationLoading && translationLang !== "fr" ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Languages className="h-3.5 w-3.5" />}
                         EN
@@ -700,7 +700,7 @@ export default function DocumentDetail() {
                         type="button"
                         onClick={() => handleTranslate("fr")}
                         disabled={translationLoading}
-                        className="inline-flex items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-2.5 py-1.5 text-xs font-medium text-gray-700 transition-colors hover:bg-gray-50 disabled:opacity-60 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+                        className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-xs font-medium text-gray-700 transition-colors hover:bg-gray-50 disabled:opacity-60 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
                       >
                         {translationLoading && translationLang === "fr" ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Languages className="h-3.5 w-3.5" />}
                         FR
@@ -787,7 +787,7 @@ export default function DocumentDetail() {
                       aria-label={doc.title}
                     >
                       <div className="flex h-full flex-col items-center justify-center gap-3 p-6 text-center">
-                        <FileText className="h-10 w-10 text-gray-400" />
+                        <FileText className="h-10 w-10 text-gray-500 dark:text-slate-400" />
                         <p className="text-sm text-gray-600 dark:text-slate-400">
                           {t("document.previewFrameError")}
                         </p>
@@ -813,9 +813,9 @@ export default function DocumentDetail() {
             ) : (
               <div className="relative aspect-[16/10] rounded-xl overflow-hidden bg-gradient-to-br from-gray-100 dark:from-slate-800 to-gray-50 dark:to-slate-900 border border-gray-100 dark:border-slate-700">
                 <div className="absolute inset-0 flex flex-col items-center justify-center text-center px-6">
-                  <FileText className="w-12 h-12 text-gray-400 mb-3" />
+                  <FileText className="w-12 h-12 text-gray-500 dark:text-slate-400 mb-3" />
                   <p className="text-gray-600 dark:text-slate-400 mb-4">{user?.email_verified ? t("document.clickToPreview") : t("document.verifyToPreviewOnline")}</p>
-                  <button onClick={loadPreview} disabled={previewLoading || !user?.email_verified} className="px-4 py-2 bg-teal-700 text-white rounded-lg shadow-sm hover:bg-teal-800 disabled:opacity-50">
+                  <button onClick={loadPreview} disabled={previewLoading || !user?.email_verified} className="inline-flex min-h-11 items-center px-4 py-2 bg-teal-700 text-white rounded-lg shadow-sm hover:bg-teal-800 disabled:opacity-50">
                     {previewLoading ? t("common.loading") : user?.email_verified ? t("document.loadPreview") : t("document.verifyEmailBtn")}
                   </button>
                 </div>

@@ -10,12 +10,14 @@ import { useAuth } from "../context/AuthContext";
 import { useSiteSettings } from "../context/SiteSettingsContext";
 import { sendSupportMessage } from "../api/contact";
 import useSeo from "../hooks/useSeo";
+import { FieldError } from "../components/ui";
+import { applyServerFieldErrors, isEmail } from "../utils/validation";
 
 const initialForm = { name: "", email: "", subject: "", message: "" };
 
 const inputClass =
-  "w-full rounded-xl border border-gray-200 dark:border-slate-700 bg-gray-50/70 dark:bg-slate-900/70 px-4 py-3 text-sm text-gray-900 dark:text-slate-100 placeholder-gray-400 dark:placeholder-slate-500 transition focus:border-transparent focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-600";
-const labelClass = "mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.14em] text-gray-500 dark:text-slate-400";
+  "w-full rounded-xl border border-gray-200 dark:border-slate-700 bg-gray-50/70 dark:bg-slate-900/70 px-4 py-3 text-base text-gray-900 dark:text-slate-100 placeholder-gray-500 dark:placeholder-slate-400 transition focus:border-transparent focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-600 sm:text-sm";
+const labelClass = "mb-1.5 block text-xs font-semibold uppercase tracking-[0.14em] text-gray-500 dark:text-slate-400";
 
 export default function Contact() {
   const { user } = useAuth();
@@ -26,6 +28,7 @@ export default function Contact() {
   const [sending, setSending] = useState(false);
   const [sent, setSent] = useState(false);
   const [error, setError] = useState("");
+  const [fieldErrors, setFieldErrors] = useState({});
 
   const topics = [
     { key: "support", label: t("contact.topics.support"), icon: LifeBuoy },
@@ -44,18 +47,30 @@ export default function Contact() {
 
   const update = (field) => (e) => {
     setError("");
+    setFieldErrors((x) => ({ ...x, [field]: "" }));
     setForm((f) => ({ ...f, [field]: e.target.value }));
   };
 
   const chooseTopic = (label) => {
     setError("");
+    setFieldErrors((x) => ({ ...x, subject: "" }));
     setForm((f) => ({ ...f, subject: label }));
   };
 
   const submit = async (e) => {
     e.preventDefault();
-    if (!form.name.trim() || !form.email.trim() || !form.subject.trim() || !form.message.trim()) {
-      setError(t("contact.fillAll"));
+    const nextErrors = {};
+    if (!form.name.trim()) nextErrors.name = t("contact.nameRequired");
+    else if (form.name.trim().length > 80) nextErrors.name = t("contact.nameTooLong");
+    if (!form.email.trim()) nextErrors.email = t("contact.emailRequired");
+    else if (!isEmail(form.email)) nextErrors.email = t("common.invalidEmail");
+    if (!form.subject.trim()) nextErrors.subject = t("contact.subjectRequired");
+    else if (form.subject.trim().length > 150) nextErrors.subject = t("contact.subjectTooLong");
+    if (!form.message.trim()) nextErrors.message = t("contact.messageRequired");
+    else if (form.message.trim().length > 3000) nextErrors.message = t("contact.messageTooLong");
+    setFieldErrors(nextErrors);
+    if (Object.keys(nextErrors).length > 0) {
+      setError("");
       return;
     }
     setSending(true);
@@ -70,9 +85,11 @@ export default function Contact() {
       setSent(true);
       toast.success(t("contact.sentToast"));
     } catch (err) {
-      const message = err.response?.data?.error?.message || t("contact.sendError");
-      setError(message);
-      toast.error(message);
+      if (!applyServerFieldErrors(err, setFieldErrors)) {
+        const message = err.response?.data?.error?.message || t("contact.sendError");
+        setError(message);
+        toast.error(message);
+      }
     } finally {
       setSending(false);
     }
@@ -85,13 +102,14 @@ export default function Contact() {
       email: user?.email || ""
     });
     setError("");
+    setFieldErrors({});
     setSent(false);
   };
 
   return (
     <div className="font-ui max-w-6xl mx-auto">
       <nav className="mb-5 flex flex-wrap items-center gap-2 text-xs text-gray-500 dark:text-slate-400 sm:text-sm">
-        <Link to="/" className="hover:text-teal-700 dark:hover:text-teal-300">{t("contact.breadcrumbHome")}</Link>
+        <Link to="/" className="inline-flex min-h-11 items-center py-1 hover:text-teal-700 dark:hover:text-teal-300">{t("contact.breadcrumbHome")}</Link>
         <ChevronRight className="w-4 h-4" />
         <span className="text-gray-900 dark:text-slate-100">{t("contact.breadcrumb")}</span>
       </nav>
@@ -103,7 +121,7 @@ export default function Contact() {
 
         <div className="relative grid grid-cols-1 lg:grid-cols-[1fr_1.02fr]">
           <div className="flex flex-col p-5 sm:p-10 lg:p-12">
-            <span className="inline-flex w-fit items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-[0.18em] text-teal-200 backdrop-blur">
+            <span className="inline-flex w-fit items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3.5 py-1.5 text-xs font-semibold uppercase tracking-[0.18em] text-teal-200 backdrop-blur">
               <span className="h-1.5 w-1.5 rounded-full bg-teal-300" />
               {t("contact.badge")}
             </span>
@@ -124,7 +142,7 @@ export default function Contact() {
                   </span>
                   <div className="min-w-0">
                     <p className="font-semibold text-white">{t("contact.byEmail")}</p>
-                    <a href={`mailto:${contactEmail}`} className="break-all text-teal-200 hover:text-teal-100 hover:underline">
+                    <a href={`mailto:${contactEmail}`} className="inline-flex min-h-11 items-center break-all py-1 text-teal-200 hover:text-teal-100 hover:underline">
                       {contactEmail}
                     </a>
                   </div>
@@ -184,13 +202,13 @@ export default function Contact() {
                       <h2 className="font-display text-2xl font-semibold text-gray-900 dark:text-slate-100">{t("contact.formTitle")}</h2>
                       <p className="mt-1 text-sm text-gray-500 dark:text-slate-400">{t("contact.formRequired")}</p>
                     </div>
-                    <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 dark:bg-emerald-950/40 px-2.5 py-1 text-[11px] font-semibold text-emerald-700 dark:text-emerald-300">
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 dark:bg-emerald-950/40 px-2.5 py-1 text-xs font-semibold text-emerald-700 dark:text-emerald-300">
                       <Lock className="h-3 w-3" />
                       {t("contact.secure")}
                     </span>
                   </div>
 
-                  <form onSubmit={submit} className="space-y-4">
+                  <form onSubmit={submit} className="space-y-4" noValidate>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       <div>
                         <label htmlFor="contact-name" className={labelClass}>{t("contact.name")}</label>
@@ -200,10 +218,13 @@ export default function Contact() {
                           onChange={update("name")}
                           maxLength={80}
                           autoComplete="name"
+                          aria-invalid={Boolean(fieldErrors.name)}
+                          aria-describedby={fieldErrors.name ? "contact-name-error" : undefined}
                           className={inputClass}
                           placeholder={t("contact.namePlaceholder")}
                           required
                         />
+                        <FieldError id="contact-name-error" message={fieldErrors.name} />
                       </div>
                       <div>
                         <label htmlFor="contact-email" className={labelClass}>{t("contact.email")}</label>
@@ -214,10 +235,13 @@ export default function Contact() {
                           onChange={update("email")}
                           maxLength={160}
                           autoComplete="email"
+                          aria-invalid={Boolean(fieldErrors.email)}
+                          aria-describedby={fieldErrors.email ? "contact-email-error" : undefined}
                           className={inputClass}
                           placeholder={t("contact.emailPlaceholder")}
                           required
                         />
+                        <FieldError id="contact-email-error" message={fieldErrors.email} />
                       </div>
                     </div>
 
@@ -231,9 +255,9 @@ export default function Contact() {
                               key={label}
                               type="button"
                               onClick={() => chooseTopic(label)}
-                              className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition ${
+                              className={`inline-flex min-h-11 items-center gap-1.5 rounded-full border px-4 py-2 text-sm font-medium transition ${
                                 active
-                                  ? "border-teal-600 bg-teal-600 text-white shadow-sm"
+                                  ? "border-teal-700 bg-teal-700 text-white shadow-sm"
                                   : "border-gray-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-gray-600 dark:text-slate-400 hover:border-teal-300 hover:text-teal-700 dark:hover:text-teal-300"
                               }`}
                             >
@@ -252,10 +276,13 @@ export default function Contact() {
                         value={form.subject}
                         onChange={update("subject")}
                         maxLength={150}
+                        aria-invalid={Boolean(fieldErrors.subject)}
+                        aria-describedby={fieldErrors.subject ? "contact-subject-error" : undefined}
                         className={inputClass}
                         placeholder={t("contact.subjectPlaceholder")}
                         required
                       />
+                      <FieldError id="contact-subject-error" message={fieldErrors.subject} />
                     </div>
 
                     <div>
@@ -266,11 +293,14 @@ export default function Contact() {
                         onChange={update("message")}
                         rows={6}
                         maxLength={3000}
+                        aria-invalid={Boolean(fieldErrors.message)}
+                        aria-describedby={fieldErrors.message ? "contact-message-error" : undefined}
                         className={`${inputClass} resize-y`}
                         placeholder={t("contact.messagePlaceholder")}
                         required
                       />
-                      <p className="mt-1 text-right text-[11px] text-gray-400">{form.message.length}/3000</p>
+                      <FieldError id="contact-message-error" message={fieldErrors.message} />
+                      <p className="mt-1 text-right text-xs text-gray-500 dark:text-slate-400">{form.message.length}/3000</p>
                     </div>
 
                     {error && (
@@ -289,7 +319,7 @@ export default function Contact() {
                       {sending ? t("contact.sending") : t("contact.send")}
                     </button>
 
-                    <p className="text-center text-[11px] leading-relaxed text-gray-400">
+                    <p className="text-center text-xs leading-relaxed text-gray-500 dark:text-slate-400">
                       {t("contact.privacyNote")}{" "}
                       <Link to="/confidentialite" className="font-medium text-teal-700 dark:text-teal-300 hover:underline">
                         {t("contact.privacyLink")}

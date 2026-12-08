@@ -77,7 +77,7 @@ export default function InstallPWA({ className = "" }) {
         onClick={handleClick}
         className={
           className ||
-          "inline-flex items-center justify-center gap-2 rounded-xl border border-white/30 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-white/10"
+          "inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-white/30 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-white/10"
         }
       >
         <Download className="h-4 w-4" />
@@ -104,7 +104,7 @@ export default function InstallPWA({ className = "" }) {
                 type="button"
                 onClick={() => setHelpOpen(false)}
                 aria-label={t("install.close")}
-                className="rounded-lg p-1.5 text-gray-500 dark:text-slate-400 transition-colors hover:bg-gray-100 dark:hover:bg-slate-800 hover:text-gray-700 dark:hover:text-slate-300"
+                className="inline-flex h-11 w-11 items-center justify-center rounded-lg text-gray-500 dark:text-slate-400 transition-colors hover:bg-gray-100 dark:hover:bg-slate-800 hover:text-gray-700 dark:hover:text-slate-300"
               >
                 <X className="h-5 w-5" />
               </button>

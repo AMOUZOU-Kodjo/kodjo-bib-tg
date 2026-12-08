@@ -21,6 +21,7 @@ import { getSettings } from "../services/settings.service.js";
 import { createCheckoutSession, createSoftPayPayment, softPayNetworkForOperator, verifyPayment, getCheckoutSessionStatus, getPayinRates } from "../services/saspay.service.js";
 import { createDocumentOrder, attachDocumentCheckout, attachDocumentSoftPay, getDocumentOrder, getDocumentPurchase, settleDocumentPayment } from "../services/documentSales.service.js";
 import { suggestCategory } from "../services/categoryClassifier.js";
+import { collectFieldErrors, hasFieldErrors, validationError } from "../utils/validation.js";
 import {
   ensureCategoriesSchema,
   getCategoryById,
@@ -384,7 +385,6 @@ router.get("/:id", optionalAuth, async (req, res, next) => {
 });
 
 router.post("/", authRequired, requireVerified, uploadLimiter, uploadSingle("file"), async (req, res, next) => {
-  if (!req.file) return res.status(400).json({ error: { code: "NO_FILE", message: "Fichier requis" } });
   const { visibility = "public" } = req.body;
   const priceRaw = asString(req.body.price).trim();
   const price = priceRaw ? Number(priceRaw) : null;
@@ -394,14 +394,22 @@ router.post("/", authRequired, requireVerified, uploadLimiter, uploadSingle("fil
   let category = asString(req.body.category).trim();
   let categoryId = asString(req.body.categoryId).trim() || null;
   const tags = parseTags(req.body.tags) || [];
+  const fieldErrors = collectFieldErrors([
+    ["file", !req.file, "Sélectionnez un fichier à déposer"],
+    ["title", !title, "Le titre est requis"],
+    ["title", Boolean(title) && title.length > 200, "Le titre ne doit pas dépasser 200 caractères"],
+    ["description", description.length > 5000, "La description ne doit pas dépasser 5000 caractères"],
+    ["category", category.length > 80, "La catégorie ne doit pas dépasser 80 caractères"],
+    ["category", Boolean(categoryId) && !UUID_RE.test(categoryId), "Catégorie invalide"],
+    ["price", Boolean(priceRaw) && (!Number.isFinite(price) || price < 0), "Le prix doit être un nombre positif"],
+    ["visibility", !["public", "private"].includes(visibility), "Choisissez une visibilité valide"]
+  ]);
+  if (hasFieldErrors(fieldErrors)) return validationError(res, fieldErrors);
   await ensureCategoriesSchema();
   if (categoryId) {
-    if (!UUID_RE.test(categoryId)) {
-      return res.status(400).json({ error: { code: "INVALID_CATEGORY", message: "Catégorie invalide" } });
-    }
     const selectedCategory = await getCategoryById(categoryId);
     if (!selectedCategory) {
-      return res.status(400).json({ error: { code: "INVALID_CATEGORY", message: "Catégorie introuvable" } });
+      return validationError(res, { category: "Catégorie introuvable" }, { code: "INVALID_CATEGORY" });
     }
     category = selectedCategory.name;
   } else if (category) {
@@ -410,14 +418,6 @@ router.post("/", authRequired, requireVerified, uploadLimiter, uploadSingle("fil
       categoryId = selectedCategory.id;
       category = selectedCategory.name;
     }
-  }
-  if (priceRaw && (!Number.isFinite(price) || price < 0)) return res.status(400).json({ error: { code: "INVALID_PRICE", message: "Prix invalide" } });
-  if (!title) return res.status(400).json({ error: { code: "MISSING_FIELDS", message: "Titre requis" } });
-  if (title.length > 200) return res.status(400).json({ error: { code: "TITLE_TOO_LONG", message: "Le titre ne doit pas dépasser 200 caractères" } });
-  if (description.length > 5000) return res.status(400).json({ error: { code: "DESCRIPTION_TOO_LONG", message: "La description ne doit pas dépasser 5000 caractères" } });
-  if (category.length > 80) return res.status(400).json({ error: { code: "CATEGORY_TOO_LONG", message: "La catégorie ne doit pas dépasser 80 caractères" } });
-  if (!["public", "private"].includes(visibility)) {
-    return res.status(400).json({ error: { code: "INVALID_VISIBILITY", message: "Visibilité invalide" } });
   }
 
   const contentHash = hashDocument(req.file.buffer);
@@ -556,13 +556,18 @@ router.patch("/:id", authRequired, requireVerified, async (req, res, next) => {
     const description = req.body.description === undefined ? null : asString(req.body.description).trim();
     let category = req.body.category === undefined ? null : asString(req.body.category).trim() || null;
     let categoryId = req.body.categoryId === undefined ? null : asString(req.body.categoryId).trim() || null;
+    const fieldErrors = collectFieldErrors([
+      ["title", title !== null && (!title || title.length > 200), "Le titre doit contenir entre 1 et 200 caractères"],
+      ["description", description !== null && description.length > 5000, "La description ne doit pas dépasser 5000 caractères"],
+      ["category", category !== null && category.length > 80, "La catégorie ne doit pas dépasser 80 caractères"],
+      ["category", Boolean(categoryId) && !UUID_RE.test(categoryId), "Catégorie invalide"],
+      ["visibility", visibility !== undefined && visibility !== null && !["public", "private"].includes(visibility), "Choisissez une visibilité valide"]
+    ]);
+    if (hasFieldErrors(fieldErrors)) return validationError(res, fieldErrors);
     if (categoryId) {
-      if (!UUID_RE.test(categoryId)) {
-        return res.status(400).json({ error: { code: "INVALID_CATEGORY", message: "Catégorie invalide" } });
-      }
       const selectedCategory = await getCategoryById(categoryId);
       if (!selectedCategory) {
-        return res.status(400).json({ error: { code: "INVALID_CATEGORY", message: "Catégorie introuvable" } });
+        return validationError(res, { category: "Catégorie introuvable" }, { code: "INVALID_CATEGORY" });
       }
       category = selectedCategory.name;
     } else if (category) {
@@ -574,18 +579,6 @@ router.patch("/:id", authRequired, requireVerified, async (req, res, next) => {
     }
     const tags = parseTags(req.body.tags);
     const nextVisibility = visibility ?? null;
-    if (title !== null && (!title || title.length > 200)) {
-      return res.status(400).json({ error: { code: "INVALID_TITLE", message: "Le titre doit contenir entre 1 et 200 caractères" } });
-    }
-    if (description !== null && description.length > 5000) {
-      return res.status(400).json({ error: { code: "DESCRIPTION_TOO_LONG", message: "La description ne doit pas dépasser 5000 caractères" } });
-    }
-    if (category !== null && category.length > 80) {
-      return res.status(400).json({ error: { code: "CATEGORY_TOO_LONG", message: "La catégorie ne doit pas dépasser 80 caractères" } });
-    }
-    if (nextVisibility !== null && !["public", "private"].includes(nextVisibility)) {
-      return res.status(400).json({ error: { code: "INVALID_VISIBILITY", message: "Visibilité invalide" } });
-    }
     const up = await query(
       `UPDATE documents
        SET title = COALESCE($1,title),
@@ -967,10 +960,13 @@ router.post("/:id/contact", authRequired, requireVerified, contactLimiter, async
   try {
     const safeSubject = asString(req.body.subject).replace(/[\r\n]+/g, " ").trim();
     const message = asString(req.body.message).trim();
-    if (!safeSubject || !message) return res.status(400).json({ error: { code: "MISSING_FIELDS", message: "Champs manquants" } });
-    if (safeSubject.length > 150 || message.length > 3000) {
-      return res.status(400).json({ error: { code: "TOO_LONG", message: "Contenu trop long" } });
-    }
+    const fieldErrors = collectFieldErrors([
+      ["subject", !safeSubject, "Le sujet est requis"],
+      ["subject", Boolean(safeSubject) && safeSubject.length > 150, "Le sujet ne doit pas dépasser 150 caractères"],
+      ["message", !message, "Le message est requis"],
+      ["message", Boolean(message) && message.length > 3000, "Le message ne doit pas dépasser 3000 caractères"]
+    ]);
+    if (hasFieldErrors(fieldErrors)) return validationError(res, fieldErrors);
     const docRes = await query("SELECT id, owner_id, visibility, title FROM documents WHERE id = $1", [req.params.id]);
     if (docRes.rows.length === 0) return res.status(404).json({ error: { code: "NOT_FOUND", message: "Document introuvable" } });
     const doc = docRes.rows[0];

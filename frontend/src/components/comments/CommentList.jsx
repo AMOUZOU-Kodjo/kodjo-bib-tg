@@ -26,13 +26,13 @@ export default function CommentList({ comments, currentUserId, isOwner, onDelete
               <div className="flex items-center justify-between gap-3">
                 <div className="flex items-center gap-2 min-w-0">
                   <span className="text-sm font-semibold text-gray-900 dark:text-slate-100 truncate">{comment.author_name}</span>
-                  <span className="text-xs text-gray-400 shrink-0">{formatDate(comment.created_at)}</span>
+                  <span className="text-xs text-gray-500 dark:text-slate-400 shrink-0">{formatDate(comment.created_at)}</span>
                 </div>
                 <div className="flex shrink-0 items-center gap-0.5">
                   {onReport && currentUserId && comment.user_id !== currentUserId && (
                     <button
                       onClick={() => onReport(comment)}
-                      className="p-1.5 rounded-md text-gray-400 hover:text-amber-600 hover:bg-amber-50 dark:hover:bg-amber-950/40 transition-colors"
+                      className="p-1.5 rounded-md text-gray-500 dark:text-slate-400 hover:text-amber-600 hover:bg-amber-50 dark:hover:bg-amber-950/40 transition-colors"
                       aria-label={t("comments.reportComment")}
                       title={t("comments.report")}
                     >
@@ -43,7 +43,7 @@ export default function CommentList({ comments, currentUserId, isOwner, onDelete
                     <button
                       onClick={() => onDelete(comment.id)}
                       disabled={deletingId === comment.id}
-                      className="p-1.5 rounded-md text-gray-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-950/40 transition-colors disabled:opacity-40"
+                      className="p-1.5 rounded-md text-gray-500 dark:text-slate-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-950/40 transition-colors disabled:opacity-40"
                       aria-label={t("comments.deleteComment")}
                       title={t("common.delete")}
                     >

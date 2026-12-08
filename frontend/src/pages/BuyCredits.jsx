@@ -14,7 +14,7 @@ import {
   Smartphone,
   XCircle
 } from "lucide-react";
-import { Card, Button, Input } from "../components/ui";
+import { Card, Button, Input, FieldError } from "../components/ui";
 import { useAuth } from "../context/AuthContext";
 import { useSiteSettings } from "../context/SiteSettingsContext";
 import {
@@ -32,6 +32,7 @@ import {
 } from "../api/users";
 import { formatDate } from "../utils/format";
 import useSeo from "../hooks/useSeo";
+import { applyServerFieldErrors } from "../utils/validation";
 
 const statusStyles = {
   awaiting_payment: "bg-amber-50 text-amber-700 dark:bg-amber-500/10 dark:text-amber-300",
@@ -74,6 +75,7 @@ export default function BuyCredits() {
   const [postOtp, setPostOtp] = useState("");
   const [saspayRates, setSaspayRates] = useState([]);
   const [softpayLoading, setSoftpayLoading] = useState(false);
+  const [fieldErrors, setFieldErrors] = useState({});
   const pollRef = useRef(null);
 
   useSeo({
@@ -209,18 +211,15 @@ export default function BuyCredits() {
   };
 
   const startOrder = async () => {
-    if (!selectedPack) {
-      toast.error(t("creditsPage.packRequired"));
-      return;
+    const nextErrors = {};
+    if (!selectedPack) nextErrors.packId = t("creditsPage.packRequired");
+    if (paymentMethod === "manual" && !number) nextErrors.operator = t("creditsPage.operatorUnavailable");
+    if (paymentMethod === "softpay" && !phone.trim()) nextErrors.phone = t("creditsPage.phoneRequired");
+    else if (paymentMethod === "softpay" && selectedRate?.otpRequired && !prepaymentOtp.trim()) {
+      nextErrors.prepaymentOtp = t("creditsPage.otpRequired");
     }
-    if (paymentMethod === "manual" && !number) {
-      toast.error(t("creditsPage.operatorUnavailable"));
-      return;
-    }
-    if (paymentMethod === "softpay" && !phone) {
-      toast.error(t("creditsPage.phoneRequired"));
-      return;
-    }
+    setFieldErrors(nextErrors);
+    if (Object.keys(nextErrors).length > 0) return;
     let createdOrder = null;
     setCreating(true);
     try {
@@ -268,7 +267,9 @@ export default function BuyCredits() {
         setActiveOrder(createdOrder);
         await loadOrders().catch(() => {});
       }
-      toast.error(details?.message || t("creditsPage.orderError"));
+      if (!applyServerFieldErrors(err, setFieldErrors)) {
+        toast.error(details?.message || t("creditsPage.orderError"));
+      }
     } finally {
       setCreating(false);
     }
@@ -307,6 +308,15 @@ export default function BuyCredits() {
 
   const resumeSoftPay = async (otp) => {
     if (!activeOrder) return;
+    if (!otp.trim()) {
+      setFieldErrors({ prepaymentOtp: t("creditsPage.otpRequired") });
+      return;
+    }
+    if (!/^\d{4,8}$/.test(otp.trim())) {
+      setFieldErrors({ prepaymentOtp: t("creditsPage.otpInvalid") });
+      return;
+    }
+    setFieldErrors({});
     setSoftpayLoading(true);
     try {
       const response = await createSasPaySoftPay(activeOrder.id, {
@@ -320,7 +330,9 @@ export default function BuyCredits() {
       await loadOrders();
       if (response.data.checkoutUrl) window.location.assign(response.data.checkoutUrl);
     } catch (err) {
-      toast.error(err.response?.data?.error?.message || t("creditsPage.softpayError"));
+      if (!applyServerFieldErrors(err, setFieldErrors)) {
+        toast.error(err.response?.data?.error?.message || t("creditsPage.softpayError"));
+      }
     } finally {
       setSoftpayLoading(false);
     }
@@ -329,6 +341,15 @@ export default function BuyCredits() {
   const confirmOtp = async (event) => {
     event.preventDefault();
     if (!activeOrder) return;
+    if (!postOtp.trim()) {
+      setFieldErrors({ postOtp: t("creditsPage.otpRequired") });
+      return;
+    }
+    if (!/^\d{4,8}$/.test(postOtp.trim())) {
+      setFieldErrors({ postOtp: t("creditsPage.otpInvalid") });
+      return;
+    }
+    setFieldErrors({});
     setSoftpayLoading(true);
     try {
       const response = await confirmSasPayOtp(activeOrder.id, postOtp);
@@ -337,7 +358,9 @@ export default function BuyCredits() {
       toast.success(t("creditsPage.otpConfirmed"));
       await loadOrders();
     } catch (err) {
-      toast.error(err.response?.data?.error?.message || t("creditsPage.otpError"));
+      if (!applyServerFieldErrors(err, setFieldErrors)) {
+        toast.error(err.response?.data?.error?.message || t("creditsPage.otpError"));
+      }
     } finally {
       setSoftpayLoading(false);
     }
@@ -362,15 +385,26 @@ export default function BuyCredits() {
   const confirmPayment = async (event) => {
     event.preventDefault();
     if (!activeOrder) return;
+    const nextErrors = {};
+    if (!transactionId.trim()) nextErrors.transactionId = t("creditsPage.transactionRequired");
+    else if (transactionId.trim().length < 4 || transactionId.trim().length > 80) {
+      nextErrors.transactionId = t("creditsPage.transactionInvalid");
+    }
+    if (payerName.trim().length > 80) nextErrors.payerName = t("creditsPage.payerTooLong");
+    setFieldErrors(nextErrors);
+    if (Object.keys(nextErrors).length > 0) return;
     setSubmitting(true);
     try {
       const res = await submitCreditOrder(activeOrder.id, { transactionId, payerName });
       setActiveOrder(res.data.order);
       setTransactionId("");
+      setFieldErrors({});
       toast.success(t("creditsPage.submitted"));
       await loadOrders();
     } catch (err) {
-      toast.error(err.response?.data?.error?.message || t("creditsPage.submitError"));
+      if (!applyServerFieldErrors(err, setFieldErrors)) {
+        toast.error(err.response?.data?.error?.message || t("creditsPage.submitError"));
+      }
     } finally {
       setSubmitting(false);
     }
@@ -531,40 +565,52 @@ export default function BuyCredits() {
                   </p>
                 )}
                 {isSoftPayOrder && !activeOrder.saspay_payment_id && (
-                  <form onSubmit={(event) => { event.preventDefault(); resumeSoftPay(prepaymentOtp); }} className="mt-4 space-y-3">
+                  <form onSubmit={(event) => { event.preventDefault(); resumeSoftPay(prepaymentOtp); }} className="mt-4 space-y-3" noValidate>
                     <label htmlFor="prepayment-otp" className="block text-sm font-medium text-gray-700 dark:text-slate-300">
                       {t("creditsPage.prepaymentOtpLabel")}
                     </label>
                     <Input
                       id="prepayment-otp"
                       value={prepaymentOtp}
-                      onChange={(event) => setPrepaymentOtp(event.target.value)}
+                      onChange={(event) => {
+                        setPrepaymentOtp(event.target.value);
+                        setFieldErrors((x) => ({ ...x, prepaymentOtp: "" }));
+                      }}
                       placeholder={t("creditsPage.otpPlaceholder")}
                       inputMode="numeric"
                       maxLength={12}
+                      aria-invalid={Boolean(fieldErrors.prepaymentOtp)}
+                      aria-describedby={fieldErrors.prepaymentOtp ? "prepayment-otp-error" : undefined}
                       required
                     />
+                    <FieldError id="prepayment-otp-error" message={fieldErrors.prepaymentOtp} />
                     <Button type="submit" disabled={softpayLoading} className="w-full">
                       {softpayLoading ? t("creditsPage.sendingPayment") : t("creditsPage.resendSoftpay")}
                     </Button>
                   </form>
                 )}
                 {isSoftPayOrder && activeOrder.saspay_payment_id && ["awaiting_payment", "processing"].includes(activeOrder.status) && (
-                  <form onSubmit={confirmOtp} className="mt-4 space-y-3">
+                  <form onSubmit={confirmOtp} className="mt-4 space-y-3" noValidate>
                     <label htmlFor="post-otp" className="block text-sm font-medium text-gray-700 dark:text-slate-300">
                       {t("creditsPage.postOtpLabel")}
                     </label>
                     <Input
                       id="post-otp"
                       value={postOtp}
-                      onChange={(event) => setPostOtp(event.target.value)}
+                      onChange={(event) => {
+                        setPostOtp(event.target.value);
+                        setFieldErrors((x) => ({ ...x, postOtp: "" }));
+                      }}
                       placeholder={t("creditsPage.otpPlaceholder")}
                       inputMode="numeric"
                       pattern="\d{4,8}"
                       minLength={4}
                       maxLength={8}
+                      aria-invalid={Boolean(fieldErrors.postOtp)}
+                      aria-describedby={fieldErrors.postOtp ? "post-otp-error" : undefined}
                       required
                     />
+                    <FieldError id="post-otp-error" message={fieldErrors.postOtp} />
                     <Button type="submit" disabled={softpayLoading} className="w-full">
                       {softpayLoading ? t("creditsPage.confirmingOtp") : t("creditsPage.confirmOtp")}
                     </Button>
@@ -623,7 +669,7 @@ export default function BuyCredits() {
                 )}
               </div>
             ) : activeOrder.status === "awaiting_payment" ? (
-              <form onSubmit={confirmPayment} className="space-y-4">
+              <form onSubmit={confirmPayment} className="space-y-4" noValidate>
                 <div>
                   <h2 className="text-lg font-semibold text-gray-900 dark:text-slate-100">{t("creditsPage.confirmTitle")}</h2>
                   <p className="mt-1 text-sm text-gray-600 dark:text-slate-400">{t("creditsPage.confirmDesc")}</p>
@@ -635,12 +681,18 @@ export default function BuyCredits() {
                   <Input
                     id="credit-transaction"
                     value={transactionId}
-                    onChange={(event) => setTransactionId(event.target.value)}
+                    onChange={(event) => {
+                      setTransactionId(event.target.value);
+                      setFieldErrors((x) => ({ ...x, transactionId: "" }));
+                    }}
                     placeholder={t("creditsPage.transactionPlaceholder")}
                     minLength={4}
                     maxLength={80}
+                    aria-invalid={Boolean(fieldErrors.transactionId)}
+                    aria-describedby={fieldErrors.transactionId ? "credit-transaction-error" : undefined}
                     required
                   />
+                  <FieldError id="credit-transaction-error" message={fieldErrors.transactionId} />
                 </div>
                 <div>
                   <label htmlFor="credit-payer" className="mb-1 block text-sm font-medium text-gray-700 dark:text-slate-300">
@@ -649,10 +701,16 @@ export default function BuyCredits() {
                   <Input
                     id="credit-payer"
                     value={payerName}
-                    onChange={(event) => setPayerName(event.target.value)}
+                    onChange={(event) => {
+                      setPayerName(event.target.value);
+                      setFieldErrors((x) => ({ ...x, payerName: "" }));
+                    }}
                     placeholder={t("creditsPage.payerPlaceholder")}
                     maxLength={80}
+                    aria-invalid={Boolean(fieldErrors.payerName)}
+                    aria-describedby={fieldErrors.payerName ? "credit-payer-error" : undefined}
                   />
+                  <FieldError id="credit-payer-error" message={fieldErrors.payerName} />
                 </div>
                 <Button type="submit" disabled={submitting} className="w-full">
                   {submitting ? t("creditsPage.submitting") : t("creditsPage.submit")}
@@ -714,7 +772,10 @@ export default function BuyCredits() {
                     <button
                       key={pack.id}
                       type="button"
-                      onClick={() => setSelectedPackId(pack.id)}
+                      onClick={() => {
+                        setSelectedPackId(pack.id);
+                        setFieldErrors((x) => ({ ...x, packId: "" }));
+                      }}
                       className={`rounded-2xl border p-4 text-left transition ${active
                         ? "border-teal-500 bg-teal-50 ring-2 ring-teal-500/20 dark:border-teal-400 dark:bg-teal-500/10"
                         : "border-gray-200 bg-white hover:border-teal-300 dark:border-slate-700 dark:bg-slate-800 dark:hover:border-teal-700"}`}
@@ -733,6 +794,7 @@ export default function BuyCredits() {
                 })}
               </div>
             )}
+            <FieldError id="credit-pack-error" message={fieldErrors.packId} />
 
             <div className="mt-6">
               <p className="mb-2 text-sm font-medium text-gray-700 dark:text-slate-300">{t("creditsPage.paymentMethodLabel")}</p>
@@ -747,7 +809,10 @@ export default function BuyCredits() {
                     <button
                       key={value}
                       type="button"
-                      onClick={() => setPaymentMethod(value)}
+                      onClick={() => {
+                        setPaymentMethod(value);
+                        setFieldErrors((x) => ({ ...x, packId: "", operator: "", phone: "" }));
+                      }}
                       className={`flex items-center gap-2 rounded-xl border px-3 py-3 text-left text-sm transition ${active
                         ? "border-teal-500 bg-teal-50 font-semibold text-teal-800 dark:border-teal-400 dark:bg-teal-500/10 dark:text-teal-200"
                         : "border-gray-200 text-gray-700 hover:border-teal-300 dark:border-slate-700 dark:text-slate-300"}`}
@@ -775,7 +840,10 @@ export default function BuyCredits() {
                         key={value}
                         type="button"
                         disabled={configured === false && paymentMethod === "manual"}
-                        onClick={() => setOperator(value)}
+                        onClick={() => {
+                          setOperator(value);
+                          setFieldErrors((x) => ({ ...x, operator: "" }));
+                        }}
                         className={`rounded-xl border px-4 py-3 text-left text-sm transition disabled:cursor-not-allowed disabled:opacity-40 ${active
                           ? "border-teal-500 bg-teal-50 font-semibold text-teal-800 dark:border-teal-400 dark:bg-teal-500/10 dark:text-teal-200"
                           : "border-gray-200 text-gray-700 hover:border-teal-300 dark:border-slate-700 dark:text-slate-300"}`}
@@ -785,6 +853,7 @@ export default function BuyCredits() {
                     );
                   })}
                 </div>
+                <FieldError id="credit-operator-error" message={fieldErrors.operator} />
               </div>
             )}
 
@@ -797,12 +866,18 @@ export default function BuyCredits() {
                   <Input
                     id="softpay-phone"
                     value={phone}
-                    onChange={(event) => setPhone(event.target.value)}
+                    onChange={(event) => {
+                      setPhone(event.target.value);
+                      setFieldErrors((x) => ({ ...x, phone: "" }));
+                    }}
                     placeholder={t("creditsPage.phonePlaceholder")}
                     inputMode="tel"
                     maxLength={20}
+                    aria-invalid={Boolean(fieldErrors.phone)}
+                    aria-describedby={fieldErrors.phone ? "softpay-phone-error" : undefined}
                     required
                   />
+                  <FieldError id="softpay-phone-error" message={fieldErrors.phone} />
                   <p className="mt-1 text-xs text-gray-500 dark:text-slate-400">{t("creditsPage.phoneHint")}</p>
                 </div>
                 {selectedRate?.otpRequired && (
@@ -813,12 +888,18 @@ export default function BuyCredits() {
                     <Input
                       id="softpay-prepayment-otp"
                       value={prepaymentOtp}
-                      onChange={(event) => setPrepaymentOtp(event.target.value)}
+                      onChange={(event) => {
+                        setPrepaymentOtp(event.target.value);
+                        setFieldErrors((x) => ({ ...x, prepaymentOtp: "" }));
+                      }}
                       placeholder={t("creditsPage.otpPlaceholder")}
                       inputMode="numeric"
                       maxLength={12}
+                      aria-invalid={Boolean(fieldErrors.prepaymentOtp)}
+                      aria-describedby={fieldErrors.prepaymentOtp ? "softpay-prepayment-otp-error" : undefined}
                       required
                     />
+                    <FieldError id="softpay-prepayment-otp-error" message={fieldErrors.prepaymentOtp} />
                     {selectedRate.otpInstructions && (
                       <p className="mt-1 text-xs text-amber-700 dark:text-amber-300">{selectedRate.otpInstructions}</p>
                     )}
@@ -830,13 +911,7 @@ export default function BuyCredits() {
             <Button
               type="button"
               onClick={startOrder}
-              disabled={
-                creating ||
-                !selectedPack ||
-                ((paymentMethod === "saspay" || paymentMethod === "softpay") && !user?.email_verified) ||
-                (paymentMethod === "manual" && !number) ||
-                (paymentMethod === "softpay" && (!phone || (selectedRate?.otpRequired && !prepaymentOtp)))
-              }
+              disabled={creating}
               className="mt-6 w-full"
             >
               {creating ? t("creditsPage.creating") : t("creditsPage.continue")}
@@ -871,7 +946,7 @@ export default function BuyCredits() {
             <Clock className="h-5 w-5 text-teal-700 dark:text-teal-300" />
             {t("creditsPage.history")}
           </h2>
-          <Link to="/profile" className="text-xs font-medium text-teal-700 hover:underline dark:text-teal-300">
+          <Link to="/profile" className="inline-flex min-h-11 items-center text-xs font-medium text-teal-700 hover:underline dark:text-teal-300">
             {t("creditsPage.backToProfile")}
           </Link>
         </div>

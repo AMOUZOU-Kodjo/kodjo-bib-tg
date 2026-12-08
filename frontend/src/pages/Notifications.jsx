@@ -133,9 +133,9 @@ export default function Notifications() {
                       {t("notifications.attachmentsCount", { count: notification.attachments.length })}
                     </span>
                   )}
-                  <p className="mt-1 text-xs text-gray-400">{formatDate(notification.created_at)}</p>
+                  <p className="mt-1 text-xs text-gray-500 dark:text-slate-400">{formatDate(notification.created_at)}</p>
                 </div>
-                {notification.link && <ChevronRight className="mt-2 h-4 w-4 shrink-0 text-gray-400" />}
+                {notification.link && <ChevronRight className="mt-2 h-4 w-4 shrink-0 text-gray-500 dark:text-slate-400" />}
               </div>
             );
 

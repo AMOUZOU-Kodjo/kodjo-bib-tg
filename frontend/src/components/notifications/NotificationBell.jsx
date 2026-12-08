@@ -97,13 +97,13 @@ export default function NotificationBell() {
           setOpen((value) => !value);
           if (!open) load();
         }}
-        className="relative inline-flex h-10 w-10 items-center justify-center rounded-xl text-gray-700 transition-colors hover:bg-gray-100 hover:text-gray-900 dark:text-white/90 dark:hover:bg-white/10 dark:hover:text-white"
+        className="relative inline-flex h-11 w-11 items-center justify-center rounded-xl text-gray-700 transition-colors hover:bg-gray-100 hover:text-gray-900 dark:text-white/90 dark:hover:bg-white/10 dark:hover:text-white"
         aria-label={t("notifications.title")}
         aria-expanded={open}
       >
         <Bell className="h-5 w-5" />
         {unread > 0 && (
-          <span className="absolute -right-0.5 -top-0.5 inline-flex min-w-[18px] items-center justify-center rounded-full bg-amber-400 px-1 text-[10px] font-bold leading-[18px] text-slate-900 dark:text-slate-100">
+          <span className="absolute -right-0.5 -top-0.5 inline-flex min-w-[18px] items-center justify-center rounded-full bg-amber-400 px-1 text-[10px] font-bold leading-[18px] text-slate-900">
             {unread > 9 ? "9+" : unread}
           </span>
         )}
@@ -142,7 +142,7 @@ export default function NotificationBell() {
                         <div className={`min-w-0 ${notification.read_at ? "pl-4" : ""}`}>
                           <p className="text-sm font-medium text-gray-900 dark:text-slate-100">{notification.title}</p>
                           {notification.message && <p className="mt-0.5 line-clamp-2 text-xs text-gray-500 dark:text-slate-400">{notification.message}</p>}
-                          <p className="mt-1 text-[11px] text-gray-400">{formatDate(notification.created_at)}</p>
+                          <p className="mt-1 text-xs text-gray-500 dark:text-slate-400">{formatDate(notification.created_at)}</p>
                         </div>
                       </div>
                     </button>

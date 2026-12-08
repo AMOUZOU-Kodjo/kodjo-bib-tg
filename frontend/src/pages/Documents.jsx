@@ -247,7 +247,7 @@ export default function Documents({ forSale = false }) {
                   placeholder={t("documents.searchPlaceholder")}
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
-                  className="h-10 rounded-xl border-slate-200 bg-slate-50 pl-9 pr-9 text-sm text-slate-900 placeholder:text-slate-400 focus:border-teal-600 focus:bg-white focus:ring-teal-600/20 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:focus:bg-slate-900"
+                  className="h-11 rounded-xl border-slate-200 bg-slate-50 pl-9 pr-9 text-base text-slate-900 placeholder:text-slate-400 focus:border-teal-600 focus:bg-white focus:ring-teal-600/20 sm:h-10 sm:text-sm dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:focus:bg-slate-900"
                 />
                 {search && (
                   <button
@@ -290,7 +290,7 @@ export default function Documents({ forSale = false }) {
                     setPage(1);
                   }}
                   aria-pressed={active}
-                  className={`rounded-full px-3 py-1.5 text-sm transition-colors ${
+                  className={`inline-flex min-h-11 items-center rounded-full px-4 py-2 text-sm transition-colors ${
                     active
                       ? "bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900"
                       : "text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-100"
@@ -319,7 +319,7 @@ export default function Documents({ forSale = false }) {
             <button
               type="button"
               onClick={clearRecentSearches}
-              className="text-xs text-slate-400 transition-colors hover:text-slate-700 dark:hover:text-slate-200"
+              className="text-xs text-slate-500 transition-colors hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200"
             >
               {t("documents.clearRecent")}
             </button>

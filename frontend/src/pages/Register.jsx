@@ -8,6 +8,7 @@ import { Spinner } from "../components/ui";
 import { useSiteSettings } from "../context/SiteSettingsContext";
 import AuthLayout, { AuthConsent, authErrorClass, authInputClass, authLabelClass } from "../components/layout/AuthLayout";
 import useSeo from "../hooks/useSeo";
+import { applyServerFieldErrors, isEmail } from "../utils/validation";
 
 export default function Register() {
   const [email, setEmail] = useState("");
@@ -31,8 +32,11 @@ export default function Register() {
     const nextErrors = {};
     if (displayName.trim().length < 2) nextErrors.displayName = t("auth.nameError");
     if (!email.trim()) nextErrors.email = t("auth.emailRequired");
-    if (password.length < 8) nextErrors.password = t("auth.passwordError");
-    if (password !== confirmPassword) nextErrors.confirmPassword = t("auth.passwordMismatch");
+    else if (!isEmail(email)) nextErrors.email = t("common.invalidEmail");
+    if (!password) nextErrors.password = t("auth.passwordRequired");
+    else if (password.length < 8) nextErrors.password = t("auth.passwordError");
+    if (!confirmPassword) nextErrors.confirmPassword = t("common.requiredField");
+    else if (password !== confirmPassword) nextErrors.confirmPassword = t("auth.passwordMismatch");
     if (!consent) nextErrors.consent = t("auth.consentRequired");
     setFieldErrors(nextErrors);
     if (Object.keys(nextErrors).length > 0) return;
@@ -47,7 +51,8 @@ export default function Register() {
       }
       navigate("/verify-email", { state: { email, emailSent } });
     } catch (err) {
-      setFormError(err.response?.data?.error?.message || t("auth.registerError"));
+      const mapped = applyServerFieldErrors(err, setFieldErrors);
+      setFormError(mapped ? "" : err.response?.data?.error?.message || t("auth.registerError"));
     } finally {
       setLoading(false);
     }
@@ -68,7 +73,7 @@ export default function Register() {
           </p>
           <Link
             to="/login"
-            className="mt-6 inline-flex h-10 items-center justify-center rounded-xl bg-teal-700 px-4 text-sm font-medium text-white transition-colors hover:bg-teal-800"
+            className="mt-6 inline-flex h-11 items-center justify-center rounded-xl bg-teal-700 px-4 text-sm font-medium text-white transition-colors hover:bg-teal-800"
           >
             {t("auth.backToLogin")}
           </Link>
@@ -122,7 +127,7 @@ export default function Register() {
               />
             </div>
             {fieldErrors.displayName && (
-              <p id="register-name-error" className={authErrorClass}>{fieldErrors.displayName}</p>
+              <p id="register-name-error" role="alert" className={authErrorClass}>{fieldErrors.displayName}</p>
             )}
           </div>
 
@@ -147,7 +152,7 @@ export default function Register() {
               />
             </div>
             {fieldErrors.email && (
-              <p id="register-email-error" className={authErrorClass}>{fieldErrors.email}</p>
+              <p id="register-email-error" role="alert" className={authErrorClass}>{fieldErrors.email}</p>
             )}
           </div>
         </div>
@@ -167,7 +172,7 @@ export default function Register() {
                   setFieldErrors((x) => ({ ...x, password: "", confirmPassword: "" }));
                   setFormError("");
                 }}
-                className={`${authInputClass} pl-9 pr-10`}
+                className={`${authInputClass} pl-9 pr-12`}
                 autoComplete="new-password"
                 aria-invalid={Boolean(fieldErrors.password)}
                 aria-describedby={fieldErrors.password ? "register-password-error" : undefined}
@@ -175,14 +180,14 @@ export default function Register() {
               <button
                 type="button"
                 onClick={() => setShowPassword((value) => !value)}
-                className="absolute right-1.5 top-1/2 -translate-y-1/2 rounded-md p-1.5 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-slate-800 dark:hover:text-slate-200"
+                className="absolute right-0.5 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-md text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-slate-800 dark:hover:text-slate-200"
                 aria-label={showPassword ? t("auth.hidePassword") : t("auth.showPassword")}
               >
                 {showPassword ? <EyeOff className="h-4 w-4" strokeWidth={1.75} /> : <Eye className="h-4 w-4" strokeWidth={1.75} />}
               </button>
             </div>
             {fieldErrors.password && (
-              <p id="register-password-error" className={authErrorClass}>{fieldErrors.password}</p>
+              <p id="register-password-error" role="alert" className={authErrorClass}>{fieldErrors.password}</p>
             )}
           </div>
 
@@ -200,7 +205,7 @@ export default function Register() {
                   setFieldErrors((x) => ({ ...x, confirmPassword: "" }));
                   setFormError("");
                 }}
-                className={`${authInputClass} pl-9 pr-10`}
+                className={`${authInputClass} pl-9 pr-12`}
                 autoComplete="new-password"
                 aria-invalid={Boolean(fieldErrors.confirmPassword)}
                 aria-describedby={fieldErrors.confirmPassword ? "register-confirm-error" : undefined}
@@ -208,14 +213,14 @@ export default function Register() {
               <button
                 type="button"
                 onClick={() => setShowConfirmPassword((value) => !value)}
-                className="absolute right-1.5 top-1/2 -translate-y-1/2 rounded-md p-1.5 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-slate-800 dark:hover:text-slate-200"
+                className="absolute right-0.5 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-md text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-slate-800 dark:hover:text-slate-200"
                 aria-label={showConfirmPassword ? t("auth.hidePassword") : t("auth.showPassword")}
               >
                 {showConfirmPassword ? <EyeOff className="h-4 w-4" strokeWidth={1.75} /> : <Eye className="h-4 w-4" strokeWidth={1.75} />}
               </button>
             </div>
             {fieldErrors.confirmPassword && (
-              <p id="register-confirm-error" className={authErrorClass}>{fieldErrors.confirmPassword}</p>
+              <p id="register-confirm-error" role="alert" className={authErrorClass}>{fieldErrors.confirmPassword}</p>
             )}
           </div>
         </div>
@@ -250,13 +255,13 @@ export default function Register() {
 
       <div className="my-3.5 flex items-center gap-3">
         <span className="h-px flex-1 bg-slate-200 dark:bg-slate-800" />
-        <span className="text-xs font-medium uppercase tracking-[0.14em] text-slate-400">{t("auth.or")}</span>
+        <span className="text-xs font-medium uppercase tracking-[0.14em] text-slate-500 dark:text-slate-400">{t("auth.or")}</span>
         <span className="h-px flex-1 bg-slate-200 dark:bg-slate-800" />
       </div>
 
       <a
         href={(import.meta.env.VITE_API_URL || "http://localhost:4000/api") + "/auth/google"}
-        className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 text-sm font-medium text-slate-700 transition-colors hover:border-slate-300 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+        className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 text-sm font-medium text-slate-700 transition-colors hover:border-slate-300 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
       >
         <span aria-hidden="true" className="flex h-5 w-5 items-center justify-center rounded-full border border-slate-200 text-xs font-bold text-slate-500 dark:border-slate-600 dark:text-slate-300">G</span>
         {t("auth.continueGoogle")}

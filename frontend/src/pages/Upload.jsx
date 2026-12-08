@@ -5,7 +5,7 @@ import { uploadDocument, suggestDocumentCategory, checkDocumentDuplicate } from 
 import { generateDescription, suggestMetadata } from "../api/ai";
 import toast from "react-hot-toast";
 import { UploadCloud, FileText, X, CheckCircle2, Globe2, Lock, Lightbulb, Tag, PenLine, ArrowRight, Send, Loader2 } from "lucide-react";
-import { Input, Button } from "../components/ui";
+import { Input, Button, FieldError } from "../components/ui";
 import { useSiteSettings } from "../context/SiteSettingsContext";
 import { useAuth } from "../context/AuthContext";
 import WhatsAppPublishButton from "../components/documents/WhatsAppPublishButton";
@@ -14,6 +14,7 @@ import { formatCategoryName } from "../utils/document";
 import { findCategoryByName } from "../utils/categories";
 import useCategories from "../hooks/useCategories";
 import useSeo from "../hooks/useSeo";
+import { applyServerFieldErrors } from "../utils/validation";
 
 const ALLOWED_EXTENSIONS = new Set([".pdf", ".doc", ".docx", ".xls", ".xlsx", ".ppt", ".pptx", ".txt"]);
 const ALLOWED_ACCEPT = Array.from(ALLOWED_EXTENSIONS).join(",");
@@ -60,6 +61,7 @@ export default function Upload({ selling = false }) {
   const [suggestingMeta, setSuggestingMeta] = useState(false);
   const [duplicateInfo, setDuplicateInfo] = useState(null);
   const [checkingDuplicate, setCheckingDuplicate] = useState(false);
+  const [fieldErrors, setFieldErrors] = useState({});
   const inputRef = useRef(null);
   const fileCheckIdRef = useRef(0);
 
@@ -128,6 +130,7 @@ export default function Upload({ selling = false }) {
       return;
     }
     setFile(selectedFile);
+    setFieldErrors((x) => ({ ...x, file: "" }));
     setSuggestedCategory(null);
     setSuggestionApplied(false);
     if (!title) {
@@ -181,16 +184,19 @@ export default function Upload({ selling = false }) {
 
   const submit = async (e) => {
     e.preventDefault();
-    if (!file) return toast.error(t("upload.toastFileReq"));
-    if (!title.trim()) return toast.error(t("upload.toastTitleReq"));
-    if (selling && !price.trim()) return toast.error(t("upload.priceRequired"));
-    if (selling && !sellerWhatsapp.trim()) return toast.error(t("upload.whatsappRequired"));
-    if (file.size > maxUploadSizeMb * 1024 * 1024) {
-      return toast.error(t("upload.toastTooLarge", { max: maxUploadSizeMb }));
-    }
-    if (tags.split(",").map((tag) => tag.trim()).filter(Boolean).length > 5) {
-      return toast.error(t("upload.toastMaxTags"));
-    }
+    const tagCount = tags.split(",").map((tag) => tag.trim()).filter(Boolean).length;
+    const nextErrors = {};
+    if (!file) nextErrors.file = t("upload.toastFileReq");
+    else if (file.size > maxUploadSizeMb * 1024 * 1024) nextErrors.file = t("upload.toastTooLarge", { max: maxUploadSizeMb });
+    if (!title.trim()) nextErrors.title = t("upload.toastTitleReq");
+    else if (title.trim().length > 200) nextErrors.title = t("upload.titleTooLong");
+    if (description.trim().length > 5000) nextErrors.description = t("upload.descriptionTooLong");
+    if (tagCount > 5) nextErrors.tags = t("upload.toastMaxTags");
+    if (selling && !price.trim()) nextErrors.price = t("upload.priceRequired");
+    else if (selling && (!Number.isFinite(Number(price)) || Number(price) < 0)) nextErrors.price = t("upload.priceInvalid");
+    if (selling && !sellerWhatsapp.trim()) nextErrors.sellerWhatsapp = t("upload.whatsappRequired");
+    setFieldErrors(nextErrors);
+    if (Object.keys(nextErrors).length > 0) return;
     if (duplicateInfo?.duplicate) {
       return toast.error(
         duplicateInfo.document?.title
@@ -240,6 +246,7 @@ export default function Upload({ selling = false }) {
       setCategoryId("");
       setTags("");
       setVisibility("public");
+      setFieldErrors({});
       if (inputRef.current) inputRef.current.value = "";
     } catch (err) {
       const apiError = err.response?.data?.error;
@@ -253,7 +260,7 @@ export default function Upload({ selling = false }) {
             ? t("upload.duplicateBlocked", { title: apiError.document.title })
             : t("upload.duplicateBlockedGeneric")
         );
-      } else {
+      } else if (!applyServerFieldErrors(err, setFieldErrors)) {
         toast.error(apiError?.message || t("upload.toastError"));
       }
     } finally {
@@ -307,7 +314,7 @@ export default function Upload({ selling = false }) {
             </Link>
             <WhatsAppPublishButton
               doc={createdDoc}
-              className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl border border-[#25D366] bg-white dark:bg-slate-800 px-4 py-2.5 text-sm font-semibold text-[#128C4A] transition-colors hover:bg-[#25D366]/10 disabled:cursor-not-allowed disabled:opacity-50"
+              className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl border border-[#25D366] bg-white dark:bg-slate-800 px-4 py-2.5 text-sm font-semibold text-emerald-700 transition-colors hover:bg-[#25D366]/10 disabled:cursor-not-allowed disabled:opacity-50 dark:text-emerald-300"
             />
           </div>
           <p className="mt-3 text-xs text-teal-700 dark:text-teal-300">
@@ -328,7 +335,7 @@ export default function Upload({ selling = false }) {
       )}
 
       <div className="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-gray-100 dark:border-slate-700 overflow-hidden">
-        <form onSubmit={submit} className="divide-y divide-gray-100 dark:divide-slate-700">
+        <form onSubmit={submit} className="divide-y divide-gray-100 dark:divide-slate-700" noValidate>
           <div className="p-4 sm:p-6 md:p-8">
             <label className="block text-sm font-semibold text-gray-900 dark:text-slate-100 mb-3">{t("upload.file")}</label>
             <div
@@ -384,15 +391,16 @@ export default function Upload({ selling = false }) {
                 </div>
               ) : (
                 <>
-                  <UploadCloud className="w-12 h-12 text-gray-400 mx-auto mb-3" />
+                  <UploadCloud className="w-12 h-12 text-gray-500 dark:text-slate-400 mx-auto mb-3" />
                   <p className="text-gray-900 dark:text-slate-100 font-medium mb-1">
                     {t("upload.drop")}
                   </p>
                   <p className="text-sm text-gray-500 dark:text-slate-400 mb-3">{t("upload.orClick")}</p>
-                  <p className="text-xs text-gray-400">{t("upload.maxSize", { max: maxUploadSizeMb })}</p>
+                  <p className="text-xs text-gray-500 dark:text-slate-400">{t("upload.maxSize", { max: maxUploadSizeMb })}</p>
                 </>
               )}
             </div>
+            <FieldError id="upload-file-error" message={fieldErrors.file} />
             {file && checkingDuplicate && (
               <p className="mt-2 text-xs text-gray-500 dark:text-slate-400">{t("upload.duplicateChecking")}</p>
             )}
@@ -427,7 +435,7 @@ export default function Upload({ selling = false }) {
                   type="button"
                   onClick={handleSuggestMetadata}
                   disabled={suggestingMeta || loading}
-                  className="inline-flex items-center gap-1.5 rounded-lg px-2 py-1 text-xs font-medium text-teal-700 transition-colors hover:bg-teal-50 disabled:cursor-not-allowed disabled:opacity-60 dark:text-teal-300 dark:hover:bg-teal-950/40"
+                  className="inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-medium text-teal-700 transition-colors hover:bg-teal-50 disabled:cursor-not-allowed disabled:opacity-60 dark:text-teal-300 dark:hover:bg-teal-950/40"
                 >
                   {suggestingMeta ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Lightbulb className="h-3.5 w-3.5" />}
                   {suggestingMeta ? t("upload.suggesting") : t("upload.suggestAi")}
@@ -435,10 +443,16 @@ export default function Upload({ selling = false }) {
               </div>
               <Input
                 value={title}
-                onChange={(e) => setTitle(e.target.value)}
+                onChange={(e) => {
+                  setTitle(e.target.value);
+                  setFieldErrors((x) => ({ ...x, title: "" }));
+                }}
                 placeholder={t("upload.titlePlaceholder")}
+                aria-invalid={Boolean(fieldErrors.title)}
+                aria-describedby={fieldErrors.title ? "upload-title-error" : undefined}
                 required
               />
+              <FieldError id="upload-title-error" message={fieldErrors.title} />
             </div>
 
             <div>
@@ -508,11 +522,17 @@ export default function Upload({ selling = false }) {
               <label className="block text-sm font-semibold text-gray-900 dark:text-slate-100 mb-2">{t("upload.tags")}</label>
               <Input
                 value={tags}
-                onChange={(e) => setTags(e.target.value)}
+                onChange={(e) => {
+                  setTags(e.target.value);
+                  setFieldErrors((x) => ({ ...x, tags: "" }));
+                }}
                 placeholder={t("upload.tagsPlaceholder")}
+                aria-invalid={Boolean(fieldErrors.tags)}
+                aria-describedby={fieldErrors.tags ? "upload-tags-error" : undefined}
                 maxLength={240}
               />
-              <p className="mt-1 text-xs text-gray-400">{t("upload.tagsHint")}</p>
+              <FieldError id="upload-tags-error" message={fieldErrors.tags} />
+              <p className="mt-1 text-xs text-gray-500 dark:text-slate-400">{t("upload.tagsHint")}</p>
             </div>
 
             {!selling && (
@@ -529,7 +549,7 @@ export default function Upload({ selling = false }) {
                       : "border-gray-200 dark:border-slate-700 hover:border-gray-300 dark:hover:border-slate-600"
                   }`}
                 >
-                  <Globe2 className={`w-5 h-5 mt-0.5 ${visibility === "public" ? "text-teal-700 dark:text-teal-300" : "text-gray-400"}`} />
+                  <Globe2 className={`w-5 h-5 mt-0.5 ${visibility === "public" ? "text-teal-700 dark:text-teal-300" : "text-gray-500 dark:text-slate-400"}`} />
                   <span>
                     <span className="block text-sm font-semibold text-gray-900 dark:text-slate-100">{t("upload.public")}</span>
                     <span className="mt-0.5 block text-xs text-gray-500 dark:text-slate-400">{t("upload.publicDesc")}</span>
@@ -545,7 +565,7 @@ export default function Upload({ selling = false }) {
                       : "border-gray-200 dark:border-slate-700 hover:border-gray-300 dark:hover:border-slate-600"
                   }`}
                 >
-                  <Lock className={`w-5 h-5 mt-0.5 ${visibility === "private" ? "text-teal-700 dark:text-teal-300" : "text-gray-400"}`} />
+                  <Lock className={`w-5 h-5 mt-0.5 ${visibility === "private" ? "text-teal-700 dark:text-teal-300" : "text-gray-500 dark:text-slate-400"}`} />
                   <span>
                     <span className="block text-sm font-semibold text-gray-900 dark:text-slate-100">{t("upload.private")}</span>
                     <span className="mt-0.5 block text-xs text-gray-500 dark:text-slate-400">{t("upload.privateDesc")}</span>
@@ -560,11 +580,13 @@ export default function Upload({ selling = false }) {
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   <div>
                     <label className="block text-sm font-semibold text-gray-900 dark:text-slate-100 mb-2">{t("upload.price")} <span className="text-red-500">*</span></label>
-                    <Input type="number" min="0" step="0.01" value={price} onChange={(e) => setPrice(e.target.value)} placeholder={t("upload.pricePlaceholder")} />
+                    <Input type="number" min="0" step="0.01" value={price} onChange={(e) => { setPrice(e.target.value); setFieldErrors((x) => ({ ...x, price: "" })); }} aria-invalid={Boolean(fieldErrors.price)} aria-describedby={fieldErrors.price ? "upload-price-error" : undefined} placeholder={t("upload.pricePlaceholder")} />
+                    <FieldError id="upload-price-error" message={fieldErrors.price} />
                   </div>
                   <div>
                     <label className="block text-sm font-semibold text-gray-900 dark:text-slate-100 mb-2">{t("upload.sellerWhatsapp")} <span className="text-red-500">*</span></label>
-                    <Input type="text" value={sellerWhatsapp} onChange={(e) => setSellerWhatsapp(e.target.value)} placeholder={t("upload.sellerWhatsappPlaceholder")} />
+                    <Input type="text" value={sellerWhatsapp} onChange={(e) => { setSellerWhatsapp(e.target.value); setFieldErrors((x) => ({ ...x, sellerWhatsapp: "" })); }} aria-invalid={Boolean(fieldErrors.sellerWhatsapp)} aria-describedby={fieldErrors.sellerWhatsapp ? "upload-whatsapp-error" : undefined} placeholder={t("upload.sellerWhatsappPlaceholder")} />
+                    <FieldError id="upload-whatsapp-error" message={fieldErrors.sellerWhatsapp} />
                   </div>
                 </div>
                 <p className="mt-2 text-xs text-amber-700 dark:text-amber-300">{t("upload.saleHint")}</p>
@@ -578,7 +600,7 @@ export default function Upload({ selling = false }) {
                   type="button"
                   onClick={handleGenerateDescription}
                   disabled={generatingDesc || loading}
-                  className="inline-flex items-center gap-1.5 rounded-lg px-2 py-1 text-xs font-medium text-teal-700 transition-colors hover:bg-teal-50 disabled:cursor-not-allowed disabled:opacity-60 dark:text-teal-300 dark:hover:bg-teal-950/40"
+                  className="inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-medium text-teal-700 transition-colors hover:bg-teal-50 disabled:cursor-not-allowed disabled:opacity-60 dark:text-teal-300 dark:hover:bg-teal-950/40"
                 >
                   {generatingDesc ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <PenLine className="h-3.5 w-3.5" />}
                   {generatingDesc ? t("upload.generating") : t("upload.generateAi")}
@@ -586,12 +608,18 @@ export default function Upload({ selling = false }) {
               </div>
               <textarea
                 value={description}
-                onChange={(e) => setDescription(e.target.value)}
+                onChange={(e) => {
+                  setDescription(e.target.value);
+                  setFieldErrors((x) => ({ ...x, description: "" }));
+                }}
+                aria-invalid={Boolean(fieldErrors.description)}
+                aria-describedby={fieldErrors.description ? "upload-description-error" : undefined}
                 className="w-full px-4 py-2.5 border border-gray-200 dark:border-slate-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent"
                 rows={5}
                 placeholder={t("upload.descPlaceholder")}
               />
-              <p className="text-xs text-gray-400 mt-1">{t("upload.optional")}</p>
+              <FieldError id="upload-description-error" message={fieldErrors.description} />
+              <p className="text-xs text-gray-500 dark:text-slate-400 mt-1">{t("upload.optional")}</p>
             </div>
           </div>
 
@@ -610,7 +638,7 @@ export default function Upload({ selling = false }) {
             <Button
               type="submit"
               className="flex w-full items-center justify-center gap-2 sm:w-auto sm:px-8"
-              disabled={loading || !file || checkingDuplicate || Boolean(duplicateInfo?.duplicate)}
+              disabled={loading || checkingDuplicate || Boolean(duplicateInfo?.duplicate)}
             >
               {loading ? (
                 <>

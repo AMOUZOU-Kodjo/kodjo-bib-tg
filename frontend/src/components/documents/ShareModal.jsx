@@ -24,9 +24,9 @@ export default function ShareModal({ url, title, description, onClose }) {
   const encodedUrl = encodeURIComponent(url);
   const message = encodeURIComponent(`${title}${description ? ` — ${description}` : ""} ${url}`);
   const links = [
-    { label: "WhatsApp", href: `https://wa.me/?text=${message}`, icon: MessageCircle, className: "bg-[#25D366] text-white hover:bg-[#1ebe5b]" },
-    { label: "Telegram", href: `https://t.me/share/url?url=${encodedUrl}&text=${text}`, icon: Send, className: "bg-[#229ED9] text-white hover:bg-[#1d8dc2]" },
-    { label: "Facebook", href: `https://www.facebook.com/sharer/sharer.php?u=${encodedUrl}`, icon: Facebook, className: "bg-[#1877F2] text-white hover:bg-[#0f65d6]" },
+    { label: "WhatsApp", href: `https://wa.me/?text=${message}`, icon: MessageCircle, className: "bg-[#0b7a52] text-white hover:bg-[#096b48]" },
+    { label: "Telegram", href: `https://t.me/share/url?url=${encodedUrl}&text=${text}`, icon: Send, className: "bg-[#1876a8] text-white hover:bg-[#136089]" },
+    { label: "Facebook", href: `https://www.facebook.com/sharer/sharer.php?u=${encodedUrl}`, icon: Facebook, className: "bg-[#1064cf] text-white hover:bg-[#0d56b3]" },
     { label: "X / Twitter", href: `https://twitter.com/intent/tweet?url=${encodedUrl}&text=${text}`, icon: Twitter, className: "bg-gray-900 text-white hover:bg-black" },
     { label: "LinkedIn", href: `https://www.linkedin.com/sharing/share-offsite/?url=${encodedUrl}`, icon: Linkedin, className: "bg-[#0A66C2] text-white hover:bg-[#084f96]" },
     { label: t("shareModal.email"), href: `mailto:?subject=${text}&body=${message}`, icon: Mail, className: "bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-200 hover:bg-amber-100 dark:hover:bg-amber-900/40" }
@@ -57,7 +57,7 @@ export default function ShareModal({ url, title, description, onClose }) {
               <p className="line-clamp-1 text-sm text-gray-500 dark:text-slate-400">{title}</p>
             </div>
           </div>
-          <button onClick={onClose} className="rounded-lg p-2 text-gray-400 hover:bg-gray-100 dark:hover:bg-slate-800 hover:text-gray-700 dark:hover:text-slate-300" aria-label={t("common.close")}><X className="h-5 w-5" /></button>
+          <button onClick={onClose} className="rounded-lg p-2 text-gray-500 dark:text-slate-400 hover:bg-gray-100 dark:hover:bg-slate-800 hover:text-gray-700 dark:hover:text-slate-300" aria-label={t("common.close")}><X className="h-5 w-5" /></button>
         </div>
         <div className="mb-5 flex items-center gap-2 rounded-xl border border-gray-200 dark:border-slate-700 bg-gray-50 dark:bg-slate-900 p-2">
           <input readOnly value={url} onFocus={(e) => e.target.select()} className="min-w-0 flex-1 bg-transparent px-2 text-xs font-mono text-gray-700 dark:text-slate-300 focus:outline-none" aria-label={t("shareModal.linkLabel")} />

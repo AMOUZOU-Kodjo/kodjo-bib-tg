@@ -4,9 +4,10 @@ import { useTranslation } from "react-i18next";
 import { forgotPassword } from "../api/auth";
 import { ArrowLeft, CheckCircle2, Mail } from "lucide-react";
 import toast from "react-hot-toast";
-import AuthLayout, { authInputClass, authLabelClass } from "../components/layout/AuthLayout";
-import { Spinner } from "../components/ui";
+import AuthLayout, { authErrorClass, authInputClass, authLabelClass } from "../components/layout/AuthLayout";
+import { FieldError, Spinner } from "../components/ui";
 import useSeo from "../hooks/useSeo";
+import { applyServerFieldErrors, isEmail } from "../utils/validation";
 
 export default function ForgotPassword() {
   const { t } = useTranslation();
@@ -14,18 +15,25 @@ export default function ForgotPassword() {
   const [email, setEmail] = useState("");
   const [loading, setLoading] = useState(false);
   const [sent, setSent] = useState(false);
+  const [fieldErrors, setFieldErrors] = useState({});
   const navigate = useNavigate();
 
   const submit = async (e) => {
     e.preventDefault();
-    if (!email) return toast.error(t("auth.missingEmail"));
+    const nextErrors = {};
+    if (!email.trim()) nextErrors.email = t("auth.missingEmail");
+    else if (!isEmail(email)) nextErrors.email = t("common.invalidEmail");
+    setFieldErrors(nextErrors);
+    if (Object.keys(nextErrors).length > 0) return;
     setLoading(true);
     try {
       await forgotPassword({ email });
       setSent(true);
       toast.success(t("auth.codeSentIfExists"));
     } catch (err) {
-      toast.error(err.response?.data?.error?.message || t("common.error"));
+      if (!applyServerFieldErrors(err, setFieldErrors)) {
+        toast.error(err.response?.data?.error?.message || t("common.error"));
+      }
     } finally {
       setLoading(false);
     }
@@ -46,7 +54,7 @@ export default function ForgotPassword() {
       </div>
 
       {!sent ? (
-        <form onSubmit={submit} className="mt-6 space-y-4">
+        <form onSubmit={submit} className="mt-6 space-y-4" noValidate>
           <div>
             <label htmlFor="forgot-email" className={authLabelClass}>{t("auth.email")}</label>
             <div className="relative mt-1.5">
@@ -56,12 +64,17 @@ export default function ForgotPassword() {
                 type="email"
                 autoComplete="email"
                 value={email}
-                onChange={(e) => setEmail(e.target.value)}
+                onChange={(e) => {
+                  setEmail(e.target.value);
+                  setFieldErrors((x) => ({ ...x, email: "" }));
+                }}
                 placeholder={t("auth.emailPlaceholder")}
-                required
+                aria-invalid={Boolean(fieldErrors.email)}
+                aria-describedby={fieldErrors.email ? "forgot-email-error" : undefined}
                 className={`${authInputClass} pl-9`}
               />
             </div>
+            <FieldError id="forgot-email-error" message={fieldErrors.email} className={authErrorClass} />
           </div>
 
           <button
@@ -111,7 +124,7 @@ export default function ForgotPassword() {
 
       <Link
         to="/login"
-        className="mt-6 inline-flex items-center gap-2 text-sm font-medium text-slate-600 transition-colors hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200"
+          className="mt-6 inline-flex min-h-11 items-center gap-2 py-1 text-sm font-medium text-slate-600 transition-colors hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200"
       >
         <ArrowLeft className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
         {t("auth.backToLogin")}

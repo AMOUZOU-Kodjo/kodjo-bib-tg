@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 
 export { Pagination } from "./Pagination";
+export { default as FieldError } from "./FieldError";
 
 export function Button({ children, variant = "primary", className = "", ...props }) {
   const baseClasses = "px-6 py-2.5 rounded-lg font-medium transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2";
@@ -243,7 +244,7 @@ export function BackToTop() {
   return (
     <Button
       onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-      className="fixed bottom-6 right-6 z-10 bg-teal-600 text-white rounded-full p-2 shadow-lg hover:bg-teal-700 transition-colors"
+      className="fixed bottom-6 right-6 z-10 bg-teal-700 text-white rounded-full p-2 shadow-lg hover:bg-teal-800 transition-colors"
       disabled={!show}
     >
       ↑
@@ -254,7 +255,7 @@ export function BackToTop() {
 export function EmptyState({ message, title, description, icon: Icon }) {
   return (
     <div className="flex flex-col items-center gap-3 px-4 py-10 text-center text-gray-500 dark:text-slate-400 sm:py-12">
-      {Icon && <Icon className="w-12 h-12 text-gray-400" />}
+      {Icon && <Icon className="w-12 h-12 text-gray-500 dark:text-slate-400" />}
       {(title || message) && <p className="text-base font-medium text-gray-900 dark:text-slate-100 sm:text-lg">{title || message}</p>}
       {description && <p className="max-w-md text-sm sm:text-base">{description}</p>}
     </div>

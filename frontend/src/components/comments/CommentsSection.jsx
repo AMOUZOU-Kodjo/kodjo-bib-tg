@@ -115,7 +115,7 @@ export default function CommentsSection({ documentId, initialCount = 0, isOwner 
             </>
           ) : (
             <>
-              <Link to="/login" state={{ from: location }} className="font-medium text-teal-700 dark:text-teal-300 hover:underline">
+              <Link to="/login" state={{ from: location }} className="py-1 font-medium text-teal-700 dark:text-teal-300 hover:underline">
                 {t("comments.login")}
               </Link>{" "}
               {t("comments.toComment")}

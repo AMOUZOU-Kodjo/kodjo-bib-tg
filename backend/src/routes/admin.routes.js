@@ -11,6 +11,7 @@ import { reviewCreditOrder } from "../services/creditOrders.service.js";
 import { createCategory, deleteCategory, ensureCategoriesSchema, getCategoryTree, updateCategory } from "../services/categories.service.js";
 import { createPayout, verifyPayout } from "../services/saspay.service.js";
 import { uploadAttachmentsMultiple } from "../middlewares/upload.js";
+import { collectFieldErrors, hasFieldErrors, validationError } from "../utils/validation.js";
 
 const router = express.Router();
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -55,41 +56,42 @@ router.put("/settings", async (req, res, next) => {
     const tMoneyNumber = String(req.body.tMoneyNumber ?? "").replace(/\s+/g, " ").trim();
     const moovNumber = String(req.body.moovNumber ?? "").replace(/\s+/g, " ").trim();
     const beneficiaryName = String(req.body.beneficiaryName ?? "").replace(/\s+/g, " ").trim();
-    const creditPacks = req.body.creditPacks === undefined ? undefined : normalizeCreditPacks(req.body.creditPacks);
+    const rawCreditPacks = req.body.creditPacks;
+    const creditPacks = rawCreditPacks === undefined ? undefined : normalizeCreditPacks(rawCreditPacks);
+    const packFieldErrors = [];
+    let packsInvalid = rawCreditPacks !== undefined && !Array.isArray(rawCreditPacks);
+    if (Array.isArray(rawCreditPacks)) {
+      if (rawCreditPacks.length > 8) packsInvalid = true;
+      rawCreditPacks.slice(0, 8).forEach((raw, index) => {
+        const pack = raw && typeof raw === "object" ? raw : {};
+        const label = String(pack.label ?? "").replace(/\s+/g, " ").trim();
+        const credits = Number(pack.credits);
+        const price = Number(pack.price);
+        packFieldErrors.push(
+          [`packLabel-${index}`, !label, "Le libellé du pack est requis"],
+          [`packLabel-${index}`, Boolean(label) && label.length > 40, "Le libellé du pack ne doit pas dépasser 40 caractères"],
+          [`packCredits-${index}`, !Number.isInteger(credits) || credits < 1 || credits > 100000, "Les crédits du pack doivent être un entier entre 1 et 100000"],
+          [`packPrice-${index}`, !Number.isInteger(price) || price < 0 || price > 100000000, "Le prix du pack doit être un entier positif"]
+        );
+      });
+    }
 
-    if (siteName.length < 1 || siteName.length > 60) {
-      return res.status(400).json({ error: { code: "INVALID_SITE_NAME", message: "Le nom du site doit contenir entre 1 et 60 caractères" } });
-    }
-    if (siteTagline.length > 120) {
-      return res.status(400).json({ error: { code: "INVALID_TAGLINE", message: "La description courte ne doit pas dépasser 120 caractères" } });
-    }
-    if (!EMAIL_RE.test(contactEmail)) {
-      return res.status(400).json({ error: { code: "INVALID_EMAIL", message: "Adresse e-mail de contact invalide" } });
-    }
-    if (!Number.isInteger(creditsInitiaux) || creditsInitiaux < 0 || creditsInitiaux > 1000) {
-      return res.status(400).json({ error: { code: "INVALID_CREDITS", message: "Les crédits initiaux doivent être un entier entre 0 et 1000" } });
-    }
-    if (!Number.isInteger(creditsParUpload) || creditsParUpload < 0 || creditsParUpload > 1000) {
-      return res.status(400).json({ error: { code: "INVALID_CREDITS", message: "Les crédits par dépôt doivent être un entier entre 0 et 1000" } });
-    }
-    if (!Number.isInteger(maxUploadSizeMb) || maxUploadSizeMb < 1 || maxUploadSizeMb > 100) {
-      return res.status(400).json({ error: { code: "INVALID_MAX_FILE_SIZE", message: "La taille maximale doit être un entier entre 1 et 100 Mo" } });
-    }
-    if (allowRegistrations !== undefined && typeof allowRegistrations !== "boolean") {
-      return res.status(400).json({ error: { code: "INVALID_REGISTRATIONS", message: "Valeur invalide pour les inscriptions" } });
-    }
-    if (publicBrowsing !== undefined && typeof publicBrowsing !== "boolean") {
-      return res.status(400).json({ error: { code: "INVALID_PUBLIC_BROWSING", message: "Valeur invalide pour la navigation publique" } });
-    }
-    if (creditPacks === null) {
-      return res.status(400).json({ error: { code: "INVALID_CREDIT_PACKS", message: "Les packs de crédits sont invalides (1 à 8 packs, crédits et prix entiers positifs)" } });
-    }
-    if (!/^[0-9+() .-]{0,30}$/.test(tMoneyNumber) || !/^[0-9+() .-]{0,30}$/.test(moovNumber)) {
-      return res.status(400).json({ error: { code: "INVALID_MOBILE_MONEY_NUMBER", message: "Numéro Mobile Money invalide" } });
-    }
-    if (beneficiaryName.length > 80) {
-      return res.status(400).json({ error: { code: "INVALID_BENEFICIARY", message: "Le nom du bénéficiaire ne doit pas dépasser 80 caractères" } });
-    }
+    const fieldErrors = collectFieldErrors([
+      ["siteName", siteName.length < 1 || siteName.length > 60, "Le nom du site doit contenir entre 1 et 60 caractères"],
+      ["siteTagline", siteTagline.length > 120, "La description courte ne doit pas dépasser 120 caractères"],
+      ["contactEmail", !EMAIL_RE.test(contactEmail), "Adresse e-mail de contact invalide"],
+      ["creditsInitiaux", !Number.isInteger(creditsInitiaux) || creditsInitiaux < 0 || creditsInitiaux > 1000, "Les crédits initiaux doivent être un entier entre 0 et 1000"],
+      ["creditsParUpload", !Number.isInteger(creditsParUpload) || creditsParUpload < 0 || creditsParUpload > 1000, "Les crédits par dépôt doivent être un entier entre 0 et 1000"],
+      ["maxUploadSizeMb", !Number.isInteger(maxUploadSizeMb) || maxUploadSizeMb < 1 || maxUploadSizeMb > 100, "La taille maximale doit être un entier entre 1 et 100 Mo"],
+      ["allowRegistrations", allowRegistrations !== undefined && typeof allowRegistrations !== "boolean", "Valeur invalide pour les inscriptions"],
+      ["publicBrowsing", publicBrowsing !== undefined && typeof publicBrowsing !== "boolean", "Valeur invalide pour la navigation publique"],
+      ["creditPacks", packsInvalid, "Les packs de crédits sont invalides (1 à 8 packs, crédits et prix entiers positifs)"],
+      ["tMoneyNumber", !/^[0-9+() .-]{0,30}$/.test(tMoneyNumber), "Numéro Mobile Money invalide"],
+      ["moovNumber", !/^[0-9+() .-]{0,30}$/.test(moovNumber), "Numéro Mobile Money invalide"],
+      ["beneficiaryName", beneficiaryName.length > 80, "Le nom du bénéficiaire ne doit pas dépasser 80 caractères"],
+      ...packFieldErrors
+    ]);
+    if (hasFieldErrors(fieldErrors)) return validationError(res, fieldErrors);
 
     const settings = await saveSettings({
       siteName,
@@ -143,12 +145,13 @@ router.post("/categories", async (req, res, next) => {
     const parentId = req.body.parentId ? String(req.body.parentId) : null;
     const icon = req.body.icon === undefined ? null : String(req.body.icon ?? "").trim().slice(0, 120) || null;
     const sortOrder = req.body.sortOrder === undefined ? null : Number(req.body.sortOrder);
-    if (parentId && !UUID_RE.test(parentId)) {
-      return res.status(400).json({ error: { code: "INVALID_PARENT", message: "Catégorie parente invalide" } });
-    }
-    if (sortOrder !== null && (!Number.isInteger(sortOrder) || sortOrder < 0 || sortOrder > 10000)) {
-      return res.status(400).json({ error: { code: "INVALID_SORT_ORDER", message: "Ordre invalide" } });
-    }
+    const fieldErrors = collectFieldErrors([
+      ["name", !name, "Le nom de la catégorie est requis"],
+      ["name", Boolean(name) && name.length > 80, "Le nom ne doit pas dépasser 80 caractères"],
+      ["parentId", Boolean(parentId) && !UUID_RE.test(parentId), "Catégorie parente invalide"],
+      ["sortOrder", sortOrder !== null && (!Number.isInteger(sortOrder) || sortOrder < 0 || sortOrder > 10000), "L'ordre doit être un entier entre 0 et 10000"]
+    ]);
+    if (hasFieldErrors(fieldErrors)) return validationError(res, fieldErrors);
     const category = await createCategory({ name, parentId, icon, sortOrder });
     await audit(req, "category.create", "category", category.id, { name: category.name, parent_id: category.parent_id });
     res.status(201).json({ category });
@@ -165,15 +168,18 @@ router.patch("/categories/:id", async (req, res, next) => {
     }
     const parentId = req.body.parentId === undefined ? undefined : req.body.parentId ? String(req.body.parentId) : null;
     const sortOrder = req.body.sortOrder === undefined ? undefined : Number(req.body.sortOrder);
-    const isActive = req.body.isActive === undefined ? undefined : Boolean(req.body.isActive);
-    if (parentId && !UUID_RE.test(parentId)) {
-      return res.status(400).json({ error: { code: "INVALID_PARENT", message: "Catégorie parente invalide" } });
-    }
-    if (sortOrder !== undefined && (!Number.isInteger(sortOrder) || sortOrder < 0 || sortOrder > 10000)) {
-      return res.status(400).json({ error: { code: "INVALID_SORT_ORDER", message: "Ordre invalide" } });
-    }
+    const name = req.body.name === undefined ? undefined : String(req.body.name ?? "").replace(/\s+/g, " ").trim();
+    const isActive = req.body.isActive === undefined ? undefined : req.body.isActive;
+    const fieldErrors = collectFieldErrors([
+      ["name", name !== undefined && !name, "Le nom de la catégorie est requis"],
+      ["name", name !== undefined && Boolean(name) && name.length > 80, "Le nom ne doit pas dépasser 80 caractères"],
+      ["parentId", Boolean(parentId) && !UUID_RE.test(parentId), "Catégorie parente invalide"],
+      ["sortOrder", sortOrder !== undefined && (!Number.isInteger(sortOrder) || sortOrder < 0 || sortOrder > 10000), "L'ordre doit être un entier entre 0 et 10000"],
+      ["isActive", isActive !== undefined && typeof isActive !== "boolean", "Statut d'activation invalide"]
+    ]);
+    if (hasFieldErrors(fieldErrors)) return validationError(res, fieldErrors);
     const category = await updateCategory(req.params.id, {
-      name: req.body.name,
+      name,
       parentId,
       icon: req.body.icon,
       sortOrder,
@@ -245,7 +251,7 @@ router.patch("/credit-orders/:id", async (req, res, next) => {
     }
     const status = req.body.status;
     if (!["approved", "rejected"].includes(status)) {
-      return res.status(400).json({ error: { code: "INVALID_STATUS", message: "Statut invalide" } });
+      return validationError(res, { status: "Statut invalide" }, { code: "INVALID_STATUS" });
     }
     const note = String(req.body.note ?? "").replace(/\s+/g, " ").trim().slice(0, 500);
     const result = await reviewCreditOrder({
@@ -505,22 +511,27 @@ router.patch("/users/:id", async (req, res, next) => {
     let idx = 1;
     let bumpTokenVersion = false;
 
+    const fieldErrors = collectFieldErrors([
+      ["display_name", displayName !== undefined && (displayName.length < 2 || displayName.length > 60), "Le nom doit contenir entre 2 et 60 caractères"],
+      ["email", email !== undefined && !email, "L'adresse e-mail est requise"],
+      ["email", email !== undefined && Boolean(email) && (email.length > 254 || !EMAIL_RE.test(email)), "Adresse e-mail invalide"],
+      ["role", role !== undefined && !["user", "admin"].includes(role), "Rôle invalide"],
+      ["role", role !== undefined && isSelf && role !== "admin", "Vous ne pouvez pas retirer votre propre rôle administrateur"],
+      ["credits", credits !== undefined && (!Number.isInteger(credits) || credits < 0 || credits > 1000000), "Les crédits doivent être un entier entre 0 et 1 000 000"],
+      ["email_verified", email_verified !== undefined && typeof email_verified !== "boolean", "Statut de vérification invalide"]
+    ]);
+    if (hasFieldErrors(fieldErrors)) return validationError(res, fieldErrors);
+
     if (displayName !== undefined) {
-      if (displayName.length < 2 || displayName.length > 60) {
-        return res.status(400).json({ error: { code: "INVALID_NAME", message: "Le nom doit contenir entre 2 et 60 caractères" } });
-      }
       updates.push(`display_name = $${idx++}`);
       params.push(displayName);
     }
 
     if (email !== undefined) {
-      if (!email || email.length > 254 || !EMAIL_RE.test(email)) {
-        return res.status(400).json({ error: { code: "INVALID_EMAIL", message: "Adresse e-mail invalide" } });
-      }
       if (email !== existing.rows[0].email) {
         const exists = await query("SELECT id FROM users WHERE email = $1 AND id <> $2", [email, req.params.id]);
         if (exists.rows.length > 0) {
-          return res.status(400).json({ error: { code: "EMAIL_EXISTS", message: "Cet e-mail est déjà utilisé" } });
+          return validationError(res, { email: "Cet e-mail est déjà utilisé" }, { code: "EMAIL_EXISTS" });
         }
         updates.push(`email = $${idx++}`);
         params.push(email);
@@ -529,12 +540,6 @@ router.patch("/users/:id", async (req, res, next) => {
     }
 
     if (role !== undefined) {
-      if (!["user", "admin"].includes(role)) {
-        return res.status(400).json({ error: { code: "INVALID_ROLE", message: "Rôle invalide" } });
-      }
-      if (isSelf && role !== "admin") {
-        return res.status(400).json({ error: { code: "SELF_DEMOTE", message: "Vous ne pouvez pas retirer votre propre rôle administrateur" } });
-      }
       if (role !== existing.rows[0].role) {
         updates.push(`role = $${idx++}`);
         params.push(role);
@@ -543,17 +548,11 @@ router.patch("/users/:id", async (req, res, next) => {
     }
 
     if (credits !== undefined) {
-      if (!Number.isInteger(credits) || credits < 0 || credits > 1000000) {
-        return res.status(400).json({ error: { code: "INVALID_CREDITS", message: "Les crédits doivent être un entier positif" } });
-      }
       updates.push(`credits = $${idx++}`);
       params.push(credits);
     }
 
     if (email_verified !== undefined) {
-      if (typeof email_verified !== "boolean") {
-        return res.status(400).json({ error: { code: "INVALID_VERIFICATION", message: "Statut de vérification invalide" } });
-      }
       updates.push(`email_verified = $${idx++}`);
       params.push(email_verified);
     }
@@ -605,7 +604,7 @@ router.patch("/users/:id", async (req, res, next) => {
     }
   } catch (err) {
     if (err.code === "23505") {
-      return res.status(400).json({ error: { code: "EMAIL_EXISTS", message: "Cet e-mail est déjà utilisé" } });
+      return validationError(res, { email: "Cet e-mail est déjà utilisé" }, { code: "EMAIL_EXISTS" });
     }
     next(err);
   }
@@ -817,7 +816,7 @@ router.patch("/reports/:id", async (req, res, next) => {
     }
     const status = String(req.body.status || "");
     if (!["pending", "resolved", "dismissed"].includes(status)) {
-      return res.status(400).json({ error: { code: "INVALID_STATUS", message: "Statut de signalement invalide" } });
+      return validationError(res, { status: "Statut de signalement invalide" }, { code: "INVALID_STATUS" });
     }
     const result = await query(
       `UPDATE reports
@@ -847,12 +846,13 @@ router.post("/broadcast", uploadAttachmentsMultiple("attachments", 10), async (r
   try {
     const subject = String(req.body.subject || "").replace(/[\r\n]+/g, " ").trim();
     const message = String(req.body.message || "").trim();
-    if (!subject || subject.length > 120) {
-      return res.status(400).json({ error: { code: "INVALID_SUBJECT", message: "Objet invalide (1 à 120 caractères)" } });
-    }
-    if (!message || message.length > 10000) {
-      return res.status(400).json({ error: { code: "INVALID_MESSAGE", message: "Message invalide (1 à 10000 caractères)" } });
-    }
+    const fieldErrors = collectFieldErrors([
+      ["subject", !subject, "L'objet est requis"],
+      ["subject", Boolean(subject) && subject.length > 120, "L'objet ne doit pas dépasser 120 caractères"],
+      ["message", !message, "Le message est requis"],
+      ["message", Boolean(message) && message.length > 10000, "Le message ne doit pas dépasser 10 000 caractères"]
+    ]);
+    if (hasFieldErrors(fieldErrors)) return validationError(res, fieldErrors);
     const files = Array.isArray(req.files) ? req.files : [];
     const totalSize = files.reduce((sum, file) => sum + (file.size || 0), 0);
     if (totalSize > 15 * 1024 * 1024) {
@@ -963,7 +963,7 @@ router.patch("/sellers/:id", async (req, res, next) => {
     }
     const status = String(req.body?.status || "").trim().toLowerCase();
     if (!["approved", "rejected", "pending"].includes(status)) {
-      return res.status(400).json({ error: { code: "INVALID_STATUS", message: "Statut invalide" } });
+      return validationError(res, { status: "Statut invalide" }, { code: "INVALID_STATUS" });
     }
     const result = await query(
       `UPDATE seller_profiles
@@ -1008,7 +1008,7 @@ router.patch("/seller-payouts/:id", async (req, res, next) => {
     }
     const status = String(req.body?.status || "").trim().toLowerCase();
     if (!["approved", "cancelled"].includes(status)) {
-      return res.status(400).json({ error: { code: "INVALID_STATUS", message: "Statut invalide" } });
+      return validationError(res, { status: "Statut invalide" }, { code: "INVALID_STATUS" });
     }
 
     const payoutRes = await query("SELECT * FROM seller_payouts WHERE id = $1", [req.params.id]);

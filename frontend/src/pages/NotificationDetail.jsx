@@ -98,7 +98,7 @@ export default function NotificationDetail() {
                 {t("notifications.read")}
               </span>
             </div>
-            <p className="mt-1 text-xs text-gray-400">{formatDate(notification.created_at)}</p>
+            <p className="mt-1 text-xs text-gray-500 dark:text-slate-400">{formatDate(notification.created_at)}</p>
             {notification.message && (
               <p className="mt-5 whitespace-pre-wrap break-words text-sm leading-7 text-gray-700 dark:text-slate-300">
                 {notification.message}
@@ -154,7 +154,7 @@ export default function NotificationDetail() {
                                 href={file.download_url}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-teal-700 px-3 py-1.5 text-xs font-medium text-white hover:bg-teal-800 dark:bg-teal-600 dark:hover:bg-teal-500"
+                                className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-teal-700 px-3 py-1.5 text-xs font-medium text-white hover:bg-teal-800 dark:bg-teal-700 dark:hover:bg-teal-800"
                               >
                                 <Download className="h-3.5 w-3.5" />
                                 {t("notifications.downloadAttachment")}
@@ -174,7 +174,7 @@ export default function NotificationDetail() {
             {notification.link && (
               <Link
                 to={notification.link}
-                className="mt-6 inline-flex items-center gap-2 rounded-lg bg-teal-700 px-4 py-2 text-sm font-medium text-white hover:bg-teal-800 dark:bg-teal-600 dark:hover:bg-teal-500"
+                className="mt-6 inline-flex items-center gap-2 rounded-lg bg-teal-700 px-4 py-2 text-sm font-medium text-white hover:bg-teal-800 dark:bg-teal-700 dark:hover:bg-teal-800"
               >
                 <ExternalLink className="h-4 w-4" />
                 {t("notifications.openRelated")}

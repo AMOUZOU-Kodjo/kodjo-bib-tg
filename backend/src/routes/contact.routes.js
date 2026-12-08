@@ -6,6 +6,7 @@ import { sendEmail } from "../services/email.service.js";
 import { buildContactEmail } from "../services/emailTemplates.js";
 import { config } from "../config/env.js";
 import { getSettings } from "../services/settings.service.js";
+import { collectFieldErrors, hasFieldErrors, validationError } from "../utils/validation.js";
 
 const router = express.Router();
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -20,15 +21,17 @@ router.post("/support", contactLimiter, async (req, res, next) => {
     const email = asString(req.body.email).trim().toLowerCase();
     const safeSubject = asString(req.body.subject).replace(/[\r\n]+/g, " ").trim();
     const message = asString(req.body.message).trim();
-    if (!name || !email || !safeSubject || !message) {
-      return res.status(400).json({ error: { code: "MISSING_FIELDS", message: "Tous les champs sont requis" } });
-    }
-    if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      return res.status(400).json({ error: { code: "INVALID_EMAIL", message: "Adresse e-mail invalide" } });
-    }
-    if (name.length > 80 || safeSubject.length > 150 || message.length > 3000) {
-      return res.status(400).json({ error: { code: "TOO_LONG", message: "Contenu trop long" } });
-    }
+    const fieldErrors = collectFieldErrors([
+      ["name", !name, "Le nom est requis"],
+      ["name", Boolean(name) && name.length > 80, "Le nom ne doit pas dépasser 80 caractères"],
+      ["email", !email, "L'adresse e-mail est requise"],
+      ["email", Boolean(email) && (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)), "Adresse e-mail invalide"],
+      ["subject", !safeSubject, "Le sujet est requis"],
+      ["subject", Boolean(safeSubject) && safeSubject.length > 150, "Le sujet ne doit pas dépasser 150 caractères"],
+      ["message", !message, "Le message est requis"],
+      ["message", Boolean(message) && message.length > 3000, "Le message ne doit pas dépasser 3000 caractères"]
+    ]);
+    if (hasFieldErrors(fieldErrors)) return validationError(res, fieldErrors);
     const settings = await getSettings();
     const recipientEmail = settings.contactEmail || process.env.CONTACT_EMAIL || config.brevo.senderEmail;
 
@@ -84,14 +87,17 @@ router.post("/", authRequired, requireVerified, contactLimiter, async (req, res,
     const documentId = req.body.documentId ? asString(req.body.documentId).trim() : null;
     const safeSubject = asString(req.body.subject).replace(/[\r\n]+/g, " ").trim();
     const message = asString(req.body.message).trim();
-    if (!toUserId || !safeSubject || !message) return res.status(400).json({ error: { code: "MISSING_FIELDS", message: "Champs manquants" } });
-    if (!UUID_RE.test(toUserId) || (documentId && !UUID_RE.test(documentId))) {
-      return res.status(400).json({ error: { code: "INVALID_ID", message: "Identifiant invalide" } });
-    }
-    if (toUserId === req.user.id) return res.status(400).json({ error: { code: "FORBIDDEN", message: "Impossible" } });
-    if (safeSubject.length > 150 || message.length > 3000) {
-      return res.status(400).json({ error: { code: "TOO_LONG", message: "Contenu trop long" } });
-    }
+    const fieldErrors = collectFieldErrors([
+      ["toUserId", !toUserId, "Destinataire requis"],
+      ["toUserId", Boolean(toUserId) && !UUID_RE.test(toUserId), "Destinataire invalide"],
+      ["documentId", Boolean(documentId) && !UUID_RE.test(documentId), "Document invalide"],
+      ["subject", !safeSubject, "Le sujet est requis"],
+      ["subject", Boolean(safeSubject) && safeSubject.length > 150, "Le sujet ne doit pas dépasser 150 caractères"],
+      ["message", !message, "Le message est requis"],
+      ["message", Boolean(message) && message.length > 3000, "Le message ne doit pas dépasser 3000 caractères"]
+    ]);
+    if (hasFieldErrors(fieldErrors)) return validationError(res, fieldErrors);
+    if (toUserId === req.user.id) return res.status(400).json({ error: { code: "FORBIDDEN", message: "Impossible de vous contacter vous-même" } });
 
     const ownerRes = await pool.query("SELECT email, display_name FROM users WHERE id = $1", [toUserId]);
     if (ownerRes.rows.length === 0) return res.status(404).json({ error: { code: "NOT_FOUND", message: "Destinataire introuvable" } });

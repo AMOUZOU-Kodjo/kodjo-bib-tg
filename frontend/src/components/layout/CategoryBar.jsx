@@ -242,7 +242,7 @@ export default function CategoryBar() {
                   key={root.id}
                   type="button"
                   onClick={() => setMobileRootId(root.id)}
-                  className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-2 text-xs font-semibold transition-colors ${
+                  className={`inline-flex min-h-11 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 py-2 text-xs font-semibold transition-colors ${
                     isActive
                       ? "bg-teal-50 text-teal-800 dark:bg-teal-500/15 dark:text-teal-200"
                       : "text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white"
@@ -309,10 +309,10 @@ export default function CategoryBar() {
 
               <div className="min-w-0">
                 <div className="mb-3 flex items-center justify-between gap-4">
-                  <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-400">
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-500 dark:text-slate-400">
                     {t("categoryBar.subcategories")}
                   </p>
-                  <span className="text-xs text-slate-400">
+                  <span className="text-xs text-slate-500 dark:text-slate-400">
                     {t("categoryBar.documents", { count: countOf(activeRoot) })}
                   </span>
                 </div>
@@ -333,7 +333,7 @@ export default function CategoryBar() {
                           <span className="block truncate text-sm font-medium text-slate-700 group-hover:text-teal-800 dark:text-slate-200 dark:group-hover:text-teal-200">
                             {formatCategoryName(child.name, t)}
                           </span>
-                          <span className="block text-xs text-slate-400">
+                          <span className="block text-xs text-slate-500 dark:text-slate-400">
                             {t("categoryBar.documents", { count: countOf(child) })}
                           </span>
                         </span>
@@ -342,7 +342,7 @@ export default function CategoryBar() {
                     ))}
                   </div>
                 ) : (
-                  <p className="rounded-xl border border-dashed border-slate-200 px-4 py-8 text-center text-sm text-slate-400 dark:border-slate-700">
+                  <p className="rounded-xl border border-dashed border-slate-200 px-4 py-8 text-center text-sm text-slate-500 dark:border-slate-700 dark:text-slate-400">
                     {t("categoryBar.noSubcategories")}
                   </p>
                 )}
@@ -365,7 +365,7 @@ export default function CategoryBar() {
                 <ChevronLeft className="h-5 w-5" />
               </button>
               <div className="min-w-0 flex-1">
-                <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-400">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-500 dark:text-slate-400">
                   {t("categoryBar.title")}
                 </p>
                 <h2 className="truncate text-lg font-bold text-slate-900 dark:text-white">
@@ -392,7 +392,7 @@ export default function CategoryBar() {
                     key={root.id}
                     type="button"
                     onClick={() => setMobileRootId(root.id)}
-                    className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-2 text-xs font-semibold transition-colors ${
+                    className={`inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full px-3 py-2 text-xs font-semibold transition-colors ${
                       isActive
                         ? "bg-teal-700 text-white"
                         : "bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300"
@@ -439,7 +439,7 @@ export default function CategoryBar() {
                         <span className="block truncate text-sm font-medium text-slate-700 dark:text-slate-200">
                           {formatCategoryName(child.name, t)}
                         </span>
-                        <span className="block text-xs text-slate-400">
+                        <span className="block text-xs text-slate-500 dark:text-slate-400">
                           {t("categoryBar.documents", { count: countOf(child) })}
                         </span>
                       </span>
@@ -447,7 +447,7 @@ export default function CategoryBar() {
                     </Link>
                   ))
                 ) : (
-                  <p className="rounded-xl border border-dashed border-slate-200 px-4 py-8 text-center text-sm text-slate-400 dark:border-slate-700">
+                  <p className="rounded-xl border border-dashed border-slate-200 px-4 py-8 text-center text-sm text-slate-500 dark:border-slate-700 dark:text-slate-400">
                     {t("categoryBar.noSubcategories")}
                   </p>
                 )}

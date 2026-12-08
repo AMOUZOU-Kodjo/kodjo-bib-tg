@@ -119,7 +119,7 @@ export default function MyPurchases() {
           </p>
           <Link
             to="/en-vente"
-            className="mt-4 inline-flex items-center gap-2 rounded-lg bg-teal-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-teal-700"
+            className="mt-4 inline-flex items-center gap-2 rounded-lg bg-teal-700 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-teal-800"
           >
             Voir les documents en vente
           </Link>

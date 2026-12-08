@@ -2,10 +2,11 @@ import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import toast from "react-hot-toast";
 import { Eye, EyeOff, FolderTree, Pencil, Plus, RefreshCw, Save, Trash2, X } from "lucide-react";
-import { Button, Card, Input, Select } from "../ui";
+import { Button, Card, Input, Select, FieldError } from "../ui";
 import { createAdminCategory, deleteAdminCategory, getAdminCategories, updateAdminCategory } from "../../api/admin";
 import { useLiveVersion } from "../../context/LiveUpdatesContext";
 import { useConfirm } from "../../context/ConfirmContext";
+import { applyServerFieldErrors } from "../../utils/validation";
 
 function flatten(tree, depth = 0) {
   return (tree || []).flatMap((category) => [
@@ -26,6 +27,8 @@ export default function CategoryManager() {
   const [editingId, setEditingId] = useState(null);
   const [editName, setEditName] = useState("");
   const [editParentId, setEditParentId] = useState("");
+  const [createErrors, setCreateErrors] = useState({});
+  const [editErrors, setEditErrors] = useState({});
 
   const load = async () => {
     setLoading(true);
@@ -48,16 +51,24 @@ export default function CategoryManager() {
 
   const handleCreate = async (e) => {
     e.preventDefault();
-    if (!newName.trim()) return;
+    const name = newName.trim();
+    const nextErrors = {};
+    if (!name) nextErrors.name = t("common.requiredField");
+    else if (name.length > 80) nextErrors.name = t("common.fieldTooLong");
+    setCreateErrors(nextErrors);
+    if (Object.keys(nextErrors).length > 0) return;
     setBusy(true);
     try {
-      await createAdminCategory({ name: newName.trim(), parentId: newParentId || null });
+      await createAdminCategory({ name, parentId: newParentId || null });
       toast.success(t("admin.categoryCreated"));
       setNewName("");
       setNewParentId("");
+      setCreateErrors({});
       await load();
     } catch (err) {
-      toast.error(err.response?.data?.error?.message || t("admin.categorySaveError"));
+      if (!applyServerFieldErrors(err, setCreateErrors)) {
+        toast.error(err.response?.data?.error?.message || t("admin.categorySaveError"));
+      }
     } finally {
       setBusy(false);
     }
@@ -67,27 +78,36 @@ export default function CategoryManager() {
     setEditingId(category.id);
     setEditName(category.name);
     setEditParentId(category.parent_id || "");
+    setEditErrors({});
   };
 
   const cancelEdit = () => {
     setEditingId(null);
     setEditName("");
     setEditParentId("");
+    setEditErrors({});
   };
 
   const handleSaveEdit = async (category) => {
-    if (!editName.trim()) return;
+    const name = editName.trim();
+    const nextErrors = {};
+    if (!name) nextErrors.name = t("common.requiredField");
+    else if (name.length > 80) nextErrors.name = t("common.fieldTooLong");
+    setEditErrors(nextErrors);
+    if (Object.keys(nextErrors).length > 0) return;
     setBusy(true);
     try {
       await updateAdminCategory(category.id, {
-        name: editName.trim(),
+        name,
         parentId: editParentId || null
       });
       toast.success(t("admin.categoryUpdated"));
       cancelEdit();
       await load();
     } catch (err) {
-      toast.error(err.response?.data?.error?.message || t("admin.categorySaveError"));
+      if (!applyServerFieldErrors(err, setEditErrors)) {
+        toast.error(err.response?.data?.error?.message || t("admin.categorySaveError"));
+      }
     } finally {
       setBusy(false);
     }
@@ -127,12 +147,20 @@ export default function CategoryManager() {
         <div className={`rounded-xl border p-3 ${category.is_active ? "border-gray-100 dark:border-slate-700" : "border-dashed border-gray-200 bg-gray-50 opacity-70 dark:border-slate-700 dark:bg-slate-900/40"}`}>
           {isEditing ? (
             <div className="space-y-3">
-              <Input
-                value={editName}
-                onChange={(e) => setEditName(e.target.value)}
-                maxLength={80}
-                aria-label={t("admin.categoryName")}
-              />
+              <div>
+                <Input
+                  value={editName}
+                  onChange={(e) => {
+                    setEditName(e.target.value);
+                    setEditErrors((x) => ({ ...x, name: "" }));
+                  }}
+                  maxLength={80}
+                  aria-label={t("admin.categoryName")}
+                  aria-invalid={Boolean(editErrors.name)}
+                  aria-describedby={editErrors.name ? `edit-category-${category.id}-error` : undefined}
+                />
+                <FieldError id={`edit-category-${category.id}-error`} message={editErrors.name} />
+              </div>
               <Select
                 value={editParentId}
                 onChange={(e) => setEditParentId(e.target.value)}
@@ -158,7 +186,7 @@ export default function CategoryManager() {
                 <button
                   type="button"
                   onClick={() => handleSaveEdit(category)}
-                  disabled={busy || !editName.trim()}
+                  disabled={busy}
                   className="inline-flex items-center gap-1 rounded-lg bg-teal-700 px-3 py-2 text-xs font-medium text-white hover:bg-teal-800 disabled:opacity-50"
                 >
                   <Save className="h-3.5 w-3.5" />
@@ -234,21 +262,30 @@ export default function CategoryManager() {
         </h2>
         <p className="mt-1 text-sm text-gray-600 dark:text-slate-400">{t("admin.categoryManagementDesc")}</p>
 
-        <form onSubmit={handleCreate} className="mt-5 grid grid-cols-1 gap-2 sm:grid-cols-[minmax(0,1fr)_minmax(0,240px)_auto]">
-          <Input
-            value={newName}
-            onChange={(e) => setNewName(e.target.value)}
-            maxLength={80}
-            placeholder={t("admin.categoryNamePlaceholder")}
-            required
-          />
-          <Select value={newParentId} onChange={(e) => setNewParentId(e.target.value)}>
+        <form onSubmit={handleCreate} className="mt-5 grid grid-cols-1 gap-2 sm:grid-cols-[minmax(0,1fr)_minmax(0,240px)_auto]" noValidate>
+          <div>
+            <Input
+              id="new-category-name"
+              value={newName}
+              onChange={(e) => {
+                setNewName(e.target.value);
+                setCreateErrors((x) => ({ ...x, name: "" }));
+              }}
+              maxLength={80}
+              placeholder={t("admin.categoryNamePlaceholder")}
+              aria-invalid={Boolean(createErrors.name)}
+              aria-describedby={createErrors.name ? "new-category-name-error" : undefined}
+              required
+            />
+            <FieldError id="new-category-name-error" message={createErrors.name} />
+          </div>
+          <Select value={newParentId} onChange={(e) => setNewParentId(e.target.value)} aria-label={t("admin.categoryParent")}>
             <option value="">{t("admin.categoryRoot")}</option>
             {roots.map((root) => (
               <option key={root.id} value={root.id}>{root.name}</option>
             ))}
           </Select>
-          <Button type="submit" disabled={busy || !newName.trim()}>
+          <Button type="submit" disabled={busy}>
             <Plus className="h-4 w-4" />
             {t("admin.categoryCreate")}
           </Button>

@@ -1,6 +1,7 @@
 import express from "express";
 import { ensureFeatureSchema, query } from "../config/db.js";
 import { authRequired, requireVerified } from "../middlewares/auth.js";
+import { collectFieldErrors, hasFieldErrors, validationError } from "../utils/validation.js";
 
 const router = express.Router();
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -21,15 +22,12 @@ router.post("/", authRequired, requireVerified, async (req, res, next) => {
     const reason = typeof req.body.reason === "string" ? req.body.reason.trim() : "";
     const details = (typeof req.body.details === "string" ? req.body.details : "").trim().slice(0, 1000);
 
-    if (Boolean(documentId) === Boolean(commentId)) {
-      return res.status(400).json({ error: { code: "INVALID_TARGET", message: "Indiquez un document ou un commentaire" } });
-    }
-    if ((documentId && !UUID_RE.test(documentId)) || (commentId && !UUID_RE.test(commentId))) {
-      return res.status(400).json({ error: { code: "INVALID_ID", message: "Identifiant invalide" } });
-    }
-    if (!REASONS.has(reason)) {
-      return res.status(400).json({ error: { code: "INVALID_REASON", message: "Motif de signalement invalide" } });
-    }
+    const fieldErrors = collectFieldErrors([
+      ["target", Boolean(documentId) === Boolean(commentId), "Indiquez un document ou un commentaire"],
+      ["target", (Boolean(documentId) && !UUID_RE.test(documentId)) || (Boolean(commentId) && !UUID_RE.test(commentId)), "Identifiant invalide"],
+      ["reason", !REASONS.has(reason), "Choisissez un motif de signalement"]
+    ]);
+    if (hasFieldErrors(fieldErrors)) return validationError(res, fieldErrors);
 
     if (commentId) {
       const commentRes = await query(

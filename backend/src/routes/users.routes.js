@@ -32,6 +32,7 @@ import {
   updatePaymentCheck,
   verifyPayment
 } from "../services/saspay.service.js";
+import { collectFieldErrors, hasFieldErrors, validationError } from "../utils/validation.js";
 
 const router = express.Router();
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -224,15 +225,12 @@ router.post("/me/credit-orders", authRequired, async (req, res, next) => {
     const paymentProvider = String(req.body.paymentProvider || "manual") === "saspay" ? "saspay" : "manual";
     const { creditPacks = [], tMoneyNumber, moovNumber } = await getSettings();
     const pack = creditPacks.find((item) => item.id === String(req.body.packId ?? ""));
-    if (!pack) {
-      return res.status(400).json({ error: { code: "INVALID_PACK", message: "Pack de crédits introuvable" } });
-    }
-    if (paymentProvider === "manual") {
-      const number = operator === "tmoney" ? tMoneyNumber : moovNumber;
-      if (!number) {
-        return res.status(400).json({ error: { code: "MOBILE_MONEY_UNAVAILABLE", message: "Cet opérateur n'est pas configuré" } });
-      }
-    }
+    const number = operator === "tmoney" ? tMoneyNumber : moovNumber;
+    const fieldErrors = collectFieldErrors([
+      ["packId", !pack, "Sélectionnez un pack de crédits"],
+      ["operator", paymentProvider === "manual" && !number, "Cet opérateur n'est pas configuré"]
+    ]);
+    if (hasFieldErrors(fieldErrors)) return validationError(res, fieldErrors);
 
     const activeRes = await query(
       `SELECT COUNT(*)::int AS total FROM credit_orders
@@ -337,11 +335,11 @@ router.post("/me/credit-orders/:id/saspay-softpay", authRequired, requireVerifie
 
     const network = softPayNetworkForOperator(req.body.operator || order.operator);
     if (!network) {
-      return res.status(400).json({ error: { code: "INVALID_OPERATOR", message: "Opérateur SasPay invalide" } });
+      return validationError(res, { operator: "Opérateur SasPay invalide" }, { code: "INVALID_OPERATOR" });
     }
     const phone = normalizePhone(req.body.phone || order.customer_phone);
     if (!phone) {
-      return res.status(400).json({ error: { code: "INVALID_PHONE", message: "Numéro mobile money invalide" } });
+      return validationError(res, { phone: "Numéro mobile money invalide" }, { code: "INVALID_PHONE" });
     }
 
     const rates = await getPayinRates();
@@ -356,6 +354,7 @@ router.post("/me/credit-orders/:id/saspay-softpay", authRequired, requireVerifie
         error: {
           code: "PREPAYMENT_OTP_REQUIRED",
           message: rate.payin.otp_instructions || "Un code OTP pré-paiement est requis pour cet opérateur",
+          fields: { otp: rate.payin.otp_instructions || "Un code OTP pré-paiement est requis pour cet opérateur" },
           otpRequired: true
         }
       });
@@ -427,7 +426,7 @@ router.post("/me/credit-orders/:id/saspay-confirm-otp", authRequired, requireVer
     }
     const otp = String(req.body.otp || "").trim();
     if (!/^\d{4,8}$/.test(otp)) {
-      return res.status(400).json({ error: { code: "INVALID_OTP", message: "Code OTP invalide (4 à 8 chiffres)" } });
+      return validationError(res, { otp: "Code OTP invalide (4 à 8 chiffres)" }, { code: "INVALID_OTP" });
     }
 
     await confirmPaymentOtp(order.saspay_payment_id, otp, `otp-${order.saspay_payment_id}-${crypto.randomUUID()}`);
@@ -537,7 +536,7 @@ router.patch("/me/credit-orders/:id", authRequired, async (req, res, next) => {
     });
 
     if (result.error === "INVALID_TRANSACTION") {
-      return res.status(400).json({ error: { code: "INVALID_TRANSACTION", message: "Identifiant de transaction invalide (4 à 80 caractères alphanumériques)" } });
+      return validationError(res, { transactionId: "Identifiant de transaction invalide (4 à 80 caractères alphanumériques)" }, { code: "INVALID_TRANSACTION" });
     }
     if (result.error === "NOT_FOUND") {
       return res.status(404).json({ error: { code: "NOT_FOUND", message: "Commande introuvable" } });
@@ -592,11 +591,11 @@ router.delete("/me", authRequired, authLimiter, async (req, res, next) => {
   try {
     const password = String(req.body?.password || "");
     if (!password) {
-      return res.status(400).json({ error: { code: "MISSING_PASSWORD", message: "Mot de passe requis pour supprimer le compte" } });
+      return validationError(res, { password: "Mot de passe requis pour supprimer le compte" }, { code: "MISSING_PASSWORD" });
     }
     const userRes = await query("SELECT password_hash, avatar_public_id FROM users WHERE id = $1", [req.user.id]);
     if (userRes.rows.length === 0 || !(await bcrypt.compare(password, userRes.rows[0].password_hash))) {
-      return res.status(401).json({ error: { code: "INVALID_CREDENTIALS", message: "Mot de passe incorrect" } });
+      return res.status(401).json({ error: { code: "INVALID_CREDENTIALS", message: "Mot de passe incorrect", fields: { password: "Mot de passe incorrect" } } });
     }
     const docsRes = await query(
       "SELECT cloudinary_public_id, preview_public_id FROM documents WHERE owner_id = $1",
@@ -622,10 +621,11 @@ router.patch("/me", authRequired, async (req, res, next) => {
   try {
     const rawDisplayName = req.body.displayName ?? req.body.display_name;
     const displayName = typeof rawDisplayName === "string" ? rawDisplayName.replace(/\s+/g, " ").trim() : "";
-    if (!displayName) return res.status(400).json({ error: { code: "MISSING_FIELDS", message: "Nom affiché requis" } });
-    if (displayName.length < 2 || displayName.length > 60) {
-      return res.status(400).json({ error: { code: "INVALID_NAME", message: "Le nom doit contenir entre 2 et 60 caractères" } });
-    }
+    const fieldErrors = collectFieldErrors([
+      ["displayName", !displayName, "Le nom affiché est requis"],
+      ["displayName", Boolean(displayName) && (displayName.length < 2 || displayName.length > 60), "Le nom doit contenir entre 2 et 60 caractères"]
+    ]);
+    if (hasFieldErrors(fieldErrors)) return validationError(res, fieldErrors);
 
     const up = await query(
       "UPDATE users SET display_name = $1 WHERE id = $2 RETURNING id, email, display_name, email_verified, credits, role, token_version, notify_email, notify_new_documents, notify_document_updates, avatar_url, created_at",
@@ -702,16 +702,19 @@ router.patch("/me/preferences", authRequired, async (req, res, next) => {
     ];
     const updates = [];
     const values = [];
+    const fieldErrors = {};
     for (const [column, key] of fields) {
       if (req.body[key] === undefined) continue;
       if (typeof req.body[key] !== "boolean") {
-        return res.status(400).json({ error: { code: "INVALID_PREFERENCES", message: "Les préférences doivent être des booléens" } });
+        fieldErrors[key] = "Cette préférence doit être activée ou désactivée";
+        continue;
       }
       values.push(req.body[key]);
       updates.push(`${column} = $${values.length}`);
     }
+    if (hasFieldErrors(fieldErrors)) return validationError(res, fieldErrors, { code: "INVALID_PREFERENCES" });
     if (updates.length === 0) {
-      return res.status(400).json({ error: { code: "MISSING_FIELDS", message: "Aucune préférence à mettre à jour" } });
+      return validationError(res, { notifyEmail: "Aucune préférence à mettre à jour" }, { code: "MISSING_FIELDS" });
     }
     values.push(req.user.id);
     const up = await query(

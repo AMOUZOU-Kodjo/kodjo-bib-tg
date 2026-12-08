@@ -156,21 +156,21 @@ export default function CommandPalette({ open, onClose }) {
 
       <div className="relative w-full max-w-xl overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-2xl dark:border-slate-700 dark:bg-slate-900">
         <div className="flex items-center gap-3 border-b border-gray-100 px-4 dark:border-slate-700">
-          <Search className="h-5 w-5 shrink-0 text-gray-400" />
+          <Search className="h-5 w-5 shrink-0 text-gray-500 dark:text-slate-400" />
           <input
             ref={inputRef}
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             onKeyDown={handleKeyDown}
             placeholder={t("palette.placeholder")}
-            className="h-14 flex-1 bg-transparent text-sm text-gray-900 outline-none placeholder:text-gray-400 dark:text-slate-100"
+            className="h-14 flex-1 bg-transparent text-sm text-gray-900 outline-none placeholder:text-gray-500 dark:text-slate-100 dark:placeholder:text-slate-400"
           />
-          {loading && <Loader2 className="h-4 w-4 shrink-0 animate-spin text-gray-400" />}
+          {loading && <Loader2 className="h-4 w-4 shrink-0 animate-spin text-gray-500 dark:text-slate-400" />}
           <button
             type="button"
             onClick={onClose}
             aria-label={t("common.close")}
-            className="rounded-md p-1.5 text-gray-400 transition-colors hover:bg-gray-100 hover:text-gray-700 dark:hover:bg-slate-800 dark:hover:text-slate-200"
+            className="rounded-md p-1.5 text-gray-500 dark:text-slate-400 transition-colors hover:bg-gray-100 hover:text-gray-700 dark:hover:bg-slate-800 dark:hover:text-slate-200"
           >
             <X className="h-4 w-4" />
           </button>
@@ -202,7 +202,7 @@ export default function CommandPalette({ open, onClose }) {
                     {item.type === "nav" ? item.label : item.title}
                   </span>
                   {item.type === "doc" && (
-                    <span className="hidden shrink-0 truncate text-xs text-gray-400 sm:block">
+                    <span className="hidden shrink-0 truncate text-xs text-gray-500 dark:text-slate-400 sm:block">
                       {item.author_name}
                     </span>
                   )}
@@ -213,7 +213,7 @@ export default function CommandPalette({ open, onClose }) {
           )}
         </div>
 
-        <div className="flex items-center justify-between border-t border-gray-100 px-4 py-2 text-[11px] text-gray-400 dark:border-slate-700 dark:text-slate-500">
+        <div className="flex items-center justify-between border-t border-gray-100 px-4 py-2 text-xs text-gray-500 dark:border-slate-700 dark:text-slate-400">
           <span>{t("palette.navigate")}</span>
           <span className="rounded border border-gray-200 px-1.5 py-0.5 dark:border-slate-700">{t("palette.escape")}</span>
         </div>

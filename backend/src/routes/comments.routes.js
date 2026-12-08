@@ -3,6 +3,7 @@ import { query, pool } from "../config/db.js";
 import { authRequired, optionalAuth, requireVerified } from "../middlewares/auth.js";
 import { getSettings } from "../services/settings.service.js";
 import { notifyDocumentComment } from "../services/notificationCenter.service.js";
+import { collectFieldErrors, hasFieldErrors, validationError } from "../utils/validation.js";
 
 const router = express.Router();
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -52,8 +53,11 @@ router.get("/documents/:id/comments", optionalAuth, async (req, res, next) => {
 router.post("/documents/:id/comments", authRequired, requireVerified, async (req, res, next) => {
   try {
     const content = typeof req.body.content === "string" ? req.body.content.trim() : "";
-    if (!content) return res.status(400).json({ error: { code: "MISSING_FIELDS", message: "Contenu requis" } });
-    if (content.length > 1000) return res.status(400).json({ error: { code: "TOO_LONG", message: "Trop long" } });
+    const fieldErrors = collectFieldErrors([
+      ["content", !content, "Le commentaire est requis"],
+      ["content", Boolean(content) && content.length > 1000, "Le commentaire ne doit pas dépasser 1000 caractères"]
+    ]);
+    if (hasFieldErrors(fieldErrors)) return validationError(res, fieldErrors);
     const docRes = await query("SELECT owner_id, visibility FROM documents WHERE id = $1", [req.params.id]);
     if (docRes.rows.length === 0 || !canAccessDocument(docRes.rows[0], req.user)) {
       return res.status(404).json({ error: { code: "NOT_FOUND", message: "Document introuvable" } });

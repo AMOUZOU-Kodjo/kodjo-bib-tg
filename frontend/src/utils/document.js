@@ -36,16 +36,16 @@ export const categoryLabels = {
 const categoryColors = {
   "Éducation": "bg-blue-600",
   "Littérature": "bg-purple-600",
-  "Science": "bg-emerald-600",
+  "Science": "bg-emerald-700",
   "Histoire": "bg-amber-700",
   "physique-chimie": "bg-cyan-700",
   "Art": "bg-pink-600",
-  "Société": "bg-orange-600",
-  "Petite Enfance": "bg-rose-500",
+  "Société": "bg-orange-700",
+  "Petite Enfance": "bg-rose-600",
   "Philosophie": "bg-indigo-700",
-  "Géographie": "bg-teal-600",
+  "Géographie": "bg-teal-700",
   "Politique": "bg-red-700",
-  "Sport": "bg-lime-600",
+  "Sport": "bg-lime-700",
   "Divertissement": "bg-fuchsia-600",
   "Santé": "bg-green-700"
 };

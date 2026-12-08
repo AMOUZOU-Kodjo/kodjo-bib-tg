@@ -5,9 +5,10 @@ import { useTranslation } from "react-i18next";
 import { useAuth } from "../context/AuthContext";
 import toast from "react-hot-toast";
 import { Mail, ArrowLeft, AlertTriangle } from "lucide-react";
-import { Input, Button } from "../components/ui";
+import { FieldError, Input, Button } from "../components/ui";
 import { Link } from "react-router-dom";
 import useSeo from "../hooks/useSeo";
+import { applyServerFieldErrors } from "../utils/validation";
 
 export default function VerifyEmail() {
   const { t } = useTranslation();
@@ -16,6 +17,7 @@ export default function VerifyEmail() {
   const [loading, setLoading] = useState(false);
   const [resendLoading, setResendLoading] = useState(false);
   const [cooldown, setCooldown] = useState(0);
+  const [fieldErrors, setFieldErrors] = useState({});
   const location = useLocation();
   const [searchParams] = useSearchParams();
   const queryEmail = searchParams.get("email")?.trim().toLowerCase() || "";
@@ -41,8 +43,12 @@ export default function VerifyEmail() {
 
   const submit = async (e) => {
     e.preventDefault();
-    if (!email) return toast.error(t("auth.missingEmail"));
-    if (!code) return toast.error(t("auth.missingCode"));
+    const nextErrors = {};
+    if (!email) nextErrors.email = t("auth.missingEmail");
+    if (!code.trim()) nextErrors.code = t("auth.missingCode");
+    else if (!/^\d{6}$/.test(code.trim())) nextErrors.code = t("common.codeInvalid");
+    setFieldErrors(nextErrors);
+    if (Object.keys(nextErrors).length > 0) return;
     setLoading(true);
     try {
       const res = await verifyEmail({ email, code });
@@ -50,7 +56,9 @@ export default function VerifyEmail() {
       toast.success(t("auth.verifySuccess"));
       navigate("/");
     } catch (err) {
-      toast.error(err.response?.data?.error?.message || t("auth.verifyError"));
+      if (!applyServerFieldErrors(err, setFieldErrors)) {
+        toast.error(err.response?.data?.error?.message || t("auth.verifyError"));
+      }
     } finally {
       setLoading(false);
     }
@@ -73,7 +81,7 @@ export default function VerifyEmail() {
 
   return (
     <div className="mx-auto max-w-md py-6 sm:py-10">
-      <Link to={user ? "/profile" : "/login"} className="mb-6 inline-flex items-center gap-2 text-sm text-gray-600 dark:text-slate-400 hover:text-primary-600 dark:hover:text-primary-100">
+      <Link to={user ? "/profile" : "/login"} className="mb-6 inline-flex items-center gap-2 py-1 text-sm text-gray-600 dark:text-slate-400 hover:text-primary-600 dark:hover:text-primary-100">
         <ArrowLeft className="w-4 h-4" />
         {user ? t("auth.backToProfile") : t("auth.backToLogin")}
       </Link>
@@ -93,19 +101,25 @@ export default function VerifyEmail() {
             <p>{t("auth.emailNotSent")}</p>
           </div>
         )}
-        <form onSubmit={submit} className="space-y-4">
+        <form onSubmit={submit} className="space-y-4" noValidate>
           <div>
             <label className="block text-sm font-medium text-gray-700 dark:text-slate-300 mb-2">{t("auth.verifyCode")}</label>
             <Input
               value={code}
-              onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
+              onChange={(e) => {
+                setCode(e.target.value.replace(/\D/g, "").slice(0, 6));
+                setFieldErrors((x) => ({ ...x, code: "" }));
+              }}
               placeholder="123456"
               inputMode="numeric"
               autoComplete="one-time-code"
               maxLength={6}
+              aria-invalid={Boolean(fieldErrors.code)}
+              aria-describedby={fieldErrors.code ? "verify-code-error" : undefined}
               className="text-center font-mono text-lg tracking-[0.4em]"
               required
             />
+            <FieldError id="verify-code-error" message={fieldErrors.code} />
           </div>
           <Button type="submit" className="w-full" disabled={loading}>
             {loading ? t("auth.verifying") : t("auth.verifyBtn")}

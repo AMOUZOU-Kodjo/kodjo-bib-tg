@@ -18,7 +18,7 @@ function TickerItems({ articles, duplicate = false }) {
         >
           <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-teal-500" />
           <span className="truncate">{article.title}</span>
-          <span className="shrink-0 text-[11px] font-medium text-teal-700/70 dark:text-teal-300/70">
+          <span className="shrink-0 text-xs font-medium text-teal-700/70 dark:text-teal-300/70">
             {article.source}
           </span>
         </Link>

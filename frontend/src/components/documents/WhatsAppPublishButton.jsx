@@ -51,7 +51,7 @@ export default function WhatsAppPublishButton({ doc, className = "" }) {
 
   return (
     <>
-      <button type="button" onClick={prepare} disabled={loading} className={className || "flex w-full items-center justify-center gap-2 rounded-xl bg-[#25D366] px-6 py-2.5 font-medium text-white transition-colors hover:bg-[#1ebe5b] disabled:cursor-not-allowed disabled:opacity-50"}>
+      <button type="button" onClick={prepare} disabled={loading} className={className || "flex w-full items-center justify-center gap-2 rounded-xl bg-[#0b7a52] px-6 py-2.5 font-medium text-white transition-colors hover:bg-[#096b48] disabled:cursor-not-allowed disabled:opacity-50"}>
         <MessageCircle className="h-5 w-5" />
         {loading ? t("whatsapp.preparing") : t("whatsapp.publish")}
       </button>
@@ -77,7 +77,7 @@ export default function WhatsAppPublishButton({ doc, className = "" }) {
               <textarea readOnly value={message} rows={8} onFocus={(event) => event.target.select()} className="w-full resize-none rounded-xl border border-gray-200 dark:border-slate-700 bg-gray-50 dark:bg-slate-900 p-3 text-sm text-gray-800 dark:text-slate-200 focus:border-teal-500 focus:outline-none" />
               <div className="grid gap-2 sm:grid-cols-2">
                 <button type="button" onClick={copyMessage} className="inline-flex items-center justify-center gap-2 rounded-xl bg-gray-100 dark:bg-slate-800 px-4 py-2.5 text-sm font-medium text-gray-800 dark:text-slate-200 transition-colors hover:bg-gray-200 dark:hover:bg-slate-700"><Copy className="h-4 w-4" />{t("whatsapp.copyMessage")}</button>
-                <a href={WHATSAPP_CHANNEL_URL} target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#25D366] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#1ebe5b]"><ExternalLink className="h-4 w-4" />{t("whatsapp.openChannel")}</a>
+                <a href={WHATSAPP_CHANNEL_URL} target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#0b7a52] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#096b48]"><ExternalLink className="h-4 w-4" />{t("whatsapp.openChannel")}</a>
               </div>
               <a href={`https://wa.me/?text=${encodeURIComponent(message)}`} target="_blank" rel="noopener noreferrer" className="block text-center text-sm font-medium text-teal-700 dark:text-teal-300 hover:text-teal-800 dark:hover:text-teal-200">{t("whatsapp.shareVia")}</a>
             </div>

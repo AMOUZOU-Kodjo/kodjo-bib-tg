@@ -4,9 +4,10 @@ import { useTranslation } from "react-i18next";
 import { resetPassword } from "../api/auth";
 import { ArrowLeft, Eye, EyeOff, Hash, KeyRound, Lock, Mail } from "lucide-react";
 import toast from "react-hot-toast";
-import AuthLayout, { authInputClass, authLabelClass } from "../components/layout/AuthLayout";
-import { Spinner } from "../components/ui";
+import AuthLayout, { authErrorClass, authInputClass, authLabelClass } from "../components/layout/AuthLayout";
+import { FieldError, Spinner } from "../components/ui";
 import useSeo from "../hooks/useSeo";
+import { applyServerFieldErrors, isEmail } from "../utils/validation";
 
 export default function ResetPassword() {
   const { t } = useTranslation();
@@ -19,19 +20,30 @@ export default function ResetPassword() {
   const [confirm, setConfirm] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [fieldErrors, setFieldErrors] = useState({});
 
   const submit = async (e) => {
     e.preventDefault();
-    if (!email || !code || !password) return toast.error(t("auth.allFieldsRequired"));
-    if (password.length < 8) return toast.error(t("auth.passwordTooShort"));
-    if (password !== confirm) return toast.error(t("auth.passwordMismatch"));
+    const nextErrors = {};
+    if (!email.trim()) nextErrors.email = t("auth.emailRequired");
+    else if (!isEmail(email)) nextErrors.email = t("common.invalidEmail");
+    if (!code.trim()) nextErrors.code = t("auth.missingCode");
+    else if (!/^\d{6}$/.test(code.trim())) nextErrors.code = t("common.codeInvalid");
+    if (!password) nextErrors.password = t("auth.passwordRequired");
+    else if (password.length < 8) nextErrors.password = t("auth.passwordTooShort");
+    if (!confirm) nextErrors.confirm = t("common.requiredField");
+    else if (password !== confirm) nextErrors.confirm = t("auth.passwordMismatch");
+    setFieldErrors(nextErrors);
+    if (Object.keys(nextErrors).length > 0) return;
     setLoading(true);
     try {
       await resetPassword({ email, code, password });
       toast.success(t("auth.resetSuccess"));
       navigate("/login");
     } catch (err) {
-      toast.error(err.response?.data?.error?.message || t("common.error"));
+      if (!applyServerFieldErrors(err, setFieldErrors)) {
+        toast.error(err.response?.data?.error?.message || t("common.error"));
+      }
     } finally {
       setLoading(false);
     }
@@ -51,7 +63,7 @@ export default function ResetPassword() {
         </p>
       </div>
 
-      <form onSubmit={submit} className="mt-5 space-y-3.5">
+      <form onSubmit={submit} className="mt-5 space-y-3.5" noValidate>
         <div className="grid gap-3.5 sm:grid-cols-2">
           <div>
             <label htmlFor="reset-email" className={authLabelClass}>{t("auth.email")}</label>
@@ -62,11 +74,16 @@ export default function ResetPassword() {
                 type="email"
                 autoComplete="email"
                 value={email}
-                onChange={(e) => setEmail(e.target.value)}
+                onChange={(e) => {
+                  setEmail(e.target.value);
+                  setFieldErrors((x) => ({ ...x, email: "" }));
+                }}
+                aria-invalid={Boolean(fieldErrors.email)}
+                aria-describedby={fieldErrors.email ? "reset-email-error" : undefined}
                 className={`${authInputClass} pl-9`}
-                required
               />
             </div>
+            <FieldError id="reset-email-error" message={fieldErrors.email} className={authErrorClass} />
           </div>
 
           <div>
@@ -78,12 +95,17 @@ export default function ResetPassword() {
                 inputMode="numeric"
                 autoComplete="one-time-code"
                 value={code}
-                onChange={(e) => setCode(e.target.value)}
+                onChange={(e) => {
+                  setCode(e.target.value);
+                  setFieldErrors((x) => ({ ...x, code: "" }));
+                }}
                 placeholder={t("auth.resetCodePlaceholder")}
+                aria-invalid={Boolean(fieldErrors.code)}
+                aria-describedby={fieldErrors.code ? "reset-code-error" : undefined}
                 className={`${authInputClass} pl-9`}
-                required
               />
             </div>
+            <FieldError id="reset-code-error" message={fieldErrors.code} className={authErrorClass} />
           </div>
         </div>
 
@@ -97,20 +119,25 @@ export default function ResetPassword() {
                 type={showPassword ? "text" : "password"}
                 autoComplete="new-password"
                 value={password}
-                onChange={(e) => setPassword(e.target.value)}
+                onChange={(e) => {
+                  setPassword(e.target.value);
+                  setFieldErrors((x) => ({ ...x, password: "", confirm: "" }));
+                }}
                 placeholder={t("auth.passwordMin")}
-                className={`${authInputClass} pl-9 pr-10`}
-                required
+                aria-invalid={Boolean(fieldErrors.password)}
+                aria-describedby={fieldErrors.password ? "reset-password-error" : undefined}
+                className={`${authInputClass} pl-9 pr-12`}
               />
               <button
                 type="button"
                 onClick={() => setShowPassword((value) => !value)}
-                className="absolute right-1.5 top-1/2 -translate-y-1/2 rounded-md p-1.5 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-slate-800 dark:hover:text-slate-200"
+                className="absolute right-0.5 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-md text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-slate-800 dark:hover:text-slate-200"
                 aria-label={showPassword ? t("auth.hidePassword") : t("auth.showPassword")}
               >
                 {showPassword ? <EyeOff className="h-4 w-4" strokeWidth={1.75} /> : <Eye className="h-4 w-4" strokeWidth={1.75} />}
               </button>
             </div>
+            <FieldError id="reset-password-error" message={fieldErrors.password} className={authErrorClass} />
           </div>
 
           <div>
@@ -122,12 +149,17 @@ export default function ResetPassword() {
                 type={showPassword ? "text" : "password"}
                 autoComplete="new-password"
                 value={confirm}
-                onChange={(e) => setConfirm(e.target.value)}
+                onChange={(e) => {
+                  setConfirm(e.target.value);
+                  setFieldErrors((x) => ({ ...x, confirm: "" }));
+                }}
                 placeholder={t("auth.confirmPlaceholder")}
+                aria-invalid={Boolean(fieldErrors.confirm)}
+                aria-describedby={fieldErrors.confirm ? "reset-confirm-error" : undefined}
                 className={`${authInputClass} pl-9`}
-                required
               />
             </div>
+            <FieldError id="reset-confirm-error" message={fieldErrors.confirm} className={authErrorClass} />
           </div>
         </div>
 
@@ -152,7 +184,7 @@ export default function ResetPassword() {
 
       <Link
         to="/login"
-        className="mt-6 inline-flex items-center gap-2 text-sm font-medium text-slate-600 transition-colors hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200"
+        className="mt-6 inline-flex min-h-11 items-center gap-2 py-1 text-sm font-medium text-slate-600 transition-colors hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200"
       >
         <ArrowLeft className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
         {t("auth.backToLogin")}

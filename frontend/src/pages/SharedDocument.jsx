@@ -160,10 +160,10 @@ export default function SharedDocument() {
                   onError={() => setThumbnailFailed(true)}
                 />
               ) : (
-                <div className="absolute inset-0 flex flex-col items-center justify-center text-center px-6 bg-gradient-to-br from-slate-50 dark:from-slate-900 via-white to-teal-50">
+                <div className="absolute inset-0 flex flex-col items-center justify-center text-center px-6 bg-gradient-to-br from-slate-50 dark:from-slate-900 via-white dark:via-slate-800 to-teal-50 dark:to-slate-900">
                   <FileText className="w-12 h-12 text-teal-700 dark:text-teal-300 mb-3" />
                   <p className="text-sm font-semibold text-gray-800 dark:text-slate-200 line-clamp-4">{doc.title}</p>
-                  <p className="mt-3 text-[10px] uppercase tracking-widest text-gray-400">{doc.original_filename?.split(".").pop() || "DOC"}</p>
+                  <p className="mt-3 text-[11px] uppercase tracking-widest text-gray-500 dark:text-slate-400">{doc.original_filename?.split(".").pop() || "DOC"}</p>
                 </div>
               )}
             </div>
@@ -188,7 +188,7 @@ export default function SharedDocument() {
                   href={`https://wa.me/${String(doc.seller_whatsapp).replace(/[^0-9]/g, "")}?text=${encodeURIComponent(`Bonjour, je suis intéressé par "${doc.title}" au prix de ${Number(doc.price || 0).toLocaleString("fr-FR")} FCFA.\nAperçu: ${getPublicShareUrl(doc.id)}`)}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#25D366] px-4 py-2.5 font-semibold text-white hover:bg-[#1ebe5b]"
+                  className="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#0b7a52] px-4 py-2.5 font-semibold text-white hover:bg-[#096b48]"
                 >
                   <MessageCircle className="w-4 h-4" />
                   {t("document.order")}
@@ -214,7 +214,7 @@ export default function SharedDocument() {
           </button>
           <Link
             to="/documents"
-            className="mt-3 w-full flex items-center justify-center gap-2 bg-gray-900 dark:bg-teal-600 text-white px-6 py-2.5 rounded-xl font-medium hover:bg-gray-800 dark:hover:bg-teal-700 transition-colors"
+            className="mt-3 w-full flex items-center justify-center gap-2 bg-gray-900 dark:bg-teal-700 text-white px-6 py-2.5 rounded-xl font-medium hover:bg-gray-800 dark:hover:bg-teal-800 transition-colors"
           >
             <Compass className="w-4 h-4" />
             {t("share.explore")}
@@ -315,7 +315,7 @@ export default function SharedDocument() {
                     />
                   ) : (
                     <div className="flex h-[40vh] min-h-[240px] flex-col items-center justify-center gap-3 px-6 text-center">
-                      <FileText className="h-12 w-12 text-gray-400" />
+                      <FileText className="h-12 w-12 text-gray-500 dark:text-slate-400" />
                       <p className="text-sm text-gray-600 dark:text-slate-400">
                         {t("share.previewUnavailable")}
                       </p>
@@ -325,7 +325,7 @@ export default function SharedDocument() {
                     <p className="text-sm text-white/90">{t("share.firstPage")}</p>
                     <button
                       onClick={() => setFullPreview(true)}
-                      className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-teal-500 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-teal-600"
+                      className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-teal-700 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-teal-800"
                     >
                       <ExternalLink className="h-4 w-4" />
                       {t("share.showDocument")}

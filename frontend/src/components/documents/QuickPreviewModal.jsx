@@ -99,11 +99,11 @@ export default function QuickPreviewModal({ doc, onClose }) {
         <header className="flex items-start gap-3 border-b border-gray-100 px-4 py-3 dark:border-slate-700 sm:px-5">
           <div className="min-w-0 flex-1">
             <div className="mb-1 flex flex-wrap items-center gap-2">
-              <span className={`rounded-full px-2.5 py-0.5 text-[11px] font-medium text-white ${getCategoryColor(doc.category)}`}>
+              <span className={`rounded-full px-2.5 py-0.5 text-xs font-medium text-white ${getCategoryColor(doc.category)}`}>
                 {doc.category ? formatCategoryName(doc.category, t) : t("document.fallback")}
               </span>
               {doc.visibility === "private" && (
-                <span className="inline-flex items-center gap-1 rounded-full bg-gray-900/80 px-2.5 py-0.5 text-[11px] font-medium text-white">
+                <span className="inline-flex items-center gap-1 rounded-full bg-gray-900/80 px-2.5 py-0.5 text-xs font-medium text-white">
                   <Lock className="h-3 w-3" />
                   {t("common.private")}
                 </span>
@@ -157,7 +157,7 @@ export default function QuickPreviewModal({ doc, onClose }) {
                       <Link
                         to={user ? "/verify-email" : "/login"}
                         onClick={onClose}
-                        className="shrink-0 rounded-lg bg-teal-500 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-teal-600"
+                        className="shrink-0 rounded-lg bg-teal-700 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-teal-800"
                       >
                         {user ? t("document.verifyEmailBtn") : t("common.login")}
                       </Link>
@@ -174,7 +174,7 @@ export default function QuickPreviewModal({ doc, onClose }) {
                     <Link
                       to={user ? "/verify-email" : "/login"}
                       onClick={onClose}
-                      className="rounded-lg bg-teal-500 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-teal-600"
+                      className="rounded-lg bg-teal-700 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-teal-800"
                     >
                       {user ? t("document.verifyEmailBtn") : t("common.login")}
                     </Link>
@@ -196,7 +196,7 @@ export default function QuickPreviewModal({ doc, onClose }) {
                   <Link
                     to={`/documents/${doc.id}`}
                     onClick={onClose}
-                    className="rounded-lg bg-teal-500 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-teal-600"
+                    className="rounded-lg bg-teal-700 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-teal-800"
                   >
                     {t("document.openDocument")}
                   </Link>
@@ -222,7 +222,7 @@ export default function QuickPreviewModal({ doc, onClose }) {
             <Link
               to={`/documents/${doc.id}`}
               onClick={onClose}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-teal-600 px-3 py-2 text-sm font-semibold text-white transition-colors hover:bg-teal-700"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-teal-700 px-3 py-2 text-sm font-semibold text-white transition-colors hover:bg-teal-800"
             >
               <Download className="h-4 w-4" />
               {t("common.open")}

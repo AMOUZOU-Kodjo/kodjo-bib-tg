@@ -4,7 +4,7 @@ import { ArrowLeft, BookOpen, Search, Users } from "lucide-react";
 import { useSiteSettings } from "../../context/SiteSettingsContext";
 
 export const authInputClass =
-  "h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 placeholder:text-slate-400 transition-colors focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-600/20 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-500";
+  "h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-base text-slate-900 placeholder:text-slate-400 transition-colors focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-600/20 sm:h-10 sm:text-sm dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-500";
 
 export const authLabelClass =
   "block text-xs font-medium text-slate-700 dark:text-slate-300";
@@ -22,7 +22,7 @@ export function AuthConsent({ checked, onChange, error }) {
           onChange={(event) => onChange(event.target.checked)}
           aria-invalid={Boolean(error)}
           aria-describedby={error ? "auth-consent-error" : undefined}
-          className="mt-0.5 h-4 w-4 shrink-0 rounded accent-teal-700"
+          className="mt-0.5 h-6 w-6 shrink-0 rounded accent-teal-700 sm:h-4 sm:w-4"
         />
         <span className="text-xs leading-relaxed text-slate-600 dark:text-slate-400">
           <Trans
@@ -110,24 +110,24 @@ export default function AuthLayout({ children }) {
         <div className="flex items-center justify-between gap-4">
           <Link
             to="/"
-            className="inline-flex items-center gap-2 text-sm font-medium text-slate-300 transition-colors hover:text-white"
+            className="inline-flex min-h-11 items-center gap-2 text-sm font-medium text-slate-300 transition-colors hover:text-white"
           >
             <ArrowLeft className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
             {t("auth.backHome")}
           </Link>
-          <span className="text-xs text-slate-500">© {year} {siteName}</span>
+          <span className="text-xs text-slate-400">© {year} {siteName}</span>
         </div>
       </aside>
 
       <div className="flex h-full min-h-0 flex-col bg-white dark:bg-slate-950">
         <div className="flex items-center justify-between gap-3 px-4 py-3 lg:hidden">
-          <Link to="/" className="flex min-w-0 items-center gap-2">
+          <Link to="/" className="flex min-h-11 min-w-0 items-center gap-2">
             <img src="/logo-96.webp" alt="" width="96" height="92" className="h-8 w-8 shrink-0 rounded-lg object-contain" />
             <span className="truncate text-sm font-semibold text-slate-900 dark:text-slate-100">{siteName}</span>
           </Link>
           <Link
             to="/"
-            className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-900"
+            className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-lg border border-slate-200 px-3.5 py-1.5 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-900"
           >
             <ArrowLeft className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
             {t("auth.backHome")}
@@ -137,7 +137,7 @@ export default function AuthLayout({ children }) {
         <div className="hidden justify-end px-8 pt-5 lg:flex">
           <Link
             to="/"
-            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-600 transition-colors hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900 dark:border-slate-700 dark:text-slate-400 dark:hover:bg-slate-900 dark:hover:text-slate-100"
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-slate-200 px-3.5 py-1.5 text-xs font-medium text-slate-600 transition-colors hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900 dark:border-slate-700 dark:text-slate-400 dark:hover:bg-slate-900 dark:hover:text-slate-100"
           >
             <ArrowLeft className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
             {t("auth.backHome")}
@@ -148,7 +148,7 @@ export default function AuthLayout({ children }) {
           <div className="w-full max-w-md">{children}</div>
         </div>
 
-        <div className="hidden items-center justify-between gap-4 border-t border-slate-200 px-8 py-3 text-xs text-slate-500 dark:border-slate-800 dark:text-slate-500 lg:flex">
+        <div className="hidden items-center justify-between gap-4 border-t border-slate-200 px-8 py-3 text-xs text-slate-500 dark:border-slate-800 dark:text-slate-400 lg:flex">
           <span>© {year} {siteName}</span>
           <nav className="flex items-center gap-4">
             <Link to="/confidentialite" className="transition-colors hover:text-slate-900 dark:hover:text-slate-200">

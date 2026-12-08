@@ -274,7 +274,7 @@ export default function Home() {
       <section className="full-bleed mt-4 border-b border-slate-200 bg-white sm:mt-6 dark:border-slate-800 dark:bg-slate-950">
         <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-14 lg:px-8 lg:py-20">
           <div className="grid gap-8 lg:grid-cols-12 lg:items-center lg:gap-12">
-            <RevealGroup className="lg:col-span-7" stagger={0.07}>
+            <RevealGroup className="min-w-0 lg:col-span-7" stagger={0.07}>
               <RevealItem>
                 <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-semibold uppercase tracking-[0.18em] text-teal-700 dark:text-teal-400">
                   <span>{t("home.free")}</span>
@@ -306,9 +306,9 @@ export default function Home() {
                       onChange={(e) => setQuery(e.target.value)}
                       placeholder={t("home.searchPlaceholder")}
                       aria-label={t("home.searchAria")}
-                      className="min-w-0 flex-1 bg-transparent px-1 py-2 text-sm text-slate-900 placeholder:text-slate-500 focus:outline-none sm:text-base dark:text-slate-100 dark:placeholder:text-slate-400"
+                      className="min-w-0 flex-1 bg-transparent px-1 py-2 text-base text-slate-900 placeholder:text-slate-500 focus:outline-none dark:text-slate-100 dark:placeholder:text-slate-400"
                     />
-                    <button type="submit" className="shrink-0 rounded-lg bg-teal-700 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-teal-800 sm:px-5">
+                    <button type="submit" className="min-h-11 shrink-0 rounded-lg bg-teal-700 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-teal-800 sm:px-5">
                       {t("home.searchBtn")}
                     </button>
                   </div>
@@ -319,14 +319,14 @@ export default function Home() {
                 <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3">
                   <Link
                     to={primaryCta.to}
-                    className="inline-flex items-center justify-center gap-2 rounded-xl bg-teal-700 px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-teal-800 sm:text-base"
+                    className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-teal-700 px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-teal-800 sm:text-base"
                   >
                     <primaryCta.icon className="h-4 w-4" />
                     {primaryCta.label}
                   </Link>
                   <Link
                     to="/documents"
-                    className="inline-flex items-center justify-center gap-1.5 rounded-xl px-3 py-2.5 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-100 hover:text-slate-900 sm:text-base dark:text-slate-200 dark:hover:bg-slate-800 dark:hover:text-white"
+                    className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl px-3 py-2.5 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-100 hover:text-slate-900 sm:text-base dark:text-slate-200 dark:hover:bg-slate-800 dark:hover:text-white"
                   >
                     {t("home.secondaryCta")}
                     <ArrowRight className="h-4 w-4" />
@@ -350,7 +350,7 @@ export default function Home() {
               </RevealItem>
             </RevealGroup>
 
-            <Reveal as="figure" className="lg:col-span-5" delay={180}>
+            <Reveal as="figure" className="min-w-0 lg:col-span-5" delay={180}>
               <div className="overflow-hidden rounded-2xl border border-slate-200 bg-slate-100 dark:border-slate-800 dark:bg-slate-900">
                 <img
                   src={hero960}
@@ -383,7 +383,7 @@ export default function Home() {
                 <Icon className="h-5 w-5 text-teal-700 dark:text-teal-400" strokeWidth={1.75} />
                 <h3 className="mt-4 text-lg font-semibold tracking-tight text-slate-900 dark:text-slate-100">{title}</h3>
                 <p className="mt-2 flex-1 text-sm leading-relaxed text-slate-600 dark:text-slate-400">{desc}</p>
-                <Link to={to} className="group mt-5 inline-flex items-center gap-1.5 text-sm font-medium text-teal-700 dark:text-teal-400">
+                <Link to={to} className="group mt-5 inline-flex min-h-11 items-center gap-1.5 py-1 text-sm font-medium text-teal-700 dark:text-teal-400">
                   {cta}
                   <ArrowRight className="h-4 w-4 transition-transform duration-200 ease-out group-hover:translate-x-0.5" strokeWidth={1.75} />
                 </Link>
@@ -401,7 +401,7 @@ export default function Home() {
             <Reveal>
               <div className="mb-6 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between sm:gap-4">
                 <SectionHeading title={t("home.recentTitle")} description={t("home.recentDesc")} />
-                <Link to="/documents" className="inline-flex shrink-0 items-center gap-1 self-start text-sm font-medium text-teal-700 hover:underline dark:text-teal-300 sm:self-auto">
+                <Link to="/documents" className="inline-flex min-h-11 shrink-0 items-center gap-1 self-start py-1 text-sm font-medium text-teal-700 hover:underline dark:text-teal-300 sm:self-auto">
                   {t("common.seeAll")} <ArrowRight className="h-4 w-4" />
                 </Link>
               </div>
@@ -485,10 +485,10 @@ export default function Home() {
             <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
               <SectionHeading title={t("home.discoverTitle")} description={t("home.discoverDesc")} />
               <div className="flex flex-wrap gap-x-5 gap-y-2">
-                <Link to="/documents" className="inline-flex items-center gap-1.5 text-sm font-medium text-teal-700 hover:underline dark:text-teal-300">
+                <Link to="/documents" className="inline-flex min-h-11 items-center gap-1.5 py-1 text-sm font-medium text-teal-700 hover:underline dark:text-teal-300">
                   <BookOpen className="h-4 w-4" /> {t("home.viewCatalog")}
                 </Link>
-                <Link to="/actualites" className="inline-flex items-center gap-1.5 text-sm font-medium text-teal-700 hover:underline dark:text-teal-300">
+                <Link to="/actualites" className="inline-flex min-h-11 items-center gap-1.5 py-1 text-sm font-medium text-teal-700 hover:underline dark:text-teal-300">
                   <Newspaper className="h-4 w-4" /> {t("home.viewNews")}
                 </Link>
               </div>
@@ -500,7 +500,7 @@ export default function Home() {
               <Reveal delay={60}>
                 <div className="mb-4 flex items-center justify-between">
                   <h3 className="text-lg font-semibold text-slate-900 dark:text-slate-100">{t("home.newsTitle")}</h3>
-                  <Link to="/actualites" className="text-sm font-medium text-teal-700 hover:underline dark:text-teal-300">{t("common.seeAll")}</Link>
+                  <Link to="/actualites" className="inline-flex min-h-11 items-center py-1 text-sm font-medium text-teal-700 hover:underline dark:text-teal-300">{t("common.seeAll")}</Link>
                 </div>
               </Reveal>
 
@@ -559,7 +559,7 @@ export default function Home() {
                         <Link
                           key={cat.id || cat.slug}
                           to={`/documents?category=${encodeURIComponent(cat.slug || cat.name)}`}
-                          className="inline-flex items-center rounded-full border border-slate-200 bg-slate-50 px-3 py-1.5 text-sm font-medium text-slate-700 transition-colors hover:border-teal-300 hover:bg-teal-50 hover:text-teal-800 dark:border-slate-700 dark:bg-slate-900/50 dark:text-slate-300 dark:hover:border-teal-700 dark:hover:bg-teal-950/30 dark:hover:text-teal-200"
+                          className="inline-flex min-h-11 items-center rounded-full border border-slate-200 bg-slate-50 px-3.5 py-1.5 text-sm font-medium text-slate-700 transition-colors hover:border-teal-300 hover:bg-teal-50 hover:text-teal-800 dark:border-slate-700 dark:bg-slate-900/50 dark:text-slate-300 dark:hover:border-teal-700 dark:hover:bg-teal-950/30 dark:hover:text-teal-200"
                         >
                           {formatCategoryName(cat.name, t)}
                         </Link>

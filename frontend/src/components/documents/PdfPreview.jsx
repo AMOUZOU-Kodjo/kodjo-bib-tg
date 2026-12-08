@@ -179,7 +179,7 @@ export default function PdfPreview({ src, title, compact = false }) {
   if (error) {
     return (
       <div className={`flex flex-col items-center justify-center gap-3 rounded-xl border border-gray-200 bg-gray-50 p-6 text-center dark:border-slate-700 dark:bg-slate-900 ${compact ? "h-full min-h-[240px]" : "min-h-[320px]"}`}>
-        <FileText className="h-10 w-10 text-gray-400" />
+        <FileText className="h-10 w-10 text-gray-500 dark:text-slate-400" />
         <p className="text-sm text-gray-600 dark:text-slate-400">{t("document.pdfPreviewError")}</p>
         <a
           href={src}

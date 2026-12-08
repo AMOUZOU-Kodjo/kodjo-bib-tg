@@ -24,19 +24,19 @@ const NETWORKS = [
     name: "WhatsApp",
     href: WHATSAPP_CHANNEL_URL,
     icon: ICONS.whatsapp,
-    hover: "hover:bg-[#25D366] hover:border-[#25D366]"
+    hover: "hover:bg-[#0b7a52] hover:border-[#0b7a52]"
   },
   {
     name: "Telegram",
     href: TELEGRAM_CHANNEL_URL,
     icon: ICONS.telegram,
-    hover: "hover:bg-[#229ED9] hover:border-[#229ED9]"
+    hover: "hover:bg-[#1876a8] hover:border-[#1876a8]"
   },
   {
     name: "Facebook",
     href: FACEBOOK_URL,
     icon: ICONS.facebook,
-    hover: "hover:bg-[#1877F2] hover:border-[#1877F2]"
+    hover: "hover:bg-[#1064cf] hover:border-[#1064cf]"
   },
   {
     name: "LinkedIn",
@@ -63,7 +63,7 @@ export default function SocialLinks({ className = "" }) {
           rel="noopener noreferrer"
           aria-label={network.name}
           title={network.name}
-          className={`inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/20 bg-white/10 text-white transition-colors ${network.hover}`}
+          className={`inline-flex h-11 w-11 items-center justify-center rounded-full border border-white/20 bg-white/10 text-white transition-colors ${network.hover}`}
         >
           <svg
             viewBox="0 0 24 24"

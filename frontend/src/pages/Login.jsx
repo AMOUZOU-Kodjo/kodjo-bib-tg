@@ -8,6 +8,7 @@ import { Eye, EyeOff, Lock, LogIn, Mail } from "lucide-react";
 import { Spinner } from "../components/ui";
 import AuthLayout, { AuthConsent, authErrorClass, authInputClass, authLabelClass } from "../components/layout/AuthLayout";
 import useSeo from "../hooks/useSeo";
+import { applyServerFieldErrors, isEmail } from "../utils/validation";
 
 export default function Login() {
   const [email, setEmail] = useState("");
@@ -32,6 +33,7 @@ export default function Login() {
     setFormError("");
     const nextErrors = {};
     if (!email.trim()) nextErrors.email = t("auth.emailRequired");
+    else if (!isEmail(email)) nextErrors.email = t("common.invalidEmail");
     if (!password) nextErrors.password = t("auth.passwordRequired");
     if (!consent) nextErrors.consent = t("auth.consentRequired");
     setFieldErrors(nextErrors);
@@ -46,7 +48,8 @@ export default function Login() {
         navigate("/verify-email", { state: { email } });
         return;
       }
-      setFormError(err.response?.data?.error?.message || t("auth.loginError"));
+      const mapped = applyServerFieldErrors(err, setFieldErrors);
+      setFormError(mapped ? "" : err.response?.data?.error?.message || t("auth.loginError"));
     } finally {
       setLoading(false);
     }
@@ -97,7 +100,7 @@ export default function Login() {
             />
           </div>
           {fieldErrors.email && (
-            <p id="login-email-error" className={authErrorClass}>{fieldErrors.email}</p>
+            <p id="login-email-error" role="alert" className={authErrorClass}>{fieldErrors.email}</p>
           )}
         </div>
 
@@ -106,7 +109,7 @@ export default function Login() {
             <label htmlFor="login-password" className={authLabelClass}>{t("auth.password")}</label>
             <Link
               to="/forgot-password"
-              className="text-xs font-medium text-teal-700 transition-colors hover:text-teal-800 dark:text-teal-400 dark:hover:text-teal-300"
+              className="inline-flex min-h-11 items-center py-1 text-xs font-medium text-teal-700 transition-colors hover:text-teal-800 dark:text-teal-400 dark:hover:text-teal-300"
             >
               {t("auth.forgot")}
             </Link>
@@ -124,21 +127,21 @@ export default function Login() {
                 setFieldErrors((x) => ({ ...x, password: "" }));
                 setFormError("");
               }}
-              className={`${authInputClass} pl-9 pr-10`}
+              className={`${authInputClass} pl-9 pr-12`}
               aria-invalid={Boolean(fieldErrors.password)}
               aria-describedby={fieldErrors.password ? "login-password-error" : undefined}
             />
             <button
               type="button"
               onClick={() => setShowPassword((value) => !value)}
-              className="absolute right-1.5 top-1/2 -translate-y-1/2 rounded-md p-1.5 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-slate-800 dark:hover:text-slate-200"
+              className="absolute right-0.5 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-md text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-slate-800 dark:hover:text-slate-200"
               aria-label={showPassword ? t("auth.hidePassword") : t("auth.showPassword")}
             >
               {showPassword ? <EyeOff className="h-4 w-4" strokeWidth={1.75} /> : <Eye className="h-4 w-4" strokeWidth={1.75} />}
             </button>
           </div>
           {fieldErrors.password && (
-            <p id="login-password-error" className={authErrorClass}>{fieldErrors.password}</p>
+            <p id="login-password-error" role="alert" className={authErrorClass}>{fieldErrors.password}</p>
           )}
         </div>
 
@@ -172,13 +175,13 @@ export default function Login() {
 
       <div className="my-4 flex items-center gap-3">
         <span className="h-px flex-1 bg-slate-200 dark:bg-slate-800" />
-        <span className="text-xs font-medium uppercase tracking-[0.14em] text-slate-400">{t("auth.or")}</span>
+        <span className="text-xs font-medium uppercase tracking-[0.14em] text-slate-500 dark:text-slate-400">{t("auth.or")}</span>
         <span className="h-px flex-1 bg-slate-200 dark:bg-slate-800" />
       </div>
 
       <a
         href={(import.meta.env.VITE_API_URL || "http://localhost:4000/api") + "/auth/google"}
-        className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 text-sm font-medium text-slate-700 transition-colors hover:border-slate-300 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+        className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 text-sm font-medium text-slate-700 transition-colors hover:border-slate-300 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
       >
         <span aria-hidden="true" className="flex h-5 w-5 items-center justify-center rounded-full border border-slate-200 text-xs font-bold text-slate-500 dark:border-slate-600 dark:text-slate-300">G</span>
         {t("auth.continueGoogle")}

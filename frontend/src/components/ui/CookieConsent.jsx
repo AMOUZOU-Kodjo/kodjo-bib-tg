@@ -66,7 +66,7 @@ export default function CookieConsent() {
           <button type="button" onClick={() => choose("refused")} className={`${buttonBase} border-2 border-teal-700 bg-transparent text-teal-800 hover:bg-teal-50 dark:border-teal-400 dark:text-teal-200 dark:hover:bg-teal-500/10`}>
             {t("cookies.refuse")}
           </button>
-          <button type="button" onClick={() => choose("accepted")} className={`${buttonBase} border-2 border-teal-700 bg-teal-700 text-white hover:bg-teal-800 dark:border-teal-500 dark:bg-teal-600 dark:hover:bg-teal-500`}>
+          <button type="button" onClick={() => choose("accepted")} className={`${buttonBase} border-2 border-teal-700 bg-teal-700 text-white hover:bg-teal-800 dark:border-teal-500 dark:bg-teal-700 dark:hover:bg-teal-800`}>
             {t("cookies.accept")}
           </button>
         </div>

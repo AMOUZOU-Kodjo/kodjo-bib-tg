@@ -22,13 +22,14 @@ import {
 } from "../api/documents";
 import { improveDescription } from "../api/ai";
 import { formatDate } from "../utils/format";
-import { Skeleton, EmptyState, Pagination, SkeletonCard } from "../components/ui";
+import { Skeleton, EmptyState, Pagination, SkeletonCard, FieldError } from "../components/ui";
 import { DocumentCard } from "../components/documents/DocumentCard";
 import { DOCUMENTS_PER_PAGE } from "../utils/pagination";
 import { findCategoryByName } from "../utils/categories";
 import useCategories from "../hooks/useCategories";
 import useSeo from "../hooks/useSeo";
 import useDialog from "../hooks/useDialog";
+import { applyServerFieldErrors } from "../utils/validation";
 import { useLiveVersion } from "../context/LiveUpdatesContext";
 
 const PROFILE_TAB_IDS = ["overview", "documents", "favorites", "settings", "notifications", "credits", "danger", ...(SALES_ENABLED ? ["seller"] : [])];
@@ -45,6 +46,7 @@ function EditDocumentModal({ doc, onClose, onSaved }) {
   const [visibility, setVisibility] = useState(doc.visibility || "public");
   const [saving, setSaving] = useState(false);
   const [improving, setImproving] = useState(false);
+  const [fieldErrors, setFieldErrors] = useState({});
   const visibilityChanged = visibility !== (doc.visibility || "public");
 
   useEffect(() => {
@@ -73,14 +75,14 @@ function EditDocumentModal({ doc, onClose, onSaved }) {
 
   const submit = async (e) => {
     e.preventDefault();
-    if (!title.trim()) {
-      toast.error(t("profile.titleRequired"));
-      return;
-    }
-    if (tags.split(",").map((tag) => tag.trim()).filter(Boolean).length > 5) {
-      toast.error(t("profile.maxTags"));
-      return;
-    }
+    const tagCount = tags.split(",").map((tag) => tag.trim()).filter(Boolean).length;
+    const nextErrors = {};
+    if (!title.trim()) nextErrors.title = t("profile.titleRequired");
+    else if (title.trim().length > 200) nextErrors.title = t("profile.titleTooLong");
+    if (tagCount > 5) nextErrors.tags = t("profile.maxTags");
+    if (description.trim().length > 5000) nextErrors.description = t("profile.descriptionTooLong");
+    setFieldErrors(nextErrors);
+    if (Object.keys(nextErrors).length > 0) return;
     setSaving(true);
     try {
       const res = await updateDocument(doc.id, {
@@ -104,7 +106,9 @@ function EditDocumentModal({ doc, onClose, onSaved }) {
       });
       onClose();
     } catch (err) {
-      toast.error(err.response?.data?.error?.message || t("profile.updateError"));
+      if (!applyServerFieldErrors(err, setFieldErrors)) {
+        toast.error(err.response?.data?.error?.message || t("profile.updateError"));
+      }
     } finally {
       setSaving(false);
     }
@@ -123,21 +127,27 @@ function EditDocumentModal({ doc, onClose, onSaved }) {
       >
         <div className="flex items-center justify-between gap-3 mb-5">
           <h2 id="edit-doc-modal-title" className="text-lg font-bold text-gray-900 dark:text-slate-100">{t("profile.editDoc")}</h2>
-          <button onClick={onClose} className="p-2 rounded-lg text-gray-400 hover:text-gray-700 dark:hover:text-slate-300 hover:bg-gray-100 dark:hover:bg-slate-800" aria-label={t("common.close")}>
+          <button onClick={onClose} className="p-2 rounded-lg text-gray-500 dark:text-slate-400 hover:text-gray-700 dark:hover:text-slate-300 hover:bg-gray-100 dark:hover:bg-slate-800" aria-label={t("common.close")}>
             <X className="w-5 h-5" />
           </button>
         </div>
-        <form onSubmit={submit} className="space-y-4">
+        <form onSubmit={submit} className="space-y-4" noValidate>
           <div>
             <label htmlFor="edit-title" className="block text-sm font-medium text-gray-700 dark:text-slate-300 mb-1">{t("profile.docTitle")}</label>
             <input
               id="edit-title"
               value={title}
-              onChange={(e) => setTitle(e.target.value)}
+              onChange={(e) => {
+                setTitle(e.target.value);
+                setFieldErrors((x) => ({ ...x, title: "" }));
+              }}
               maxLength={200}
+              aria-invalid={Boolean(fieldErrors.title)}
+              aria-describedby={fieldErrors.title ? "edit-title-error" : undefined}
               className="w-full px-4 py-2.5 border border-gray-200 dark:border-slate-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-600 focus:border-transparent"
               required
             />
+            <FieldError id="edit-title-error" message={fieldErrors.title} />
           </div>
           <div>
             <label htmlFor="edit-category" className="block text-sm font-medium text-gray-700 dark:text-slate-300 mb-1">{t("profile.category")}</label>
@@ -170,12 +180,18 @@ function EditDocumentModal({ doc, onClose, onSaved }) {
             <input
               id="edit-tags"
               value={tags}
-              onChange={(e) => setTags(e.target.value)}
+              onChange={(e) => {
+                setTags(e.target.value);
+                setFieldErrors((x) => ({ ...x, tags: "" }));
+              }}
               maxLength={240}
+              aria-invalid={Boolean(fieldErrors.tags)}
+              aria-describedby={fieldErrors.tags ? "edit-tags-error" : undefined}
               className="w-full px-4 py-2.5 border border-gray-200 dark:border-slate-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-600 focus:border-transparent"
               placeholder={t("upload.tagsPlaceholder")}
             />
-            <p className="mt-1 text-xs text-gray-400">{t("upload.tagsHint")}</p>
+            <FieldError id="edit-tags-error" message={fieldErrors.tags} />
+            <p className="mt-1 text-xs text-gray-500 dark:text-slate-400">{t("upload.tagsHint")}</p>
           </div>
           <div>
             <span className="block text-sm font-medium text-gray-700 dark:text-slate-300 mb-2">{t("profile.visibility")}</span>
@@ -218,7 +234,7 @@ function EditDocumentModal({ doc, onClose, onSaved }) {
                 type="button"
                 onClick={handleImproveDescription}
                 disabled={improving || saving || !description.trim()}
-                className="inline-flex items-center gap-1.5 rounded-lg px-2 py-1 text-xs font-medium text-teal-700 transition-colors hover:bg-teal-50 disabled:cursor-not-allowed disabled:opacity-60 dark:text-teal-300 dark:hover:bg-teal-950/40"
+                className="inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-medium text-teal-700 transition-colors hover:bg-teal-50 disabled:cursor-not-allowed disabled:opacity-60 dark:text-teal-300 dark:hover:bg-teal-950/40"
               >
                 {improving ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <PenLine className="h-3.5 w-3.5" />}
                 {improving ? t("document.improving") : t("document.improve")}
@@ -227,12 +243,18 @@ function EditDocumentModal({ doc, onClose, onSaved }) {
             <textarea
               id="edit-description"
               value={description}
-              onChange={(e) => setDescription(e.target.value)}
+              onChange={(e) => {
+                setDescription(e.target.value);
+                setFieldErrors((x) => ({ ...x, description: "" }));
+              }}
               rows={5}
               maxLength={2000}
+              aria-invalid={Boolean(fieldErrors.description)}
+              aria-describedby={fieldErrors.description ? "edit-description-error" : undefined}
               className="w-full px-4 py-2.5 border border-gray-200 dark:border-slate-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-600 focus:border-transparent resize-y"
               placeholder={t("profile.descPlaceholder")}
             />
+            <FieldError id="edit-description-error" message={fieldErrors.description} />
           </div>
           <div className="flex flex-col-reverse gap-2 pt-1 sm:flex-row sm:items-center sm:justify-end">
             <button type="button" onClick={onClose} className="w-full rounded-lg bg-gray-100 dark:bg-slate-800 px-4 py-2.5 text-sm font-medium text-gray-700 dark:text-slate-300 hover:bg-gray-200 dark:hover:bg-slate-700 sm:w-auto">
@@ -348,7 +370,7 @@ function ShareDocumentModal({ doc, onClose, onChanged }) {
               <p className="text-sm text-gray-500 dark:text-slate-400 line-clamp-1">{doc.title}</p>
             </div>
           </div>
-          <button onClick={onClose} className="p-2 rounded-lg text-gray-400 hover:text-gray-700 dark:hover:text-slate-300 hover:bg-gray-100 dark:hover:bg-slate-800" aria-label={t("common.close")}>
+          <button onClick={onClose} className="p-2 rounded-lg text-gray-500 dark:text-slate-400 hover:text-gray-700 dark:hover:text-slate-300 hover:bg-gray-100 dark:hover:bg-slate-800" aria-label={t("common.close")}>
             <X className="w-5 h-5" />
           </button>
         </div>
@@ -368,7 +390,7 @@ function ShareDocumentModal({ doc, onClose, onChanged }) {
           </div>
         ) : error && !url ? (
           <div className="space-y-4">
-            <p className="text-sm text-red-600">{error}</p>
+            <p className="text-sm text-red-600 dark:text-red-400">{error}</p>
             <button onClick={() => createLink(false)} disabled={busy} className="w-full px-4 py-2.5 rounded-lg text-sm font-medium bg-teal-700 text-white hover:bg-teal-800 disabled:opacity-50">
               {t("profile.retry")}
             </button>
@@ -379,7 +401,7 @@ function ShareDocumentModal({ doc, onClose, onChanged }) {
               <label htmlFor="share-url" className="block text-sm font-medium text-gray-700 dark:text-slate-300 mb-1">{t("profile.shareLink")}</label>
               <div className="flex flex-col gap-2 sm:flex-row">
                 <div className="relative min-w-0 flex-1">
-                  <Link2 className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+                  <Link2 className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500 dark:text-slate-400" />
                   <input
                     id="share-url"
                     value={url}
@@ -470,6 +492,7 @@ export default function Profile() {
   const [creditsLoading, setCreditsLoading] = useState(true);
   const [name, setName] = useState(user?.display_name || "");
   const [savingName, setSavingName] = useState(false);
+  const [nameFieldErrors, setNameFieldErrors] = useState({});
   const [editingDoc, setEditingDoc] = useState(null);
   const [sharingDoc, setSharingDoc] = useState(null);
   const [deletingId, setDeletingId] = useState(null);
@@ -484,6 +507,7 @@ export default function Profile() {
   const [pushEnabled, setPushEnabled] = useState(false);
   const [pushBusy, setPushBusy] = useState(false);
   const [deletePassword, setDeletePassword] = useState("");
+  const [deleteFieldErrors, setDeleteFieldErrors] = useState({});
   const [deletingAccount, setDeletingAccount] = useState(false);
   const [avatarBusy, setAvatarBusy] = useState(false);
   const [seller, setSeller] = useState(null);
@@ -592,18 +616,22 @@ export default function Profile() {
   const saveName = async (e) => {
     e.preventDefault();
     const trimmed = name.trim();
-    if (trimmed.length < 2) {
-      toast.error(t("profile.nameMin"));
-      return;
-    }
+    const nextErrors = {};
+    if (!trimmed) nextErrors.displayName = t("profile.nameRequired");
+    else if (trimmed.length < 2 || trimmed.length > 60) nextErrors.displayName = t("profile.nameMin");
+    setNameFieldErrors(nextErrors);
+    if (Object.keys(nextErrors).length > 0) return;
     setSavingName(true);
     try {
       const res = await updateMyProfile({ displayName: trimmed });
       setUser((current) => (current ? { ...current, display_name: res.data.user.display_name } : current));
       setName(res.data.user.display_name);
+      setNameFieldErrors({});
       toast.success(t("profile.nameUpdated"));
     } catch (err) {
-      toast.error(err.response?.data?.error?.message || t("profile.nameError"));
+      if (!applyServerFieldErrors(err, setNameFieldErrors)) {
+        toast.error(err.response?.data?.error?.message || t("profile.nameError"));
+      }
     } finally {
       setSavingName(false);
     }
@@ -754,9 +782,10 @@ export default function Profile() {
   const removeAccount = async (e) => {
     e.preventDefault();
     if (!deletePassword) {
-      toast.error(t("profile.passwordRequired"));
+      setDeleteFieldErrors({ password: t("profile.passwordRequired") });
       return;
     }
+    setDeleteFieldErrors({});
     if (!(await confirm({ message: t("profile.deleteAccountConfirm"), confirmLabel: t("common.delete") }))) return;
     setDeletingAccount(true);
     try {
@@ -765,7 +794,9 @@ export default function Profile() {
       toast.success(t("profile.accountDeleted"));
       navigate("/");
     } catch (err) {
-      toast.error(err.response?.data?.error?.message || t("profile.deleteAccountError"));
+      if (!applyServerFieldErrors(err, setDeleteFieldErrors)) {
+        toast.error(err.response?.data?.error?.message || t("profile.deleteAccountError"));
+      }
     } finally {
       setDeletingAccount(false);
     }
@@ -865,7 +896,7 @@ export default function Profile() {
                   <tab.icon className="h-4 w-4 shrink-0" />
                   <span className="min-w-0 flex-1 truncate">{tab.label}</span>
                   {typeof tab.badge === "number" && tab.badge > 0 && (
-                    <span className={`rounded-full px-1.5 py-0.5 text-[10px] font-bold leading-none ${active ? "bg-white/20 text-white" : "bg-gray-100 text-gray-600 dark:bg-slate-700 dark:text-slate-200"}`}>
+                    <span className={`rounded-full px-1.5 py-0.5 text-[11px] font-bold leading-none ${active ? "bg-teal-800 text-white" : "bg-gray-100 text-gray-600 dark:bg-slate-700 dark:text-slate-200"}`}>
                       {tab.badge}
                     </span>
                   )}
@@ -882,7 +913,7 @@ export default function Profile() {
         </aside>
 
         <div id="profile-content" className="min-w-0 space-y-6 lg:col-start-2">
-          <section aria-labelledby="profile-hero-title" className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-teal-950 via-teal-800 to-emerald-700 px-5 py-6 text-white shadow-xl shadow-teal-950/10 sm:px-8 sm:py-8">
+          <section aria-labelledby="profile-hero-title" className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-teal-950 via-teal-800 to-emerald-800 px-5 py-6 text-white shadow-xl shadow-teal-950/10 sm:px-8 sm:py-8">
             <div className="pointer-events-none absolute -right-20 -top-24 h-64 w-64 rounded-full bg-white/10 blur-3xl" />
             <div className="pointer-events-none absolute -bottom-28 left-1/3 h-56 w-56 rounded-full bg-emerald-300/10 blur-3xl" />
             <div className="relative flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
@@ -903,7 +934,7 @@ export default function Profile() {
                     type="button"
                     onClick={() => avatarInputRef.current?.click()}
                     disabled={avatarBusy}
-                    className="absolute -bottom-2 -right-2 inline-flex h-9 w-9 items-center justify-center rounded-full border-2 border-teal-900 bg-white text-teal-800 shadow-lg transition hover:bg-teal-50 disabled:opacity-60"
+                    className="absolute -bottom-2 -right-2 inline-flex h-11 w-11 items-center justify-center rounded-full border-2 border-teal-900 bg-white text-teal-800 shadow-lg transition hover:bg-teal-50 disabled:opacity-60"
                     aria-label={t("profile.changePhoto")}
                   >
                     {avatarBusy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Camera className="h-4 w-4" />}
@@ -952,7 +983,7 @@ export default function Profile() {
                       type="button"
                       onClick={() => avatarInputRef.current?.click()}
                       disabled={avatarBusy}
-                      className="font-medium text-white underline-offset-4 hover:underline disabled:opacity-60"
+                      className="inline-flex min-h-11 items-center font-medium text-white underline-offset-4 hover:underline disabled:opacity-60"
                     >
                       {user?.avatar_url ? t("profile.changePhoto") : t("profile.uploadPhoto")}
                     </button>
@@ -961,7 +992,7 @@ export default function Profile() {
                         type="button"
                         onClick={removeAvatar}
                         disabled={avatarBusy}
-                        className="font-medium text-red-100 underline-offset-4 hover:underline disabled:opacity-60"
+                        className="inline-flex min-h-11 items-center font-medium text-red-100 underline-offset-4 hover:underline disabled:opacity-60"
                       >
                         {t("profile.removePhoto")}
                       </button>
@@ -972,14 +1003,14 @@ export default function Profile() {
                     <button
                       type="button"
                       onClick={() => selectTab("settings")}
-                      className="inline-flex items-center gap-1.5 rounded-lg bg-white px-3 py-2 text-xs font-semibold text-teal-800 shadow-sm transition-colors hover:bg-teal-50"
+                      className="inline-flex min-h-11 items-center gap-1.5 rounded-lg bg-white px-3.5 py-2 text-xs font-semibold text-teal-800 shadow-sm transition-colors hover:bg-teal-50"
                     >
                       <Settings2 className="h-4 w-4" />
                       {t("profile.editProfile")}
                     </button>
                     <Link
                       to="/upload"
-                      className="inline-flex items-center gap-1.5 rounded-lg border border-white/20 bg-white/10 px-3 py-2 text-xs font-semibold text-white transition-colors hover:bg-white/15"
+                      className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-white/20 bg-white/10 px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-white/15"
                     >
                       <Upload className="h-4 w-4" />
                       {t("nav.upload")}
@@ -987,7 +1018,7 @@ export default function Profile() {
                     {SALES_ENABLED && (
                       <Link
                         to="/vendeur"
-                        className="inline-flex items-center gap-1.5 rounded-lg border border-white/20 bg-white/10 px-3 py-2 text-xs font-semibold text-white transition-colors hover:bg-white/15"
+                        className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-white/20 bg-white/10 px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-white/15"
                       >
                         <Store className="h-4 w-4" />
                         {t("profile.quickSeller")}
@@ -1005,7 +1036,7 @@ export default function Profile() {
                   className="rounded-2xl bg-white/10 px-3 py-3 text-center backdrop-blur transition-colors hover:bg-white/20"
                 >
                   <p className="text-xl font-bold sm:text-2xl">{docs.length}</p>
-                  <p className="mt-0.5 text-[11px] font-medium uppercase tracking-wide text-teal-100/70">{t("profile.documentsStat")}</p>
+                  <p className="mt-0.5 text-xs font-medium uppercase tracking-wide text-teal-50">{t("profile.documentsStat")}</p>
                 </button>
                 <button
                   type="button"
@@ -1014,7 +1045,7 @@ export default function Profile() {
                   className="rounded-2xl bg-white/10 px-3 py-3 text-center backdrop-blur transition-colors hover:bg-white/20"
                 >
                   <p className="text-xl font-bold sm:text-2xl">{favoritesTotal}</p>
-                  <p className="mt-0.5 text-[11px] font-medium uppercase tracking-wide text-teal-100/70">{t("profile.favoritesStat")}</p>
+                  <p className="mt-0.5 text-xs font-medium uppercase tracking-wide text-teal-50">{t("profile.favoritesStat")}</p>
                 </button>
                 <button
                   type="button"
@@ -1023,7 +1054,7 @@ export default function Profile() {
                   className="rounded-2xl bg-white/10 px-3 py-3 text-center backdrop-blur transition-colors hover:bg-white/20"
                 >
                   <p className="text-xl font-bold sm:text-2xl">{credits}</p>
-                  <p className="mt-0.5 text-[11px] font-medium uppercase tracking-wide text-teal-100/70">{t("profile.creditsStat")}</p>
+                  <p className="mt-0.5 text-xs font-medium uppercase tracking-wide text-teal-50">{t("profile.creditsStat")}</p>
                 </button>
               </div>
             </div>
@@ -1039,7 +1070,7 @@ export default function Profile() {
                 type="button"
                 onClick={() => selectTab(tab.id)}
                 aria-current={activeTab === tab.id ? "page" : undefined}
-                className={`flex shrink-0 items-center gap-2 whitespace-nowrap rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
+                className={`flex min-h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-lg px-3.5 py-2 text-sm font-medium transition-colors ${
                   activeTab === tab.id
                     ? "bg-teal-700 text-white shadow-sm"
                     : "border border-gray-200 bg-white text-gray-700 hover:bg-gray-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-900"
@@ -1065,7 +1096,7 @@ export default function Profile() {
                       <Download className="h-4 w-4" />
                     </span>
                     <span className="min-w-0 flex-1 truncate text-sm font-medium text-gray-900 dark:text-slate-100">{t("profile.quickDownloads")}</span>
-                    <ChevronRight className="h-4 w-4 shrink-0 text-gray-400 transition-transform group-hover:translate-x-0.5" />
+                    <ChevronRight className="h-4 w-4 shrink-0 text-gray-500 dark:text-slate-400 transition-transform group-hover:translate-x-0.5" />
                   </Link>
                   {SALES_ENABLED && (
                     <Link to="/mes-achats" className="group flex items-center gap-3 rounded-xl border border-gray-100 bg-gray-50/60 p-3.5 transition-colors hover:border-teal-200 hover:bg-teal-50/50 dark:border-slate-700 dark:bg-slate-900/60 dark:hover:border-teal-800 dark:hover:bg-teal-950/20">
@@ -1073,7 +1104,7 @@ export default function Profile() {
                         <ShoppingBag className="h-4 w-4" />
                       </span>
                       <span className="min-w-0 flex-1 truncate text-sm font-medium text-gray-900 dark:text-slate-100">{t("profile.quickPurchases")}</span>
-                      <ChevronRight className="h-4 w-4 shrink-0 text-gray-400 transition-transform group-hover:translate-x-0.5" />
+                      <ChevronRight className="h-4 w-4 shrink-0 text-gray-500 dark:text-slate-400 transition-transform group-hover:translate-x-0.5" />
                     </Link>
                   )}
                   {SALES_ENABLED && (
@@ -1082,7 +1113,7 @@ export default function Profile() {
                         <Store className="h-4 w-4" />
                       </span>
                       <span className="min-w-0 flex-1 truncate text-sm font-medium text-gray-900 dark:text-slate-100">{t("profile.quickSeller")}</span>
-                      <ChevronRight className="h-4 w-4 shrink-0 text-gray-400 transition-transform group-hover:translate-x-0.5" />
+                      <ChevronRight className="h-4 w-4 shrink-0 text-gray-500 dark:text-slate-400 transition-transform group-hover:translate-x-0.5" />
                     </Link>
                   )}
                   <Link to="/credits" className="group flex items-center gap-3 rounded-xl border border-gray-100 bg-gray-50/60 p-3.5 transition-colors hover:border-teal-200 hover:bg-teal-50/50 dark:border-slate-700 dark:bg-slate-900/60 dark:hover:border-teal-800 dark:hover:bg-teal-950/20">
@@ -1090,7 +1121,7 @@ export default function Profile() {
                       <Coins className="h-4 w-4" />
                     </span>
                     <span className="min-w-0 flex-1 truncate text-sm font-medium text-gray-900 dark:text-slate-100">{t("profile.quickCredits")}</span>
-                    <ChevronRight className="h-4 w-4 shrink-0 text-gray-400 transition-transform group-hover:translate-x-0.5" />
+                    <ChevronRight className="h-4 w-4 shrink-0 text-gray-500 dark:text-slate-400 transition-transform group-hover:translate-x-0.5" />
                   </Link>
                 </div>
               </section>
@@ -1126,7 +1157,7 @@ export default function Profile() {
                 <button
                   type="button"
                   onClick={() => selectTab("settings")}
-                  className="mt-5 inline-flex items-center gap-1.5 text-sm font-medium text-teal-700 hover:underline dark:text-teal-300"
+                  className="mt-5 inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-teal-700 hover:underline dark:text-teal-300"
                 >
                   {t("profile.editProfile")}
                   <ChevronRight className="h-4 w-4" />
@@ -1142,7 +1173,7 @@ export default function Profile() {
                 <h2 className="text-lg font-bold text-gray-900 dark:text-slate-100">{t("profile.myDocs")}</h2>
                 <p className="text-sm text-gray-500 dark:text-slate-400">{t("profile.docsTotal", { count: docs.length })}</p>
               </div>
-              <Link to="/upload" className="inline-flex shrink-0 items-center gap-2 rounded-lg bg-teal-700 px-3.5 py-2 text-sm font-medium text-white transition-colors hover:bg-teal-800 sm:px-4">
+              <Link to="/upload" className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-lg bg-teal-700 px-3.5 py-2 text-sm font-medium text-white transition-colors hover:bg-teal-800 sm:px-4">
                 <Upload className="w-4 h-4" />
                 {t("nav.upload")}
               </Link>
@@ -1156,7 +1187,7 @@ export default function Profile() {
               <div className="py-4">
                 <EmptyState message={t("profile.noDocs")} icon={FileText} />
                 <div className="text-center">
-                  <Link to="/upload" className="text-sm font-medium text-teal-700 dark:text-teal-300 hover:underline">
+                  <Link to="/upload" className="inline-flex min-h-11 items-center text-sm font-medium text-teal-700 dark:text-teal-300 hover:underline">
                     {t("profile.uploadFirstCta")}
                   </Link>
                 </div>
@@ -1205,7 +1236,7 @@ export default function Profile() {
               <div className="py-4">
                 <EmptyState message={t("profile.readingListEmpty")} icon={Bookmark} />
                 <div className="text-center">
-                  <Link to="/documents" className="text-sm font-medium text-teal-700 dark:text-teal-300 hover:underline">
+                  <Link to="/documents" className="inline-flex min-h-11 items-center text-sm font-medium text-teal-700 dark:text-teal-300 hover:underline">
                     {t("profile.browseLibrary")}
                   </Link>
                 </div>
@@ -1251,7 +1282,7 @@ export default function Profile() {
                     {sellerStatusLabel}
                   </span>
                 ) : (
-                  <span className="text-xs text-gray-400 dark:text-slate-500">{t("profile.sellerCardNone")}</span>
+                  <span className="text-xs text-gray-500 dark:text-slate-400">{t("profile.sellerCardNone")}</span>
                 )}
                 <Link
                   to="/vendeur"
@@ -1295,16 +1326,21 @@ export default function Profile() {
               </div>
             </div>
 
-            <form onSubmit={saveName} className="mt-5 pt-5 border-t border-gray-100 dark:border-slate-700">
+            <form onSubmit={saveName} className="mt-5 pt-5 border-t border-gray-100 dark:border-slate-700" noValidate>
               <label htmlFor="profile-name" className="block text-sm font-medium text-gray-700 dark:text-slate-300 mb-1">{t("profile.displayName")}</label>
               <div className="flex gap-2">
                 <div className="relative min-w-0 flex-1">
-                  <User className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+                  <User className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500 dark:text-slate-400" />
                   <input
                     id="profile-name"
                     value={name}
-                    onChange={(e) => setName(e.target.value)}
+                    onChange={(e) => {
+                      setName(e.target.value);
+                      setNameFieldErrors((x) => ({ ...x, displayName: "", display_name: "" }));
+                    }}
                     maxLength={60}
+                    aria-invalid={Boolean(nameFieldErrors.displayName || nameFieldErrors.display_name)}
+                    aria-describedby={nameFieldErrors.displayName || nameFieldErrors.display_name ? "profile-name-error" : undefined}
                     className="w-full pl-9 pr-3 py-2 border border-gray-200 dark:border-slate-700 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-teal-600 focus:border-transparent"
                     required
                   />
@@ -1317,6 +1353,7 @@ export default function Profile() {
                   {savingName ? "..." : t("common.save")}
                 </button>
               </div>
+              <FieldError id="profile-name-error" message={nameFieldErrors.displayName || nameFieldErrors.display_name} />
             </form>
 
             {!user?.email_verified && (
@@ -1432,9 +1469,9 @@ export default function Profile() {
                           <p className="text-xs text-gray-500 dark:text-slate-400 line-clamp-1">{item.document_title}</p>
                         )
                       )}
-                      <p className="text-xs text-gray-400">{formatDate(item.created_at)}</p>
+                      <p className="text-xs text-gray-500 dark:text-slate-400">{formatDate(item.created_at)}</p>
                     </div>
-                    <span className={`text-sm font-semibold shrink-0 ${item.delta > 0 ? "text-emerald-600" : "text-red-600"}`}>
+                    <span className={`text-sm font-semibold shrink-0 ${item.delta > 0 ? "text-emerald-700 dark:text-emerald-300" : "text-red-600 dark:text-red-400"}`}>
                       {item.delta > 0 ? `+${item.delta}` : item.delta}
                     </span>
                   </li>
@@ -1456,7 +1493,7 @@ export default function Profile() {
             <p className="mt-3 text-sm leading-relaxed text-gray-600 dark:text-slate-400">
               {t("profile.deleteAccountDesc")}
             </p>
-            <form onSubmit={removeAccount} className="mt-4 space-y-3">
+            <form onSubmit={removeAccount} className="mt-4 space-y-3" noValidate>
               <div>
                 <label htmlFor="delete-account-password" className="mb-1 block text-sm font-medium text-gray-700 dark:text-slate-300">
                   {t("profile.deleteAccountPassword")}
@@ -1466,15 +1503,21 @@ export default function Profile() {
                   type="password"
                   autoComplete="current-password"
                   value={deletePassword}
-                  onChange={(e) => setDeletePassword(e.target.value)}
+                  onChange={(e) => {
+                    setDeletePassword(e.target.value);
+                    setDeleteFieldErrors((x) => ({ ...x, password: "" }));
+                  }}
                   disabled={deletingAccount}
+                  aria-invalid={Boolean(deleteFieldErrors.password)}
+                  aria-describedby={deleteFieldErrors.password ? "delete-account-password-error" : undefined}
                   className="w-full rounded-lg border border-gray-200 dark:border-slate-700 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-transparent disabled:opacity-60"
                   required
                 />
+                <FieldError id="delete-account-password-error" message={deleteFieldErrors.password} />
               </div>
               <button
                 type="submit"
-                disabled={deletingAccount || !deletePassword}
+                disabled={deletingAccount}
                 className="w-full rounded-lg bg-red-600 px-3 py-2 text-sm font-medium text-white transition-colors hover:bg-red-700 disabled:opacity-40"
               >
                 {deletingAccount ? t("profile.deleting") : t("profile.deleteAccount")}

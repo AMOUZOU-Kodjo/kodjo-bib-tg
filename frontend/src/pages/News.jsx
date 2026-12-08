@@ -80,7 +80,7 @@ function NewsCard({ article, isFavorite, onToggleFavorite }) {
             onClick={() => onToggleFavorite(article.url)}
             aria-label={isFavorite ? t("news.removeFavorite") : t("news.addFavorite")}
             aria-pressed={isFavorite}
-            className={`ml-auto inline-flex items-center justify-center rounded-md p-1 transition-colors ${isFavorite ? "text-amber-500" : "text-slate-400 hover:text-amber-500 dark:text-slate-500"}`}
+            className={`ml-auto inline-flex h-11 w-11 items-center justify-center rounded-md transition-colors ${isFavorite ? "text-amber-500" : "text-slate-400 hover:text-amber-500 dark:text-slate-500"}`}
           >
             <span aria-hidden="true">{isFavorite ? "★" : "☆"}</span>
           </button>
@@ -95,7 +95,7 @@ function NewsCard({ article, isFavorite, onToggleFavorite }) {
             {article.description}
           </p>
         )}
-        <Link to={articlePath} state={{ article }} className="mt-auto inline-flex items-center gap-1.5 text-sm font-medium text-teal-700 transition-colors hover:text-teal-800 dark:text-teal-400 dark:hover:text-teal-300">
+        <Link to={articlePath} state={{ article }} className="mt-auto inline-flex min-h-11 items-center gap-1.5 py-1 text-sm font-medium text-teal-700 transition-colors hover:text-teal-800 dark:text-teal-400 dark:hover:text-teal-300">
           {t("news.readMore")}
           <ArrowRight className="h-3.5 w-3.5 transition-transform duration-200 ease-out group-hover:translate-x-0.5" strokeWidth={1.75} />
         </Link>
@@ -309,7 +309,7 @@ export default function News() {
               <button
                 type="button"
                 onClick={() => setShowPublish(true)}
-                className="inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-teal-700 px-4 text-sm font-medium text-white transition-colors hover:bg-teal-800"
+                className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-teal-700 px-4 text-sm font-medium text-white transition-colors hover:bg-teal-800"
               >
                 <span aria-hidden="true">✎</span>
                 {t("news.publishArticle")}
@@ -319,7 +319,7 @@ export default function News() {
               type="button"
               onClick={() => load(true)}
               disabled={loading || refreshing}
-              className="inline-flex h-10 items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 text-sm font-medium text-slate-700 transition-colors hover:border-slate-300 hover:bg-slate-50 disabled:opacity-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+              className="inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 text-sm font-medium text-slate-700 transition-colors hover:border-slate-300 hover:bg-slate-50 disabled:opacity-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
             >
               <RefreshCw className={`h-4 w-4 ${refreshing ? "animate-spin" : ""}`} strokeWidth={1.75} />
               {t("news.refresh")}
@@ -341,7 +341,7 @@ export default function News() {
                   type="button"
                   onClick={() => changeCategory(slug)}
                   aria-pressed={active}
-                  className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-sm transition-colors ${
+                  className={`inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full px-4 py-2 text-sm transition-colors ${
                     active
                       ? "bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900"
                       : "text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-100"
@@ -349,7 +349,7 @@ export default function News() {
                 >
                   <span>{categoryLabel(t, slug)}</span>
                   {slug !== "all" && (
-                    <span className={`text-xs tabular-nums ${active ? "text-white/70 dark:text-slate-600" : "text-slate-400 dark:text-slate-500"}`}>
+                    <span className={`text-xs tabular-nums ${active ? "text-white/70 dark:text-slate-600" : "text-slate-500 dark:text-slate-400"}`}>
                       {count}
                     </span>
                   )}
@@ -364,7 +364,7 @@ export default function News() {
               id="news-source"
               value={selectedSource}
               onChange={(e) => { setSelectedSource(e.target.value); setPage(1); }}
-              className="h-9 rounded-lg border border-slate-200 bg-slate-50 px-3 text-sm text-slate-700 transition-colors focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-600/20 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+              className="h-11 rounded-lg border border-slate-200 bg-slate-50 px-3 text-base text-slate-700 transition-colors focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-600/20 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
             >
               <option value="all">{t("news.allSources")}</option>
               {sources.map((source) => (
@@ -375,7 +375,7 @@ export default function News() {
               type="button"
               onClick={() => { setShowFavoritesOnly((v) => !v); setPage(1); }}
               aria-pressed={showFavoritesOnly}
-              className={`inline-flex h-9 items-center gap-1.5 rounded-lg px-3 text-sm font-medium transition-colors ${
+              className={`inline-flex h-11 items-center gap-1.5 rounded-lg px-4 text-sm font-medium transition-colors ${
                 showFavoritesOnly
                   ? "bg-amber-50 text-amber-700 ring-1 ring-amber-200 dark:bg-amber-500/10 dark:text-amber-300 dark:ring-amber-500/30"
                   : "text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-100"
@@ -429,12 +429,12 @@ export default function News() {
           <p className="mb-3 text-xs font-semibold uppercase tracking-[0.14em] text-slate-500 dark:text-slate-400">{t("news.sources")}</p>
           <div className="flex flex-wrap gap-2">
             {sources.map((source) => (
-              <a key={source.name} href={source.site} target="_blank" rel="noopener noreferrer" className="rounded-full border border-slate-200 px-3 py-1 text-xs font-medium text-slate-600 transition-colors hover:border-slate-300 hover:text-slate-900 dark:border-slate-700 dark:text-slate-300 dark:hover:border-slate-600 dark:hover:text-white">
+              <a key={source.name} href={source.site} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center rounded-full border border-slate-200 px-3.5 py-1 text-xs font-medium text-slate-600 transition-colors hover:border-slate-300 hover:text-slate-900 dark:border-slate-700 dark:text-slate-300 dark:hover:border-slate-600 dark:hover:text-white">
                 {source.name}
               </a>
             ))}
           </div>
-          <p className="mt-4 text-xs text-slate-400 dark:text-slate-500">{t("news.disclaimer")}</p>
+          <p className="mt-4 text-xs text-slate-500 dark:text-slate-400">{t("news.disclaimer")}</p>
         </div>
       )}
       {showPublish && (
@@ -454,13 +454,13 @@ export default function News() {
               value={publishTitle}
               onChange={(e) => setPublishTitle(e.target.value)}
               placeholder={t("news.articleTitle")}
-              className="mb-3 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-600/20 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100"
+              className="mb-3 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-base text-slate-900 placeholder:text-slate-400 focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-600/20 sm:text-sm dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100"
             />
             <select
               aria-label={t("news.categories.societe")}
               value={publishCategory}
               onChange={(e) => setPublishCategory(e.target.value)}
-              className="mb-3 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-600/20 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100"
+              className="mb-3 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-base text-slate-900 focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-600/20 sm:text-sm dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100"
             >
               {["litterature","sciences","education","art","societe","politique","sante","sport","divertissement","philosophie","histoire"].map((slug) => (
                 <option key={slug} value={slug}>{t(`news.categories.${slug}`)}</option>
@@ -478,7 +478,7 @@ export default function News() {
               onChange={(e) => setPublishContent(e.target.value)}
               placeholder={t("news.articleContent")}
               rows={8}
-              className="mb-4 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-600/20 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100"
+              className="mb-4 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-base text-slate-900 placeholder:text-slate-400 focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-600/20 sm:text-sm dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100"
             />
             <div className="flex justify-end gap-2">
               <button type="button" onClick={() => setShowPublish(false)} className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 dark:border-slate-600 dark:text-slate-200 dark:hover:bg-slate-800">

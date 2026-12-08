@@ -4,6 +4,8 @@ import { useTranslation } from "react-i18next";
 import toast from "react-hot-toast";
 import { contactAuthor } from "../../api/documents";
 import useDialog from "../../hooks/useDialog";
+import { FieldError } from "../ui";
+import { applyServerFieldErrors } from "../../utils/validation";
 
 export default function ContactModal({ open, onClose, documentId, documentTitle, authorName }) {
   const { t } = useTranslation();
@@ -11,28 +13,35 @@ export default function ContactModal({ open, onClose, documentId, documentTitle,
   const [subject, setSubject] = useState("");
   const [message, setMessage] = useState("");
   const [sending, setSending] = useState(false);
+  const [fieldErrors, setFieldErrors] = useState({});
 
   useEffect(() => {
     if (!open) return;
     setSubject(t("contactModal.aboutSubject", { title: documentTitle }));
     setMessage("");
+    setFieldErrors({});
   }, [open, documentTitle, t]);
 
   if (!open) return null;
 
   const submit = async (e) => {
     e.preventDefault();
-    if (!subject.trim() || !message.trim()) {
-      toast.error(t("contactModal.fillRequired"));
-      return;
-    }
+    const nextErrors = {};
+    if (!subject.trim()) nextErrors.subject = t("contactModal.subjectRequired");
+    else if (subject.trim().length > 150) nextErrors.subject = t("contactModal.subjectTooLong");
+    if (!message.trim()) nextErrors.message = t("contactModal.messageRequired");
+    else if (message.trim().length > 2000) nextErrors.message = t("contactModal.messageTooLong");
+    setFieldErrors(nextErrors);
+    if (Object.keys(nextErrors).length > 0) return;
     setSending(true);
     try {
       await contactAuthor(documentId, { subject: subject.trim(), message: message.trim() });
       toast.success(t("contactModal.sent"));
       onClose();
     } catch (err) {
-      toast.error(err.response?.data?.error?.message || t("contactModal.sendError"));
+      if (!applyServerFieldErrors(err, setFieldErrors)) {
+        toast.error(err.response?.data?.error?.message || t("contactModal.sendError"));
+      }
     } finally {
       setSending(false);
     }
@@ -59,19 +68,21 @@ export default function ContactModal({ open, onClose, documentId, documentTitle,
               <p className="truncate text-sm text-gray-500 dark:text-slate-400">{authorName}</p>
             </div>
           </div>
-          <button onClick={onClose} className="p-2 rounded-lg text-gray-400 hover:text-gray-700 dark:hover:text-slate-300 hover:bg-gray-100 dark:hover:bg-slate-800 transition-colors" aria-label={t("common.close")}>
+          <button onClick={onClose} className="p-2 rounded-lg text-gray-500 dark:text-slate-400 hover:text-gray-700 dark:hover:text-slate-300 hover:bg-gray-100 dark:hover:bg-slate-800 transition-colors" aria-label={t("common.close")}>
             <X className="w-5 h-5" />
           </button>
         </div>
         <p className="text-sm text-gray-600 dark:text-slate-400 mb-5">{t("contactModal.privacy")}</p>
-        <form onSubmit={submit} className="space-y-4">
+        <form onSubmit={submit} className="space-y-4" noValidate>
           <div>
             <label htmlFor="contact-subject" className="block text-sm font-medium text-gray-700 dark:text-slate-300 mb-1">{t("contactModal.subject")}</label>
-            <input id="contact-subject" value={subject} onChange={(e) => setSubject(e.target.value)} className="w-full px-4 py-2.5 border border-gray-200 dark:border-slate-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-600 focus:border-transparent" maxLength={150} required />
+            <input id="contact-subject" value={subject} onChange={(e) => { setSubject(e.target.value); setFieldErrors((x) => ({ ...x, subject: "" })); }} aria-invalid={Boolean(fieldErrors.subject)} aria-describedby={fieldErrors.subject ? "contact-modal-subject-error" : undefined} className="w-full px-4 py-2.5 border border-gray-200 dark:border-slate-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-600 focus:border-transparent" maxLength={150} required />
+            <FieldError id="contact-modal-subject-error" message={fieldErrors.subject} />
           </div>
           <div>
             <label htmlFor="contact-message" className="block text-sm font-medium text-gray-700 dark:text-slate-300 mb-1">{t("contactModal.message")}</label>
-            <textarea id="contact-message" value={message} onChange={(e) => setMessage(e.target.value)} rows={5} className="w-full px-4 py-2.5 border border-gray-200 dark:border-slate-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-600 focus:border-transparent resize-y" placeholder={t("contactModal.placeholder")} maxLength={2000} required />
+            <textarea id="contact-message" value={message} onChange={(e) => { setMessage(e.target.value); setFieldErrors((x) => ({ ...x, message: "" })); }} rows={5} aria-invalid={Boolean(fieldErrors.message)} aria-describedby={fieldErrors.message ? "contact-modal-message-error" : undefined} className="w-full px-4 py-2.5 border border-gray-200 dark:border-slate-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-600 focus:border-transparent resize-y" placeholder={t("contactModal.placeholder")} maxLength={2000} required />
+            <FieldError id="contact-modal-message-error" message={fieldErrors.message} />
           </div>
           <div className="flex flex-col-reverse gap-2 pt-1 sm:flex-row sm:items-center sm:justify-end">
             <button type="button" onClick={onClose} className="w-full rounded-lg bg-gray-100 dark:bg-slate-800 px-4 py-2.5 text-sm font-medium text-gray-700 dark:text-slate-300 transition-colors hover:bg-gray-200 dark:hover:bg-slate-700 sm:w-auto">{t("common.cancel")}</button>

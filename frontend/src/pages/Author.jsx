@@ -135,14 +135,14 @@ export default function Author() {
             </div>
 
             {author.is_self ? (
-              <Link to="/profile" className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-gray-200 bg-white px-5 py-2.5 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700 sm:w-auto">
+              <Link to="/profile" className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-gray-200 bg-white px-5 py-2.5 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700 sm:w-auto">
                 {t("author.myProfile")}
               </Link>
             ) : user ? (
               <button
                 onClick={follow}
                 disabled={followingBusy || !user.email_verified}
-                className={`inline-flex w-full items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto ${
+                className={`inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto ${
                   author.is_following
                     ? "border border-teal-200 bg-teal-50 text-teal-800 hover:bg-teal-100 dark:border-teal-800 dark:bg-teal-950/40 dark:text-teal-200 dark:hover:bg-teal-900/40"
                     : "bg-teal-700 text-white hover:bg-teal-800"
@@ -152,7 +152,7 @@ export default function Author() {
                 {author.is_following ? t("author.following") : t("author.follow")}
               </button>
             ) : (
-              <Link to="/login" className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-teal-700 px-5 py-2.5 text-sm font-medium text-white hover:bg-teal-800 sm:w-auto">
+              <Link to="/login" className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-teal-700 px-5 py-2.5 text-sm font-medium text-white hover:bg-teal-800 sm:w-auto">
                 <UserPlus className="h-4 w-4" />
                 {t("author.loginToFollow")}
               </Link>

@@ -88,7 +88,7 @@ export default function LegalLayout({ title, subtitle, description, lastUpdated,
   return (
     <div className="mx-auto max-w-5xl py-10 sm:py-14">
       <nav aria-label={t("legal.breadcrumb")} className="flex flex-wrap items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400 sm:text-sm">
-        <Link to="/" className="transition-colors hover:text-slate-900 dark:hover:text-slate-200">{t("legal.home")}</Link>
+        <Link to="/" className="inline-flex min-h-11 items-center py-1 transition-colors hover:text-slate-900 dark:hover:text-slate-200">{t("legal.home")}</Link>
         <ChevronRight className="h-3.5 w-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
         <span className="text-slate-900 dark:text-slate-200">{title}</span>
       </nav>
@@ -106,14 +106,14 @@ export default function LegalLayout({ title, subtitle, description, lastUpdated,
       <div className="mt-10 grid gap-10 lg:grid-cols-12 lg:gap-12">
         <aside className="lg:col-span-3">
           <nav aria-label={t("legal.toc")} className="lg:sticky lg:top-32">
-            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-slate-400 dark:text-slate-500">{t("legal.toc")}</p>
+            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-slate-500 dark:text-slate-400">{t("legal.toc")}</p>
             <ul className="mt-3 border-l border-slate-200 dark:border-slate-800">
               {sections.map((section) => (
                 <li key={section.id}>
                   <a
                     href={`#${section.id}`}
                     aria-current={active === section.id ? "location" : undefined}
-                    className={`-ml-px flex border-l-2 py-1.5 pl-3 text-sm leading-snug transition-colors ${
+                    className={`-ml-px flex min-h-11 items-center border-l-2 py-2.5 pl-3 text-sm leading-snug transition-colors ${
                       active === section.id
                         ? "border-teal-700 font-medium text-slate-900 dark:border-teal-400 dark:text-white"
                         : "border-transparent text-slate-500 hover:border-slate-300 hover:text-slate-800 dark:text-slate-400 dark:hover:border-slate-600 dark:hover:text-slate-200"
@@ -157,7 +157,7 @@ export default function LegalLayout({ title, subtitle, description, lastUpdated,
               {contactEmail ? (
                 <a
                   href={`mailto:${contactEmail}`}
-                  className="inline-flex items-center gap-2 rounded-xl bg-teal-700 px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-teal-800 active:scale-[0.98]"
+                  className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-teal-700 px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-teal-800 active:scale-[0.98]"
                 >
                   <Mail className="h-4 w-4" strokeWidth={1.75} />
                   {t("legal.contactCta")}
@@ -165,7 +165,7 @@ export default function LegalLayout({ title, subtitle, description, lastUpdated,
               ) : (
                 <Link
                   to="/contact"
-                  className="inline-flex items-center gap-2 rounded-xl bg-teal-700 px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-teal-800 active:scale-[0.98]"
+                  className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-teal-700 px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-teal-800 active:scale-[0.98]"
                 >
                   {t("legal.contactFallback")}
                   <ArrowUpRight className="h-4 w-4" strokeWidth={1.75} />
@@ -175,7 +175,7 @@ export default function LegalLayout({ title, subtitle, description, lastUpdated,
                 <button
                   type="button"
                   onClick={() => window.dispatchEvent(new Event("open-cookie-consent"))}
-                  className="inline-flex items-center gap-2 rounded-xl border border-slate-300 px-4 py-2.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-100 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+                  className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-slate-300 px-4 py-2.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-100 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
                 >
                   <Cookie className="h-4 w-4" strokeWidth={1.75} />
                   {t("footer.cookies")}

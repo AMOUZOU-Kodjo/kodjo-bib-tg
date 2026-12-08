@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { getStats, getAdminAnalytics, getUsers, updateUser, deleteUserAdmin, getAllDocuments, deleteDocumentAdmin, bulkDeleteDocuments, bulkUpdateDocumentsVisibility, getAdminSettings, updateAdminSettings, getAdminReports, updateAdminReportStatus, getAdminAudit, exportAdminData, getAdminCreditOrders, reviewAdminCreditOrder, broadcastAdmin, getAdminSellers, updateAdminSeller, getAdminSellerPayouts, updateAdminSellerPayout } from "../api/admin";
 import { Users, FileText, Download, MessageCircle, Shield, Trash2, Search, Settings, BookOpen, MailCheck, MailX, RefreshCw, Lock, Globe2, Flag, Check, X, History, BarChart3, HardDrive, Pencil, Coins, Save, RotateCcw, Wallet, Plus, Smartphone, FolderTree, Mail, Loader2 } from "lucide-react";
-import { Card, Button, Input, Select, Pagination, Toggle, Skeleton } from "../components/ui";
+import { Card, Button, Input, Select, Pagination, Toggle, Skeleton, FieldError } from "../components/ui";
 import CategoryManager from "../components/categories/CategoryManager";
 import AdminDocumentCard from "../components/documents/AdminDocumentCard";
 import toast from "react-hot-toast";
@@ -15,6 +15,7 @@ import { DOCUMENTS_PER_PAGE } from "../utils/pagination";
 import useSeo from "../hooks/useSeo";
 import useDialog from "../hooks/useDialog";
 import { useLiveVersion } from "../context/LiveUpdatesContext";
+import { applyServerFieldErrors, isEmail } from "../utils/validation";
 
 const AUDIT_PER_PAGE = 30;
 const USERS_PER_PAGE = 10;
@@ -88,6 +89,9 @@ export default function AdminDashboard() {
   const [editEmailVerified, setEditEmailVerified] = useState("non");
   const [editCredits, setEditCredits] = useState(0);
   const [editSaving, setEditSaving] = useState(false);
+  const [editFieldErrors, setEditFieldErrors] = useState({});
+  const [settingsFieldErrors, setSettingsFieldErrors] = useState({});
+  const [broadcastFieldErrors, setBroadcastFieldErrors] = useState({});
   const [searchDoc, setSearchDoc] = useState("");
   const [settings, setSettings] = useState({
     siteName: "Archivia",
@@ -250,12 +254,23 @@ export default function AdminDashboard() {
       setEditUserId(null);
       return;
     }
+    const displayName = editDisplayName.trim();
+    const email = editEmail.trim();
+    const credits = Number(editCredits);
+    const nextErrors = {};
+    if (!displayName) nextErrors.display_name = t("common.requiredField");
+    else if (displayName.length < 2 || displayName.length > 60) nextErrors.display_name = t("admin.displayNameInvalid");
+    if (!email) nextErrors.email = t("common.requiredField");
+    else if (!isEmail(email) || email.length > 254) nextErrors.email = t("common.invalidEmail");
+    if (!Number.isInteger(credits) || credits < 0 || credits > 1000000) nextErrors.credits = t("admin.creditsInvalid");
+    setEditFieldErrors(nextErrors);
+    if (Object.keys(nextErrors).length > 0) return;
     setEditSaving(true);
     const updated = await handleUpdateUser(editUserId, {
-      display_name: editDisplayName,
-      email: editEmail,
+      display_name: displayName,
+      email,
       role: editRole,
-      credits: Number(editCredits),
+      credits,
       email_verified: editEmailVerified === "oui",
     });
     setEditSaving(false);
@@ -308,30 +323,104 @@ export default function AdminDashboard() {
     }
   };
 
+  const handleBroadcast = async () => {
+    const subject = broadcastSubject.trim();
+    const message = broadcastMessage.trim();
+    const nextErrors = {};
+    if (!subject) nextErrors.subject = t("common.requiredField");
+    else if (subject.length > 120) nextErrors.subject = t("common.fieldTooLong");
+    if (!message) nextErrors.message = t("common.requiredField");
+    else if (message.length > 10000) nextErrors.message = t("admin.messageTooLong");
+    setBroadcastFieldErrors(nextErrors);
+    if (Object.keys(nextErrors).length > 0) return;
+    setBroadcastLoading(true);
+    try {
+      const formData = new FormData();
+      formData.append("subject", subject);
+      formData.append("message", message);
+      broadcastFiles.forEach((file) => formData.append("attachments", file));
+      const res = await broadcastAdmin(formData);
+      toast.success(t("admin.broadcastSent", { sent: res.data.sent, total: res.data.total }));
+      setBroadcastSubject("");
+      setBroadcastMessage("");
+      setBroadcastFiles([]);
+      setBroadcastFieldErrors({});
+    } catch (err) {
+      if (!applyServerFieldErrors(err, setBroadcastFieldErrors)) {
+        toast.error(err.response?.data?.error?.message || t("admin.broadcastError"));
+      }
+    } finally {
+      setBroadcastLoading(false);
+    }
+  };
+
   const handleSaveSettings = async (e) => {
     e.preventDefault();
+    const nextErrors = {};
+    const siteName = String(settings.siteName ?? "").trim();
+    const siteTagline = String(settings.siteTagline ?? "").trim();
+    const contactEmail = String(settings.contactEmail ?? "").trim();
+    const creditsInitiaux = Number(settings.creditsInitiaux);
+    const creditsParUpload = Number(settings.creditsParUpload);
+    const maxUploadSizeMb = Number(settings.maxUploadSizeMb);
+    const tMoneyNumber = String(settings.tMoneyNumber ?? "").trim();
+    const moovNumber = String(settings.moovNumber ?? "").trim();
+    const beneficiaryName = String(settings.beneficiaryName ?? "").trim();
+    if (!siteName) nextErrors.siteName = t("common.requiredField");
+    else if (siteName.length > 60) nextErrors.siteName = t("admin.siteNameInvalid");
+    if (siteTagline.length > 120) nextErrors.siteTagline = t("common.fieldTooLong");
+    if (!contactEmail) nextErrors.contactEmail = t("common.requiredField");
+    else if (!isEmail(contactEmail)) nextErrors.contactEmail = t("common.invalidEmail");
+    if (!Number.isInteger(creditsInitiaux) || creditsInitiaux < 0 || creditsInitiaux > 1000) {
+      nextErrors.creditsInitiaux = t("admin.creditsRangeInvalid");
+    }
+    if (!Number.isInteger(creditsParUpload) || creditsParUpload < 0 || creditsParUpload > 1000) {
+      nextErrors.creditsParUpload = t("admin.creditsRangeInvalid");
+    }
+    if (!Number.isInteger(maxUploadSizeMb) || maxUploadSizeMb < 1 || maxUploadSizeMb > 100) {
+      nextErrors.maxUploadSizeMb = t("admin.maxUploadInvalid");
+    }
+    if (!/^[0-9+() .-]{0,30}$/.test(tMoneyNumber)) nextErrors.tMoneyNumber = t("admin.phoneInvalid");
+    if (!/^[0-9+() .-]{0,30}$/.test(moovNumber)) nextErrors.moovNumber = t("admin.phoneInvalid");
+    if (beneficiaryName.length > 80) nextErrors.beneficiaryName = t("common.fieldTooLong");
+    const packs = Array.isArray(settings.creditPacks) ? settings.creditPacks : [];
+    if (packs.length > 8) nextErrors.creditPacks = t("admin.packsInvalid");
+    packs.forEach((pack, index) => {
+      const label = String(pack.label ?? "").trim();
+      const credits = Number(pack.credits);
+      const price = Number(pack.price);
+      if (!label) nextErrors[`packLabel-${index}`] = t("common.requiredField");
+      else if (label.length > 40) nextErrors[`packLabel-${index}`] = t("common.fieldTooLong");
+      if (!Number.isInteger(credits) || credits < 1 || credits > 100000) nextErrors[`packCredits-${index}`] = t("admin.creditsRangeInvalid");
+      if (!Number.isInteger(price) || price < 0 || price > 100000000) nextErrors[`packPrice-${index}`] = t("admin.priceInvalid");
+    });
+    setSettingsFieldErrors(nextErrors);
+    if (Object.keys(nextErrors).length > 0) return;
     setSavingSettings(true);
     try {
       const res = await updateAdminSettings({
-        siteName: settings.siteName,
-        siteTagline: settings.siteTagline,
-        contactEmail: settings.contactEmail,
-        creditsInitiaux: Number(settings.creditsInitiaux),
-        creditsParUpload: Number(settings.creditsParUpload),
-        maxUploadSizeMb: Number(settings.maxUploadSizeMb),
+        siteName,
+        siteTagline,
+        contactEmail,
+        creditsInitiaux,
+        creditsParUpload,
+        maxUploadSizeMb,
         allowRegistrations: Boolean(settings.allowRegistrations),
         publicBrowsing: Boolean(settings.publicBrowsing),
         creditPacks: settings.creditPacks,
-        tMoneyNumber: settings.tMoneyNumber,
-        moovNumber: settings.moovNumber,
-        beneficiaryName: settings.beneficiaryName
+        tMoneyNumber,
+        moovNumber,
+        beneficiaryName
       });
       setSettings(res.data.settings);
       setSavedSettings(res.data.settings);
+      setSettingsFieldErrors({});
       await refreshSettings();
       toast.success(t("admin.settingsSaved"));
     } catch (err) {
-      toast.error(err.response?.data?.error?.message || t("admin.saveError"));
+      if (!applyServerFieldErrors(err, setSettingsFieldErrors)) {
+        toast.error(err.response?.data?.error?.message || t("admin.saveError"));
+      }
     } finally {
       setSavingSettings(false);
     }
@@ -364,6 +453,14 @@ export default function AdminDashboard() {
         packIndex === index ? { ...pack, [field]: value } : pack
       ))
     }));
+    const key = `pack${field.charAt(0).toUpperCase()}${field.slice(1)}-${index}`;
+    setSettingsFieldErrors((current) => {
+      if (!current[key] && !current.creditPacks) return current;
+      const next = { ...current };
+      delete next[key];
+      delete next.creditPacks;
+      return next;
+    });
   };
 
   const addCreditPack = () => {
@@ -379,6 +476,7 @@ export default function AdminDashboard() {
         }
       ]
     }));
+    setSettingsFieldErrors((current) => ({ ...current, creditPacks: "" }));
   };
 
   const removeCreditPack = (index) => {
@@ -386,6 +484,13 @@ export default function AdminDashboard() {
       ...current,
       creditPacks: (current.creditPacks || []).filter((_, packIndex) => packIndex !== index)
     }));
+    setSettingsFieldErrors((current) => {
+      const next = {};
+      for (const [key, value] of Object.entries(current)) {
+        if (!key.startsWith("pack") || key === "creditPacks") next[key] = value;
+      }
+      return next;
+    });
   };
 
   const handleDeleteDoc = async (doc) => {
@@ -488,7 +593,7 @@ export default function AdminDashboard() {
 
   const cards = [
     { title: t("admin.statsUsers"), value: stats.users, icon: Users, color: "text-blue-600 bg-blue-100" },
-    { title: t("admin.statsDocs"), value: stats.documents, icon: FileText, color: "text-green-600 bg-green-100" },
+    { title: t("admin.statsDocs"), value: stats.documents, icon: FileText, color: "text-green-700 bg-green-100" },
     { title: t("admin.statsDownloads"), value: stats.downloads, icon: Download, color: "text-purple-600 bg-purple-100" },
     { title: t("admin.statsComments"), value: stats.comments, icon: MessageCircle, color: "text-orange-600 bg-orange-100" },
   ];
@@ -648,6 +753,7 @@ export default function AdminDashboard() {
       setEditCredits(user.credits || 0);
       setEditEmailVerified(user.email_verified ? "oui" : "non");
       setEditSaving(false);
+      setEditFieldErrors({});
     }
   }, [editUserId]);
 
@@ -669,7 +775,7 @@ export default function AdminDashboard() {
     <button
       key={tab.id}
       onClick={() => setActiveTab(tab.id)}
-      className={`flex shrink-0 items-center gap-2 rounded-lg px-3.5 py-2 text-sm font-medium transition-all whitespace-nowrap sm:px-4 lg:w-full lg:justify-start ${
+      className={`flex min-h-11 shrink-0 items-center gap-2 rounded-lg px-3.5 py-2 text-sm font-medium transition-all whitespace-nowrap sm:px-4 lg:w-full lg:justify-start ${
         activeTab === tab.id
           ? "bg-primary-600 text-white shadow-sm"
           : "bg-white dark:bg-slate-800 text-gray-700 dark:text-slate-300 hover:bg-gray-50 dark:hover:bg-slate-900 border border-gray-200 dark:border-slate-700"
@@ -678,7 +784,7 @@ export default function AdminDashboard() {
       <tab.icon className="w-4 h-4" />
       {tab.label}
       {((tab.id === "reports" && pendingReports > 0) || (tab.id === "orders" && pendingCreditOrders > 0)) && (
-        <span className="rounded-full bg-red-500 px-1.5 py-0.5 text-[10px] font-bold leading-none text-white">
+        <span className="rounded-full bg-red-600 px-1.5 py-0.5 text-[11px] font-bold leading-none text-white">
           {tab.id === "reports" ? pendingReports : pendingCreditOrders}
         </span>
       )}
@@ -760,7 +866,7 @@ export default function AdminDashboard() {
                   <button
                     key={days}
                     onClick={() => setAnalyticsDays(days)}
-                    className={`rounded-md px-2.5 py-1.5 text-xs font-medium transition-colors ${
+                    className={`inline-flex min-h-11 min-w-11 items-center justify-center rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${
                       analyticsDays === days ? "bg-white dark:bg-slate-800 text-gray-900 dark:text-slate-100 shadow-sm" : "text-gray-600 dark:text-slate-400 hover:text-gray-900 dark:hover:text-slate-100"
                     }`}
                   >
@@ -775,7 +881,7 @@ export default function AdminDashboard() {
                 <button
                   key={metric.id}
                   onClick={() => setActivityMetric(metric.id)}
-                  className={`inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-xs font-medium transition-colors ${
+                  className={`inline-flex min-h-11 items-center gap-2 rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors ${
                     activityMetric === metric.id ? "bg-gray-900 text-white" : "bg-gray-50 dark:bg-slate-900 text-gray-600 dark:text-slate-400 hover:bg-gray-100 dark:hover:bg-slate-800"
                   }`}
                 >
@@ -807,7 +913,7 @@ export default function AdminDashboard() {
                     );
                   })}
                 </div>
-                <div className="mt-2 flex justify-between text-[11px] text-gray-400">
+                <div className="mt-2 flex justify-between text-xs text-gray-500 dark:text-slate-400">
                   <span>{analytics?.series?.[0] ? formatDate(analytics.series[0].date) : "—"}</span>
                   <span>{analytics?.series?.length ? formatDate(analytics.series[analytics.series.length - 1].date) : "—"}</span>
                 </div>
@@ -822,7 +928,7 @@ export default function AdminDashboard() {
                 { label: t("admin.statsComments"), value: activityTotal.comments, color: "text-orange-600" }
               ].map((item) => (
                 <div key={item.label}>
-                  <p className="text-[11px] text-gray-500 dark:text-slate-400">{item.label}</p>
+                  <p className="text-xs text-gray-500 dark:text-slate-400">{item.label}</p>
                   <p className={`text-xl font-bold ${item.color}`}>{analyticsLoading ? "…" : item.value}</p>
                 </div>
               ))}
@@ -856,7 +962,7 @@ export default function AdminDashboard() {
                         <p className="truncate text-sm font-medium text-gray-900 dark:text-slate-100">{doc.title}</p>
                         <p className="truncate text-xs text-gray-500 dark:text-slate-400">{doc.author_name}</p>
                       </div>
-                      <div className="shrink-0 text-right text-[11px] text-gray-500 dark:text-slate-400">
+                      <div className="shrink-0 text-right text-xs text-gray-500 dark:text-slate-400">
                         <p>{doc.view_count || 0} {t("admin.viewsShort")}</p>
                         <p>{doc.download_count || 0} {t("admin.downloadsShort")}</p>
                       </div>
@@ -884,15 +990,15 @@ export default function AdminDashboard() {
                   </div>
                   <div className="grid grid-cols-3 gap-3 border-t border-gray-100 dark:border-slate-700 pt-4">
                     <div>
-                      <p className="text-[11px] text-gray-500 dark:text-slate-400">{t("admin.publicPlural")}</p>
+                      <p className="text-xs text-gray-500 dark:text-slate-400">{t("admin.publicPlural")}</p>
                       <p className="text-lg font-semibold text-teal-700 dark:text-teal-300">{analytics?.storage?.publicDocuments || 0}</p>
                     </div>
                     <div>
-                      <p className="text-[11px] text-gray-500 dark:text-slate-400">{t("admin.privatePlural")}</p>
+                      <p className="text-xs text-gray-500 dark:text-slate-400">{t("admin.privatePlural")}</p>
                       <p className="text-lg font-semibold text-gray-700 dark:text-slate-300">{analytics?.storage?.privateDocuments || 0}</p>
                     </div>
                     <div>
-                      <p className="text-[11px] text-gray-500 dark:text-slate-400">{t("admin.reports")}</p>
+                      <p className="text-xs text-gray-500 dark:text-slate-400">{t("admin.reports")}</p>
                       <p className={`text-lg font-semibold ${analytics?.pendingReports > 0 ? "text-red-600" : "text-gray-700 dark:text-slate-300"}`}>
                         {analytics?.pendingReports || 0}
                       </p>
@@ -907,7 +1013,7 @@ export default function AdminDashboard() {
             <Card className="p-5 sm:p-6">
               <div className="mb-4 flex items-center justify-between gap-2">
                 <h2 className="text-lg font-semibold">{t("admin.recentUsers")}</h2>
-                <button type="button" onClick={() => setActiveTab("users")} className="text-xs font-medium text-teal-700 hover:underline dark:text-teal-300">
+                <button type="button" onClick={() => setActiveTab("users")} className="inline-flex min-h-11 items-center text-xs font-medium text-teal-700 hover:underline dark:text-teal-300">
                   {t("admin.viewAll")}
                 </button>
               </div>
@@ -927,7 +1033,7 @@ export default function AdminDashboard() {
                       </div>
                     </div>
                     <div className="flex shrink-0 items-center gap-1.5">
-                      <span className={`rounded-full px-2 py-0.5 text-[11px] font-medium ${u.role === "admin" ? "bg-primary-50 text-primary-700 dark:bg-primary-900/30 dark:text-primary-100" : "bg-gray-100 text-gray-600 dark:bg-slate-700 dark:text-slate-300"}`}>
+                      <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${u.role === "admin" ? "bg-primary-50 text-primary-700 dark:bg-primary-900/30 dark:text-primary-100" : "bg-gray-100 text-gray-600 dark:bg-slate-700 dark:text-slate-300"}`}>
                         {userRoleLabel(u.role, t)}
                       </span>
                       <button type="button" onClick={() => { setActiveTab("users"); setEditUserId(u.id); }} className="rounded-lg p-1.5 text-gray-500 hover:bg-gray-100 dark:text-slate-400 dark:hover:bg-slate-700" aria-label={`${t("admin.edit")} ${u.display_name}`}>
@@ -983,7 +1089,7 @@ export default function AdminDashboard() {
 
             <div className="mt-5 grid grid-cols-1 gap-2 sm:grid-cols-[minmax(0,1fr)_auto]">
               <div className="relative">
-                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
+                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-500 dark:text-slate-400" />
                 <Input
                   type="search"
                   placeholder={t("admin.searchUserPlaceholder")}
@@ -1083,7 +1189,7 @@ export default function AdminDashboard() {
                         <p className="truncate text-xs text-gray-500 dark:text-slate-400">{u.email}</p>
                       </div>
                     </Link>
-                    <span className={`shrink-0 rounded-full px-2 py-1 text-[11px] font-medium ${u.role === "admin" ? "bg-primary-50 text-primary-700 dark:bg-primary-900/30 dark:text-primary-100" : "bg-gray-100 text-gray-700 dark:bg-slate-700 dark:text-slate-200"}`}>
+                    <span className={`shrink-0 rounded-full px-2 py-1 text-xs font-medium ${u.role === "admin" ? "bg-primary-50 text-primary-700 dark:bg-primary-900/30 dark:text-primary-100" : "bg-gray-100 text-gray-700 dark:bg-slate-700 dark:text-slate-200"}`}>
                       {userRoleLabel(u.role, t)}
                     </span>
                   </div>
@@ -1121,7 +1227,7 @@ export default function AdminDashboard() {
                       <Link to={`/authors/${u.id}`} className="truncate font-semibold text-teal-700 hover:underline dark:text-teal-300">{u.display_name}</Link>
                       <p className="truncate text-xs text-gray-500 dark:text-slate-400">{u.email}</p>
                     </div>
-                    <span className={`shrink-0 rounded-full px-2 py-1 text-[11px] font-medium ${u.role === "admin" ? "bg-primary-50 text-primary-700 dark:bg-primary-900/30 dark:text-primary-100" : "bg-gray-100 text-gray-700 dark:bg-slate-700 dark:text-slate-200"}`}>
+                    <span className={`shrink-0 rounded-full px-2 py-1 text-xs font-medium ${u.role === "admin" ? "bg-primary-50 text-primary-700 dark:bg-primary-900/30 dark:text-primary-100" : "bg-gray-100 text-gray-700 dark:bg-slate-700 dark:text-slate-200"}`}>
                       {userRoleLabel(u.role, t)}
                     </span>
                   </div>
@@ -1184,14 +1290,40 @@ export default function AdminDashboard() {
                     <X className="h-5 w-5" />
                   </button>
                 </div>
-                <form className="mt-5 space-y-4" onSubmit={handleSubmitEditUser}>
+                <form className="mt-5 space-y-4" onSubmit={handleSubmitEditUser} noValidate>
                   <div>
                     <label htmlFor="edit-user-name" className="mb-1 block text-sm font-medium text-gray-700 dark:text-slate-300">{t("admin.fullName")}</label>
-                    <Input id="edit-user-name" value={editDisplayName || ""} onChange={(e) => setEditDisplayName(e.target.value)} minLength={2} maxLength={60} required />
+                    <Input
+                      id="edit-user-name"
+                      value={editDisplayName || ""}
+                      onChange={(e) => {
+                        setEditDisplayName(e.target.value);
+                        setEditFieldErrors((x) => ({ ...x, display_name: "" }));
+                      }}
+                      minLength={2}
+                      maxLength={60}
+                      aria-invalid={Boolean(editFieldErrors.display_name)}
+                      aria-describedby={editFieldErrors.display_name ? "edit-user-name-error" : undefined}
+                      required
+                    />
+                    <FieldError id="edit-user-name-error" message={editFieldErrors.display_name} />
                   </div>
                   <div>
                     <label htmlFor="edit-user-email" className="mb-1 block text-sm font-medium text-gray-700 dark:text-slate-300">{t("admin.emailAddress")}</label>
-                    <Input id="edit-user-email" type="email" value={editEmail || ""} onChange={(e) => setEditEmail(e.target.value)} maxLength={254} required />
+                    <Input
+                      id="edit-user-email"
+                      type="email"
+                      value={editEmail || ""}
+                      onChange={(e) => {
+                        setEditEmail(e.target.value);
+                        setEditFieldErrors((x) => ({ ...x, email: "" }));
+                      }}
+                      maxLength={254}
+                      aria-invalid={Boolean(editFieldErrors.email)}
+                      aria-describedby={editFieldErrors.email ? "edit-user-email-error" : undefined}
+                      required
+                    />
+                    <FieldError id="edit-user-email-error" message={editFieldErrors.email} />
                   </div>
                   <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     <div>
@@ -1203,7 +1335,22 @@ export default function AdminDashboard() {
                     </div>
                     <div>
                       <label htmlFor="edit-user-credits" className="mb-1 block text-sm font-medium text-gray-700 dark:text-slate-300">{t("admin.credits")}</label>
-                      <Input id="edit-user-credits" type="number" min={0} max={1000000} step={1} value={editCredits} onChange={(e) => setEditCredits(e.target.value)} required />
+                      <Input
+                        id="edit-user-credits"
+                        type="number"
+                        min={0}
+                        max={1000000}
+                        step={1}
+                        value={editCredits}
+                        onChange={(e) => {
+                          setEditCredits(e.target.value);
+                          setEditFieldErrors((x) => ({ ...x, credits: "" }));
+                        }}
+                        aria-invalid={Boolean(editFieldErrors.credits)}
+                        aria-describedby={editFieldErrors.credits ? "edit-user-credits-error" : undefined}
+                        required
+                      />
+                      <FieldError id="edit-user-credits-error" message={editFieldErrors.credits} />
                     </div>
                   </div>
                   <label className="flex items-center gap-2 text-sm text-gray-700 dark:text-slate-300">
@@ -1262,7 +1409,7 @@ export default function AdminDashboard() {
 
           <div className="mb-4 grid grid-cols-1 gap-2 rounded-xl border border-gray-100 bg-gray-50 p-3 dark:border-slate-700 dark:bg-slate-900 sm:grid-cols-2 lg:grid-cols-5">
             <div className="relative sm:col-span-2 lg:col-span-2">
-              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-500 dark:text-slate-400" />
               <Input
                 placeholder={t("admin.searchDoc")}
                 value={searchDoc}
@@ -1338,7 +1485,7 @@ export default function AdminDashboard() {
                     : [...new Set([...prev, ...filteredDocIds])]);
                 }}
                 disabled={filteredDocIds.length === 0}
-                className="text-xs font-medium text-teal-700 hover:underline disabled:opacity-40 dark:text-teal-300"
+                className="inline-flex min-h-11 items-center text-xs font-medium text-teal-700 hover:underline disabled:opacity-40 dark:text-teal-300"
               >
                 {t("admin.selectAllFiltered", { count: filteredDocIds.length })}
               </button>
@@ -1399,7 +1546,7 @@ export default function AdminDashboard() {
           ) : filteredDocs.length === 0 ? (
             <div className="flex flex-col items-center gap-3 py-14 text-center">
               <div className="flex h-14 w-14 items-center justify-center rounded-full bg-gray-100 dark:bg-slate-700">
-                <BookOpen className="h-7 w-7 text-gray-400" />
+                <BookOpen className="h-7 w-7 text-gray-500 dark:text-slate-400" />
               </div>
               <p className="font-medium text-gray-700 dark:text-slate-200">
                 {docsFiltersActive ? t("admin.noResults") : t("admin.noDocs")}
@@ -1408,7 +1555,7 @@ export default function AdminDashboard() {
                 <button
                   type="button"
                   onClick={resetDocsFilters}
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-teal-600 px-3 py-2 text-xs font-semibold text-white hover:bg-teal-700"
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-teal-700 px-3 py-2 text-xs font-semibold text-white hover:bg-teal-800"
                 >
                   <RotateCcw className="h-3.5 w-3.5" />
                   {t("admin.clearFilters")}
@@ -1479,7 +1626,7 @@ export default function AdminDashboard() {
                           <span className="rounded-full bg-red-50 dark:bg-red-950/40 px-2.5 py-0.5 text-xs font-medium text-red-700 dark:text-red-300">
                             {reportReasonLabels[report.reason] || report.reason}
                           </span>
-                          <span className="text-xs text-gray-400">{formatDate(report.created_at)}</span>
+                          <span className="text-xs text-gray-500 dark:text-slate-400">{formatDate(report.created_at)}</span>
                         </div>
                         <p className="mt-2 text-sm font-semibold text-gray-900 dark:text-slate-100">
                           {report.document_id ? t("admin.reportedDocument") : t("admin.reportedComment")}
@@ -1495,7 +1642,7 @@ export default function AdminDashboard() {
                         {report.comment_content && (
                           <p className="mt-1 line-clamp-2 rounded-lg bg-gray-50 dark:bg-slate-900 px-3 py-2 text-sm text-gray-700 dark:text-slate-300">
                             « {report.comment_content} »
-                            {report.comment_author_name && <span className="text-gray-400"> — {report.comment_author_name}</span>}
+                            {report.comment_author_name && <span className="text-gray-500 dark:text-slate-400"> — {report.comment_author_name}</span>}
                           </p>
                         )}
                         {report.details && (
@@ -1513,7 +1660,7 @@ export default function AdminDashboard() {
                           <>
                             <button
                               onClick={() => handleReportStatus(report, "resolved")}
-                              className="inline-flex items-center gap-1.5 rounded-lg bg-green-600 px-3 py-2 text-xs font-medium text-white hover:bg-green-700"
+                              className="inline-flex items-center gap-1.5 rounded-lg bg-green-700 px-3 py-2 text-xs font-medium text-white hover:bg-green-800"
                             >
                               <Check className="h-3.5 w-3.5" />
                               {t("admin.resolved")}
@@ -1598,7 +1745,7 @@ export default function AdminDashboard() {
                             {t(`creditsPage.status.${order.status}`, { defaultValue: order.status })}
                           </span>
                           <code className="text-xs text-gray-500 dark:text-slate-400">{order.reference}</code>
-                          <span className="text-xs text-gray-400">{formatDate(order.created_at)}</span>
+                          <span className="text-xs text-gray-500 dark:text-slate-400">{formatDate(order.created_at)}</span>
                         </div>
                         <p className="mt-2 text-sm font-semibold text-gray-900 dark:text-slate-100">
                           {order.pack_label} · {order.credits} {t("admin.credits")} · {new Intl.NumberFormat("fr-FR").format(order.amount)} FCFA
@@ -1620,7 +1767,7 @@ export default function AdminDashboard() {
                             type="button"
                             onClick={() => handleReviewCreditOrder(order, "approved")}
                             disabled={reviewingOrderId === order.id}
-                            className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-2 text-xs font-medium text-white hover:bg-emerald-700 disabled:opacity-50"
+                            className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-700 px-3 py-2 text-xs font-medium text-white hover:bg-emerald-800 disabled:opacity-50"
                           >
                             <Check className="h-3.5 w-3.5" />
                             {t("admin.orderApprove")}
@@ -1681,7 +1828,7 @@ export default function AdminDashboard() {
                           <span className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${statusTone}`}>
                             {seller.status || "pending"}
                           </span>
-                          <span className="text-xs text-gray-400">{formatDate(seller.created_at)}</span>
+                          <span className="text-xs text-gray-500 dark:text-slate-400">{formatDate(seller.created_at)}</span>
                         </div>
                         <p className="mt-2 text-sm font-semibold text-gray-900 dark:text-slate-100">
                           {seller.display_name} <span className="font-normal text-gray-500 dark:text-slate-400">({seller.email})</span>
@@ -1699,7 +1846,7 @@ export default function AdminDashboard() {
                             type="button"
                             onClick={() => handleSellerStatus(seller, "approved")}
                             disabled={sellerActionId === seller.user_id}
-                            className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-2 text-xs font-medium text-white hover:bg-emerald-700 disabled:opacity-50"
+                            className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-700 px-3 py-2 text-xs font-medium text-white hover:bg-emerald-800 disabled:opacity-50"
                           >
                             <Check className="h-3.5 w-3.5" />
                             Approuver
@@ -1765,7 +1912,7 @@ export default function AdminDashboard() {
                           <span className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${statusTone}`}>
                             {payout.status}
                           </span>
-                          <span className="text-xs text-gray-400">{formatDate(payout.created_at)}</span>
+                          <span className="text-xs text-gray-500 dark:text-slate-400">{formatDate(payout.created_at)}</span>
                         </div>
                         <p className="mt-2 text-sm font-semibold text-gray-900 dark:text-slate-100">
                           {new Intl.NumberFormat("fr-FR").format(payout.amount)} FCFA
@@ -1785,7 +1932,7 @@ export default function AdminDashboard() {
                             type="button"
                             onClick={() => handlePayoutStatus(payout, "approved")}
                             disabled={payoutActionId === payout.id}
-                            className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-2 text-xs font-medium text-white hover:bg-emerald-700 disabled:opacity-50"
+                            className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-700 px-3 py-2 text-xs font-medium text-white hover:bg-emerald-800 disabled:opacity-50"
                           >
                             <Check className="h-3.5 w-3.5" />
                             Approuver
@@ -1856,7 +2003,7 @@ export default function AdminDashboard() {
                           <span className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${tone}`}>
                             {auditActionLabels[entry.action] || entry.action}
                           </span>
-                          <span className="text-xs text-gray-400">{formatDate(entry.created_at)}</span>
+                          <span className="text-xs text-gray-500 dark:text-slate-400">{formatDate(entry.created_at)}</span>
                         </div>
                         <p className="mt-2 text-sm text-gray-900 dark:text-slate-100">
                           {t("admin.by")} <span className="font-medium">{entry.admin_name || t("admin.deletedAdmin")}</span>
@@ -1890,19 +2037,39 @@ export default function AdminDashboard() {
         <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm dark:border-slate-700 dark:bg-slate-800">
           <h2 className="mb-4 text-xl font-semibold text-gray-900 dark:text-slate-100">Message global</h2>
           <div className="space-y-4">
-            <input
-              className="w-full rounded-lg border border-gray-300 px-3 py-2 dark:border-slate-600 dark:bg-slate-700 dark:text-slate-100"
-              placeholder="Objet"
-              value={broadcastSubject}
-              onChange={(e) => setBroadcastSubject(e.target.value)}
-            />
-            <textarea
-              className="w-full rounded-lg border border-gray-300 px-3 py-2 dark:border-slate-600 dark:bg-slate-700 dark:text-slate-100"
-              rows={6}
-              placeholder="Message"
-              value={broadcastMessage}
-              onChange={(e) => setBroadcastMessage(e.target.value)}
-            />
+            <div>
+              <label htmlFor="broadcast-subject" className="mb-1 block text-sm font-medium text-gray-700 dark:text-slate-300">{t("admin.broadcastSubject")}</label>
+              <input
+                id="broadcast-subject"
+                className="w-full rounded-lg border border-gray-300 px-3 py-2 dark:border-slate-600 dark:bg-slate-700 dark:text-slate-100"
+                value={broadcastSubject}
+                onChange={(e) => {
+                  setBroadcastSubject(e.target.value);
+                  setBroadcastFieldErrors((x) => ({ ...x, subject: "" }));
+                }}
+                maxLength={120}
+                aria-invalid={Boolean(broadcastFieldErrors.subject)}
+                aria-describedby={broadcastFieldErrors.subject ? "broadcast-subject-error" : undefined}
+              />
+              <FieldError id="broadcast-subject-error" message={broadcastFieldErrors.subject} />
+            </div>
+            <div>
+              <label htmlFor="broadcast-message" className="mb-1 block text-sm font-medium text-gray-700 dark:text-slate-300">{t("admin.broadcastMessage")}</label>
+              <textarea
+                id="broadcast-message"
+                className="w-full rounded-lg border border-gray-300 px-3 py-2 dark:border-slate-600 dark:bg-slate-700 dark:text-slate-100"
+                rows={6}
+                value={broadcastMessage}
+                onChange={(e) => {
+                  setBroadcastMessage(e.target.value);
+                  setBroadcastFieldErrors((x) => ({ ...x, message: "" }));
+                }}
+                maxLength={10000}
+                aria-invalid={Boolean(broadcastFieldErrors.message)}
+                aria-describedby={broadcastFieldErrors.message ? "broadcast-message-error" : undefined}
+              />
+              <FieldError id="broadcast-message-error" message={broadcastFieldErrors.message} />
+            </div>
             <input
               type="file"
               multiple
@@ -1910,31 +2077,10 @@ export default function AdminDashboard() {
               className="block w-full text-sm text-gray-600 dark:text-slate-300"
             />
             <Button
-              onClick={async () => {
-                if (!broadcastSubject.trim() || !broadcastMessage.trim()) {
-                  toast.error("Objet et message requis");
-                  return;
-                }
-                setBroadcastLoading(true);
-                try {
-                  const formData = new FormData();
-                  formData.append("subject", broadcastSubject.trim());
-                  formData.append("message", broadcastMessage.trim());
-                  broadcastFiles.forEach((file) => formData.append("attachments", file));
-                  const res = await broadcastAdmin(formData);
-                  toast.success(`Envoyé: ${res.data.sent}/${res.data.total}`);
-                  setBroadcastSubject("");
-                  setBroadcastMessage("");
-                  setBroadcastFiles([]);
-                } catch (err) {
-                  toast.error(err.response?.data?.error?.message || "Échec de l'envoi");
-                } finally {
-                  setBroadcastLoading(false);
-                }
-              }}
+              onClick={handleBroadcast}
               disabled={broadcastLoading}
             >
-              {broadcastLoading ? "Envoi..." : "Envoyer à tous"}
+              {broadcastLoading ? t("admin.broadcasting") : t("admin.broadcastSend")}
             </Button>
           </div>
         </div>
@@ -1962,7 +2108,7 @@ export default function AdminDashboard() {
             </div>
           </Card>
 
-          <form onSubmit={handleSaveSettings} className="space-y-5 sm:space-y-6">
+          <form onSubmit={handleSaveSettings} className="space-y-5 sm:space-y-6" noValidate>
             <div className="grid grid-cols-1 gap-5 xl:grid-cols-2">
               <Card className="p-4 sm:p-6">
                 <div className="mb-5 flex items-start gap-3">
@@ -1976,37 +2122,58 @@ export default function AdminDashboard() {
                 </div>
                 <div className="space-y-4">
                   <div>
-                    <label className="mb-1 block text-sm text-gray-600 dark:text-slate-400">{t("admin.siteName")}</label>
+                    <label htmlFor="settings-site-name" className="mb-1 block text-sm text-gray-600 dark:text-slate-400">{t("admin.siteName")}</label>
                     <Input
+                      id="settings-site-name"
                       value={settings.siteName}
-                      onChange={(e) => setSettings({ ...settings, siteName: e.target.value })}
+                      onChange={(e) => {
+                        setSettings({ ...settings, siteName: e.target.value });
+                        setSettingsFieldErrors((x) => ({ ...x, siteName: "" }));
+                      }}
                       maxLength={60}
+                      aria-invalid={Boolean(settingsFieldErrors.siteName)}
+                      aria-describedby={settingsFieldErrors.siteName ? "settings-site-name-error" : undefined}
                       required
                     />
+                    <FieldError id="settings-site-name-error" message={settingsFieldErrors.siteName} />
                     <p className="mt-1 text-xs text-gray-500 dark:text-slate-400">{t("admin.charCount", { count: String(settings.siteName || "").length, max: 60 })}</p>
                   </div>
                   <div>
-                    <label className="mb-1 block text-sm text-gray-600 dark:text-slate-400">{t("admin.shortDescription")}</label>
+                    <label htmlFor="settings-site-tagline" className="mb-1 block text-sm text-gray-600 dark:text-slate-400">{t("admin.shortDescription")}</label>
                     <Input
+                      id="settings-site-tagline"
                       value={settings.siteTagline || ""}
-                      onChange={(e) => setSettings({ ...settings, siteTagline: e.target.value })}
+                      onChange={(e) => {
+                        setSettings({ ...settings, siteTagline: e.target.value });
+                        setSettingsFieldErrors((x) => ({ ...x, siteTagline: "" }));
+                      }}
                       maxLength={120}
                       placeholder={t("admin.siteTaglinePlaceholder")}
+                      aria-invalid={Boolean(settingsFieldErrors.siteTagline)}
+                      aria-describedby={settingsFieldErrors.siteTagline ? "settings-site-tagline-error" : undefined}
                     />
+                    <FieldError id="settings-site-tagline-error" message={settingsFieldErrors.siteTagline} />
                     <p className="mt-1 text-xs text-gray-500 dark:text-slate-400">{t("admin.charCount", { count: String(settings.siteTagline || "").length, max: 120 })}</p>
                   </div>
                   <div>
-                    <label className="mb-1 block text-sm text-gray-600 dark:text-slate-400">{t("admin.contactEmailLabel")}</label>
+                    <label htmlFor="settings-contact-email" className="mb-1 block text-sm text-gray-600 dark:text-slate-400">{t("admin.contactEmailLabel")}</label>
                     <Input
+                      id="settings-contact-email"
                       type="email"
                       value={settings.contactEmail || ""}
-                      onChange={(e) => setSettings({ ...settings, contactEmail: e.target.value })}
+                      onChange={(e) => {
+                        setSettings({ ...settings, contactEmail: e.target.value });
+                        setSettingsFieldErrors((x) => ({ ...x, contactEmail: "" }));
+                      }}
+                      aria-invalid={Boolean(settingsFieldErrors.contactEmail)}
+                      aria-describedby={settingsFieldErrors.contactEmail ? "settings-contact-email-error" : undefined}
                       required
                     />
+                    <FieldError id="settings-contact-email-error" message={settingsFieldErrors.contactEmail} />
                     <p className="mt-1 text-xs text-gray-500 dark:text-slate-400">{t("admin.contactEmailHint")}</p>
                   </div>
                   <div className="rounded-xl border border-gray-100 bg-gray-50 p-3 dark:border-slate-700 dark:bg-slate-900/40">
-                    <p className="text-[11px] font-medium uppercase tracking-wide text-gray-400 dark:text-slate-500">{t("admin.preview")}</p>
+                    <p className="text-xs font-medium uppercase tracking-wide text-gray-500 dark:text-slate-400">{t("admin.preview")}</p>
                     <p className="mt-1 truncate text-sm font-semibold text-gray-900 dark:text-slate-100">{settings.siteName || t("admin.siteName")}</p>
                     <p className="truncate text-xs text-gray-500 dark:text-slate-400">{settings.siteTagline || t("admin.shortDescription")}</p>
                   </div>
@@ -2024,15 +2191,22 @@ export default function AdminDashboard() {
                   </div>
                 </div>
                 <div>
-                  <label className="mb-1 block text-sm text-gray-600 dark:text-slate-400">{t("admin.maxFileSize")}</label>
+                  <label htmlFor="settings-max-upload" className="mb-1 block text-sm text-gray-600 dark:text-slate-400">{t("admin.maxFileSize")}</label>
                   <Input
+                    id="settings-max-upload"
                     type="number"
                     min="1"
                     max="100"
                     value={settings.maxUploadSizeMb}
-                    onChange={(e) => setSettings({ ...settings, maxUploadSizeMb: e.target.value })}
+                    onChange={(e) => {
+                      setSettings({ ...settings, maxUploadSizeMb: e.target.value });
+                      setSettingsFieldErrors((x) => ({ ...x, maxUploadSizeMb: "" }));
+                    }}
+                    aria-invalid={Boolean(settingsFieldErrors.maxUploadSizeMb)}
+                    aria-describedby={settingsFieldErrors.maxUploadSizeMb ? "settings-max-upload-error" : undefined}
                     required
                   />
+                  <FieldError id="settings-max-upload-error" message={settingsFieldErrors.maxUploadSizeMb} />
                   <p className="mt-1 text-xs text-gray-500 dark:text-slate-400">
                     {t("admin.maxUploadHint")}
                   </p>
@@ -2056,27 +2230,41 @@ export default function AdminDashboard() {
                 </div>
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <div>
-                    <label className="mb-1 block text-sm text-gray-600 dark:text-slate-400">{t("admin.initialCredits")}</label>
+                    <label htmlFor="settings-credits-initial" className="mb-1 block text-sm text-gray-600 dark:text-slate-400">{t("admin.initialCredits")}</label>
                     <Input
+                      id="settings-credits-initial"
                       type="number"
                       min="0"
                       max="1000"
                       value={settings.creditsInitiaux}
-                      onChange={(e) => setSettings({ ...settings, creditsInitiaux: e.target.value })}
+                      onChange={(e) => {
+                        setSettings({ ...settings, creditsInitiaux: e.target.value });
+                        setSettingsFieldErrors((x) => ({ ...x, creditsInitiaux: "" }));
+                      }}
+                      aria-invalid={Boolean(settingsFieldErrors.creditsInitiaux)}
+                      aria-describedby={settingsFieldErrors.creditsInitiaux ? "settings-credits-initial-error" : undefined}
                       required
                     />
+                    <FieldError id="settings-credits-initial-error" message={settingsFieldErrors.creditsInitiaux} />
                     <p className="mt-1 text-xs text-gray-500 dark:text-slate-400">{t("admin.initialCreditsHint")}</p>
                   </div>
                   <div>
-                    <label className="mb-1 block text-sm text-gray-600 dark:text-slate-400">{t("admin.creditsPerUpload")}</label>
+                    <label htmlFor="settings-credits-upload" className="mb-1 block text-sm text-gray-600 dark:text-slate-400">{t("admin.creditsPerUpload")}</label>
                     <Input
+                      id="settings-credits-upload"
                       type="number"
                       min="0"
                       max="1000"
                       value={settings.creditsParUpload}
-                      onChange={(e) => setSettings({ ...settings, creditsParUpload: e.target.value })}
+                      onChange={(e) => {
+                        setSettings({ ...settings, creditsParUpload: e.target.value });
+                        setSettingsFieldErrors((x) => ({ ...x, creditsParUpload: "" }));
+                      }}
+                      aria-invalid={Boolean(settingsFieldErrors.creditsParUpload)}
+                      aria-describedby={settingsFieldErrors.creditsParUpload ? "settings-credits-upload-error" : undefined}
                       required
                     />
+                    <FieldError id="settings-credits-upload-error" message={settingsFieldErrors.creditsParUpload} />
                     <p className="mt-1 text-xs text-gray-500 dark:text-slate-400">{t("admin.creditsPerUploadHint")}</p>
                   </div>
                 </div>
@@ -2098,37 +2286,58 @@ export default function AdminDashboard() {
 
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
                   <div>
-                    <label className="mb-1 flex items-center gap-1.5 text-sm text-gray-600 dark:text-slate-400">
+                    <label htmlFor="settings-tmoney" className="mb-1 flex items-center gap-1.5 text-sm text-gray-600 dark:text-slate-400">
                       <Smartphone className="h-3.5 w-3.5" />
                       {t("admin.tMoneyNumber")}
                     </label>
                     <Input
+                      id="settings-tmoney"
                       value={settings.tMoneyNumber || ""}
-                      onChange={(e) => setSettings({ ...settings, tMoneyNumber: e.target.value })}
+                      onChange={(e) => {
+                        setSettings({ ...settings, tMoneyNumber: e.target.value });
+                        setSettingsFieldErrors((x) => ({ ...x, tMoneyNumber: "" }));
+                      }}
                       placeholder={t("admin.mobileMoneyPlaceholder")}
                       maxLength={30}
+                      aria-invalid={Boolean(settingsFieldErrors.tMoneyNumber)}
+                      aria-describedby={settingsFieldErrors.tMoneyNumber ? "settings-tmoney-error" : undefined}
                     />
+                    <FieldError id="settings-tmoney-error" message={settingsFieldErrors.tMoneyNumber} />
                   </div>
                   <div>
-                    <label className="mb-1 flex items-center gap-1.5 text-sm text-gray-600 dark:text-slate-400">
+                    <label htmlFor="settings-moov" className="mb-1 flex items-center gap-1.5 text-sm text-gray-600 dark:text-slate-400">
                       <Smartphone className="h-3.5 w-3.5" />
                       {t("admin.moovNumber")}
                     </label>
                     <Input
+                      id="settings-moov"
                       value={settings.moovNumber || ""}
-                      onChange={(e) => setSettings({ ...settings, moovNumber: e.target.value })}
+                      onChange={(e) => {
+                        setSettings({ ...settings, moovNumber: e.target.value });
+                        setSettingsFieldErrors((x) => ({ ...x, moovNumber: "" }));
+                      }}
                       placeholder={t("admin.mobileMoneyPlaceholder")}
                       maxLength={30}
+                      aria-invalid={Boolean(settingsFieldErrors.moovNumber)}
+                      aria-describedby={settingsFieldErrors.moovNumber ? "settings-moov-error" : undefined}
                     />
+                    <FieldError id="settings-moov-error" message={settingsFieldErrors.moovNumber} />
                   </div>
                   <div>
-                    <label className="mb-1 block text-sm text-gray-600 dark:text-slate-400">{t("admin.beneficiaryName")}</label>
+                    <label htmlFor="settings-beneficiary" className="mb-1 block text-sm text-gray-600 dark:text-slate-400">{t("admin.beneficiaryName")}</label>
                     <Input
+                      id="settings-beneficiary"
                       value={settings.beneficiaryName || ""}
-                      onChange={(e) => setSettings({ ...settings, beneficiaryName: e.target.value })}
+                      onChange={(e) => {
+                        setSettings({ ...settings, beneficiaryName: e.target.value });
+                        setSettingsFieldErrors((x) => ({ ...x, beneficiaryName: "" }));
+                      }}
                       placeholder={t("admin.beneficiaryPlaceholder")}
                       maxLength={80}
+                      aria-invalid={Boolean(settingsFieldErrors.beneficiaryName)}
+                      aria-describedby={settingsFieldErrors.beneficiaryName ? "settings-beneficiary-error" : undefined}
                     />
+                    <FieldError id="settings-beneficiary-error" message={settingsFieldErrors.beneficiaryName} />
                   </div>
                 </div>
 
@@ -2157,16 +2366,19 @@ export default function AdminDashboard() {
                     (settings.creditPacks || []).map((pack, index) => (
                       <div key={`${pack.id}-${index}`} className="grid grid-cols-1 gap-2 rounded-xl border border-gray-100 p-3 dark:border-slate-700 sm:grid-cols-[1.4fr_0.7fr_0.9fr_auto] sm:items-end">
                         <div>
-                          <label className="mb-1 block text-[11px] font-medium uppercase tracking-wide text-gray-400 dark:text-slate-500">{t("admin.packLabel")}</label>
+                          <label className="mb-1 block text-xs font-medium uppercase tracking-wide text-gray-500 dark:text-slate-400">{t("admin.packLabel")}</label>
                           <Input
                             value={pack.label || ""}
                             onChange={(e) => updateCreditPack(index, "label", e.target.value)}
                             maxLength={40}
+                            aria-invalid={Boolean(settingsFieldErrors[`packLabel-${index}`])}
+                            aria-describedby={settingsFieldErrors[`packLabel-${index}`] ? `pack-label-${index}-error` : undefined}
                             required
                           />
+                          <FieldError id={`pack-label-${index}-error`} message={settingsFieldErrors[`packLabel-${index}`]} />
                         </div>
                         <div>
-                          <label className="mb-1 block text-[11px] font-medium uppercase tracking-wide text-gray-400 dark:text-slate-500">{t("admin.packCredits")}</label>
+                          <label className="mb-1 block text-xs font-medium uppercase tracking-wide text-gray-500 dark:text-slate-400">{t("admin.packCredits")}</label>
                           <Input
                             type="number"
                             min="1"
@@ -2174,11 +2386,14 @@ export default function AdminDashboard() {
                             step="1"
                             value={pack.credits}
                             onChange={(e) => updateCreditPack(index, "credits", e.target.value)}
+                            aria-invalid={Boolean(settingsFieldErrors[`packCredits-${index}`])}
+                            aria-describedby={settingsFieldErrors[`packCredits-${index}`] ? `pack-credits-${index}-error` : undefined}
                             required
                           />
+                          <FieldError id={`pack-credits-${index}-error`} message={settingsFieldErrors[`packCredits-${index}`]} />
                         </div>
                         <div>
-                          <label className="mb-1 block text-[11px] font-medium uppercase tracking-wide text-gray-400 dark:text-slate-500">{t("admin.packPrice")}</label>
+                          <label className="mb-1 block text-xs font-medium uppercase tracking-wide text-gray-500 dark:text-slate-400">{t("admin.packPrice")}</label>
                           <Input
                             type="number"
                             min="0"
@@ -2186,8 +2401,11 @@ export default function AdminDashboard() {
                             step="1"
                             value={pack.price}
                             onChange={(e) => updateCreditPack(index, "price", e.target.value)}
+                            aria-invalid={Boolean(settingsFieldErrors[`packPrice-${index}`])}
+                            aria-describedby={settingsFieldErrors[`packPrice-${index}`] ? `pack-price-${index}-error` : undefined}
                             required
                           />
+                          <FieldError id={`pack-price-${index}-error`} message={settingsFieldErrors[`packPrice-${index}`]} />
                         </div>
                         <button
                           type="button"
@@ -2201,6 +2419,7 @@ export default function AdminDashboard() {
                       </div>
                     ))
                   )}
+                  <FieldError id="credit-packs-error" message={settingsFieldErrors.creditPacks} />
                 </div>
               </Card>
 

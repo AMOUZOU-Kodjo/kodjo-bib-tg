@@ -79,7 +79,7 @@ export default function NewsArticle() {
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
-      <Link to="/actualites" className="inline-flex items-center gap-1.5 text-sm font-medium text-teal-700 hover:underline dark:text-teal-300">
+      <Link to="/actualites" className="inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-teal-700 hover:underline dark:text-teal-300">
         <ArrowLeft className="h-4 w-4" />
         {t("news.back")}
       </Link>
@@ -150,7 +150,7 @@ export default function NewsArticle() {
               href={`https://wa.me/?text=${encodeURIComponent(`${article.title} - https://archivia.onrender.com/share/news?url=${encodeURIComponent(url)}`)}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 rounded-lg bg-[#25D366] px-3 py-2 text-sm font-medium text-white hover:bg-[#1ebe5b]"
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-lg bg-[#0b7a52] px-3.5 py-2 text-sm font-medium text-white hover:bg-[#096b48]"
             >
               <MessageCircle className="h-4 w-4" />
               {t("news.shareWhatsApp")}
@@ -160,7 +160,7 @@ export default function NewsArticle() {
               onClick={async () => {
                 try { await navigator.clipboard.writeText(`https://archivia.onrender.com/share/news?url=${encodeURIComponent(url)}`); } catch {}
               }}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-gray-300 px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-slate-600 dark:text-slate-200 dark:hover:bg-slate-700"
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-gray-300 px-3.5 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-slate-600 dark:text-slate-200 dark:hover:bg-slate-700"
             >
               <Copy className="h-4 w-4" />
               {t("news.copyLink")}
@@ -172,7 +172,7 @@ export default function NewsArticle() {
               <Newspaper className="h-4 w-4" />
               {t("news.sourceNotice", { source: sourceName })}
             </p>
-            <a href={article.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-teal-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-teal-700">
+            <a href={article.url} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg bg-teal-700 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-teal-800">
               {t("news.openSource")}
               <ExternalLink className="h-4 w-4" />
             </a>

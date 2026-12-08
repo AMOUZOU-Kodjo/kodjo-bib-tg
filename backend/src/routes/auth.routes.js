@@ -11,13 +11,9 @@ import { buildVerificationEmail } from "../services/emailTemplates.js";
 import { ensureInitialCredits } from "../services/credits.service.js";
 import { sendWelcomeMessage } from "../services/welcome.service.js";
 import { getSettings } from "../services/settings.service.js";
+import { EMAIL_RE, collectFieldErrors, hasFieldErrors, normalizeEmail, validationError } from "../utils/validation.js";
 
 const router = express.Router();
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-function normalizeEmail(value) {
-  return typeof value === "string" ? value.trim().toLowerCase() : "";
-}
 
 function normalizeName(value) {
   return typeof value === "string" ? value.replace(/\s+/g, " ").trim() : "";
@@ -61,12 +57,17 @@ router.post("/register", authLimiter, async (req, res, next) => {
     const email = normalizeEmail(req.body.email);
     const password = normalizePassword(req.body.password);
     const displayName = normalizeName(req.body.displayName);
-    if (!email || !password || !displayName) return res.status(400).json({ error: { code: "MISSING_FIELDS", message: "Champs manquants" } });
-    if (email.length > 254 || !EMAIL_RE.test(email)) return res.status(400).json({ error: { code: "INVALID_EMAIL", message: "Adresse e-mail invalide" } });
-    if (displayName.length < 2 || displayName.length > 60) return res.status(400).json({ error: { code: "INVALID_NAME", message: "Le nom doit contenir entre 2 et 60 caractères" } });
-    if (password.length < 8 || password.length > 128) return res.status(400).json({ error: { code: "WEAK_PASSWORD", message: "Le mot de passe doit contenir entre 8 et 128 caractères" } });
+    const fieldErrors = collectFieldErrors([
+      ["displayName", !displayName, "Le nom est requis"],
+      ["displayName", Boolean(displayName) && (displayName.length < 2 || displayName.length > 60), "Le nom doit contenir entre 2 et 60 caractères"],
+      ["email", !email, "L'adresse e-mail est requise"],
+      ["email", Boolean(email) && (email.length > 254 || !EMAIL_RE.test(email)), "Adresse e-mail invalide"],
+      ["password", !password, "Le mot de passe est requis"],
+      ["password", Boolean(password) && (password.length < 8 || password.length > 128), "Le mot de passe doit contenir entre 8 et 128 caractères"]
+    ]);
+    if (hasFieldErrors(fieldErrors)) return validationError(res, fieldErrors);
     const exists = await query("SELECT id FROM users WHERE email = $1", [email]);
-    if (exists.rows.length > 0) return res.status(400).json({ error: { code: "EMAIL_EXISTS", message: "Cet e-mail est déjà utilisé" } });
+    if (exists.rows.length > 0) return validationError(res, { email: "Cet e-mail est déjà utilisé" }, { code: "EMAIL_EXISTS" });
     const { allowRegistrations, creditsInitiaux, siteName } = await getSettings();
     if (!allowRegistrations) {
       return res.status(403).json({ error: { code: "REGISTRATIONS_CLOSED", message: "Les inscriptions sont temporairement fermées" } });
@@ -123,24 +124,30 @@ router.post("/verify-email", authLimiter, async (req, res, next) => {
   try {
     const email = normalizeEmail(req.body.email);
     const code = normalizeCode(req.body.code);
-    if (!email || !EMAIL_RE.test(email) || !/^\d{6}$/.test(code)) return res.status(400).json({ error: { code: "INVALID_CODE", message: "Code invalide" } });
+    const fieldErrors = collectFieldErrors([
+      ["email", !email, "L'adresse e-mail est requise"],
+      ["email", Boolean(email) && !EMAIL_RE.test(email), "Adresse e-mail invalide"],
+      ["code", !code, "Le code est requis"],
+      ["code", Boolean(code) && !/^\d{6}$/.test(code), "Le code doit contenir 6 chiffres"]
+    ]);
+    if (hasFieldErrors(fieldErrors)) return validationError(res, fieldErrors, { code: "INVALID_CODE" });
     const userRes = await query("SELECT id, email, display_name, email_verified, role, credits + paid_credits AS credits, token_version, notify_email, notify_new_documents, notify_document_updates, avatar_url, created_at FROM users WHERE email = $1", [email]);
-    if (userRes.rows.length === 0) return res.status(400).json({ error: { code: "INVALID_CODE", message: "Code invalide" } });
+    if (userRes.rows.length === 0) return validationError(res, { code: "Code invalide" }, { code: "INVALID_CODE" });
     const user = userRes.rows[0];
     const codeRes = await query(
       "SELECT id, code_hash, attempts, expires_at, used_at FROM email_codes WHERE user_id = $1 AND purpose = 'verify_email' AND used_at IS NULL ORDER BY created_at DESC LIMIT 1",
       [user.id]
     );
-    if (codeRes.rows.length === 0) return res.status(400).json({ error: { code: "INVALID_CODE", message: "Code invalide" } });
+    if (codeRes.rows.length === 0) return validationError(res, { code: "Code invalide" }, { code: "INVALID_CODE" });
     const c = codeRes.rows[0];
-    if (new Date(c.expires_at) < new Date()) return res.status(400).json({ error: { code: "EXPIRED_CODE", message: "Code expiré" } });
-    if (c.attempts >= 5) return res.status(400).json({ error: { code: "TOO_MANY_ATTEMPTS", message: "Trop de tentatives" } });
+    if (new Date(c.expires_at) < new Date()) return validationError(res, { code: "Code expiré" }, { code: "EXPIRED_CODE" });
+    if (c.attempts >= 5) return validationError(res, { code: "Trop de tentatives" }, { code: "TOO_MANY_ATTEMPTS" });
     if (hashCode(code) !== c.code_hash) {
       await query("UPDATE email_codes SET attempts = attempts + 1 WHERE id = $1", [c.id]);
-      return res.status(400).json({ error: { code: "INVALID_CODE", message: "Code invalide" } });
+      return validationError(res, { code: "Code invalide" }, { code: "INVALID_CODE" });
     }
     const claimed = await query("UPDATE email_codes SET used_at = now() WHERE id = $1 AND used_at IS NULL RETURNING id", [c.id]);
-    if (claimed.rows.length === 0) return res.status(400).json({ error: { code: "INVALID_CODE", message: "Code invalide" } });
+    if (claimed.rows.length === 0) return validationError(res, { code: "Code invalide" }, { code: "INVALID_CODE" });
     await query("UPDATE users SET email_verified = true WHERE id = $1", [user.id]);
     await ensureInitialCredits(user.id);
     sendWelcomeMessage({ userId: user.id }).catch(() => {});
@@ -158,7 +165,11 @@ router.post("/verify-email", authLimiter, async (req, res, next) => {
 router.post("/resend-code", authLimiter, async (req, res, next) => {
   try {
     const email = normalizeEmail(req.body.email);
-    if (!email || !EMAIL_RE.test(email)) return res.status(400).json({ error: { code: "INVALID_EMAIL", message: "Adresse e-mail invalide" } });
+    const fieldErrors = collectFieldErrors([
+      ["email", !email, "L'adresse e-mail est requise"],
+      ["email", Boolean(email) && (email.length > 254 || !EMAIL_RE.test(email)), "Adresse e-mail invalide"]
+    ]);
+    if (hasFieldErrors(fieldErrors)) return validationError(res, fieldErrors, { code: "INVALID_EMAIL" });
     const userRes = await query("SELECT id, email, display_name, email_verified FROM users WHERE email = $1", [email]);
     if (userRes.rows.length === 0) return res.json({ ok: true });
     const user = userRes.rows[0];
@@ -207,7 +218,12 @@ router.post("/login", authLimiter, async (req, res, next) => {
   try {
     const email = normalizeEmail(req.body.email);
     const password = normalizePassword(req.body.password);
-    if (!email || !password) return res.status(400).json({ error: { code: "MISSING_FIELDS", message: "Champs manquants" } });
+    const fieldErrors = collectFieldErrors([
+      ["email", !email, "L'adresse e-mail est requise"],
+      ["email", Boolean(email) && !EMAIL_RE.test(email), "Adresse e-mail invalide"],
+      ["password", !password, "Le mot de passe est requis"]
+    ]);
+    if (hasFieldErrors(fieldErrors)) return validationError(res, fieldErrors, { code: "MISSING_FIELDS" });
     const userRes = await query("SELECT id, email, display_name, password_hash, email_verified, role, credits + paid_credits AS credits, token_version, notify_email, notify_new_documents, notify_document_updates, avatar_url, created_at FROM users WHERE email = $1", [email]);
     if (userRes.rows.length === 0) return res.status(401).json({ error: { code: "INVALID_CREDENTIALS", message: "Identifiants invalides" } });
     const user = userRes.rows[0];
@@ -236,7 +252,11 @@ router.post("/logout", authRequired, (req, res) => {
 router.post("/forgot-password", authLimiter, async (req, res, next) => {
   try {
     const email = normalizeEmail(req.body.email);
-    if (!email || !EMAIL_RE.test(email)) return res.status(400).json({ error: { code: "INVALID_EMAIL", message: "Adresse e-mail invalide" } });
+    const fieldErrors = collectFieldErrors([
+      ["email", !email, "L'adresse e-mail est requise"],
+      ["email", Boolean(email) && (email.length > 254 || !EMAIL_RE.test(email)), "Adresse e-mail invalide"]
+    ]);
+    if (hasFieldErrors(fieldErrors)) return validationError(res, fieldErrors, { code: "INVALID_EMAIL" });
     const userRes = await query("SELECT id, email, display_name FROM users WHERE email = $1", [email]);
     if (userRes.rows.length === 0) return res.json({ ok: true });
     const user = userRes.rows[0];
@@ -261,25 +281,31 @@ router.post("/reset-password", authLimiter, async (req, res, next) => {
     const email = normalizeEmail(req.body.email);
     const rawCode = normalizeCode(req.body.code);
     const password = normalizePassword(req.body.password);
-    if (!email || !rawCode || !password) return res.status(400).json({ error: { code: "MISSING_FIELDS", message: "Champs manquants" } });
-    if (!EMAIL_RE.test(email) || !/^\d{6}$/.test(rawCode)) return res.status(400).json({ error: { code: "INVALID_CODE", message: "Code invalide" } });
-    if (password.length < 8 || password.length > 128) return res.status(400).json({ error: { code: "WEAK_PASSWORD", message: "Le mot de passe doit contenir entre 8 et 128 caractères" } });
+    const fieldErrors = collectFieldErrors([
+      ["email", !email, "L'adresse e-mail est requise"],
+      ["email", Boolean(email) && (email.length > 254 || !EMAIL_RE.test(email)), "Adresse e-mail invalide"],
+      ["code", !rawCode, "Le code est requis"],
+      ["code", Boolean(rawCode) && !/^\d{6}$/.test(rawCode), "Le code doit contenir 6 chiffres"],
+      ["password", !password, "Le nouveau mot de passe est requis"],
+      ["password", Boolean(password) && (password.length < 8 || password.length > 128), "Le mot de passe doit contenir entre 8 et 128 caractères"]
+    ]);
+    if (hasFieldErrors(fieldErrors)) return validationError(res, fieldErrors, { code: "MISSING_FIELDS" });
     const code = rawCode;
     const userRes = await query("SELECT id FROM users WHERE email = $1", [email]);
-    if (userRes.rows.length === 0) return res.status(400).json({ error: { code: "INVALID_CODE", message: "Code invalide" } });
+    if (userRes.rows.length === 0) return validationError(res, { code: "Code invalide" }, { code: "INVALID_CODE" });
     const user = userRes.rows[0];
     const codeRes = await query("SELECT id, code_hash, attempts, expires_at, used_at FROM email_codes WHERE user_id = $1 AND purpose = 'reset_password' AND used_at IS NULL ORDER BY created_at DESC LIMIT 1", [user.id]);
-    if (codeRes.rows.length === 0) return res.status(400).json({ error: { code: "INVALID_CODE", message: "Code invalide" } });
+    if (codeRes.rows.length === 0) return validationError(res, { code: "Code invalide" }, { code: "INVALID_CODE" });
     const c = codeRes.rows[0];
-    if (new Date(c.expires_at) < new Date()) return res.status(400).json({ error: { code: "EXPIRED_CODE", message: "Code expiré" } });
-    if (c.attempts >= 5) return res.status(400).json({ error: { code: "TOO_MANY_ATTEMPTS", message: "Trop de tentatives" } });
+    if (new Date(c.expires_at) < new Date()) return validationError(res, { code: "Code expiré" }, { code: "EXPIRED_CODE" });
+    if (c.attempts >= 5) return validationError(res, { code: "Trop de tentatives" }, { code: "TOO_MANY_ATTEMPTS" });
     if (hashCode(code) !== c.code_hash) {
       await query("UPDATE email_codes SET attempts = attempts + 1 WHERE id = $1", [c.id]);
-      return res.status(400).json({ error: { code: "INVALID_CODE", message: "Code invalide" } });
+      return validationError(res, { code: "Code invalide" }, { code: "INVALID_CODE" });
     }
     const passwordHash = await bcrypt.hash(password, 10);
     const claimed = await query("UPDATE email_codes SET used_at = now() WHERE id = $1 AND used_at IS NULL RETURNING id", [c.id]);
-    if (claimed.rows.length === 0) return res.status(400).json({ error: { code: "INVALID_CODE", message: "Code invalide" } });
+    if (claimed.rows.length === 0) return validationError(res, { code: "Code invalide" }, { code: "INVALID_CODE" });
     await query("UPDATE users SET password_hash = $1, token_version = token_version + 1 WHERE id = $2", [passwordHash, user.id]);
     res.clearCookie("token", { httpOnly: true, sameSite: config.nodeEnv === "production" ? "none" : "lax", secure: config.nodeEnv === "production" });
     res.json({ ok: true });
