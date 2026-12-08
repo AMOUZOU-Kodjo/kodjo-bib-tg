@@ -72,25 +72,25 @@ export default function Footer() {
                 {siteName}
               </span>
             </Link>
-            <p className="mx-auto mt-4 max-w-xs text-sm leading-relaxed text-white/65">
+            <p className="mx-auto mt-3 max-w-xs text-sm leading-relaxed text-white/65">
               {siteTagline || t("footer.tagline")}
             </p>
 
             {contactEmail && (
               <a
                 href={`mailto:${contactEmail}`}
-                className="mt-5 inline-flex min-h-11 max-w-full items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3.5 py-2 text-sm font-medium text-white/80 transition-colors hover:border-teal-400/40 hover:bg-teal-400/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-300 focus-visible:ring-offset-2 focus-visible:ring-offset-teal-900 dark:focus-visible:ring-offset-teal-950"
+                className="mt-4 inline-flex min-h-11 max-w-full items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3.5 py-2 text-sm font-medium text-white/80 transition-colors hover:border-teal-400/40 hover:bg-teal-400/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-300 focus-visible:ring-offset-2 focus-visible:ring-offset-teal-900 dark:focus-visible:ring-offset-teal-950"
               >
                 <Mail className="h-4 w-4 shrink-0" />
                 <span className="truncate">{contactEmail}</span>
               </a>
             )}
 
-            <div className="mt-7">
+            <div className="mt-5">
               <p className={headingClass}>{t("footer.followUs")}</p>
-              <SocialLinks exclude={["Telegram", "Portfolio"]} className="mt-3 justify-center" />
+              <SocialLinks exclude={["Telegram", "Portfolio"]} className="mt-2 justify-center" />
             </div>
-            <div className="mt-4">
+            <div className="mt-3">
               <InstallPWA />
             </div>
           </div>
