@@ -5,7 +5,7 @@ import { Menu, X, LogOut, Moon, Sun, ChevronLeft, ChevronRight } from "lucide-re
 import NotificationBell from "../notifications/NotificationBell";
 import { useTheme } from "../../context/ThemeContext";
 
-function SidebarPanel({ identity, identityCompact, groups, activeId, onSelect, onLogout, version, topLink, topLinks = [], footerAction, onClose, closeLabel, logoutLabel, collapsed = false, onToggleCollapse, collapseLabel, expandLabel }) {
+function SidebarPanel({ identity, identityCompact, groups, activeId, onSelect, onLogout, version, topLink, topLinks = [], footerAction, footerActionCollapsed, onClose, closeLabel, logoutLabel, collapsed = false, onToggleCollapse, collapseLabel, expandLabel }) {
   const navItemClass = (active) =>
     `relative flex w-full items-center rounded-lg text-left text-sm font-medium transition-colors ${
       collapsed ? "justify-center px-2 py-2.5" : "gap-2.5 px-3 py-2"
@@ -48,7 +48,7 @@ function SidebarPanel({ identity, identityCompact, groups, activeId, onSelect, o
         )}
         {collapsed ? (
           <div className="flex flex-col items-center gap-2.5">
-            {identityCompact || identity}
+            {identityCompact}
             {collapseButton}
           </div>
         ) : (
@@ -148,7 +148,7 @@ function SidebarPanel({ identity, identityCompact, groups, activeId, onSelect, o
             <LogOut className="h-4 w-4 shrink-0" />
             {!collapsed && <span className="truncate">{logoutLabel}</span>}
           </button>
-          {footerAction}
+          {collapsed ? footerActionCollapsed || footerAction : footerAction}
         </div>
         {version && !collapsed && <p className="mt-2 px-3 text-[11px] text-slate-400 dark:text-slate-500">{version}</p>}
       </div>
@@ -233,6 +233,7 @@ export default function WorkspaceLayout({
     topLink,
     topLinks,
     footerAction: <NotificationBell openUp />,
+    footerActionCollapsed: <NotificationBell openUp align="left" />,
     logoutLabel
   };
 
