@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import toast from "react-hot-toast";
@@ -7,7 +7,7 @@ import {
   Upload, X, Check, History, Copy, Globe2, Link2, Lock,
   RotateCw, Share2, Bookmark, Bell, Trash2, PenLine, Loader2,
   Camera, CheckCircle2, Settings2, Download, ShoppingBag,
-  Store, ChevronDown, ChevronRight, LayoutDashboard, Home
+  Store, ChevronDown, ChevronRight, LayoutDashboard, Home, Search
 } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { useSiteSettings } from "../context/SiteSettingsContext";
@@ -487,6 +487,8 @@ export default function Profile() {
   const [docs, setDocs] = useState([]);
   const [docsLoading, setDocsLoading] = useState(true);
   const [docsPage, setDocsPage] = useState(1);
+  const [docsQuery, setDocsQuery] = useState("");
+  const [docsSort, setDocsSort] = useState("recent");
   const [favorites, setFavorites] = useState([]);
   const [favoritesLoading, setFavoritesLoading] = useState(true);
   const [favoritesPage, setFavoritesPage] = useState(1);
@@ -812,13 +814,35 @@ export default function Profile() {
     }
   };
 
-  const docsTotalPages = Math.max(1, Math.ceil(docs.length / DOCUMENTS_PER_PAGE));
+  const filteredDocs = useMemo(() => {
+    const query = docsQuery.trim().toLowerCase();
+    const source = query
+      ? docs.filter((doc) =>
+          [doc.title, doc.author_name, doc.category, doc.parent_category, ...(doc.tags || [])]
+            .filter(Boolean)
+            .join(" ")
+            .toLowerCase()
+            .includes(query)
+        )
+      : docs;
+    const sorted = [...source];
+    if (docsSort === "views") sorted.sort((a, b) => (b.view_count || 0) - (a.view_count || 0));
+    else if (docsSort === "downloads") sorted.sort((a, b) => (b.download_count || 0) - (a.download_count || 0));
+    else sorted.sort((a, b) => new Date(b.created_at || 0) - new Date(a.created_at || 0));
+    return sorted;
+  }, [docs, docsQuery, docsSort]);
+
+  const docsTotalPages = Math.max(1, Math.ceil(filteredDocs.length / DOCUMENTS_PER_PAGE));
   const favoritesTotalPages = Math.max(1, Math.ceil(favoritesTotal / DOCUMENTS_PER_PAGE));
   const currentDocsPage = Math.min(docsPage, docsTotalPages);
-  const pagedDocs = docs.slice(
+  const pagedDocs = filteredDocs.slice(
     (currentDocsPage - 1) * DOCUMENTS_PER_PAGE,
     currentDocsPage * DOCUMENTS_PER_PAGE
   );
+
+  useEffect(() => {
+    setDocsPage(1);
+  }, [docsQuery, docsSort]);
 
   useEffect(() => {
     if (docsPage > docsTotalPages) setDocsPage(docsTotalPages);
@@ -1035,33 +1059,88 @@ export default function Profile() {
           )}
 
           {activeTab === "documents" && (
-          <section id="profile-documents" className="scroll-mt-36 bg-white dark:bg-slate-800 rounded-2xl border border-slate-100 dark:border-slate-700 shadow-sm p-5 sm:p-6">
-            <div className="flex items-center justify-between gap-3 mb-5 sm:gap-4">
-              <div className="min-w-0">
-                <h2 className="text-lg font-bold text-slate-900 dark:text-slate-100">{t("profile.myDocs")}</h2>
-                <p className="text-sm text-slate-500 dark:text-slate-400">{t("profile.docsTotal", { count: docs.length })}</p>
+          <section id="profile-documents" className="scroll-mt-36 space-y-4">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <div className="relative w-full sm:max-w-xs">
+                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" strokeWidth={1.75} />
+                <input
+                  type="search"
+                  value={docsQuery}
+                  onChange={(event) => setDocsQuery(event.target.value)}
+                  placeholder={t("documents.searchPlaceholder")}
+                  aria-label={t("documents.searchPlaceholder")}
+                  className="h-10 w-full rounded-xl border border-slate-200 bg-white pl-9 pr-9 text-sm text-slate-900 shadow-sm transition-colors placeholder:text-slate-400 focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-600/20 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+                />
+                {docsQuery && (
+                  <button
+                    type="button"
+                    onClick={() => setDocsQuery("")}
+                    aria-label={t("documents.clearSearch")}
+                    className="absolute right-2 top-1/2 -translate-y-1/2 rounded-md p-1.5 text-slate-400 transition-colors hover:bg-slate-200/70 hover:text-slate-700 dark:hover:bg-slate-700 dark:hover:text-slate-200"
+                  >
+                    <X className="h-4 w-4" strokeWidth={1.75} />
+                  </button>
+                )}
               </div>
-              <Link to="/upload" className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-lg bg-teal-700 px-3.5 py-2 text-sm font-medium text-white transition-colors hover:bg-teal-800 sm:px-4">
-                <Upload className="w-4 h-4" />
-                {t("nav.upload")}
-              </Link>
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span className="mr-1 text-xs font-medium text-slate-500 dark:text-slate-400">{t("common.sortBy")}</span>
+                {[
+                  { value: "recent", label: t("documents.sortRecent") },
+                  { value: "views", label: t("documents.sortViews") },
+                  { value: "downloads", label: t("documents.sortDownloads") }
+                ].map((option) => (
+                  <button
+                    key={option.value}
+                    type="button"
+                    onClick={() => setDocsSort(option.value)}
+                    aria-pressed={docsSort === option.value}
+                    className={`inline-flex min-h-9 items-center rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors ${
+                      docsSort === option.value
+                        ? "bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900"
+                        : "bg-slate-100 text-slate-600 hover:bg-slate-200 hover:text-slate-900 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700"
+                    }`}
+                  >
+                    {option.label}
+                  </button>
+                ))}
+              </div>
             </div>
 
             {docsLoading ? (
-              <div className="grid grid-cols-1 gap-4 min-[360px]:grid-cols-2">
-                {[0, 1].map((key) => <SkeletonCard key={key} />)}
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+                {Array.from({ length: 6 }).map((_, index) => <SkeletonCard key={index} />)}
               </div>
             ) : docs.length === 0 ? (
-              <div className="py-4">
-                <EmptyState message={t("profile.noDocs")} icon={FileText} />
-                <div className="text-center">
-                  <Link to="/upload" className="inline-flex min-h-11 items-center text-sm font-medium text-teal-700 dark:text-teal-300 hover:underline">
-                    {t("profile.uploadFirstCta")}
-                  </Link>
+              <div className="rounded-2xl border border-dashed border-slate-200 bg-slate-50/60 px-6 py-12 text-center dark:border-slate-700 dark:bg-slate-800/40">
+                <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-white text-teal-700 shadow-sm dark:bg-slate-800 dark:text-teal-300">
+                  <FileText className="h-6 w-6" />
                 </div>
+                <p className="mt-3 text-sm font-medium text-slate-900 dark:text-slate-100">{t("profile.noDocs")}</p>
+                <Link
+                  to="/upload"
+                  className="mt-4 inline-flex min-h-10 items-center gap-2 rounded-xl bg-teal-700 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-teal-800"
+                >
+                  <Upload className="h-4 w-4" />
+                  {t("profile.uploadFirstCta")}
+                </Link>
+              </div>
+            ) : filteredDocs.length === 0 ? (
+              <div className="rounded-2xl border border-dashed border-slate-200 bg-slate-50/60 px-6 py-12 text-center dark:border-slate-700 dark:bg-slate-800/40">
+                <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-white text-slate-500 shadow-sm dark:bg-slate-800 dark:text-slate-300">
+                  <Search className="h-6 w-6" />
+                </div>
+                <p className="mt-3 text-sm font-medium text-slate-900 dark:text-slate-100">{t("documents.none")}</p>
+                <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{t("documents.noneDesc")}</p>
+                <button
+                  type="button"
+                  onClick={() => setDocsQuery("")}
+                  className="mt-4 inline-flex items-center text-sm font-medium text-teal-700 hover:underline dark:text-teal-300"
+                >
+                  {t("documents.clearSearch")}
+                </button>
               </div>
             ) : (
-              <div className="grid grid-cols-1 min-[360px]:grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
                 {pagedDocs.map((doc) => (
                   <DocumentCard
                     key={doc.id}
@@ -1075,9 +1154,7 @@ export default function Profile() {
               </div>
             )}
             {docsTotalPages > 1 && (
-              <div className="mt-5">
-                <Pagination page={currentDocsPage} totalPages={docsTotalPages} onPageChange={goToDocsPage} />
-              </div>
+              <Pagination page={currentDocsPage} totalPages={docsTotalPages} onPageChange={goToDocsPage} />
             )}
           </section>
           )}
@@ -1097,8 +1174,8 @@ export default function Profile() {
             </div>
 
             {favoritesLoading ? (
-              <div className="grid grid-cols-1 gap-4 min-[360px]:grid-cols-2">
-                {[0, 1].map((key) => <SkeletonCard key={key} />)}
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+                {Array.from({ length: 6 }).map((_, index) => <SkeletonCard key={index} />)}
               </div>
             ) : favorites.length === 0 ? (
               <div className="py-4">
@@ -1110,7 +1187,7 @@ export default function Profile() {
                 </div>
               </div>
             ) : (
-              <div className="grid grid-cols-1 min-[360px]:grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
                 {favorites.map((doc) => (
                   <DocumentCard key={doc.id} doc={doc} />
                 ))}
