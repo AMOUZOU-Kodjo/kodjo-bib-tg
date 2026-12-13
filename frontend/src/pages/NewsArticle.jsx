@@ -21,6 +21,7 @@ export default function NewsArticle() {
   const [article, setArticle] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [imageFailed, setImageFailed] = useState(false);
 
   const seoArticle = article || preview;
   const seoOrigin = typeof window !== "undefined" ? window.location.origin : "https://biblio-archivia.me";
@@ -76,6 +77,7 @@ export default function NewsArticle() {
   const sourceName = article?.source || preview?.source;
   const publishedAt = article?.publishedAt || preview?.publishedAt;
   const image = article?.image || preview?.image;
+  const showImage = Boolean(image) && !imageFailed;
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
@@ -122,15 +124,17 @@ export default function NewsArticle() {
             {article.title}
           </h1>
 
-          {image && (
+          {showImage && (
             <img
               src={image}
               alt={t("news.imageAlt", { title: article.title })}
               width="1200"
               height="675"
-              className="mt-5 aspect-video w-full rounded-2xl object-cover"
+              className="mt-5 aspect-video w-full rounded-2xl bg-slate-100 object-cover dark:bg-slate-800"
               loading="eager"
+              decoding="async"
               referrerPolicy="no-referrer"
+              onError={() => setImageFailed(true)}
             />
           )}
 

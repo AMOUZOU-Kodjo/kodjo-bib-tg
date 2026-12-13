@@ -48,7 +48,7 @@ const CACHE_TTL_MS = 10 * 60 * 1000;
 const IMAGE_CACHE_TTL_MS = 6 * 60 * 60 * 1000;
 const IMAGE_FAILURE_TTL_MS = 10 * 60 * 1000;
 const ARTICLE_CACHE_TTL_MS = 60 * 60 * 1000;
-const MAX_IMAGE_FETCHES = 12;
+const MAX_IMAGE_FETCHES = 24;
 const IMAGE_FETCH_CONCURRENCY = 6;
 const USER_AGENT = `Mozilla/5.0 (compatible; ArchiviaNewsBot/1.0; +${config.frontendUrl})`;
 
@@ -173,7 +173,8 @@ function parseFeed(xml, feed) {
       const haystack = `${title} ${description} ${url}`.toLowerCase();
       if (feed.exclude.some((term) => haystack.includes(term))) return [];
     }
-    const image = extractImage(block, rawContent);
+    const rawImage = extractImage(block, rawContent);
+    const image = rawImage ? resolveUrl(rawImage, url) : null;
     const rawDate = stripHtml(firstTag(block, ["pubDate", "published", "updated", "dc:date"]));
     const parsedDate = rawDate ? new Date(rawDate) : null;
     return [{
