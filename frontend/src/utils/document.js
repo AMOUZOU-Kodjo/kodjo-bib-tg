@@ -63,6 +63,53 @@ export function formatCategoryName(category, t) {
   return category;
 }
 
+// Certains documents importés ont pour titre un chemin de fichier ou une URL
+// (ex. « ilide.info-sujets-apc-tle-d-pr_141dbea6... »). On considère ces titres
+// comme non lisibles et on les nettoie avant de les afficher.
+const DOMAIN_TLDS = "info|com|net|org|fr|tg|edu|gov|io|xyz|site|online|me|co";
+
+export function isPathLikeTitle(title) {
+  if (!title) return false;
+  const value = String(title).trim();
+  if (!value) return false;
+  return (
+    /:\/\//i.test(value) ||
+    /\\/.test(value) ||
+    new RegExp(`^[a-z0-9.-]+\\.(?:${DOMAIN_TLDS})\\b`, "i").test(value) ||
+    new RegExp(`\\b[a-z0-9-]+\\.(?:${DOMAIN_TLDS})\\b`, "i").test(value) ||
+    /(?:^|[^a-f0-9])[a-f0-9]{20,}(?:[^a-f0-9]|$)/i.test(value) ||
+    /\.(pdf|docx?|pptx?|xlsx?|zip|rar|txt|epub|jpe?g|png|webp)$/i.test(value)
+  );
+}
+
+export function formatDocumentTitle(title, t) {
+  const raw = typeof title === "string" ? title.trim() : "";
+  const fallback = t ? t("document.untitled") : "";
+  if (!raw) return fallback;
+  if (!isPathLikeTitle(raw)) return raw;
+
+  let value = raw
+    .replace(/^https?:\/\//i, "")
+    .replace(new RegExp(`^[a-z0-9.-]+\\.(?:${DOMAIN_TLDS})[-_./ ]`, "i"), "")
+    .split(/[?#]/)[0];
+
+  const basename = value.split(/[\\/]/).filter(Boolean).pop();
+  if (basename) value = basename;
+
+  value = value
+    .replace(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gi, " ")
+    .split(/[_\s]+/)
+    .filter((part) => !/^[a-f0-9]{16,}$/i.test(part))
+    .join(" ")
+    .replace(/\.(pdf|docx?|pptx?|xlsx?|zip|rar|txt|epub|jpe?g|png|webp)$/i, "")
+    .replace(/[.\-_]+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+
+  if (value.length < 3) return fallback;
+  return value.charAt(0).toUpperCase() + value.slice(1);
+}
+
 export function getFileExtension(fileName) {
   return fileName?.split(".").pop()?.toUpperCase() || "DOC";
 }

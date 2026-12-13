@@ -7,7 +7,7 @@ import { getSharedDocument, downloadSharedDocument, getSharedFileUrl, getPublicS
 import { getDocuments } from "../api/documents";
 import { useAuth } from "../context/AuthContext";
 import { formatSize, formatDate } from "../utils/format";
-import { getCategoryColor, formatCategoryName } from "../utils/document";
+import { getCategoryColor, formatCategoryName, formatDocumentTitle } from "../utils/document";
 import { DocumentCard } from "../components/documents/DocumentCard";
 import { Spinner } from "../components/ui";
 import useSeo from "../hooks/useSeo";
@@ -25,10 +25,11 @@ export default function SharedDocument() {
   const [downloading, setDownloading] = useState(false);
   const [thumbnailFailed, setThumbnailFailed] = useState(false);
   const [fullPreview, setFullPreview] = useState(false);
+  const displayTitle = doc ? formatDocumentTitle(doc.title, t) : "";
 
   useSeo({
-    title: doc ? doc.title : t("share.pageTitle"),
-    description: doc?.description || (doc ? t("share.seoDesc", { title: doc.title }) : t("share.seoDescFallback")),
+    title: doc ? displayTitle : t("share.pageTitle"),
+    description: doc?.description || (doc ? t("share.seoDesc", { title: displayTitle }) : t("share.seoDescFallback")),
     type: "article",
     noIndex: true
   });
@@ -152,7 +153,7 @@ export default function SharedDocument() {
               {doc.thumbnail && !thumbnailFailed ? (
                 <img
                   src={doc.thumbnail}
-                  alt={t("document.thumbnailAlt", { title: doc.title })}
+                  alt={t("document.thumbnailAlt", { title: displayTitle })}
                   width="480"
                   height="640"
                   referrerPolicy="no-referrer"
@@ -162,7 +163,7 @@ export default function SharedDocument() {
               ) : (
                 <div className="absolute inset-0 flex flex-col items-center justify-center text-center px-6 bg-gradient-to-br from-slate-50 dark:from-slate-900 via-white dark:via-slate-800 to-teal-50 dark:to-slate-900">
                   <FileText className="w-12 h-12 text-teal-700 dark:text-teal-300 mb-3" />
-                  <p className="text-sm font-semibold text-slate-800 dark:text-slate-200 line-clamp-4">{doc.title}</p>
+                  <p className="text-sm font-semibold text-slate-800 dark:text-slate-200 line-clamp-4">{displayTitle}</p>
                   <p className="mt-3 text-[11px] uppercase tracking-widest text-slate-500 dark:text-slate-400">{doc.original_filename?.split(".").pop() || "DOC"}</p>
                 </div>
               )}
@@ -185,7 +186,7 @@ export default function SharedDocument() {
               </Link>
               {doc.seller_whatsapp && (
                 <a
-                  href={`https://wa.me/${String(doc.seller_whatsapp).replace(/[^0-9]/g, "")}?text=${encodeURIComponent(`Bonjour, je suis intéressé par "${doc.title}" au prix de ${Number(doc.price || 0).toLocaleString("fr-FR")} FCFA.\nAperçu: ${getPublicShareUrl(doc.id)}`)}`}
+                  href={`https://wa.me/${String(doc.seller_whatsapp).replace(/[^0-9]/g, "")}?text=${encodeURIComponent(`Bonjour, je suis intéressé par "${displayTitle}" au prix de ${Number(doc.price || 0).toLocaleString("fr-FR")} FCFA.\nAperçu: ${getPublicShareUrl(doc.id)}`)}`}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-xl border border-[#25D366] bg-white px-4 py-2.5 font-semibold text-emerald-700 hover:bg-[#25D366]/10 dark:bg-slate-800 dark:text-emerald-300"
@@ -227,7 +228,7 @@ export default function SharedDocument() {
 
         <main>
           <header className="mb-6">
-            <h1 className="mb-3 text-xl font-bold text-slate-900 dark:text-slate-100 sm:text-2xl md:text-3xl lg:text-4xl">{doc.title}</h1>
+            <h1 className="mb-3 text-xl font-bold text-slate-900 dark:text-slate-100 sm:text-2xl md:text-3xl lg:text-4xl">{displayTitle}</h1>
             <div className="flex flex-wrap items-center gap-3">
               {doc.category && (
                 <Link
@@ -299,7 +300,7 @@ export default function SharedDocument() {
               fullPreview ? (
                 <iframe
                   src={fileUrl}
-                  title={doc.title}
+                  title={displayTitle}
                   referrerPolicy="no-referrer"
                   className="h-[60vh] min-h-[360px] w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 sm:h-[70vh]"
                 />
@@ -308,7 +309,7 @@ export default function SharedDocument() {
                   {doc.thumbnail && !thumbnailFailed ? (
                     <img
                       src={doc.thumbnail}
-                      alt={t("document.thumbnailAlt", { title: doc.title })}
+                      alt={t("document.thumbnailAlt", { title: displayTitle })}
                       referrerPolicy="no-referrer"
                       className="h-[60vh] min-h-[360px] w-full object-cover object-top sm:h-[70vh]"
                       onError={() => setThumbnailFailed(true)}

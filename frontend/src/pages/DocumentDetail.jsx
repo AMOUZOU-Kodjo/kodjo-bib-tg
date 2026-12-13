@@ -19,7 +19,7 @@ import SimplePreview, { supportsSimplePreview } from "../components/documents/Si
 import WhatsAppPublishButton from "../components/documents/WhatsAppPublishButton";
 import ReportModal from "../components/reports/ReportModal";
 import ShareModal from "../components/documents/ShareModal";
-import { getCategoryColor, formatCategoryName } from "../utils/document";
+import { getCategoryColor, formatCategoryName, formatDocumentTitle } from "../utils/document";
 import useSeo from "../hooks/useSeo";
 import useDialog from "../hooks/useDialog";
 import { getPublicShareUrl } from "../api/share";
@@ -59,9 +59,10 @@ export default function DocumentDetail() {
   const simplePreviewDoc = supportsSimplePreview(doc?.mime_type, doc?.original_filename);
 
   const seoOrigin = typeof window !== "undefined" ? window.location.origin : "https://biblio-archivia.me";
+  const displayTitle = doc ? formatDocumentTitle(doc.title, t) : "";
   useSeo({
-    title: doc ? doc.title : t("document.seoTitleFallback"),
-    description: doc?.description || (doc ? t("document.seoDesc", { title: doc.title }) : t("document.seoDescFallback")),
+    title: doc ? displayTitle : t("document.seoTitleFallback"),
+    description: doc?.description || (doc ? t("document.seoDesc", { title: displayTitle }) : t("document.seoDescFallback")),
     url: doc ? `${seoOrigin}/documents/${doc.id}` : undefined,
     type: "article",
     noIndex: doc?.visibility === "private",
@@ -70,7 +71,7 @@ export default function DocumentDetail() {
       "@graph": [
         {
           "@type": "DigitalDocument",
-          "name": doc.title,
+          "name": displayTitle,
           "description": doc.description || undefined,
           "image": doc.thumbnail || undefined,
           "url": `${seoOrigin}/documents/${doc.id}`,
@@ -100,7 +101,7 @@ export default function DocumentDetail() {
             {
               "@type": "ListItem",
               "position": doc.category ? 4 : 3,
-              "name": doc.title,
+              "name": displayTitle,
               "item": `${seoOrigin}/documents/${doc.id}`
             }
           ]
@@ -447,7 +448,7 @@ export default function DocumentDetail() {
           </>
         )}
         <ChevronRight className="w-4 h-4" />
-        <span className="text-slate-900 dark:text-slate-100 line-clamp-1">{doc.title}</span>
+        <span className="text-slate-900 dark:text-slate-100 line-clamp-1">{displayTitle}</span>
       </nav>
 
       <div className="mb-10 grid grid-cols-1 gap-6 lg:grid-cols-[320px_minmax(0,1fr)] lg:gap-8">
@@ -457,7 +458,7 @@ export default function DocumentDetail() {
               {doc.thumbnail && !thumbnailFailed ? (
                 <img
                   src={doc.thumbnail}
-                  alt={t("document.thumbnailAlt", { title: doc.title })}
+                  alt={t("document.thumbnailAlt", { title: displayTitle })}
                   width="480"
                   height="640"
                   className="w-full h-full object-cover object-top"
@@ -469,7 +470,7 @@ export default function DocumentDetail() {
                   <div className="w-14 h-14 rounded-full bg-white dark:bg-slate-800 shadow-sm flex items-center justify-center mb-4">
                     <FileText className="w-7 h-7 text-teal-700 dark:text-teal-300" />
                   </div>
-                  <p className="text-sm font-semibold text-slate-800 dark:text-slate-200 line-clamp-4 px-2">{doc.title}</p>
+                  <p className="text-sm font-semibold text-slate-800 dark:text-slate-200 line-clamp-4 px-2">{displayTitle}</p>
                   <p className="mt-4 text-[11px] uppercase tracking-widest text-slate-500 dark:text-slate-400">{doc.original_filename?.split('.').pop() || "DOC"}</p>
                 </div>
               )}
@@ -529,7 +530,7 @@ export default function DocumentDetail() {
             </button>
           ) : doc.seller_whatsapp ? (
             <a
-              href={`https://wa.me/${String(doc.seller_whatsapp).replace(/[^0-9]/g, "")}?text=${encodeURIComponent(`Bonjour, je suis intéressé par "${doc.title}" au prix de ${Number(doc.price).toLocaleString("fr-FR")} FCFA.\nAperçu: ${getPublicShareUrl(doc.id)}`)}`}
+              href={`https://wa.me/${String(doc.seller_whatsapp).replace(/[^0-9]/g, "")}?text=${encodeURIComponent(`Bonjour, je suis intéressé par "${displayTitle}" au prix de ${Number(doc.price).toLocaleString("fr-FR")} FCFA.\nAperçu: ${getPublicShareUrl(doc.id)}`)}`}
               target="_blank"
               rel="noopener noreferrer"
               className="w-full flex items-center justify-center gap-2 bg-[#0b7a52] text-white px-6 py-3 rounded-xl font-semibold hover:bg-[#096b48] transition-colors mb-3"
@@ -607,7 +608,7 @@ export default function DocumentDetail() {
 
         <main className="min-w-0">
           <header className="mb-6">
-            <h1 className="mb-3 text-xl font-bold text-slate-900 dark:text-slate-100 sm:text-2xl md:text-3xl lg:text-4xl">{doc.title}</h1>
+            <h1 className="mb-3 text-xl font-bold text-slate-900 dark:text-slate-100 sm:text-2xl md:text-3xl lg:text-4xl">{displayTitle}</h1>
             <div className="mb-4 flex flex-wrap items-center gap-3">
               <p className="text-base text-slate-600 dark:text-slate-400 sm:text-lg">
                 {t("document.by")}{" "}
@@ -779,7 +780,7 @@ export default function DocumentDetail() {
                 {!previewSrc && !simplePreviewDoc && doc.thumbnail && (
                   <img
                     src={doc.thumbnail}
-                    alt={t("document.thumbnailAlt", { title: doc.title })}
+                    alt={t("document.thumbnailAlt", { title: displayTitle })}
                     width="480"
                     height="640"
                     className="h-[65vh] min-h-[380px] w-full object-cover object-top md:h-[900px]"
@@ -795,12 +796,12 @@ export default function DocumentDetail() {
                         {t("document.loadingFullPreview")}
                       </div>
                     )}>
-                      <PdfPreview src={previewSrc} title={doc.title} />
+                      <PdfPreview src={previewSrc} title={displayTitle} />
                     </Suspense>
                   ) : doc.mime_type?.startsWith("image/") ? (
                     <img
                       src={previewSrc}
-                      alt={t("document.thumbnailAlt", { title: doc.title })}
+                      alt={t("document.thumbnailAlt", { title: displayTitle })}
                       className="max-h-[75vh] w-full bg-slate-50 object-contain md:max-h-[900px]"
                     />
                   ) : (
@@ -808,7 +809,7 @@ export default function DocumentDetail() {
                       data={previewSrc}
                       type={doc.mime_type || "application/octet-stream"}
                       className="h-[65vh] min-h-[380px] w-full md:h-[900px]"
-                      aria-label={doc.title}
+                      aria-label={displayTitle}
                     >
                       <div className="flex h-full flex-col items-center justify-center gap-3 p-6 text-center">
                         <FileText className="h-10 w-10 text-slate-500 dark:text-slate-400" />
@@ -864,14 +865,14 @@ export default function DocumentDetail() {
         open={contactOpen}
         onClose={() => setContactOpen(false)}
         documentId={doc.id}
-        documentTitle={doc.title}
+        documentTitle={displayTitle}
         authorName={doc.author_name}
       />
 
       {reportOpen && (
         <ReportModal
           documentId={doc.id}
-          targetLabel={doc.title}
+          targetLabel={displayTitle}
           onClose={() => setReportOpen(false)}
         />
       )}
@@ -879,7 +880,7 @@ export default function DocumentDetail() {
       {shareOpen && (
         <ShareModal
           url={getPublicShareUrl(doc.id)}
-          title={doc.title}
+          title={displayTitle}
           description={doc.description}
           onClose={() => setShareOpen(false)}
         />

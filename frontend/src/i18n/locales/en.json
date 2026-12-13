@@ -348,6 +348,7 @@
     "closePreview": "Close preview",
     "loadingFullPreview": "Loading full preview…",
     "fallback": "Document",
+    "untitled": "Untitled document",
     "seoDesc": "View and download \"{{title}}\" on Archives de Documents.",
     "seoDescFallback": "Browse a document from the digital library.",
     "loginToPreview": "Log in to view online",

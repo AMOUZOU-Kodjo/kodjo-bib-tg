@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { Copy, Download, ExternalLink, Eye, FileText, Globe2, HardDrive, Heart, Loader2, Lock, MessageCircle, Trash2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import toast from "react-hot-toast";
-import { formatCategoryName, getCategoryColor } from "../../utils/document";
+import { formatCategoryName, formatDocumentTitle, getCategoryColor } from "../../utils/document";
 import { formatDate, formatSize } from "../../utils/format";
 import { SALES_ENABLED } from "../../config/features";
 
@@ -29,6 +29,7 @@ export default function AdminDocumentCard({
 }) {
   const { t } = useTranslation();
   const [thumbnailFailed, setThumbnailFailed] = useState(false);
+  const displayTitle = formatDocumentTitle(doc.title, t);
   const isPrivate = doc.visibility === "private";
   const showThumbnail = Boolean(doc.thumbnail) && !thumbnailFailed;
   const extension = doc.original_filename
@@ -84,13 +85,13 @@ export default function AdminDocumentCard({
 
         <label
           className="absolute right-2.5 top-2.5 z-20 cursor-pointer rounded-lg bg-white/95 p-1.5 shadow-sm ring-1 ring-black/5 backdrop-blur dark:bg-slate-800/95"
-          title={t("admin.selectDocAria", { title: doc.title })}
+          title={t("admin.selectDocAria", { title: displayTitle })}
         >
           <input
             type="checkbox"
             checked={selected}
             onChange={() => onToggleSelect(doc.id)}
-            aria-label={t("admin.selectDocAria", { title: doc.title })}
+            aria-label={t("admin.selectDocAria", { title: displayTitle })}
             className="h-4 w-4 cursor-pointer rounded border-slate-300 text-primary-600 dark:border-slate-600 dark:text-primary-100"
           />
         </label>
@@ -130,9 +131,9 @@ export default function AdminDocumentCard({
           target="_blank"
           rel="noreferrer"
           className="line-clamp-2 min-h-[2.5rem] text-sm font-semibold leading-snug text-slate-900 transition-colors hover:text-primary-600 dark:text-slate-100 dark:hover:text-primary-100"
-          title={doc.title}
+          title={displayTitle}
         >
-          {doc.title}
+          {displayTitle}
         </Link>
 
         <div className="mt-1.5 flex items-center gap-2 text-xs text-slate-600 dark:text-slate-400">
@@ -186,7 +187,7 @@ export default function AdminDocumentCard({
             onClick={() => onToggleVisibility(doc)}
             disabled={visibilityBusy}
             title={isPrivate ? t("admin.togglePublic") : t("admin.togglePrivate")}
-            aria-label={isPrivate ? t("admin.togglePublicAria", { title: doc.title }) : t("admin.togglePrivateAria", { title: doc.title })}
+            aria-label={isPrivate ? t("admin.togglePublicAria", { title: displayTitle }) : t("admin.togglePrivateAria", { title: displayTitle })}
             className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-teal-50 hover:text-teal-700 disabled:opacity-50 dark:text-slate-400 dark:hover:bg-teal-950/40 dark:hover:text-teal-300"
           >
             {visibilityBusy ? <Loader2 className="h-4 w-4 animate-spin" /> : isPrivate ? <Lock className="h-4 w-4" /> : <Globe2 className="h-4 w-4" />}

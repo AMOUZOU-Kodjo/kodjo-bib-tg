@@ -9,6 +9,7 @@ import useSeo from "../hooks/useSeo";
 import { Button, Pagination, SkeletonCard } from "../components/ui";
 import { DOCUMENTS_PER_PAGE } from "../utils/pagination";
 import { formatDate } from "../utils/format";
+import { formatDocumentTitle } from "../utils/document";
 import { useLiveVersion } from "../context/LiveUpdatesContext";
 
 function formatAmount(value) {
@@ -143,7 +144,7 @@ export default function MyPurchases() {
                       to={`/documents/${purchase.id}`}
                       className="line-clamp-2 text-sm font-semibold text-slate-900 hover:text-teal-700 dark:text-slate-100 dark:hover:text-teal-300"
                     >
-                      {purchase.title}
+                      {formatDocumentTitle(purchase.title, t)}
                     </Link>
                     <p className="mt-1 truncate text-xs text-slate-500 dark:text-slate-400">
                       {purchase.author_name || t("purchases.unknownAuthor")}

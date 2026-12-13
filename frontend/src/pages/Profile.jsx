@@ -15,6 +15,7 @@ import { useConfirm } from "../context/ConfirmContext";
 import { getMyDocuments, getMyCredits, getMyFavorites, updateMyProfile, uploadMyAvatar, deleteMyAvatar, updateNotificationPreferences, deleteMyAccount } from "../api/users";
 import { getSellerDashboard } from "../api/sellers";
 import { SALES_ENABLED } from "../config/features";
+import { formatDocumentTitle } from "../utils/document";
 import { getPushConfig, subscribePush, unsubscribePush } from "../api/notifications";
 import {
   updateDocument, deleteDocument, getDocumentShareLink,
@@ -371,7 +372,7 @@ function ShareDocumentModal({ doc, onClose, onChanged }) {
             </div>
             <div className="min-w-0">
               <h2 id="share-doc-modal-title" className="text-lg font-bold text-slate-900 dark:text-slate-100">{t("profile.shareDoc")}</h2>
-              <p className="text-sm text-slate-500 dark:text-slate-400 line-clamp-1">{doc.title}</p>
+              <p className="text-sm text-slate-500 dark:text-slate-400 line-clamp-1">{formatDocumentTitle(doc.title, t)}</p>
             </div>
           </div>
           <button onClick={onClose} className="p-2 rounded-lg text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800" aria-label={t("common.close")}>

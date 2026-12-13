@@ -2,7 +2,7 @@ import { useTranslation } from "react-i18next";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Download, Eye, FileText, Lock, Pencil, Share2, Trash2 } from "lucide-react";
-import { getCategoryColor, formatCategoryName } from "../../utils/document";
+import { getCategoryColor, formatCategoryName, formatDocumentTitle } from "../../utils/document";
 import { useQuickPreview } from "../../context/QuickPreviewContext";
 import { getPublicShareUrl } from "../../api/share";
 import { prefetchHandlers } from "../../utils/prefetch";
@@ -10,6 +10,7 @@ import { SALES_ENABLED } from "../../config/features";
 
 export function DocumentCard({ doc, onEdit, onDelete, onShare, deleting = false }) {
   const { t } = useTranslation();
+  const title = formatDocumentTitle(doc.title, t);
   const [thumbnailFailed, setThumbnailFailed] = useState(false);
   const { openPreview } = useQuickPreview();
   const isPrivate = doc.visibility === "private";
@@ -30,7 +31,7 @@ export function DocumentCard({ doc, onEdit, onDelete, onShare, deleting = false 
         {showThumbnail ? (
           <img
             src={doc.thumbnail}
-            alt={t("document.thumbnailAlt", { title: doc.title })}
+            alt={t("document.thumbnailAlt", { title })}
             width="480"
             height="640"
             className="absolute inset-0 h-full w-full object-cover object-top"
@@ -42,7 +43,7 @@ export function DocumentCard({ doc, onEdit, onDelete, onShare, deleting = false 
           <div className="absolute inset-0 bg-slate-900 dark:bg-slate-800">
             <div className="absolute inset-0 flex flex-col items-center justify-center px-6 text-center">
               <FileText className="mb-3 h-10 w-10 text-white/80" />
-              <p className="line-clamp-3 text-sm font-medium text-white/90">{doc.title}</p>
+              <p className="line-clamp-3 text-sm font-medium text-white/90">{title}</p>
             </div>
           </div>
         )}
@@ -62,7 +63,7 @@ export function DocumentCard({ doc, onEdit, onDelete, onShare, deleting = false 
         </div>
 
         <div className={`doc-overlay absolute inset-x-0 bottom-0 p-5 ${canOrder ? "pr-24" : ""}`}>
-          <p className="mb-1 line-clamp-2 text-sm font-medium text-white">{doc.title}</p>
+          <p className="mb-1 line-clamp-2 text-sm font-medium text-white">{title}</p>
           <p className="text-xs text-slate-300">{doc.author_name}</p>
           <div className="mt-2 flex items-center gap-3 border-t border-white/15 pt-2 text-xs text-slate-200">
             <span className="inline-flex items-center gap-1" title={t("document.viewCount", { count: views })}>
@@ -103,7 +104,7 @@ export function DocumentCard({ doc, onEdit, onDelete, onShare, deleting = false 
 
         {canOrder && (
           <a
-            href={`https://wa.me/${String(doc.seller_whatsapp).replace(/[^0-9]/g, "")}?text=${encodeURIComponent(`Bonjour, je suis intéressé par "${doc.title}" au prix de ${Number(doc.price).toLocaleString("fr-FR")} FCFA.\nAperçu: ${getPublicShareUrl(doc.id)}`)}`}
+            href={`https://wa.me/${String(doc.seller_whatsapp).replace(/[^0-9]/g, "")}?text=${encodeURIComponent(`Bonjour, je suis intéressé par "${title}" au prix de ${Number(doc.price).toLocaleString("fr-FR")} FCFA.\nAperçu: ${getPublicShareUrl(doc.id)}`)}`}
             target="_blank"
             rel="noopener noreferrer"
             onClick={(e) => e.stopPropagation()}
@@ -121,7 +122,7 @@ export function DocumentCard({ doc, onEdit, onDelete, onShare, deleting = false 
               event.stopPropagation();
               openPreview(doc);
             }}
-            aria-label={t("document.quickPreviewAria", { title: doc.title })}
+            aria-label={t("document.quickPreviewAria", { title })}
             title={t("document.quickPreview")}
             className="inline-flex h-11 w-11 items-center justify-center rounded-lg bg-white/95 dark:bg-slate-800/95 text-slate-700 dark:text-slate-300 shadow-sm ring-1 ring-black/5 backdrop-blur transition-colors hover:bg-white dark:hover:bg-slate-800 hover:text-teal-700 dark:hover:text-teal-300"
           >
@@ -135,7 +136,7 @@ export function DocumentCard({ doc, onEdit, onDelete, onShare, deleting = false 
                 event.stopPropagation();
                 onShare(event);
               }}
-              aria-label={t("document.shareAria", { title: doc.title })}
+              aria-label={t("document.shareAria", { title })}
               title={t("document.sharePrivateLink")}
               className="inline-flex h-11 w-11 items-center justify-center rounded-lg bg-white/95 dark:bg-slate-800/95 text-slate-700 dark:text-slate-300 shadow-sm ring-1 ring-black/5 backdrop-blur transition-colors hover:bg-white dark:hover:bg-slate-800 hover:text-teal-700 dark:hover:text-teal-300"
             >
@@ -150,7 +151,7 @@ export function DocumentCard({ doc, onEdit, onDelete, onShare, deleting = false 
                 event.stopPropagation();
                 onEdit(event);
               }}
-              aria-label={t("document.editAria", { title: doc.title })}
+              aria-label={t("document.editAria", { title })}
               title={t("common.edit")}
               className="inline-flex h-11 w-11 items-center justify-center rounded-lg bg-white/95 dark:bg-slate-800/95 text-slate-700 dark:text-slate-300 shadow-sm ring-1 ring-black/5 backdrop-blur transition-colors hover:bg-white dark:hover:bg-slate-800 hover:text-teal-700 dark:hover:text-teal-300"
             >
@@ -166,7 +167,7 @@ export function DocumentCard({ doc, onEdit, onDelete, onShare, deleting = false 
                 onDelete(event);
               }}
               disabled={deleting}
-              aria-label={t("document.deleteAria", { title: doc.title })}
+              aria-label={t("document.deleteAria", { title })}
               title={t("common.delete")}
               className="inline-flex h-11 w-11 items-center justify-center rounded-lg bg-white/95 dark:bg-slate-800/95 text-red-600 shadow-sm ring-1 ring-black/5 backdrop-blur transition-colors hover:bg-white dark:hover:bg-slate-800 hover:text-red-700 dark:hover:text-red-300 disabled:opacity-50"
             >

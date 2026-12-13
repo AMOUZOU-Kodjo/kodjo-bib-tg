@@ -348,6 +348,7 @@
     "closePreview": "Fermer l'aperçu",
     "loadingFullPreview": "Chargement de l’aperçu complet…",
     "fallback": "Document",
+    "untitled": "Document sans titre",
     "seoDesc": "Consultez et téléchargez « {{title}} » sur Archives de Documents.",
     "seoDescFallback": "Consultez un document de la bibliothèque numérique.",
     "loginToPreview": "Connectez-vous pour consulter en ligne",

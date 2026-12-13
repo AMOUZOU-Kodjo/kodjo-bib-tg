@@ -10,6 +10,7 @@ import { logout } from "../api/auth";
 import { APP_VERSION } from "../config/version";
 import toast from "react-hot-toast";
 import { formatDate, formatSize } from "../utils/format";
+import { formatDocumentTitle } from "../utils/document";
 import { useTranslation } from "react-i18next";
 import { useSiteSettings } from "../context/SiteSettingsContext";
 import { useAuth } from "../context/AuthContext";
@@ -498,7 +499,7 @@ export default function AdminDashboard() {
   };
 
   const handleDeleteDoc = async (doc) => {
-    if (!(await confirm({ message: t("admin.deleteDocConfirm", { title: doc.title }), confirmLabel: t("common.delete") }))) return;
+    if (!(await confirm({ message: t("admin.deleteDocConfirm", { title: formatDocumentTitle(doc.title, t) }), confirmLabel: t("common.delete") }))) return;
     try {
       await deleteDocumentAdmin(doc.id);
       toast.success(t("admin.docDeleted"));
@@ -1043,7 +1044,7 @@ export default function AdminDashboard() {
                         {index + 1}
                       </span>
                       <div className="min-w-0 flex-1">
-                        <p className="truncate text-sm font-medium text-slate-900 dark:text-slate-100">{doc.title}</p>
+                        <p className="truncate text-sm font-medium text-slate-900 dark:text-slate-100">{formatDocumentTitle(doc.title, t)}</p>
                         <p className="truncate text-xs text-slate-500 dark:text-slate-400">{doc.author_name}</p>
                       </div>
                       <div className="shrink-0 text-right text-xs text-slate-500 dark:text-slate-400">
@@ -1140,7 +1141,7 @@ export default function AdminDashboard() {
                 {docs.slice(0, 5).map(d => (
                   <div key={d.id} className="flex items-center justify-between py-2 border-b border-slate-50 dark:border-slate-800 last:border-0">
                     <div className="flex-1 min-w-0">
-                      <p className="font-medium text-slate-900 dark:text-slate-100 truncate">{d.title}</p>
+                      <p className="font-medium text-slate-900 dark:text-slate-100 truncate">{formatDocumentTitle(d.title, t)}</p>
                       <p className="text-sm text-slate-500 dark:text-slate-400">{d.author_name}</p>
                     </div>
                     <span className="shrink-0 pl-3 text-xs text-slate-500 dark:text-slate-400">{formatDate(d.created_at)}</span>

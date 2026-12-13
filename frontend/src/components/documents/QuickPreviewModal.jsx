@@ -4,7 +4,7 @@ import { Link } from "react-router-dom";
 import { Download, ExternalLink, FileText, Lock, X } from "lucide-react";
 import { fetchDocumentViewBlob } from "../../api/documents";
 import { useAuth } from "../../context/AuthContext";
-import { formatCategoryName, getCategoryColor } from "../../utils/document";
+import { formatCategoryName, formatDocumentTitle, getCategoryColor } from "../../utils/document";
 import { formatDate, formatSize } from "../../utils/format";
 import PdfPreview from "./PdfPreview";
 import SimplePreview, { supportsSimplePreview } from "./SimplePreview";
@@ -34,6 +34,7 @@ function PreviewContent({ mimeType, url, title, compact }) {
 
 export default function QuickPreviewModal({ doc, onClose }) {
   const { t } = useTranslation();
+  const title = formatDocumentTitle(doc.title, t);
   const { user } = useAuth();
   const [blobUrl, setBlobUrl] = useState(null);
   const [loading, setLoading] = useState(false);
@@ -92,7 +93,7 @@ export default function QuickPreviewModal({ doc, onClose }) {
         ref={dialogRef}
         role="dialog"
         aria-modal="true"
-        aria-label={t("document.quickPreviewAria", { title: doc.title })}
+        aria-label={t("document.quickPreviewAria", { title })}
         tabIndex={-1}
         className="relative flex max-h-[92vh] w-full min-w-0 max-w-4xl flex-col overflow-hidden rounded-2xl border border-white/10 bg-white shadow-2xl focus:outline-none dark:bg-slate-900"
       >
@@ -109,7 +110,7 @@ export default function QuickPreviewModal({ doc, onClose }) {
                 </span>
               )}
             </div>
-            <h2 className="truncate text-base font-semibold text-slate-900 dark:text-slate-100 sm:text-lg">{doc.title}</h2>
+            <h2 className="truncate text-base font-semibold text-slate-900 dark:text-slate-100 sm:text-lg">{title}</h2>
             <p className="truncate text-xs text-slate-500 dark:text-slate-400">
               {doc.author_name}
               {doc.size_bytes ? ` · ${formatSize(doc.size_bytes)}` : ""}
@@ -133,12 +134,12 @@ export default function QuickPreviewModal({ doc, onClose }) {
             </div>
           ) : blobUrl ? (
             <div className="h-[58vh] max-h-[640px] min-h-0 min-w-0">
-              <PreviewContent mimeType={doc.mime_type} url={blobUrl} title={doc.title} compact />
+              <PreviewContent mimeType={doc.mime_type} url={blobUrl} title={title} compact />
             </div>
           ) : (
             <div className="relative h-[46vh] max-h-[520px] min-h-[220px]">
               {doc.thumbnail ? (
-                <img src={doc.thumbnail} alt={t("document.thumbnailAlt", { title: doc.title })} width="480" height="640" className="h-full w-full object-cover object-top" />
+                <img src={doc.thumbnail} alt={t("document.thumbnailAlt", { title })} width="480" height="640" className="h-full w-full object-cover object-top" />
               ) : (
                 <div className="flex h-full items-center justify-center bg-gradient-to-br from-slate-900 via-slate-800 to-teal-900">
                   <FileText className="h-12 w-12 text-white/70" />

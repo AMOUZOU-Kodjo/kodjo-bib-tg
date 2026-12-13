@@ -7,6 +7,7 @@ import { Wallet, Download, Coins, ShieldCheck, Clock, XCircle, ArrowRight, Store
 import { Button, Input, Select, FieldError, SpamProtection, useSpamProtection } from "../components/ui";
 import { toast } from "react-hot-toast";
 import { formatDate } from "../utils/format";
+import { formatDocumentTitle } from "../utils/document";
 import useSeo from "../hooks/useSeo";
 import { applyServerFieldErrors } from "../utils/validation";
 
@@ -267,7 +268,7 @@ export default function SellerDashboard() {
         <div className="space-y-2 text-sm">
           {(data.sales || []).map((sale) => (
             <div key={sale.id} className="flex justify-between gap-3 border-b pb-2 dark:border-slate-700">
-              <span className="min-w-0 truncate">{sale.title}</span>
+              <span className="min-w-0 truncate">{formatDocumentTitle(sale.title, t)}</span>
               <span className="shrink-0">{Number(sale.seller_share_xof).toLocaleString("fr-FR")} FCFA</span>
             </div>
           ))}
