@@ -7,7 +7,7 @@ import { useTheme } from "../../context/ThemeContext";
 import { useSiteSettings } from "../../context/SiteSettingsContext";
 import { SALES_ENABLED } from "../../config/features";
 import {
-  Upload, User, LogIn, UserPlus, BookOpen, Menu, X, Search, Newspaper, ShoppingBag, Languages
+  Upload, User, LogIn, UserPlus, BookOpen, Menu, X, Search, Newspaper, ShoppingBag, Languages, Tag
 } from "lucide-react";
 import { Moon, Sun } from "lucide-react";
 
@@ -70,6 +70,10 @@ export default function Navbar() {
                 <Link to="/actualites" className={desktopLink} title={t("nav.news")}>
                   <Newspaper className="h-4 w-4 shrink-0" />
                   <span className="hidden xl:inline">{t("nav.news")}</span>
+                </Link>
+                <Link to="/offres" className={desktopLink} title={t("nav.offers")}>
+                  <Tag className="h-4 w-4 shrink-0" />
+                  <span className="hidden xl:inline">{t("nav.offers")}</span>
                 </Link>
               </>
             )}
@@ -173,6 +177,10 @@ export default function Navbar() {
                   <Link to="/actualites" onClick={closeMenu} className={mobileLink}>
                     <Newspaper className="h-4 w-4 shrink-0" />
                     {t("nav.news")}
+                  </Link>
+                  <Link to="/offres" onClick={closeMenu} className={mobileLink}>
+                    <Tag className="h-4 w-4 shrink-0" />
+                    {t("nav.offers")}
                   </Link>
                 </>
               )}

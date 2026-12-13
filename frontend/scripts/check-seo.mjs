@@ -21,6 +21,7 @@ const PUBLIC_ROUTES = [
   "/documents",
   "/actualites",
   "/a-propos",
+  "/offres",
   "/contact",
   "/mentions-legales",
   "/confidentialite",

@@ -23,6 +23,7 @@
     "openMenu": "Ouvrir le menu",
     "closeMenu": "Fermer le menu",
     "news": "Actualités",
+    "offers": "Offres",
     "sell": "Vendre",
     "sellerDashboard": "Espace vendeur",
     "sellDoc": "Vendre un document",
@@ -2341,5 +2342,243 @@
     "paid": "Payé",
     "unknownAuthor": "Auteur inconnu",
     "downloading": "Téléchargement..."
+  },
+  "offers": {
+    "seoTitle": "Offres, tarifs et conditions",
+    "seoDesc": "Tout savoir sur les offres d’Archivia : lecture, crédits, vente de documents, commission, délais de retrait, mise en avant et badge vendeur vérifié.",
+    "eyebrow": "Offres et conditions",
+    "title": "Des offres claires, des conditions expliquées",
+    "subtitle": "Lire, acheter des crédits, vendre vos documents : chaque offre est détaillée avec son prix, ses limites et ses conditions. Les montants ci-dessous reflètent les réglages en vigueur sur la plateforme.",
+    "ctaCatalog": "Explorer le catalogue",
+    "ctaSell": "Devenir vendeur",
+    "ctaCredits": "Acheter des crédits",
+    "updatedAt": "Cette page décrit les conditions appliquées aux nouvelles commandes. Les montants sont en FCFA et peuvent être ajustés par l’administration ; le récapitulatif affiché avant chaque paiement fait foi.",
+    "noMinimum": "aucun minimum",
+    "summary": {
+      "title": "L’essentiel en un coup d’œil",
+      "commissionLabel": "Commission vendeur",
+      "commissionValue": "{{rate}} %",
+      "commissionHint": "Prélevée uniquement sur une vente réussie.",
+      "delayLabel": "Délai de disponibilité",
+      "delayValue": "{{hours}} h",
+      "delayHint": "Avant que vos gains soient retirables.",
+      "payoutLabel": "Retrait vendeur",
+      "payoutRangeValue": "{{min}} – {{max}}",
+      "payoutFromValue": "À partir de {{min}}",
+      "payoutUpToValue": "Jusqu’à {{max}}",
+      "payoutNoneValue": "Aucun minimum",
+      "payoutHint": "Par demande, après validation du profil vendeur.",
+      "featuredLabel": "Mise en avant",
+      "featuredValue": "{{cost}} crédits · {{days}} j",
+      "featuredHint": "Pour placer un document en tête du catalogue."
+    },
+    "plans": {
+      "eyebrow": "Les offres",
+      "title": "Trois façons d’utiliser la plateforme",
+      "desc": "Un compte gratuit pour lire, des crédits pour aller plus loin, un espace vendeur pour monétiser vos documents.",
+      "note": "Un compte vendeur est gratuit mais doit être approuvé. La commission et le délai sont appliqués au moment de la commande ; ils ne modifient pas les ventes déjà réglées.",
+      "reader": {
+        "title": "Lecteur",
+        "desc": "Consultez le catalogue, téléchargez les documents libres et déposez vos propres fichiers.",
+        "price": "0 FCFA · compte gratuit",
+        "feature1": "Dépôt d’un document : {{count}} crédits offerts.",
+        "feature2": "Téléchargement d’un document gratuit : 1 crédit.",
+        "feature3": "Document privé : 1 crédit payant par téléchargement.",
+        "feature4": "Les documents payants s’achètent séparément, au prix affiché.",
+        "cta": "Créer un compte gratuit"
+      },
+      "credits": {
+        "badge": "Le plus utilisé",
+        "title": "Crédits",
+        "desc": "Achetez des crédits pour télécharger des documents et mettre vos publications en avant.",
+        "price": "Dès {{price}}",
+        "priceFallback": "Packs configurables",
+        "feature1": "Packs sans abonnement, valables sur votre compte.",
+        "feature2": "Bonus de crédits sur les packs les plus généreux.",
+        "feature3": "Paiement en ligne SasPay ou Mobile Money manuel.",
+        "feature4": "Crédits ajoutés automatiquement ou après validation selon le mode choisi.",
+        "cta": "Choisir un pack"
+      },
+      "seller": {
+        "title": "Vendeur",
+        "desc": "Vendez vos documents et recevez votre part par Mobile Money.",
+        "price": "Commission {{rate}} %",
+        "feature1": "Prix minimum par document : {{amount}}.",
+        "feature2": "Vous recevez {{rate}} % du prix de vente.",
+        "feature3": "Gains retirables {{hours}} h après chaque vente.",
+        "feature4": "Un seul retrait actif à la fois, dans les limites affichées.",
+        "cta": "Ouvrir l’espace vendeur",
+        "ctaContact": "Nous contacter"
+      }
+    },
+    "packs": {
+      "eyebrow": "Crédits",
+      "title": "Des packs lisibles, sans abonnement",
+      "desc": "Chaque pack indique le nombre de crédits, le bonus éventuel et le prix total. Le meilleur rapport crédit/prix est signalé.",
+      "bestValue": "Meilleur rapport",
+      "credits": "crédits",
+      "bonus": "+{{bonus}} crédits bonus",
+      "total": "{{total}} crédits au total",
+      "unit": "soit {{price}} / crédit",
+      "cta": "Acheter ce pack",
+      "note": "Les packs et bonus sont ceux configurés par l’administration. Les crédits n’ont pas de valeur monétaire, ne sont pas transférables et ne sont pas remboursables une fois utilisés. Le détail exact est rappelé avant paiement."
+    },
+    "flows": {
+      "eyebrow": "Comment ça marche",
+      "title": "Deux parcours, les mêmes règles de sécurité",
+      "desc": "Acheter un document ou vendre le vôtre suit un chemin balisé, du paiement à l’accès au fichier."
+    },
+    "buyerFlow": {
+      "title": "Pour acheter et télécharger",
+      "step1Title": "Créer un compte",
+      "step1Text": "Inscrivez-vous gratuitement et vérifiez votre adresse e-mail.",
+      "step2Title": "Choisir un document",
+      "step2Text": "Consultez l’aperçu, le prix et les informations de l’auteur.",
+      "step3Title": "Payer",
+      "step3Text": "Document gratuit : 1 crédit. Document payant : paiement en ligne sécurisé par SasPay.",
+      "step4Title": "Télécharger",
+      "step4Text": "Le document reste accessible dans « Mes achats » ou « Mes téléchargements »."
+    },
+    "sellerFlow": {
+      "title": "Pour vendre et être payé",
+      "step1Title": "Préparer son compte",
+      "step1Text": "Vérifiez votre e-mail et renseignez vos coordonnées Mobile Money.",
+      "step2Title": "Être approuvé",
+      "step2Text": "L’équipe vérifie votre profil avant d’activer les retraits.",
+      "step3Title": "Publier et fixer le prix",
+      "step3Text": "Déposez le fichier, respectez le prix minimum et décrivez précisément le contenu.",
+      "step4Title": "Être payé",
+      "step4Text": "À chaque vente, votre part est créditée puis devient retirable après le délai de sécurité."
+    },
+    "commission": {
+      "eyebrow": "Transparence",
+      "title": "Ce que vous recevez réellement",
+      "desc": "La commission de {{rate}} % est calculée sur le prix de vente. Voici le détail pour quelques montants.",
+      "priceLabel": "Prix de vente",
+      "feeLabel": "Commission ({{rate}} %)",
+      "shareLabel": "Part vendeur",
+      "note1": "La commission est figée au moment de la commande. Une modification du taux ne s’applique qu’aux ventes suivantes.",
+      "note2": "Les gains deviennent retirables {{delay}} h après la vente. Ce délai permet de traiter un éventuel litige avant le versement."
+    },
+    "options": {
+      "eyebrow": "Options",
+      "title": "Des options payantes, jamais imposées",
+      "desc": "La mise en avant, le badge vérifié et les bonus de packs sont des choix. Aucun abonnement n’est requis.",
+      "featured": {
+        "title": "Mise en avant",
+        "price": "{{cost}} crédits · {{days}} jours",
+        "desc": "Placez un document en tête du catalogue et de votre page auteur pour gagner en visibilité.",
+        "point1": "Activation immédiate après débit des crédits.",
+        "point2": "Durée indiquée ci-dessus, prolongeable en repayant.",
+        "point3": "Aucune vente garantie : la visibilité ne remplace pas la qualité du document."
+      },
+      "badge": {
+        "title": "Badge vendeur vérifié",
+        "price": "Gratuit, sur décision de l’équipe",
+        "desc": "Un distinctif de confiance affiché sur votre profil et vos documents.",
+        "point1": "Attribué manuellement après vérification de l’activité.",
+        "point2": "Aucun frais et aucune commission supplémentaire.",
+        "point3": "Retiré si le compte ne respecte plus les conditions."
+      },
+      "bonus": {
+        "title": "Bonus de crédits",
+        "price": "Inclus dans certains packs",
+        "desc": "Les packs les plus généreux ajoutent des crédits offerts au moment de l’achat.",
+        "point1": "Le bonus est ajouté automatiquement avec le pack.",
+        "point2": "Il est indiqué sur la page d’achat avant paiement.",
+        "point3": "Il suit les mêmes règles d’utilisation que les crédits achetés."
+      }
+    },
+    "conditions": {
+      "eyebrow": "Règles détaillées",
+      "title": "Les conditions, sans petites lignes",
+      "desc": "Voici les règles appliquées aux comptes, aux documents, aux paiements et aux retraits. Elles complètent les CGU.",
+      "items": {
+        "account": {
+          "title": "Compte et éligibilité",
+          "text": "Un compte est nécessaire pour télécharger ou vendre. L’adresse e-mail doit être vérifiée. Le profil vendeur doit être approuvé et associé à un numéro Mobile Money valide."
+        },
+        "content": {
+          "title": "Contenu publié",
+          "text": "Vous devez détenir les droits sur les documents déposés. Les contenus illégaux, haineux, trompeurs, malveillants ou portant atteinte à la vie privée sont interdits et peuvent être retirés."
+        },
+        "pricing": {
+          "title": "Prix et commission",
+          "text": "Prix minimum appliqué aux documents payants : {{minPrice}}. La commission de {{rate}} % est calculée sur le prix de vente et déduite de votre part. Le prix et la commission sont figés au moment de la commande."
+        },
+        "payment": {
+          "title": "Paiement de l’acheteur",
+          "text": "Le prix et les éventuels frais de paiement sont affichés avant validation. Le paiement en ligne est traité par SasPay. Une vente est réputée conclue lorsque le paiement est confirmé."
+        },
+        "credits": {
+          "title": "Crédits",
+          "text": "Les crédits servent à télécharger des documents et à acheter des options. Ils n’ont pas de valeur monétaire, ne sont pas transférables et ne sont pas remboursables une fois utilisés. Les crédits gagnés sont utilisés avant les crédits achetés lorsque le document le permet."
+        },
+        "payouts": {
+          "title": "Retraits vendeur",
+          "text": "Les retraits sont possibles dans les limites suivantes : {{bounds}} par demande. Un seul retrait peut être actif à la fois. Le versement est effectué sur le numéro Mobile Money enregistré, après validation par l’équipe."
+        },
+        "disputes": {
+          "title": "Délai de sécurité et litiges",
+          "text": "Les gains sont retirables {{delay}} h après la vente. En cas de litige ou de suspicion de fraude, le versement peut être suspendu pendant la vérification. Si la vente est annulée, le crédit correspondant est annulé."
+        },
+        "private": {
+          "title": "Documents privés",
+          "text": "Un document privé reste sous le contrôle de son auteur. L’administration peut le masquer mais ne peut jamais le rendre public à sa place. Un téléchargement privé utilise un crédit payant."
+        },
+        "featured": {
+          "title": "Mise en avant",
+          "text": "La mise en avant coûte {{cost}} crédits pour {{days}} jours. Les crédits sont débités immédiatement et ne sont pas remboursés si le document est retiré ou supprimé avant la fin de la période."
+        },
+        "badge": {
+          "title": "Badge vérifié",
+          "text": "Le badge est attribué gratuitement et manuellement. Il peut être retiré à tout moment en cas de manquement aux règles ou de signalements répétés."
+        },
+        "abuse": {
+          "title": "Comportements interdits",
+          "text": "Fausses ventes, achats par soi-même, manipulation de crédits, comptes multiples, usurpation d’identité et fraude au paiement entraînent la suspension du compte et le gel des fonds le temps de l’enquête."
+        },
+        "changes": {
+          "title": "Modification des offres",
+          "text": "Les prix, la commission, les seuils et le délai peuvent être ajustés par l’administration. Les nouvelles valeurs s’appliquent aux transactions suivantes. Les conditions affichées avant la commande font foi."
+        },
+        "taxes": {
+          "title": "Fiscalité",
+          "text": "Les sommes versées au vendeur sont brutes. Chaque vendeur reste responsable de la déclaration et du paiement de ses impôts et cotisations selon la réglementation applicable."
+        },
+        "support": {
+          "title": "Assistance",
+          "text": "Pour une question sur une commande, un retrait ou un document, contactez l’équipe. Indiquez l’identifiant de commande ou de retrait pour accélérer le traitement."
+        }
+      }
+    },
+    "faq": {
+      "eyebrow": "Questions fréquentes",
+      "title": "Les réponses aux questions les plus posées",
+      "desc": "Si une situation n’est pas couverte ici, contactez l’équipe avec votre identifiant de commande ou de retrait.",
+      "items": {
+        "q1": "Combien coûte le téléchargement d’un document ?",
+        "a1": "Un document gratuit coûte 1 crédit par téléchargement complet. Un document payant s’achète au prix affiché. Un document privé utilise 1 crédit payant. Déposer un document peut rapporter des crédits selon le réglage de la plateforme.",
+        "q2": "Les crédits expirent-ils ?",
+        "a2": "Les crédits restent sur votre compte tant qu’il est actif. Ils ne sont ni échangeables ni remboursables une fois utilisés. Un bonus peut être ajouté lors de l’achat d’un pack.",
+        "q3": "Quand vais-je recevoir mes gains ?",
+        "a3": "Votre part est créditée à chaque vente confirmée, puis devient retirable après {{delay}} h. Vous pouvez ensuite demander un retrait : {{bounds}}. Le versement est traité après validation.",
+        "q4": "Que se passe-t-il en cas de litige ?",
+        "a4": "Contactez l’équipe avant le versement. Le retrait peut être suspendu le temps de vérifier le paiement et la conformité du document. Une vente annulée entraîne l’annulation du crédit correspondant.",
+        "q5": "Comment mettre un document en avant ?",
+        "a5": "Depuis l’espace vendeur, choisissez un document et payez {{cost}} crédits pour {{days}} jours. La mise en avant place le document en tête du catalogue. Elle ne garantit pas de ventes.",
+        "q6": "Comment obtenir le badge vendeur vérifié ?",
+        "a6": "Le badge est attribué manuellement aux vendeurs dont l’activité et les informations ont été vérifiées. Il est gratuit et peut être retiré en cas de manquement.",
+        "q7": "Puis-je être remboursé ?",
+        "a7": "Les contenus numériques sont généralement définitifs une fois téléchargés. Si le fichier est illisible ou ne correspond pas à la description, contactez l’équipe avec l’identifiant de commande : chaque situation est examinée avant le versement au vendeur."
+      }
+    },
+    "final": {
+      "eyebrow": "Une question ?",
+      "title": "Besoin d’une précision sur une offre ?",
+      "text": "Les conditions complètes figurent aussi dans les CGU. Pour un cas particulier (paiement, retrait, litige), écrivez-nous : nous répondons avec la règle exacte appliquée à votre situation.",
+      "contact": "Contacter l’équipe",
+      "terms": "Lire les CGU"
+    }
   }
 }

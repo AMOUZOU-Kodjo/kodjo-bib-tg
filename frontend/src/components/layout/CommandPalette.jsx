@@ -13,6 +13,7 @@ import {
   Mail,
   Search,
   Shield,
+  Tag,
   Upload,
   User,
   X
@@ -34,6 +35,7 @@ export default function CommandPalette({ open, onClose }) {
     const items = [
       { label: t("palette.home"), to: "/", icon: Home },
       { label: t("palette.library"), to: "/documents", icon: BookOpen },
+      { label: t("nav.offers"), to: "/offres", icon: Tag },
       { label: t("palette.about"), to: "/a-propos", icon: Info },
       { label: t("palette.contact"), to: "/contact", icon: Mail }
     ];

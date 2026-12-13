@@ -23,6 +23,7 @@
     "openMenu": "Open menu",
     "closeMenu": "Close menu",
     "news": "News",
+    "offers": "Offers",
     "sell": "Sell",
     "sellerDashboard": "Seller dashboard",
     "sellDoc": "Sell a document",
@@ -2341,5 +2342,243 @@
     "paid": "Paid",
     "unknownAuthor": "Unknown author",
     "downloading": "Downloading..."
+  },
+  "offers": {
+    "seoTitle": "Offers, pricing and conditions",
+    "seoDesc": "Everything about Archivia offers: reading, credits, selling documents, commission, payout delays, featured listings and the verified seller badge.",
+    "eyebrow": "Offers and conditions",
+    "title": "Clear offers, fully explained conditions",
+    "subtitle": "Read, buy credits, sell your documents: every offer is detailed with its price, limits and conditions. The amounts below reflect the settings currently applied on the platform.",
+    "ctaCatalog": "Browse the catalog",
+    "ctaSell": "Become a seller",
+    "ctaCredits": "Buy credits",
+    "updatedAt": "This page describes the conditions applied to new orders. Amounts are in FCFA and can be adjusted by the administration; the summary shown before each payment is authoritative.",
+    "noMinimum": "no minimum",
+    "summary": {
+      "title": "The essentials at a glance",
+      "commissionLabel": "Seller commission",
+      "commissionValue": "{{rate}}%",
+      "commissionHint": "Charged only on a successful sale.",
+      "delayLabel": "Availability delay",
+      "delayValue": "{{hours}} h",
+      "delayHint": "Before your earnings can be withdrawn.",
+      "payoutLabel": "Seller payout",
+      "payoutRangeValue": "{{min}} – {{max}}",
+      "payoutFromValue": "From {{min}}",
+      "payoutUpToValue": "Up to {{max}}",
+      "payoutNoneValue": "No minimum",
+      "payoutHint": "Per request, after seller profile approval.",
+      "featuredLabel": "Featured listing",
+      "featuredValue": "{{cost}} credits · {{days}} days",
+      "featuredHint": "To place a document at the top of the catalog."
+    },
+    "plans": {
+      "eyebrow": "The offers",
+      "title": "Three ways to use the platform",
+      "desc": "A free account to read, credits to go further, and a seller space to monetize your documents.",
+      "note": "A seller account is free but must be approved. The commission and delay are applied when the order is created; they do not change sales that have already been settled.",
+      "reader": {
+        "title": "Reader",
+        "desc": "Browse the catalog, download free documents and upload your own files.",
+        "price": "0 FCFA · free account",
+        "feature1": "Uploading a document: {{count}} credits offered.",
+        "feature2": "Downloading a free document: 1 credit.",
+        "feature3": "Private document: 1 paid credit per download.",
+        "feature4": "Paid documents are purchased separately at the displayed price.",
+        "cta": "Create a free account"
+      },
+      "credits": {
+        "badge": "Most used",
+        "title": "Credits",
+        "desc": "Buy credits to download documents and feature your publications.",
+        "price": "From {{price}}",
+        "priceFallback": "Configurable packs",
+        "feature1": "No subscription: packs stay available on your account.",
+        "feature2": "Bonus credits on the most generous packs.",
+        "feature3": "Pay online with SasPay or by manual Mobile Money.",
+        "feature4": "Credits added automatically or after validation, depending on the method.",
+        "cta": "Choose a pack"
+      },
+      "seller": {
+        "title": "Seller",
+        "desc": "Sell your documents and receive your share by Mobile Money.",
+        "price": "{{rate}}% commission",
+        "feature1": "Minimum price per document: {{amount}}.",
+        "feature2": "You receive {{rate}}% of the sale price.",
+        "feature3": "Earnings withdrawable {{hours}} h after each sale.",
+        "feature4": "One active payout at a time, within the displayed limits.",
+        "cta": "Open the seller space",
+        "ctaContact": "Contact us"
+      }
+    },
+    "packs": {
+      "eyebrow": "Credits",
+      "title": "Straightforward packs, no subscription",
+      "desc": "Each pack shows the number of credits, any bonus, and the total price. The best credit-to-price ratio is highlighted.",
+      "bestValue": "Best value",
+      "credits": "credits",
+      "bonus": "+{{bonus}} bonus credits",
+      "total": "{{total}} credits in total",
+      "unit": "i.e. {{price}} / credit",
+      "cta": "Buy this pack",
+      "note": "Packs and bonuses are configured by the administration. Credits have no cash value, cannot be transferred and are non-refundable once used. The exact details are shown before payment."
+    },
+    "flows": {
+      "eyebrow": "How it works",
+      "title": "Two journeys, the same safety rules",
+      "desc": "Buying a document or selling yours follows a clear path, from payment to file access."
+    },
+    "buyerFlow": {
+      "title": "To buy and download",
+      "step1Title": "Create an account",
+      "step1Text": "Sign up for free and verify your email address.",
+      "step2Title": "Choose a document",
+      "step2Text": "Check the preview, the price and the author information.",
+      "step3Title": "Pay",
+      "step3Text": "Free document: 1 credit. Paid document: secure online payment through SasPay.",
+      "step4Title": "Download",
+      "step4Text": "The document remains available in “My purchases” or “My downloads”."
+    },
+    "sellerFlow": {
+      "title": "To sell and get paid",
+      "step1Title": "Prepare your account",
+      "step1Text": "Verify your email and enter your Mobile Money details.",
+      "step2Title": "Get approved",
+      "step2Text": "The team reviews your profile before enabling payouts.",
+      "step3Title": "Publish and set the price",
+      "step3Text": "Upload the file, meet the minimum price and describe the content precisely.",
+      "step4Title": "Get paid",
+      "step4Text": "For each sale, your share is credited and becomes withdrawable after the safety delay."
+    },
+    "commission": {
+      "eyebrow": "Transparency",
+      "title": "What you actually receive",
+      "desc": "The {{rate}}% commission is calculated on the sale price. Here is the breakdown for a few amounts.",
+      "priceLabel": "Sale price",
+      "feeLabel": "Commission ({{rate}}%)",
+      "shareLabel": "Seller share",
+      "note1": "The commission is fixed when the order is created. A rate change only applies to subsequent sales.",
+      "note2": "Earnings become withdrawable {{delay}} h after the sale. This delay allows any dispute to be handled before payment."
+    },
+    "options": {
+      "eyebrow": "Options",
+      "title": "Paid options, never imposed",
+      "desc": "Featured listings, the verified badge and pack bonuses are optional. No subscription is required.",
+      "featured": {
+        "title": "Featured listing",
+        "price": "{{cost}} credits · {{days}} days",
+        "desc": "Place a document at the top of the catalog and your author page to gain visibility.",
+        "point1": "Activated immediately after credits are debited.",
+        "point2": "Duration shown above, extendable by paying again.",
+        "point3": "No sale is guaranteed: visibility does not replace document quality."
+      },
+      "badge": {
+        "title": "Verified seller badge",
+        "price": "Free, awarded by the team",
+        "desc": "A trust marker displayed on your profile and your documents.",
+        "point1": "Awarded manually after activity verification.",
+        "point2": "No fee and no additional commission.",
+        "point3": "Removed if the account no longer meets the conditions."
+      },
+      "bonus": {
+        "title": "Credit bonuses",
+        "price": "Included in some packs",
+        "desc": "The most generous packs add free credits at the time of purchase.",
+        "point1": "The bonus is added automatically with the pack.",
+        "point2": "It is shown on the purchase page before payment.",
+        "point3": "It follows the same usage rules as purchased credits."
+      }
+    },
+    "conditions": {
+      "eyebrow": "Detailed rules",
+      "title": "The conditions, without the fine print",
+      "desc": "These are the rules applied to accounts, documents, payments and payouts. They supplement the Terms of Service.",
+      "items": {
+        "account": {
+          "title": "Account and eligibility",
+          "text": "An account is required to download or sell. The email address must be verified. The seller profile must be approved and linked to a valid Mobile Money number."
+        },
+        "content": {
+          "title": "Published content",
+          "text": "You must hold the rights to the documents you upload. Illegal, hateful, misleading, malicious or privacy-infringing content is prohibited and may be removed."
+        },
+        "pricing": {
+          "title": "Price and commission",
+          "text": "Minimum price applied to paid documents: {{minPrice}}. The {{rate}}% commission is calculated on the sale price and deducted from your share. The price and commission are fixed when the order is created."
+        },
+        "payment": {
+          "title": "Buyer payment",
+          "text": "The price and any payment fees are shown before confirmation. Online payment is processed by SasPay. A sale is considered completed when the payment is confirmed."
+        },
+        "credits": {
+          "title": "Credits",
+          "text": "Credits are used to download documents and buy options. They have no cash value, cannot be transferred and are non-refundable once used. Earned credits are used before purchased credits when the document allows it."
+        },
+        "payouts": {
+          "title": "Seller payouts",
+          "text": "Payouts are available within the following limits: {{bounds}} per request. Only one payout can be active at a time. Payment is sent to the registered Mobile Money number after team approval."
+        },
+        "disputes": {
+          "title": "Safety delay and disputes",
+          "text": "Earnings become withdrawable {{delay}} h after the sale. In case of a dispute or suspected fraud, payment may be suspended during verification. If the sale is cancelled, the corresponding credit is cancelled."
+        },
+        "private": {
+          "title": "Private documents",
+          "text": "A private document remains under its author’s control. The administration can hide it but can never make it public on the author’s behalf. A private download uses a paid credit."
+        },
+        "featured": {
+          "title": "Featured listing",
+          "text": "A featured listing costs {{cost}} credits for {{days}} days. Credits are debited immediately and are not refunded if the document is removed or deleted before the period ends."
+        },
+        "badge": {
+          "title": "Verified badge",
+          "text": "The badge is awarded free of charge and manually. It can be removed at any time for rule violations or repeated reports."
+        },
+        "abuse": {
+          "title": "Prohibited behaviour",
+          "text": "Fake sales, self-purchases, credit manipulation, multiple accounts, identity theft and payment fraud lead to account suspension and frozen funds while the matter is investigated."
+        },
+        "changes": {
+          "title": "Changes to offers",
+          "text": "Prices, commission, thresholds and delays may be adjusted by the administration. New values apply to subsequent transactions. The conditions shown before the order are authoritative."
+        },
+        "taxes": {
+          "title": "Taxes",
+          "text": "Amounts paid to the seller are gross. Each seller remains responsible for declaring and paying their taxes and contributions under applicable regulations."
+        },
+        "support": {
+          "title": "Support",
+          "text": "For any question about an order, payout or document, contact the team. Include the order or payout ID to speed up processing."
+        }
+      }
+    },
+    "faq": {
+      "eyebrow": "Frequently asked questions",
+      "title": "Answers to the most common questions",
+      "desc": "If your situation is not covered here, contact the team with your order or payout ID.",
+      "items": {
+        "q1": "How much does downloading a document cost?",
+        "a1": "A free document costs 1 credit per full download. A paid document is purchased at the displayed price. A private document uses 1 paid credit. Uploading a document may earn credits depending on the platform settings.",
+        "q2": "Do credits expire?",
+        "a2": "Credits remain on your account for as long as it is active. They cannot be exchanged or refunded once used. A bonus may be added when you buy a pack.",
+        "q3": "When will I receive my earnings?",
+        "a3": "Your share is credited for each confirmed sale, then becomes withdrawable after {{delay}} h. You can then request a payout: {{bounds}}. Payment is processed after approval.",
+        "q4": "What happens in case of a dispute?",
+        "a4": "Contact the team before the payout. The payout may be suspended while the payment and the document’s compliance are verified. A cancelled sale leads to the cancellation of the corresponding credit.",
+        "q5": "How do I feature a document?",
+        "a5": "From the seller space, choose a document and pay {{cost}} credits for {{days}} days. The featured listing places the document at the top of the catalog. It does not guarantee sales.",
+        "q6": "How do I get the verified seller badge?",
+        "a6": "The badge is awarded manually to sellers whose activity and information have been verified. It is free and can be removed in case of a rule violation.",
+        "q7": "Can I get a refund?",
+        "a7": "Digital content is generally final once downloaded. If the file is unreadable or does not match the description, contact the team with the order ID: each situation is reviewed before payment to the seller."
+      }
+    },
+    "final": {
+      "eyebrow": "A question?",
+      "title": "Need more detail about an offer?",
+      "text": "The full conditions are also available in the Terms of Service. For a specific case (payment, payout, dispute), write to us: we will answer with the exact rule applied to your situation.",
+      "contact": "Contact the team",
+      "terms": "Read the Terms"
+    }
   }
 }

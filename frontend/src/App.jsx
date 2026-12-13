@@ -32,6 +32,7 @@ const Notifications = lazy(() => import("./pages/Notifications"));
 const NotificationDetail = lazy(() => import("./pages/NotificationDetail"));
 const Contact = lazy(() => import("./pages/Contact"));
 const About = lazy(() => import("./pages/About"));
+const Offers = lazy(() => import("./pages/Offers"));
 const MentionsLegales = lazy(() => import("./pages/MentionsLegales"));
 const Confidentialite = lazy(() => import("./pages/Confidentialite"));
 const CGU = lazy(() => import("./pages/CGU"));
@@ -110,6 +111,7 @@ export default function App() {
           <Route path="/admin" element={<AdminRoute><AdminDashboard /></AdminRoute>} />
           <Route path="/contact" element={<Contact />} />
           <Route path="/a-propos" element={<About />} />
+          <Route path="/offres" element={<Offers />} />
           <Route path="/mentions-legales" element={<MentionsLegales />} />
           <Route path="/confidentialite" element={<Confidentialite />} />
           <Route path="/cgu" element={<CGU />} />

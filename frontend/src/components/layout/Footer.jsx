@@ -106,6 +106,7 @@ export default function Footer() {
               <li><FooterLink to="/">{t("footer.home")}</FooterLink></li>
               <li><FooterLink to="/documents">{t("footer.catalog")}</FooterLink></li>
               <li><FooterLink to="/actualites">{t("nav.news")}</FooterLink></li>
+              <li><FooterLink to="/offres">{t("nav.offers")}</FooterLink></li>
               {SALES_ENABLED && <li><FooterLink to="/en-vente">{t("nav.onSale")}</FooterLink></li>}
               <li><FooterLink to={SALES_ENABLED ? "/vendre" : "/upload"}>{SALES_ENABLED ? t("nav.sellDoc") : t("footer.upload")}</FooterLink></li>
             </ul>
