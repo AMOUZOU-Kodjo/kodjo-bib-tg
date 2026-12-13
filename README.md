@@ -1,32 +1,37 @@
-# Plateforme d'archives de documents
+# Archivia — bibliothèque et marketplace de documents
 
-Archive collaborative de documents (PDF, Word, Excel, PowerPoint, TXT) avec comptes vérifiés, dépôt, recherche, crédits de téléchargement, commentaires, likes, favoris, abonnements, partage, signalements, notifications et administration.
+Archive collaborative de documents (PDF, Word, Excel, PowerPoint, TXT) avec comptes vérifiés, dépôt, recherche, crédits de téléchargement, commentaires, likes, favoris, abonnements, partage, signalements, notifications et administration. Archivia intègre aussi une **marketplace de documents** (espace vendeur, ventes, commissions et retraits), la **connexion Google**, des **paiements SasPay** (mobile money et carte), un **assistant IA**, une mesure d'audience sans cookie et une **PWA** installable.
 
 ## Stack
 
-- Frontend : React 18, Vite 8, Tailwind CSS, React Router 7, Axios.
+- Frontend : React 18, Vite 8, Tailwind CSS, React Router 7, Axios, i18next (FR/EN).
 - Backend : Node.js, Express, PostgreSQL, JWT, Cloudinary, Cloudflare R2, Brevo.
-- Hébergement gratuit prévu : Cloudflare Pages / Vercel pour le frontend, Render pour le backend, Neon pour PostgreSQL.
+- Paiements : SasPay (checkout, mobile money, webhooks signés, retraits vendeurs). Un mode manuel reste disponible en secours.
+- Services optionnels : Google OAuth, Gemini (IA), OpenAlex (recherche scientifique), Turnstile, Telegram, notifications push VAPID.
+- Hébergement prévu : Cloudflare Pages / Vercel pour le frontend, Render pour le backend, Neon pour PostgreSQL.
 
 ## Fonctionnalités principales
 
-- Inscription et connexion avec vérification d'e-mail par code.
-- Upload sécurisé vers Cloudflare R2 (nouveaux documents) et Cloudinary (documents existants), avec contrôle MIME + extension.
-- Recherche plein texte, catégories, tags (5 maximum) et tri.
+- Inscription et connexion avec vérification d'e-mail par code, ou connexion Google (OAuth).
+- Upload sécurisé vers Cloudflare R2 (nouveaux documents) et Cloudinary (documents existants), avec contrôle MIME + extension, compression PDF en arrière-plan et aperçus DOCX/XLSX/PPTX/TXT/CSV.
+- Recherche plein texte, catégories hiérarchiques, tags (5 maximum) et tri.
 - Crédits : chaque upload rapporte des crédits, chaque nouveau téléchargement en consomme, avec historique complet (y compris ajustements administrateur).
+- Marketplace : candidature vendeur, documents payants, commandes, commission plateforme, grand livre et demandes de retrait (SasPay).
+- Paiements SasPay : checkout, paiement mobile money, vérification, webhooks idempotents et retraits vendeurs.
+- Assistant IA (recherche et reformulation) et recherche scientifique OpenAlex, désactivables sans clé.
 - Likes, vues dédoublonnées, commentaires, favoris, abonnements.
 - Contact de l'auteur sans exposer son adresse e-mail.
 - Documents publics ou privés, liens de partage révocables.
-- Notifications in-app et push PWA optionnelles.
+- Notifications in-app et push PWA optionnelles, mise à jour en direct par SSE.
 - Suppression définitive du compte et de ses données depuis le profil.
-- Administration : utilisateurs, documents, signalements, paramètres, journal d'audit, actions groupées, statistiques et exports CSV.
-- SEO : métadonnées dynamiques, `robots.txt`, `sitemap.xml`, `rss.xml`.
+- Administration : utilisateurs, documents, signalements, catégories, vendeurs, retraits, paramètres, journal d'audit, actions groupées, statistiques et exports CSV.
+- SEO : métadonnées dynamiques, pré-rendu des pages publiques, `robots.txt`, `sitemap.xml`, `rss.xml`, pages de partage personnalisées et interface bilingue FR/EN.
 
 ## Installation locale
 
 ### 1. Prérequis
 
-- Node.js 20.19+ (ou 22.12+)
+- Node.js 20.19+ (ou 22.13+)
 - PostgreSQL
 - Un compte Cloudinary
 - Un compte Brevo (optionnel en développement : les e-mails sont alors affichés dans la console)
@@ -96,6 +101,15 @@ Voir `backend/.env.example`.
 | `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` | Push PWA optionnel |
 | `TELEGRAM_*` | Publication Telegram optionnelle |
 | `TELEGRAM_ADMIN_CHAT_ID` | Chat privé ou groupe recevant les nouvelles commandes de crédits |
+| `SASPAY_API_KEY`, `SASPAY_WEBHOOK_SECRET` | Encaissement et vérification des webhooks SasPay (requis pour les paiements) |
+| `SASPAY_BASE_URL`, `SASPAY_COUNTRY`, `SASPAY_CURRENCY` | Environnement SasPay ; pays par défaut `TG`, devise `XOF` |
+| `SASPAY_DEFAULT_FEE_MODE`, `SASPAY_MAX_RETRIES`, `SASPAY_REQUEST_TIMEOUT_MS` | Frais (`ADD_ON` ou `DEDUCTED`), tentatives et timeout des appels SasPay |
+| `SASPAY_WEBHOOK_TOLERANCE_SECONDS` | Fenêtre anti-rejeu des webhooks, `300` secondes par défaut |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_CALLBACK_URL` | Connexion Google (optionnelle ; le bouton est masqué si absente) |
+| `GEMINI_API_KEY` | Assistant IA (optionnel, routes `/api/ai`) |
+| `OPENALEX_API_KEY` | Recherche scientifique OpenAlex (optionnelle) |
+| `BACKEND_PUBLIC_URL` | URL publique du backend utilisée pour les redirections OAuth et les liens |
+| `SALES_ENABLED` | Active la marketplace côté backend (`true`/`false`) |
 
 ### Frontend
 
@@ -104,6 +118,7 @@ Voir `frontend/.env.example`.
 | Variable | Rôle |
 | --- | --- |
 | `VITE_API_URL` | URL complète de l'API, par exemple `https://mon-backend.onrender.com/api` |
+| `VITE_SALES_ENABLED` | `true` pour afficher la marketplace et l'espace vendeur |
 | `VITE_WHATSAPP_CHANNEL_URL` | Lien du canal WhatsApp utilisé par la publication |
 | `VITE_WHATSAPP_URL` | Lien de contact WhatsApp affiché sur le site |
 | `VITE_TELEGRAM_CHANNEL_URL` | Lien du canal Telegram |
@@ -169,17 +184,34 @@ node -e "console.log(require('web-push').generateVAPIDKeys())"
 
 Copier les clés dans `backend/.env`. Sans clés, le reste des notifications continue de fonctionner ; seul le push est désactivé. Le service worker n'est enregistré qu'en production.
 
-### Achat de crédits Mobile Money
+### Connexion Google
 
-Les administrateurs configurent dans **Administration → Paramètres** les numéros T-Money et Moov, le nom du bénéficiaire et les packs de crédits (nom, crédits, prix en FCFA).
+La connexion Google est optionnelle :
 
-Parcours utilisateur : choix d'un pack → génération d'une référence → paiement manuel vers le numéro affiché → saisie de l'identifiant de transaction → validation par un administrateur.
+- Créer un client OAuth 2.0 dans Google Cloud Console.
+- Ajouter l'URL de redirection `https://<backend>/api/auth/google/callback` (ou la valeur de `GOOGLE_CALLBACK_URL`).
+- Renseigner `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` et, si besoin, `GOOGLE_CALLBACK_URL`.
+- Sans ces variables, le bouton « Continuer avec Google » est masqué et l'endpoint répond `503 GOOGLE_NOT_CONFIGURED`.
 
-- L'utilisateur peut annuler une commande tant qu'elle est en attente de paiement.
-- Trois commandes actives maximum par utilisateur.
-- Un identifiant de transaction ne peut être utilisé qu'une seule fois par opérateur.
-- L'approbation ajoute les crédits et crée une transaction de type `purchase`.
-- `TELEGRAM_ADMIN_CHAT_ID` reçoit une alerte privée à chaque nouvelle commande ; sans cette variable, seules les notifications in-app sont créées.
+### Paiements SasPay
+
+SasPay gère les achats de crédits et les documents payants :
+
+- `SASPAY_API_KEY` et `SASPAY_WEBHOOK_SECRET` sont requis pour encaisser.
+- `SASPAY_BASE_URL` permet de pointer vers le bac à sable ; `SASPAY_COUNTRY` (défaut `TG`) et `SASPAY_CURRENCY` (défaut `XOF`) définissent la zone.
+- `SASPAY_DEFAULT_FEE_MODE` vaut `ADD_ON` (frais ajoutés au client) ou `DEDUCTED` (frais déduits du montant).
+- Les webhooks sont vérifiés par HMAC SHA-256 sur le corps brut, avec une tolérance de 300 secondes et une déduplication par empreinte (`saspay_webhook_events`).
+- Les retraits vendeurs passent par `POST /api/sellers/me/payouts`, puis sont traités par un administrateur ; l'argent est suivi dans `seller_ledger`.
+- Les routes concernées : `/api/users/me/credit-orders/*`, `/api/documents/:id/checkout`, `/api/sellers/*`, `/api/webhooks/saspay`.
+
+### Mode manuel de secours
+
+Si SasPay n'est pas configuré, les administrateurs peuvent conserver le parcours manuel : numéros T-Money et Moov, nom du bénéficiaire et packs de crédits dans **Administration → Paramètres**. L'utilisateur paie puis saisit l'identifiant de transaction ; un administrateur valide la commande. Les règles restent : trois commandes actives maximum, identifiant de transaction unique par opérateur et alerte Telegram optionnelle via `TELEGRAM_ADMIN_CHAT_ID`.
+
+### Assistant IA et recherche scientifique
+
+- `GEMINI_API_KEY` active les routes `/api/ai` (recherche et reformulation). Sans clé, elles répondent `503 AI_NOT_CONFIGURED`.
+- `OPENALEX_API_KEY` améliore les résultats de recherche scientifique ; l'absence de clé désactive simplement cette source.
 
 ## Base de données
 
@@ -190,9 +222,9 @@ cd backend
 npm run db:init
 ```
 
-Le schéma est additif et peut être rejoué : les colonnes, index et tables récents sont créés avec `IF NOT EXISTS` ou des migrations idempotentes dans `backend/src/config/db.js`.
+Le schéma est additif et peut être rejoué : les colonnes, index et tables récents sont créés avec `IF NOT EXISTS` ou des migrations idempotentes dans `backend/src/config/db.js`. Au démarrage, `src/server.js` ouvre le port immédiatement (pour que `/api/ping` et `/api/health` répondent tout de suite), puis prépare les schémas en arrière-plan et charge les paramètres. Les routes partagent les mêmes promesses : aucune migration n'est exécutée deux fois en parallèle.
 
-Tables principales : `users`, `documents`, `comments`, `likes`, `views`, `downloads`, `credit_transactions`, `credit_orders`, `favorites`, `follows`, `reports`, `notifications`, `push_subscriptions`, `admin_audit_log`.
+Tables principales : `users`, `documents`, `categories`, `comments`, `likes`, `views`, `downloads`, `credit_transactions`, `credit_orders`, `favorites`, `follows`, `reports`, `notifications`, `push_subscriptions`, `admin_audit_log`, `site_settings`, `analytics_daily`, `seller_profiles`, `document_orders`, `seller_ledger`, `seller_payouts`, `saspay_webhook_events`.
 
 ## Déploiement
 
@@ -213,6 +245,7 @@ Tables principales : `users`, `documents`, `comments`, `likes`, `views`, `downlo
 3. Output directory : `dist`.
 4. Ajouter `VITE_API_URL=https://<backend>/api`.
 5. Configurer les routes SPA vers `index.html` (Cloudflare Pages le fait généralement automatiquement, sinon ajouter une règle de fallback).
+6. Si le domaine de l'API change, mettre à jour la Content-Security-Policy de `frontend/public/_headers` (directives `connect-src`, `media-src`, `frame-src` et `form-action`) : elle référence actuellement `https://archivia.onrender.com`.
 
 #### SEO et aperçus sociaux
 
@@ -241,6 +274,13 @@ cd frontend && npm run preview
 # Démarrage backend
 cd backend && npm start
 
+# Lint backend / frontend
+cd backend && npm run lint
+cd frontend && npm run lint
+
+# Tests backend (Node.js test runner)
+cd backend && npm test
+
 # Vérification syntaxique d'un fichier backend
 cd backend && node --check src/routes/documents.routes.js
 ```
@@ -265,7 +305,28 @@ cd backend && node --check src/routes/documents.routes.js
 - La suppression du compte est protégée par le mot de passe et limitée en fréquence.
 - Les codes de vérification sont stockés hachés, expirent après 15 minutes, sont à usage unique et limités à 5 tentatives.
 - Les limites sont appliquées par utilisateur pour le contact et l’upload, et par IP pour l’authentification et le trafic global.
+- Les webhooks SasPay sont authentifiés (HMAC SHA-256, corps brut, horodatage et comparaison à temps constant) et dédupliqués.
+- Les jetons JWT sont révocables par utilisateur (`token_version`) et les cookies sont `HttpOnly`, `SameSite=None` + `Secure` en production.
 - Les requêtes SQL sont paramétrées.
-- Les uploads vérifient l'extension et le type MIME.
+- Les uploads vérifient l'extension et le type MIME ; les PDF sont contrôlés en profondeur.
 - Les entrées textuelles sont validées et affichées comme du texte brut.
+- Le backend applique Helmet, CORS restrictif et un garde d'origine sur les méthodes d'écriture.
+- Le frontend statique applique HSTS, `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy` et une Content-Security-Policy adaptée aux services utilisés.
 - Les secrets ne doivent jamais être commités : utiliser les variables d'environnement.
+
+## Documentation
+
+Les documents de référence sont rangés dans `docs/` :
+
+- `docs/Cahier des charges - Plateforme d'archives de documents.md` : besoin et périmètre.
+- `docs/Documentation_et_Maintenance.md` (+ PDF) : architecture, flux et maintenance.
+- `docs/market.md` (+ PDF) : analyse marché et positionnement.
+- `docs/SKILL.md` : référence d'intégration SasPay (formats, statuts, webhooks).
+- `docs/video-prompt.md` (+ PDF) : script de présentation vidéo.
+
+## Tests et qualité
+
+- `cd backend && npm test` exécute la suite de tests native Node.js (validation, signatures de webhook SasPay, packs de crédits, aperçus XLSX/CSV).
+- `cd backend && npm run lint` et `cd frontend && npm run lint` vérifient le code avec ESLint.
+- La CI GitHub Actions installe, lint, teste, vérifie la syntaxe backend, construit le frontend et contrôle les balises SEO pré-rendues.
+- Les dépendances backend utilisent des `overrides` ciblés pour garder `npm audit` à zéro vulnérabilité connue.

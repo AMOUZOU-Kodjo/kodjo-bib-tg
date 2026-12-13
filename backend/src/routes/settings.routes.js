@@ -22,7 +22,9 @@ router.get("/", async (req, res, next) => {
       beneficiaryName: settings.beneficiaryName,
       // Clé publique Turnstile : le widget ne s'affiche que si la protection
       // est réellement active côté serveur (clé secrète + clé publique).
-      turnstileSiteKey: config.turnstile.secretKey ? config.turnstile.siteKey : ""
+      turnstileSiteKey: config.turnstile.secretKey ? config.turnstile.siteKey : "",
+      // Le bouton Google n'est affiché que si OAuth est configuré côté serveur.
+      googleEnabled: Boolean(config.google.clientId && config.google.clientSecret)
     });
   } catch (err) {
     next(err);

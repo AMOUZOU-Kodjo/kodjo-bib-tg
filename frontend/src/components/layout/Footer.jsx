@@ -24,7 +24,7 @@ function FooterLink({ to, children }) {
 
 function SectionTitle({ label, controls, open, onToggle }) {
   return (
-    <h3 className={headingClass}>
+    <h2 className={headingClass}>
       <button
         type="button"
         aria-expanded={open}
@@ -39,7 +39,7 @@ function SectionTitle({ label, controls, open, onToggle }) {
         />
       </button>
       <span className="hidden sm:inline">{label}</span>
-    </h3>
+    </h2>
   );
 }
 
@@ -182,7 +182,7 @@ export default function Footer() {
           <p className="text-center text-sm text-white/65 sm:text-left">
             © {new Date().getFullYear()} <span className="font-semibold text-teal-300">{siteName}</span>. {t("footer.rights")}
           </p>
-          <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-xs text-white/45">
+          <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-xs text-white/65">
             <span>{t("footer.version", { version: APP_VERSION })}</span>
             <span aria-hidden="true">·</span>
             <span className="hidden sm:inline" title={`Build ${BUILD_ID}`}>{t("footer.build", { id: BUILD_ID })}</span>

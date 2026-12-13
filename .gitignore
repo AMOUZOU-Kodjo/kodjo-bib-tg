@@ -1,9 +1,15 @@
 node_modules
 dist
+dist-sales
 .env
 *.log
 .DS_Store
 .wrangler
+
+# Exports locaux de la CLI Cloudflare (contiennent des identifiants de déploiement)
+deployments.json
+previews.json
+prods.json
 
 backend/keygen
 backend/keygen.pub

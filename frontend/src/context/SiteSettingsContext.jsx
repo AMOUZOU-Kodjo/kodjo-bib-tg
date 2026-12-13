@@ -15,7 +15,8 @@ const DEFAULTS = {
   tMoneyNumber: "",
   moovNumber: "",
   beneficiaryName: "",
-  turnstileSiteKey: ""
+  turnstileSiteKey: "",
+  googleEnabled: false
 };
 
 const SiteSettingsContext = createContext({ ...DEFAULTS, refreshSettings: async () => {} });

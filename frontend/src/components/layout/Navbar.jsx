@@ -229,7 +229,7 @@ export default function Navbar() {
                 i18n.changeLanguage(next);
               }}
               className="inline-flex h-11 min-w-11 shrink-0 items-center justify-center gap-1 rounded-lg px-2 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-100 hover:text-slate-900 dark:text-slate-200 dark:hover:bg-slate-800 dark:hover:text-white"
-              aria-label={t("common.language")}
+              aria-label={`${t("common.language")} : ${currentLang.toUpperCase()}`}
               title={t("common.language")}
             >
               <Languages className="h-4 w-4" />

@@ -67,7 +67,7 @@ export const config = {
     apiKey: process.env.SASPAY_API_KEY || "",
     webhookSecret: process.env.SASPAY_WEBHOOK_SECRET || "",
     baseUrl: process.env.SASPAY_BASE_URL || "https://api.saspay.me/api/v1",
-    country: process.env.SASPAY_COUNTRY || "BJ",
+    country: process.env.SASPAY_COUNTRY || "TG",
     currency: process.env.SASPAY_CURRENCY || "XOF",
     defaultFeeMode: process.env.SASPAY_DEFAULT_FEE_MODE || "ADD_ON",
     webhookToleranceSeconds: nonNegativeInt(process.env.SASPAY_WEBHOOK_TOLERANCE_SECONDS, 300),

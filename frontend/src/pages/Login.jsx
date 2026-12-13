@@ -20,7 +20,7 @@ export default function Login() {
   const [formError, setFormError] = useState("");
   const spamGuard = useSpamProtection();
   const { setUser } = useAuth();
-  const { siteName, allowRegistrations } = useSiteSettings();
+  const { siteName, allowRegistrations, googleEnabled } = useSiteSettings();
   const navigate = useNavigate();
   const location = useLocation();
   const { t } = useTranslation();
@@ -177,19 +177,23 @@ export default function Login() {
         </button>
       </form>
 
-      <div className="my-4 flex items-center gap-3">
-        <span className="h-px flex-1 bg-slate-200 dark:bg-slate-800" />
-        <span className="text-xs font-medium uppercase tracking-[0.14em] text-slate-500 dark:text-slate-400">{t("auth.or")}</span>
-        <span className="h-px flex-1 bg-slate-200 dark:bg-slate-800" />
-      </div>
+      {googleEnabled && (
+        <>
+          <div className="my-4 flex items-center gap-3">
+            <span className="h-px flex-1 bg-slate-200 dark:bg-slate-800" />
+            <span className="text-xs font-medium uppercase tracking-[0.14em] text-slate-500 dark:text-slate-400">{t("auth.or")}</span>
+            <span className="h-px flex-1 bg-slate-200 dark:bg-slate-800" />
+          </div>
 
-      <a
-        href={(import.meta.env.VITE_API_URL || "http://localhost:4000/api") + "/auth/google"}
-        className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 text-sm font-medium text-slate-700 transition-colors hover:border-slate-300 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
-      >
-        <span aria-hidden="true" className="flex h-5 w-5 items-center justify-center rounded-full border border-slate-200 text-xs font-bold text-slate-500 dark:border-slate-600 dark:text-slate-300">G</span>
-        {t("auth.continueGoogle")}
-      </a>
+          <a
+            href={(import.meta.env.VITE_API_URL || "http://localhost:4000/api") + "/auth/google"}
+            className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 text-sm font-medium text-slate-700 transition-colors hover:border-slate-300 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+          >
+            <span aria-hidden="true" className="flex h-5 w-5 items-center justify-center rounded-full border border-slate-200 text-xs font-bold text-slate-500 dark:border-slate-600 dark:text-slate-300">G</span>
+            {t("auth.continueGoogle")}
+          </a>
+        </>
+      )}
 
       <p className="mt-5 text-center text-sm text-slate-600 dark:text-slate-400">
         {allowRegistrations ? (
