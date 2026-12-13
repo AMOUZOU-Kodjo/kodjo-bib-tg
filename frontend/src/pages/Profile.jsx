@@ -1107,7 +1107,7 @@ export default function Profile() {
             </div>
 
             {docsLoading ? (
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
                 {Array.from({ length: 6 }).map((_, index) => <SkeletonCard key={index} />)}
               </div>
             ) : docs.length === 0 ? (
@@ -1140,7 +1140,7 @@ export default function Profile() {
                 </button>
               </div>
             ) : (
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
                 {pagedDocs.map((doc) => (
                   <DocumentCard
                     key={doc.id}
@@ -1174,7 +1174,7 @@ export default function Profile() {
             </div>
 
             {favoritesLoading ? (
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
                 {Array.from({ length: 6 }).map((_, index) => <SkeletonCard key={index} />)}
               </div>
             ) : favorites.length === 0 ? (
@@ -1187,7 +1187,7 @@ export default function Profile() {
                 </div>
               </div>
             ) : (
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
                 {favorites.map((doc) => (
                   <DocumentCard key={doc.id} doc={doc} />
                 ))}
