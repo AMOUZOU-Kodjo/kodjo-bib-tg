@@ -1,7 +1,9 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { Menu, X, LogOut } from "lucide-react";
+import { useTranslation } from "react-i18next";
+import { Menu, X, LogOut, Moon, Sun } from "lucide-react";
 import NotificationBell from "../notifications/NotificationBell";
+import { useTheme } from "../../context/ThemeContext";
 
 function SidebarPanel({ identity, groups, activeId, onSelect, onLogout, version, topLink, topLinks = [], footerAction, onClose, closeLabel, logoutLabel }) {
   return (
@@ -114,6 +116,20 @@ export default function WorkspaceLayout({
   logoutLabel = "Déconnexion"
 }) {
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const { t } = useTranslation();
+  const { theme, toggleTheme } = useTheme();
+
+  const themeToggle = (
+    <button
+      type="button"
+      onClick={toggleTheme}
+      aria-label={theme === "dark" ? t("common.activateLightTheme") : t("common.activateDarkTheme")}
+      title={theme === "dark" ? t("common.lightTheme") : t("common.darkTheme")}
+      className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 transition-colors hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700"
+    >
+      {theme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+    </button>
+  );
 
   useEffect(() => {
     if (!drawerOpen) return undefined;
@@ -209,6 +225,7 @@ export default function WorkspaceLayout({
                 </div>
                 <div className="flex shrink-0 items-center gap-2">
                   {header.actions}
+                  {themeToggle}
                 </div>
               </div>
             ) : (
@@ -221,6 +238,7 @@ export default function WorkspaceLayout({
                 >
                   <Menu className="h-4 w-4" />
                 </button>
+                <span className="ml-auto">{themeToggle}</span>
               </div>
             )}
           </header>
