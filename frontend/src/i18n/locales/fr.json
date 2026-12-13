@@ -744,6 +744,7 @@
     "publications": "Publications",
     "noPublicDocs": "Cet auteur n'a publié aucun document public",
     "profilePhotoAlt": "Photo de profil de {{name}}",
+    "profileLabel": "Auteur",
     "seoFallbackTitle": "Profil d'auteur",
     "seoFallbackDesc": "Découvrez les documents publiés par un auteur de la bibliothèque Archivia."
   },

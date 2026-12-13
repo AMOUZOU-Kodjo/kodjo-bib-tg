@@ -6,11 +6,13 @@ import { BookOpen, Calendar, FileText, UserCheck, UserPlus } from "lucide-react"
 import { getAuthor, getAuthorDocuments, toggleFollow } from "../api/users";
 import { useAuth } from "../context/AuthContext";
 import { DocumentCard } from "../components/documents/DocumentCard";
-import { EmptyState, Pagination, Spinner } from "../components/ui";
+import { EmptyState, Pagination, SkeletonCard } from "../components/ui";
 import { formatDate } from "../utils/format";
 import { DOCUMENTS_PER_PAGE } from "../utils/pagination";
 import useSeo from "../hooks/useSeo";
 import { useLiveVersion } from "../context/LiveUpdatesContext";
+
+const DOCS_GRID = "grid grid-cols-1 gap-3 min-[360px]:grid-cols-2 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4 xl:grid-cols-5";
 
 export default function Author() {
   const { id } = useParams();
@@ -91,58 +93,82 @@ export default function Author() {
   };
 
   if (loading) {
-    return <div className="flex justify-center py-16"><Spinner size="lg" /></div>;
+    return (
+      <div className="space-y-4">
+        <div className="h-24 animate-pulse rounded-2xl bg-slate-100 dark:bg-slate-800" />
+        <div className={DOCS_GRID}>
+          {Array.from({ length: 10 }).map((_, index) => (
+            <SkeletonCard key={index} />
+          ))}
+        </div>
+      </div>
+    );
   }
+
   if (!author) {
     return <EmptyState message={t("author.notFound")} icon={FileText} />;
   }
 
+  const docCountLabel = t(author.document_count > 1 ? "author.docCount_plural" : "author.docCount");
+  const followerCountLabel = t(author.follower_count > 1 ? "author.followers_plural" : "author.followers");
+
   return (
-    <div className="space-y-6">
-      <section className="overflow-hidden rounded-3xl border border-slate-100 bg-white shadow-sm dark:border-slate-700 dark:bg-slate-800">
-        <div className="h-28 bg-gradient-to-r from-teal-900 via-teal-700 to-emerald-600 sm:h-36" />
-        <div className="px-5 pb-6 sm:px-8">
-          <div className="-mt-12 flex flex-col gap-5 sm:-mt-14 sm:flex-row sm:items-end sm:justify-between">
-            <div className="flex min-w-0 items-end gap-4">
-              <div className="flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-3xl border-4 border-white bg-teal-50 text-3xl font-bold text-teal-700 shadow-sm dark:border-slate-800 dark:bg-teal-950/40 dark:text-teal-300 sm:h-28 sm:w-28 sm:text-4xl">
-                {author.avatar_url ? (
-                  <img src={author.avatar_url} alt={t("author.profilePhotoAlt", { name: author.display_name })} className="h-full w-full object-cover" />
-                ) : (
-                  (author.display_name || "?").charAt(0).toUpperCase()
-                )}
-              </div>
-              <div className="min-w-0 pb-1">
-                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-teal-700 dark:text-teal-300">
-                  {t("author.profileLabel", { defaultValue: "Auteur" })}
-                </p>
-                <h1 className="truncate text-2xl font-bold text-slate-900 dark:text-slate-100 sm:text-3xl">
-                  {author.display_name}
-                </h1>
-                <p className="mt-1 flex items-center gap-1.5 text-sm text-slate-500 dark:text-slate-400">
-                  <Calendar className="h-4 w-4" />
+    <div className="space-y-5">
+      <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-700 dark:bg-slate-800">
+        <div className="h-1 bg-gradient-to-r from-teal-700 via-emerald-600 to-teal-600" aria-hidden="true" />
+        <div className="flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
+          <div className="flex min-w-0 items-center gap-3.5 sm:gap-4">
+            <div className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-full bg-teal-50 text-lg font-bold text-teal-700 ring-1 ring-teal-100 dark:bg-teal-950/40 dark:text-teal-300 dark:ring-teal-900/60 sm:h-16 sm:w-16 sm:text-xl">
+              {author.avatar_url ? (
+                <img
+                  src={author.avatar_url}
+                  alt={t("author.profilePhotoAlt", { name: author.display_name })}
+                  className="h-full w-full object-cover"
+                />
+              ) : (
+                (author.display_name || "?").charAt(0).toUpperCase()
+              )}
+            </div>
+            <div className="min-w-0">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-teal-700 dark:text-teal-300">
+                {t("author.profileLabel")}
+              </p>
+              <h1 className="truncate text-xl font-bold tracking-tight text-slate-900 dark:text-slate-100 sm:text-2xl">
+                {author.display_name}
+              </h1>
+              <div className="mt-1.5 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-slate-500 dark:text-slate-400">
+                <span className="inline-flex items-center gap-1.5">
+                  <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
+                  {author.document_count} {docCountLabel}
+                </span>
+                <span className="text-slate-300 dark:text-slate-600" aria-hidden="true">·</span>
+                <span>
+                  {author.follower_count} {followerCountLabel}
+                </span>
+                <span className="text-slate-300 dark:text-slate-600" aria-hidden="true">·</span>
+                <span className="inline-flex items-center gap-1.5">
+                  <Calendar className="h-3.5 w-3.5" aria-hidden="true" />
                   {t("author.memberSince", { date: formatDate(author.created_at) })}
-                </p>
-                <div className="mt-3 flex flex-wrap gap-2">
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-teal-50 px-3 py-1 text-xs font-semibold text-teal-800 dark:bg-teal-950/40 dark:text-teal-200">
-                    <BookOpen className="h-3.5 w-3.5" />
-                    {author.document_count} {t(author.document_count > 1 ? "author.docCount_plural" : "author.docCount")}
-                  </span>
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-700 dark:bg-slate-700 dark:text-slate-200">
-                    {author.follower_count} {t(author.follower_count > 1 ? "author.followers_plural" : "author.followers")}
-                  </span>
-                </div>
+                </span>
               </div>
             </div>
+          </div>
 
+          <div className="shrink-0">
             {author.is_self ? (
-              <Link to="/profile" className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-5 py-2.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700 sm:w-auto">
+              <Link
+                to="/profile"
+                className="inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition-colors hover:border-slate-300 hover:bg-slate-50 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700 sm:w-auto"
+              >
                 {t("author.myProfile")}
               </Link>
             ) : user ? (
               <button
+                type="button"
                 onClick={follow}
                 disabled={followingBusy || !user.email_verified}
-                className={`inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto ${
+                aria-pressed={author.is_following}
+                className={`inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto ${
                   author.is_following
                     ? "border border-teal-200 bg-teal-50 text-teal-800 hover:bg-teal-100 dark:border-teal-800 dark:bg-teal-950/40 dark:text-teal-200 dark:hover:bg-teal-900/40"
                     : "bg-teal-700 text-white hover:bg-teal-800"
@@ -152,52 +178,53 @@ export default function Author() {
                 {author.is_following ? t("author.following") : t("author.follow")}
               </button>
             ) : (
-              <Link to="/login" className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-teal-700 px-5 py-2.5 text-sm font-medium text-white hover:bg-teal-800 sm:w-auto">
+              <Link
+                to="/login"
+                className="inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-xl bg-teal-700 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-teal-800 sm:w-auto"
+              >
                 <UserPlus className="h-4 w-4" />
                 {t("author.loginToFollow")}
               </Link>
             )}
           </div>
-
-          <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-3">
-            <div className="rounded-2xl bg-slate-50 p-4 dark:bg-slate-900/60">
-              <p className="text-xs font-medium text-slate-500 dark:text-slate-400">{t("author.publications")}</p>
-              <p className="mt-1 text-2xl font-bold text-slate-900 dark:text-slate-100">{total}</p>
-            </div>
-            <div className="rounded-2xl bg-slate-50 p-4 dark:bg-slate-900/60">
-              <p className="text-xs font-medium text-slate-500 dark:text-slate-400">{t(author.document_count > 1 ? "author.docCount_plural" : "author.docCount")}</p>
-              <p className="mt-1 text-2xl font-bold text-slate-900 dark:text-slate-100">{author.document_count}</p>
-            </div>
-            <div className="rounded-2xl bg-slate-50 p-4 dark:bg-slate-900/60">
-              <p className="text-xs font-medium text-slate-500 dark:text-slate-400">{t(author.follower_count > 1 ? "author.followers_plural" : "author.followers")}</p>
-              <p className="mt-1 text-2xl font-bold text-slate-900 dark:text-slate-100">{author.follower_count}</p>
-            </div>
-          </div>
         </div>
       </section>
 
-      <div className="flex items-center justify-between gap-3">
-        <h2 className="text-lg font-bold text-slate-900 dark:text-slate-100 sm:text-xl">{t("author.publications")}</h2>
-        <span className="text-sm text-slate-500 dark:text-slate-400">{total}</span>
-      </div>
-
-      {docsLoading ? (
-        <div className="flex justify-center py-12"><Spinner size="lg" /></div>
-      ) : docs.length === 0 ? (
-        <EmptyState message={t("author.noPublicDocs")} icon={FileText} />
-      ) : (
-        <div className="grid grid-cols-1 gap-4 min-[360px]:grid-cols-2 sm:gap-5 lg:grid-cols-3 xl:grid-cols-4">
-          {docs.map((doc) => (
-            <DocumentCard key={doc.id} doc={doc} />
-          ))}
+      <section aria-labelledby="author-publications" className="space-y-3">
+        <div className="flex items-baseline justify-between gap-3">
+          <h2
+            id="author-publications"
+            className="text-base font-semibold tracking-tight text-slate-900 dark:text-slate-100"
+          >
+            {t("author.publications")}
+          </h2>
+          <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
+            {total} {t(total > 1 ? "author.docCount_plural" : "author.docCount")}
+          </span>
         </div>
-      )}
 
-      {totalPages > 1 && (
-        <div className="mt-7">
-          <Pagination page={page} totalPages={totalPages} onPageChange={goToPage} />
-        </div>
-      )}
+        {docsLoading ? (
+          <div className={DOCS_GRID}>
+            {Array.from({ length: 10 }).map((_, index) => (
+              <SkeletonCard key={index} />
+            ))}
+          </div>
+        ) : docs.length === 0 ? (
+          <EmptyState message={t("author.noPublicDocs")} icon={FileText} />
+        ) : (
+          <div className={DOCS_GRID}>
+            {docs.map((doc) => (
+              <DocumentCard key={doc.id} doc={doc} />
+            ))}
+          </div>
+        )}
+
+        {totalPages > 1 && (
+          <div className="pt-3">
+            <Pagination page={page} totalPages={totalPages} onPageChange={goToPage} />
+          </div>
+        )}
+      </section>
     </div>
   );
 }
