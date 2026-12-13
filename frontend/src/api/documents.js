@@ -28,6 +28,7 @@ export const uploadDocument = (formData, onProgress) =>
   });
 export const updateDocument = (id, data) => client.patch(`/documents/${id}`, data);
 export const deleteDocument = (id) => client.delete(`/documents/${id}`);
+export const featureDocument = (id) => client.post(`/documents/${id}/feature`);
 export const viewDocument = (id) => client.post(`/documents/${id}/view`);
 export const likeDocument = (id) => client.post(`/documents/${id}/like`);
 export const toggleFavorite = (id) => client.post(`/documents/${id}/favorite`);

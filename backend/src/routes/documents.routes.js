@@ -252,11 +252,14 @@ router.get("/", optionalAuth, async (req, res, next) => {
       params.push(String(tag).trim().toLowerCase().slice(0, 30));
     }
     const whereSql = where.length ? "WHERE " + where.join(" AND ") : "";
-    let order = "d.created_at DESC";
-    if (rankParamIndex) order = `ts_rank(d.search_vector, websearch_to_tsquery('french', $${rankParamIndex})) DESC, d.created_at DESC`;
-    if (sort === "likes") order = "d.like_count DESC, d.created_at DESC";
-    if (sort === "views") order = "d.view_count DESC, d.created_at DESC";
-    if (sort === "downloads") order = "d.download_count DESC, d.created_at DESC";
+    // Les documents mis en avant (offre payante) remontent en premier, sans
+    // écraser le tri choisi par l'utilisateur.
+    const featuredOrder = "(d.featured_until IS NOT NULL AND d.featured_until > now()) DESC";
+    let order = `${featuredOrder}, d.created_at DESC`;
+    if (rankParamIndex) order = `${featuredOrder}, ts_rank(d.search_vector, websearch_to_tsquery('french', $${rankParamIndex})) DESC, d.created_at DESC`;
+    if (sort === "likes") order = `${featuredOrder}, d.like_count DESC, d.created_at DESC`;
+    if (sort === "views") order = `${featuredOrder}, d.view_count DESC, d.created_at DESC`;
+    if (sort === "downloads") order = `${featuredOrder}, d.download_count DESC, d.created_at DESC`;
 
     const countSql = `SELECT COUNT(*)::int as total FROM documents d JOIN users u ON u.id = d.owner_id ${whereSql}`;
     let listIndex = idx;
@@ -269,7 +272,8 @@ router.get("/", optionalAuth, async (req, res, next) => {
     const offsetIndex = listIndex;
     listParams.push(limitNum, offset);
 
-    const sql = `SELECT d.id, d.title, d.description, d.category_id, COALESCE(c.name, d.category) AS category, c.slug AS category_slug, p.name AS parent_category, d.tags, d.visibility, d.original_filename, d.mime_type, d.price, d.seller_whatsapp, d.cloudinary_public_id, d.preview_public_id, d.size_bytes, d.view_count, d.download_count, d.like_count, d.comment_count, d.created_at, u.display_name as author_name, u.id as owner_id${likedSelect}
+    const sql = `SELECT d.id, d.title, d.description, d.category_id, COALESCE(c.name, d.category) AS category, c.slug AS category_slug, p.name AS parent_category, d.tags, d.visibility, d.original_filename, d.mime_type, d.price, d.seller_whatsapp, d.cloudinary_public_id, d.preview_public_id, d.size_bytes, d.view_count, d.download_count, d.like_count, d.comment_count, d.created_at, d.featured_until, u.display_name as author_name, u.id as owner_id,
+      EXISTS (SELECT 1 FROM seller_profiles sp WHERE sp.user_id = u.id AND sp.verified_badge) AS author_verified${likedSelect}
       FROM documents d JOIN users u ON u.id = d.owner_id LEFT JOIN categories c ON c.id = d.category_id LEFT JOIN categories p ON p.id = c.parent_id
       ${whereSql}
       ORDER BY ${order}
@@ -339,7 +343,8 @@ router.get("/:id", optionalAuth, async (req, res, next) => {
     const [docRes, likedRes, favoriteRes] = await Promise.all([
       query(
         `SELECT d.*, COALESCE(c.name, d.category) AS resolved_category, c.slug AS category_slug, p.name AS parent_category,
-                u.display_name as author_name, u.id as owner_id
+                u.display_name as author_name, u.id as owner_id,
+                EXISTS (SELECT 1 FROM seller_profiles sp WHERE sp.user_id = u.id AND sp.verified_badge) AS author_verified
          FROM documents d
          JOIN users u ON u.id = d.owner_id
          LEFT JOIN categories c ON c.id = d.category_id
@@ -598,6 +603,73 @@ router.patch("/:id", authRequired, requireVerified, async (req, res, next) => {
     res.json({ document: up.rows[0] });
   } catch (err) {
     next(err);
+  }
+});
+
+// Mise en avant payante : le vendeur dépense des crédits pour placer son
+// document en tête du catalogue pendant une durée configurable.
+router.post("/:id/feature", authRequired, requireVerified, async (req, res, next) => {
+  await ensureFeatureSchema();
+  const settings = await getSettings();
+  const cost = Math.max(0, Number(settings.featuredCostCredits) || 0);
+  const days = Math.min(Math.max(1, Number(settings.featuredDurationDays) || 30), 365);
+  const client = await pool.connect();
+  try {
+    await client.query("BEGIN");
+    const docRes = await client.query(
+      "SELECT id, owner_id, title, visibility FROM documents WHERE id = $1 FOR UPDATE",
+      [req.params.id]
+    );
+    if (docRes.rows.length === 0) {
+      await client.query("ROLLBACK");
+      return res.status(404).json({ error: { code: "NOT_FOUND", message: "Document introuvable" } });
+    }
+    const doc = docRes.rows[0];
+    if (String(doc.owner_id) !== String(req.user.id)) {
+      await client.query("ROLLBACK");
+      return res.status(403).json({ error: { code: "FORBIDDEN", message: "Vous ne pouvez mettre en avant que vos documents" } });
+    }
+    if (cost > 0) {
+      const userRes = await client.query(
+        "SELECT credits, paid_credits FROM users WHERE id = $1 FOR UPDATE",
+        [req.user.id]
+      );
+      const credits = Number(userRes.rows[0]?.credits || 0);
+      const paidCredits = Number(userRes.rows[0]?.paid_credits || 0);
+      if (credits + paidCredits < cost) {
+        await client.query("ROLLBACK");
+        return validationError(
+          res,
+          { credits: `Crédits insuffisants : ${cost} crédits requis pour la mise en avant` },
+          { code: "INSUFFICIENT_CREDITS" }
+        );
+      }
+      const fromPaid = Math.min(paidCredits, cost);
+      const fromFree = cost - fromPaid;
+      await client.query(
+        "UPDATE users SET paid_credits = paid_credits - $1, credits = credits - $2 WHERE id = $3",
+        [fromPaid, fromFree, req.user.id]
+      );
+      await client.query(
+        "INSERT INTO credit_transactions (user_id, delta, reason, document_id) VALUES ($1, $2, 'feature', $3)",
+        [req.user.id, -cost, doc.id]
+      );
+    }
+    const result = await client.query(
+      `UPDATE documents
+       SET featured_until = now() + ($2::int * interval '1 day'),
+           featured_at = COALESCE(featured_at, now())
+       WHERE id = $1
+       RETURNING id, title, featured_until, featured_at`,
+      [doc.id, days]
+    );
+    await client.query("COMMIT");
+    res.json({ document: result.rows[0], costCredits: cost, durationDays: days });
+  } catch (err) {
+    await client.query("ROLLBACK").catch(() => {});
+    next(err);
+  } finally {
+    client.release();
   }
 });
 

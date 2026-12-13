@@ -25,5 +25,7 @@ export const getAdminSellers = () => client.get("/admin/sellers");
 export const updateAdminSeller = (id, data) => client.patch(`/admin/sellers/${id}`, data);
 export const getAdminSellerPayouts = () => client.get("/admin/seller-payouts");
 export const updateAdminSellerPayout = (id, data) => client.patch(`/admin/seller-payouts/${id}`, data);
+export const getAdminFinance = () => client.get("/admin/finance");
+export const featureDocumentAdmin = (id, data) => client.patch(`/admin/documents/${id}/feature`, data);
 
 export const broadcastAdmin = (formData) => client.post("/admin/broadcast", formData, { headers: { "Content-Type": "multipart/form-data" } });

@@ -11,6 +11,11 @@ function positiveNumber(value, fallback) {
   return Number.isFinite(parsed) && parsed > 0 ? parsed : fallback;
 }
 
+function commissionRate(value, fallback) {
+  const parsed = Number(value);
+  return Number.isFinite(parsed) && parsed >= 0 && parsed <= 0.5 ? parsed : fallback;
+}
+
 export const config = {
   port: process.env.PORT || 4000,
   nodeEnv: process.env.NODE_ENV || "development",
@@ -65,6 +70,15 @@ export const config = {
   // minimum d'une demande de retrait. Configurables sans redéploiement de code.
   minDocumentPriceXof: nonNegativeInt(process.env.MIN_DOCUMENT_PRICE_XOF, 500),
   minPayoutXof: nonNegativeInt(process.env.MIN_PAYOUT_XOF, 5000),
+  // Taux de commission prélevé sur chaque vente (0.10 = 10 %). Surchargeable
+  // depuis l'administration pour ajuster la marge sans redéploiement.
+  commissionRate: commissionRate(process.env.COMMISSION_RATE, 0.10),
+  // Délai de sécurité (en heures) avant qu'une vente ne devienne retirable.
+  // Couvre les litiges et remboursements éventuels après paiement.
+  payoutDelayHours: nonNegativeInt(process.env.MIN_PAYOUT_DELAY_HOURS, 48),
+  // Mise en avant payante d'un document, réglée en crédits.
+  featuredCostCredits: nonNegativeInt(process.env.FEATURED_COST_CREDITS, 10),
+  featuredDurationDays: nonNegativeInt(process.env.FEATURED_DURATION_DAYS, 30),
   publicBrowsing: process.env.PUBLIC_BROWSING !== "false",
   salesEnabled: process.env.SALES_ENABLED === "true",
   saspay: {

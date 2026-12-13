@@ -23,6 +23,8 @@ function buildReference() {
 }
 
 export async function createCreditOrder({ userId, pack, operator, paymentProvider = "manual" }) {
+  // Les crédits bonus rendent les packs plus attractifs sans changer le prix.
+  const credits = Number(pack.credits) + Number(pack.bonus || 0);
   for (let attempt = 0; attempt < 5; attempt += 1) {
     try {
       const result = await query(
@@ -30,7 +32,7 @@ export async function createCreditOrder({ userId, pack, operator, paymentProvide
          VALUES ($1,$2,$3,$4,$5,$6,$7,$8)
          RETURNING id, reference, pack_id, pack_label, credits, amount, currency, operator,
                    payer_name, transaction_id, status, payment_provider, created_at`,
-        [userId, buildReference(), pack.id, pack.label, pack.credits, pack.price, operator, paymentProvider]
+        [userId, buildReference(), pack.id, pack.label, credits, pack.price, operator, paymentProvider]
       );
       return result.rows[0];
     } catch (err) {

@@ -348,15 +348,28 @@ Les migrations doivent être ajoutées dans :
 
 ## 11.9 Calcul de la commission
 
-Exemple :
+Exemple (taux par défaut `10 %`) :
 - prix du document : `5 000 FCFA`
 - commission plateforme : `10 %` = `500 FCFA`
 - part vendeur : `4 500 FCFA`
+
+Le taux est **configurable** :
+- valeur par défaut : `COMMISSION_RATE` (0.10) dans `backend/src/config/env.js` ;
+- surchargeable sans redéploiement via `site_settings.commissionRate` (panneau admin → *Revenus et sécurité*) ;
+- validé entre 0 et 0.5 (0 à 50 %) ;
+- recommandation : passer à **12–15 %** une fois les premiers vendeurs installés (les documents à 500–1 000 FCFA ne laissent pas assez de marge à 10 %).
 
 Règles :
 - utiliser `charged` et `net_amount` renvoyés par SasPay pour la comptabilité ;
 - ne jamais utiliser `amount` seul ;
 - enregistrer `platform_fee_xof` et `seller_share_xof` dans `document_orders`.
+
+### Mode de frais SasPay (`ADD_ON` / `DEDUCTED`)
+
+- `ADD_ON` : les frais prestataire sont **ajoutés** au montant payé par l'acheteur ; la commission plateforme reste intacte.
+- `DEDUCTED` : les frais sont **déduits** des encaissements de la plateforme ; la marge nette devient `commission − frais SasPay`.
+
+Le mode effectif est exposé dans le tableau de bord admin (`GET /admin/finance` → `saspayFeeMode`) et la marge nette réelle y est calculée. Variable : `SASPAY_DEFAULT_FEE_MODE` (`ADD_ON` par défaut).
 
 ## 11.10 Retrait vendeur (étape par étape)
 
@@ -391,6 +404,14 @@ Important :
 - **Montant minimum de retrait** : variable `MIN_PAYOUT_XOF` (5 000 FCFA par défaut).
 - **Double vérification avant paiement** : l'admin revérifie le solde disponible avant d'envoyer le virement ; si les fonds ont disparu, le retrait est annulé automatiquement.
 - **Prix minimum d'un document payant** : variable `MIN_DOCUMENT_PRICE_XOF` (500 FCFA par défaut), validée côté backend et affichée dans le formulaire de dépôt.
+- **Délai de sécurité (clearing)** : chaque crédit du ledger porte une date `available_at`. Une vente n'est retirable qu'après `MIN_PAYOUT_DELAY_HOURS` (48 h par défaut). Le tableau de bord distingue solde total, solde en attente de disponibilité, solde réservé et solde retirable.
+- **Écran admin des retraits** : `GET /admin/seller-payouts` renvoie, pour chaque retrait, le solde du ledger, le solde retirable, le solde réservé et le nombre de retraits actifs du vendeur.
+
+## 11.10.bis Revenus complémentaires
+
+- **Mise en avant de documents** : un vendeur dépense des crédits (`FEATURED_COST_CREDITS`, 10 par défaut) pour placer un document en tête du catalogue pendant `FEATURED_DURATION_DAYS` (30 jours). `POST /documents/:id/feature` ; tri prioritaire dans le catalogue et la page auteur ; badge « À la une ».
+- **Badge vendeur vérifié** : `seller_profiles.verified_badge`, accordé/retiré par l'admin. Affiché sur la page auteur et les cartes documents.
+- **Packs de crédits avec bonus** : chaque pack peut inclure `bonus` crédits offerts ; les crédits bonus sont ajoutés à la commande et affichés sur la page d'achat.
 
 ## 11.11 Sécurité et conformité
 

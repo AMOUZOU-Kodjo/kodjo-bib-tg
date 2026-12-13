@@ -95,7 +95,7 @@ router.get("/me/documents", authRequired, async (req, res, next) => {
   try {
     const resDocs = await query(
       `SELECT id, title, description, category, category_id, tags, visibility, share_enabled, original_filename, mime_type, cloudinary_public_id, preview_public_id, size_bytes, price, seller_whatsapp,
-              view_count, download_count, like_count, comment_count, created_at
+              view_count, download_count, like_count, comment_count, featured_until, featured_at, created_at
        FROM documents
        WHERE owner_id = $1
        ORDER BY created_at DESC`,
@@ -739,7 +739,11 @@ router.get("/:id/public", optionalAuth, async (req, res, next) => {
     }
     await ensureFeatureSchema();
     const userRes = await query(
-      "SELECT id, display_name, avatar_url, created_at FROM users WHERE id = $1",
+      `SELECT u.id, u.display_name, u.avatar_url, u.created_at,
+              COALESCE(sp.verified_badge, false) AS verified_badge
+       FROM users u
+       LEFT JOIN seller_profiles sp ON sp.user_id = u.id
+       WHERE u.id = $1`,
       [req.params.id]
     );
     if (userRes.rows.length === 0) {
@@ -785,10 +789,11 @@ router.get("/:id/documents", optionalAuth, async (req, res, next) => {
     const listRes = await query(
       `SELECT d.id, d.title, d.description, d.category, d.tags, d.visibility, d.original_filename, d.mime_type, d.price, d.seller_whatsapp,
               d.cloudinary_public_id, d.preview_public_id, d.size_bytes, d.download_count, d.like_count,
-              d.comment_count, d.created_at, u.display_name AS author_name, u.id AS owner_id
+              d.comment_count, d.created_at, d.featured_until, u.display_name AS author_name, u.id AS owner_id,
+              EXISTS (SELECT 1 FROM seller_profiles sp WHERE sp.user_id = u.id AND sp.verified_badge) AS author_verified
        FROM documents d JOIN users u ON u.id = d.owner_id
        WHERE d.owner_id = $1 AND d.visibility = 'public'
-       ORDER BY d.created_at DESC
+       ORDER BY (d.featured_until IS NOT NULL AND d.featured_until > now()) DESC, d.created_at DESC
        LIMIT $2 OFFSET $3`,
       [req.params.id, limit, offset]
     );

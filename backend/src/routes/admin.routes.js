@@ -52,6 +52,10 @@ router.put("/settings", async (req, res, next) => {
     const creditsInitiaux = Number(req.body.creditsInitiaux);
     const creditsParUpload = Number(req.body.creditsParUpload);
     const maxUploadSizeMb = Number(req.body.maxUploadSizeMb);
+    const commissionRate = req.body.commissionRate === undefined ? undefined : Number(req.body.commissionRate);
+    const payoutDelayHours = req.body.payoutDelayHours === undefined ? undefined : Number(req.body.payoutDelayHours);
+    const featuredCostCredits = req.body.featuredCostCredits === undefined ? undefined : Number(req.body.featuredCostCredits);
+    const featuredDurationDays = req.body.featuredDurationDays === undefined ? undefined : Number(req.body.featuredDurationDays);
     const { allowRegistrations, publicBrowsing } = req.body;
     const tMoneyNumber = String(req.body.tMoneyNumber ?? "").replace(/\s+/g, " ").trim();
     const moovNumber = String(req.body.moovNumber ?? "").replace(/\s+/g, " ").trim();
@@ -66,11 +70,13 @@ router.put("/settings", async (req, res, next) => {
         const pack = raw && typeof raw === "object" ? raw : {};
         const label = String(pack.label ?? "").replace(/\s+/g, " ").trim();
         const credits = Number(pack.credits);
+        const bonus = pack.bonus === undefined || pack.bonus === "" ? 0 : Number(pack.bonus);
         const price = Number(pack.price);
         packFieldErrors.push(
           [`packLabel-${index}`, !label, "Le libellé du pack est requis"],
           [`packLabel-${index}`, Boolean(label) && label.length > 40, "Le libellé du pack ne doit pas dépasser 40 caractères"],
           [`packCredits-${index}`, !Number.isInteger(credits) || credits < 1 || credits > 100000, "Les crédits du pack doivent être un entier entre 1 et 100000"],
+          [`packBonus-${index}`, !Number.isInteger(bonus) || bonus < 0 || bonus > 100000, "Le bonus doit être un entier entre 0 et 100000"],
           [`packPrice-${index}`, !Number.isInteger(price) || price < 0 || price > 100000000, "Le prix du pack doit être un entier positif"]
         );
       });
@@ -86,6 +92,10 @@ router.put("/settings", async (req, res, next) => {
       ["allowRegistrations", allowRegistrations !== undefined && typeof allowRegistrations !== "boolean", "Valeur invalide pour les inscriptions"],
       ["publicBrowsing", publicBrowsing !== undefined && typeof publicBrowsing !== "boolean", "Valeur invalide pour la navigation publique"],
       ["creditPacks", packsInvalid, "Les packs de crédits sont invalides (1 à 8 packs, crédits et prix entiers positifs)"],
+      ["commissionRate", commissionRate !== undefined && (!Number.isFinite(commissionRate) || commissionRate < 0 || commissionRate > 0.5), "La commission doit être comprise entre 0 et 50 %"],
+      ["payoutDelayHours", payoutDelayHours !== undefined && (!Number.isInteger(payoutDelayHours) || payoutDelayHours < 0 || payoutDelayHours > 720), "Le délai de retrait doit être un entier entre 0 et 720 heures"],
+      ["featuredCostCredits", featuredCostCredits !== undefined && (!Number.isInteger(featuredCostCredits) || featuredCostCredits < 0 || featuredCostCredits > 100000), "Le coût de mise en avant doit être un entier positif"],
+      ["featuredDurationDays", featuredDurationDays !== undefined && (!Number.isInteger(featuredDurationDays) || featuredDurationDays < 1 || featuredDurationDays > 365), "La durée de mise en avant doit être comprise entre 1 et 365 jours"],
       ["tMoneyNumber", !/^[0-9+() .-]{0,30}$/.test(tMoneyNumber), "Numéro Mobile Money invalide"],
       ["moovNumber", !/^[0-9+() .-]{0,30}$/.test(moovNumber), "Numéro Mobile Money invalide"],
       ["beneficiaryName", beneficiaryName.length > 80, "Le nom du bénéficiaire ne doit pas dépasser 80 caractères"],
@@ -103,6 +113,10 @@ router.put("/settings", async (req, res, next) => {
       allowRegistrations,
       publicBrowsing,
       creditPacks,
+      commissionRate,
+      payoutDelayHours,
+      featuredCostCredits,
+      featuredDurationDays,
       tMoneyNumber,
       moovNumber,
       beneficiaryName
@@ -114,6 +128,10 @@ router.put("/settings", async (req, res, next) => {
       creditsInitiaux,
       creditsParUpload,
       maxUploadSizeMb,
+      commissionRate,
+      payoutDelayHours,
+      featuredCostCredits,
+      featuredDurationDays,
       allowRegistrations,
       publicBrowsing,
       creditPacks,
@@ -694,7 +712,7 @@ router.get("/documents", async (req, res, next) => {
     const docs = await query(`
       SELECT d.id, d.title, d.description, d.category, d.tags, d.visibility, d.original_filename, d.mime_type, d.price, d.seller_whatsapp,
              d.size_bytes, d.view_count, d.download_count, d.like_count, d.comment_count,
-             d.created_at, d.cloudinary_public_id, d.preview_public_id,
+             d.created_at, d.cloudinary_public_id, d.preview_public_id, d.featured_until, d.featured_at,
              u.display_name as author_name, u.id as owner_id
       FROM documents d
       JOIN users u ON u.id = d.owner_id
@@ -826,6 +844,33 @@ router.delete("/documents/:id", async (req, res, next) => {
   }
 });
 
+
+// Mise en avant d'un document (offre payante côté vendeur, réglable ici).
+router.patch("/documents/:id/feature", async (req, res, next) => {
+  try {
+    await ensureFeatureSchema();
+    if (!UUID_RE.test(req.params.id)) {
+      return res.status(400).json({ error: { code: "INVALID_ID", message: "Identifiant document invalide" } });
+    }
+    const featured = Boolean(req.body?.featured);
+    const days = Math.min(Math.max(1, Number(req.body?.days) || 30), 365);
+    const result = await query(
+      `UPDATE documents
+       SET featured_until = CASE WHEN $2 THEN now() + ($3::int * interval '1 day') ELSE NULL END,
+           featured_at = CASE WHEN $2 THEN COALESCE(featured_at, now()) ELSE NULL END
+       WHERE id = $1
+       RETURNING id, title, featured_until, featured_at`,
+      [req.params.id, featured, days]
+    );
+    if (result.rows.length === 0) {
+      return res.status(404).json({ error: { code: "NOT_FOUND", message: "Document introuvable" } });
+    }
+    await audit(req, featured ? "document.feature" : "document.unfeature", "document", req.params.id, { days });
+    res.json({ document: result.rows[0] });
+  } catch (err) {
+    next(err);
+  }
+});
 
 // Reports / moderation
 router.get("/reports", async (req, res, next) => {
@@ -995,7 +1040,8 @@ router.get("/sellers", async (req, res, next) => {
   try {
     await ensureFeatureSchema();
     const result = await query(
-      `SELECT sp.user_id, sp.status, sp.msisdn, sp.network, sp.country, sp.kyc_status, sp.approved_at, sp.created_at, sp.updated_at,
+      `SELECT sp.user_id, sp.status, sp.msisdn, sp.network, sp.country, sp.kyc_status,
+              sp.verified_badge, sp.badge_granted_at, sp.approved_at, sp.created_at, sp.updated_at,
               u.email, u.display_name
        FROM seller_profiles sp
        JOIN users u ON u.id = sp.user_id
@@ -1017,19 +1063,29 @@ router.patch("/sellers/:id", async (req, res, next) => {
     if (!["approved", "rejected", "pending"].includes(status)) {
       return validationError(res, { status: "Statut invalide" }, { code: "INVALID_STATUS" });
     }
+    if (req.body?.verifiedBadge !== undefined && typeof req.body.verifiedBadge !== "boolean") {
+      return validationError(res, { verifiedBadge: "Valeur invalide" }, { code: "INVALID_BADGE" });
+    }
+    const badge = req.body?.verifiedBadge;
     const result = await query(
       `UPDATE seller_profiles
        SET status = $2,
            approved_at = CASE WHEN $2 = 'approved' THEN now() ELSE approved_at END,
+           verified_badge = COALESCE($3, verified_badge),
+           badge_granted_at = CASE
+             WHEN $3 = true THEN COALESCE(badge_granted_at, now())
+             WHEN $3 = false THEN NULL
+             ELSE badge_granted_at
+           END,
            updated_at = now()
        WHERE user_id = $1
-       RETURNING user_id, status, msisdn, network, country, kyc_status, approved_at, created_at, updated_at`,
-      [req.params.id, status]
+       RETURNING user_id, status, msisdn, network, country, kyc_status, verified_badge, badge_granted_at, approved_at, created_at, updated_at`,
+      [req.params.id, status, badge === undefined ? null : badge]
     );
     if (result.rows.length === 0) {
       return res.status(404).json({ error: { code: "NOT_FOUND", message: "Vendeur introuvable" } });
     }
-    await audit(req, "seller.update", "seller", result.rows[0].user_id, { status });
+    await audit(req, "seller.update", "seller", result.rows[0].user_id, { status, verifiedBadge: badge });
     res.json({ seller: result.rows[0] });
   } catch (err) {
     next(err);
@@ -1039,14 +1095,109 @@ router.patch("/sellers/:id", async (req, res, next) => {
 router.get("/seller-payouts", async (req, res, next) => {
   try {
     await ensureFeatureSchema();
+    const settings = await getSettings();
     const result = await query(
       `SELECT sp.id, sp.seller_id, sp.amount, sp.status, sp.failure_reason, sp.created_at, sp.paid_at,
-              u.email, u.display_name
+              u.email, u.display_name, u.credits,
+              COALESCE(ledger.balance, 0) AS ledger_balance,
+              COALESCE(ledger.available_ledger, 0) AS available_ledger,
+              COALESCE(reserved.reserved, 0) AS reserved_balance,
+              COALESCE(reserved.active_count, 0)::int AS active_payouts,
+              spx.verified_badge
        FROM seller_payouts sp
        JOIN users u ON u.id = sp.seller_id
+       LEFT JOIN seller_profiles spx ON spx.user_id = sp.seller_id
+       LEFT JOIN LATERAL (
+         SELECT
+           SUM(CASE WHEN entry_type = 'credit' THEN amount ELSE -amount END) AS balance,
+           SUM(CASE
+                 WHEN entry_type = 'credit' AND (available_at IS NULL OR available_at <= now()) THEN amount
+                 WHEN entry_type = 'debit' THEN -amount
+                 ELSE 0
+               END) AS available_ledger
+         FROM seller_ledger
+         WHERE seller_id = sp.seller_id
+       ) ledger ON true
+       LEFT JOIN LATERAL (
+         SELECT SUM(amount) AS reserved, COUNT(*) AS active_count
+         FROM seller_payouts p2
+         WHERE p2.seller_id = sp.seller_id
+           AND p2.status = ANY(ARRAY['requested','approved','processing']::text[])
+           AND p2.id <> sp.id
+       ) reserved ON true
        ORDER BY sp.created_at DESC`
     );
-    res.json({ payouts: result.rows });
+    res.json({
+      payouts: result.rows,
+      commissionRate: settings.commissionRate,
+      payoutDelayHours: settings.payoutDelayHours,
+      saspayFeeMode: config.saspay.defaultFeeMode
+    });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// Synthèse financière : commission encaissée, frais SasPay et marge nette
+// réelle selon le mode de frais (ADD_ON = frais payés par l'acheteur,
+// DEDUCTED = frais déduits des encaissements de la plateforme).
+router.get("/finance", async (req, res, next) => {
+  try {
+    await ensureFeatureSchema();
+    const settings = await getSettings();
+    const [salesRes, payoutRes] = await Promise.all([
+      query(
+        `SELECT
+           COUNT(*) FILTER (WHERE status = 'approved')::int AS sales_count,
+           COALESCE(SUM(amount_xof) FILTER (WHERE status = 'approved'), 0) AS gross,
+           COALESCE(SUM(platform_fee_xof) FILTER (WHERE status = 'approved'), 0) AS platform_fees,
+           COALESCE(SUM(seller_share_xof) FILTER (WHERE status = 'approved'), 0) AS seller_shares,
+           COALESCE(SUM(fee_amount) FILTER (WHERE status = 'approved'), 0) AS provider_fees,
+           COALESCE(SUM(charged_amount) FILTER (WHERE status = 'approved'), 0) AS charged,
+           COALESCE(SUM(net_amount) FILTER (WHERE status = 'approved'), 0) AS net_received,
+           COUNT(*) FILTER (WHERE status = 'approved' AND COALESCE(fee_charge_mode, $1) = 'DEDUCTED')::int AS deducted_count,
+           COUNT(*) FILTER (WHERE status = 'approved' AND COALESCE(fee_charge_mode, $1) = 'ADD_ON')::int AS addon_count,
+           -- Marge nette réelle : sous DEDUCTED, les frais prestataire rognent la commission.
+           COALESCE(SUM(
+             CASE
+               WHEN COALESCE(fee_charge_mode, $1) = 'DEDUCTED' THEN platform_fee_xof - fee_amount
+               ELSE platform_fee_xof
+             END
+           ) FILTER (WHERE status = 'approved'), 0) AS net_margin
+         FROM document_orders`,
+        [config.saspay.defaultFeeMode]
+      ),
+      query(
+        `SELECT COALESCE(SUM(amount) FILTER (WHERE status = 'paid'), 0) AS payouts_paid,
+                COUNT(*) FILTER (WHERE status IN ('requested','approved','processing'))::int AS payouts_active,
+                COALESCE(SUM(amount) FILTER (WHERE status IN ('requested','approved','processing')), 0) AS payouts_reserved
+         FROM seller_payouts`
+      )
+    ]);
+    const sales = salesRes.rows[0];
+    const payouts = payoutRes.rows[0];
+    const providerFees = Number(sales.provider_fees) || 0;
+    const platformFees = Number(sales.platform_fees) || 0;
+    const feeMode = config.saspay.defaultFeeMode;
+    const netMargin = Number(sales.net_margin) || 0;
+    res.json({
+      saspayFeeMode: feeMode,
+      commissionRate: settings.commissionRate,
+      payoutDelayHours: settings.payoutDelayHours,
+      salesCount: Number(sales.sales_count) || 0,
+      gross: Number(sales.gross) || 0,
+      platformFees,
+      sellerShares: Number(sales.seller_shares) || 0,
+      providerFees,
+      charged: Number(sales.charged) || 0,
+      netReceived: Number(sales.net_received) || 0,
+      netMargin: Number(netMargin.toFixed(2)),
+      deductedOrders: Number(sales.deducted_count) || 0,
+      addOnOrders: Number(sales.addon_count) || 0,
+      payoutsPaid: Number(payouts.payouts_paid) || 0,
+      payoutsActive: Number(payouts.payouts_active) || 0,
+      payoutsReserved: Number(payouts.payouts_reserved) || 0
+    });
   } catch (err) {
     next(err);
   }
@@ -1098,7 +1249,11 @@ router.patch("/seller-payouts/:id", async (req, res, next) => {
       await fundsClient.query("SELECT id FROM users WHERE id = $1 FOR UPDATE", [payout.seller_id]);
       const fundsRes = await fundsClient.query(
         `SELECT
-           COALESCE((SELECT SUM(CASE WHEN entry_type = 'credit' THEN amount ELSE -amount END)
+           COALESCE((SELECT SUM(CASE
+                                 WHEN entry_type = 'credit' AND (available_at IS NULL OR available_at <= now()) THEN amount
+                                 WHEN entry_type = 'debit' THEN -amount
+                                 ELSE 0
+                               END)
                      FROM seller_ledger WHERE seller_id = $1), 0)
            - COALESCE((SELECT SUM(amount) FROM seller_payouts
                        WHERE seller_id = $1 AND id <> $2

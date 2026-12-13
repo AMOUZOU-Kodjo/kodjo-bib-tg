@@ -1,16 +1,20 @@
 import { query, pool } from "../config/db.js";
+import { config } from "../config/env.js";
+import { getSettings } from "./settings.service.js";
 
-const COMMISSION_RATE = 0.10;
-
-export function computeShares(amount) {
-  const fee = Number((Number(amount) * COMMISSION_RATE).toFixed(2));
+export function computeShares(amount, commissionRate = config.commissionRate) {
+  const rate = Number.isFinite(Number(commissionRate))
+    ? Math.min(Math.max(Number(commissionRate), 0), 0.5)
+    : config.commissionRate;
+  const fee = Number((Number(amount) * rate).toFixed(2));
   const share = Number((Number(amount) - fee).toFixed(2));
-  return { platformFee: fee, sellerShare: share };
+  return { platformFee: fee, sellerShare: share, commissionRate: rate };
 }
 
 export async function createDocumentOrder({ document, buyer }) {
   const amount = Number(document.price);
-  const { platformFee, sellerShare } = computeShares(amount);
+  const settings = await getSettings();
+  const { platformFee, sellerShare } = computeShares(amount, settings.commissionRate);
   const result = await query(
     `INSERT INTO document_orders
      (document_id, buyer_id, seller_id, amount_xof, platform_fee_xof, seller_share_xof, currency, status, payment_provider)
@@ -115,10 +119,13 @@ export async function settleDocumentPayment({ orderId, payment }) {
         [order.id]
       );
       if (ledgerExists.rows.length === 0) {
+        // Le crédit vendeur n'est retirable qu'après le délai de sécurité :
+        // on fige la date de disponibilité au moment de l'encaissement.
+        const { payoutDelayHours } = await getSettings();
         await client.query(
-          `INSERT INTO seller_ledger (seller_id, order_id, amount, entry_type)
-           VALUES ($1,$2,$3,'credit')`,
-          [order.seller_id, order.id, order.seller_share_xof]
+          `INSERT INTO seller_ledger (seller_id, order_id, amount, entry_type, available_at)
+           VALUES ($1,$2,$3,'credit', now() + ($4::int * interval '1 hour'))`,
+          [order.seller_id, order.id, order.seller_share_xof, Math.max(0, Number(payoutDelayHours) || 0)]
         );
       }
       const updatedOrder = await client.query(

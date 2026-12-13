@@ -5,6 +5,7 @@ import { authRequired, requireVerified } from "../middlewares/auth.js";
 import { payoutLimiter, sellerApplyLimiter } from "../middlewares/rateLimit.js";
 import { honeypot, verifyTurnstile } from "../middlewares/spam.js";
 import { collectFieldErrors, hasFieldErrors, validationError } from "../utils/validation.js";
+import { getSettings } from "../services/settings.service.js";
 
 const router = express.Router();
 
@@ -12,7 +13,17 @@ const router = express.Router();
 // l'admin ne l'a pas payé ou annulé. Il ne peut donc pas être redemandé.
 const ACTIVE_PAYOUT_STATUSES = ["requested", "approved", "processing"];
 
-const BALANCE_SQL = `SELECT COALESCE(SUM(CASE WHEN entry_type = 'credit' THEN amount ELSE -amount END), 0) AS balance
+// `balance` = total gagné moins retraits payés. `available_ledger` exclut les
+// ventes encore dans le délai de sécurité (available_at dans le futur).
+const BALANCE_SQL = `SELECT
+    COALESCE(SUM(CASE WHEN entry_type = 'credit' THEN amount ELSE -amount END), 0) AS balance,
+    COALESCE(SUM(
+      CASE
+        WHEN entry_type = 'credit' AND (available_at IS NULL OR available_at <= now()) THEN amount
+        WHEN entry_type = 'debit' THEN -amount
+        ELSE 0
+      END
+    ), 0) AS available_ledger
   FROM seller_ledger
   WHERE seller_id = $1`;
 
@@ -32,11 +43,14 @@ async function loadFunds(run, sellerId, excludePayoutId = null) {
       : [sellerId, ACTIVE_PAYOUT_STATUSES]
   );
   const balance = Number(balanceRes.rows[0]?.balance || 0);
+  const availableLedger = Number(balanceRes.rows[0]?.available_ledger || 0);
   const reserved = Number(reservedRes.rows[0]?.reserved || 0);
   return {
     balance,
+    availableLedger,
     reserved,
-    available: Math.max(0, Number((balance - reserved).toFixed(2)))
+    pendingClearance: Math.max(0, Number((balance - availableLedger).toFixed(2))),
+    available: Math.max(0, Number((availableLedger - reserved).toFixed(2)))
   };
 }
 
@@ -49,7 +63,7 @@ router.get("/me", authRequired, async (req, res, next) => {
   try {
     await ensureFeatureSchema();
     const result = await query(
-      `SELECT user_id, status, msisdn, network, country, kyc_status, approved_at, created_at, updated_at
+      `SELECT user_id, status, msisdn, network, country, kyc_status, verified_badge, badge_granted_at, approved_at, created_at, updated_at
        FROM seller_profiles
        WHERE user_id = $1`,
       [req.user.id]
@@ -102,7 +116,7 @@ router.get("/me/dashboard", authRequired, async (req, res, next) => {
   try {
     await ensureFeatureSchema();
     const profileRes = await query(
-      `SELECT user_id, status, msisdn, network, country, kyc_status, approved_at, created_at, updated_at
+      `SELECT user_id, status, msisdn, network, country, kyc_status, verified_badge, badge_granted_at, approved_at, created_at, updated_at
        FROM seller_profiles
        WHERE user_id = $1`,
       [req.user.id]
@@ -110,6 +124,7 @@ router.get("/me/dashboard", authRequired, async (req, res, next) => {
     const profile = profileRes.rows[0] || null;
 
     const funds = await loadFunds(query, req.user.id);
+    const settings = await getSettings();
 
     const salesRes = await query(
       `SELECT o.id, o.document_id, d.title, o.amount_xof, o.platform_fee_xof, o.seller_share_xof, o.status, o.created_at, o.paid_at
@@ -143,6 +158,16 @@ router.get("/me/dashboard", authRequired, async (req, res, next) => {
       [req.user.id]
     );
 
+    // Documents payants du vendeur : support de la mise en avant payante.
+    const documentsRes = await query(
+      `SELECT id, title, price, visibility, featured_until, created_at
+       FROM documents
+       WHERE owner_id = $1 AND price IS NOT NULL AND price > 0
+       ORDER BY created_at DESC
+       LIMIT 40`,
+      [req.user.id]
+    );
+
     // Un seul retrait peut être en attente par vendeur : on l'expose pour que
     // l'interface bloque la demande suivante et affiche le montant réservé.
     const activePayout = payoutsRes.rows.find((payout) => ACTIVE_PAYOUT_STATUSES.includes(payout.status)) || null;
@@ -152,14 +177,21 @@ router.get("/me/dashboard", authRequired, async (req, res, next) => {
       balance: funds.balance,
       availableBalance: funds.available,
       reservedBalance: funds.reserved,
+      pendingClearanceBalance: funds.pendingClearance,
       minPayout: config.minPayoutXof,
+      payoutDelayHours: settings.payoutDelayHours,
+      commissionRate: settings.commissionRate,
+      saspayFeeMode: config.saspay.defaultFeeMode,
       pendingPayout: activePayout,
       hasPendingPayout: Boolean(activePayout),
       sales: salesRes.rows,
       salesCount: Number(salesStats.sales_count) || 0,
       pendingSales: Number(salesStats.pending_count) || 0,
       salesTotal: Number(salesStats.sales_total) || 0,
-      payouts: payoutsRes.rows
+      payouts: payoutsRes.rows,
+      documents: documentsRes.rows,
+      featuredCostCredits: settings.featuredCostCredits,
+      featuredDurationDays: settings.featuredDurationDays
     });
   } catch (err) {
     next(err);

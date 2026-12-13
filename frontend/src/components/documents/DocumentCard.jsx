@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { Download, Eye, FileText, Lock, Pencil, Share2, Trash2 } from "lucide-react";
+import { BadgeCheck, Download, Eye, FileText, Lock, Pencil, Share2, Sparkles, Trash2 } from "lucide-react";
 import { getCategoryColor, formatCategoryName, formatDocumentTitle } from "../../utils/document";
 import { useQuickPreview } from "../../context/QuickPreviewContext";
 import { getPublicShareUrl } from "../../api/share";
@@ -14,6 +14,7 @@ export function DocumentCard({ doc, onEdit, onDelete, onShare, deleting = false 
   const [thumbnailFailed, setThumbnailFailed] = useState(false);
   const { openPreview } = useQuickPreview();
   const isPrivate = doc.visibility === "private";
+  const isFeatured = Boolean(doc.featured_until) && new Date(doc.featured_until) > new Date();
   const hasPrice = SALES_ENABLED && doc.price != null && Number(doc.price) > 0;
   const canOrder = SALES_ENABLED && hasPrice && Boolean(doc.seller_whatsapp);
   const showThumbnail = Boolean(doc.thumbnail) && !thumbnailFailed;
@@ -54,6 +55,12 @@ export function DocumentCard({ doc, onEdit, onDelete, onShare, deleting = false 
           <span title={categoryFullLabel} className={`rounded-full px-3 py-1 text-xs font-medium text-white ${getCategoryColor(doc.category)}`}>
             {categoryLabel}
           </span>
+          {isFeatured && (
+            <span className="inline-flex items-center gap-1 rounded-full bg-amber-400/95 px-3 py-1 text-xs font-semibold text-amber-950 backdrop-blur">
+              <Sparkles className="h-3 w-3" />
+              {t("document.featured")}
+            </span>
+          )}
           {isPrivate && (
             <span className="inline-flex items-center gap-1 rounded-full bg-slate-900/80 px-3 py-1 text-xs font-medium text-white backdrop-blur">
               <Lock className="h-3 w-3" />
@@ -64,7 +71,12 @@ export function DocumentCard({ doc, onEdit, onDelete, onShare, deleting = false 
 
         <div className={`doc-overlay absolute inset-x-0 bottom-0 p-5 ${canOrder ? "pr-24" : ""}`}>
           <p className="mb-1 line-clamp-2 text-sm font-medium text-white">{title}</p>
-          <p className="text-xs text-slate-300">{doc.author_name}</p>
+          <p className="flex items-center gap-1 text-xs text-slate-300">
+            {doc.author_name}
+            {doc.author_verified && (
+              <BadgeCheck className="h-3.5 w-3.5 text-teal-300" aria-label={t("document.verifiedAuthor")} title={t("document.verifiedAuthor")} />
+            )}
+          </p>
           <div className="mt-2 flex items-center gap-3 border-t border-white/15 pt-2 text-xs text-slate-200">
             <span className="inline-flex items-center gap-1" title={t("document.viewCount", { count: views })}>
               <Eye className="h-3.5 w-3.5" />

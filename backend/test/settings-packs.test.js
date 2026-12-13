@@ -18,8 +18,8 @@ test("normalizeCreditPacks nettoie les packs valides", () => {
     { id: "pro", label: "Passion", credits: 60, price: 2000 }
   ]);
   assert.deepEqual(packs, [
-    { id: "starter", label: "Découverte", credits: 10, price: 500 },
-    { id: "pro", label: "Passion", credits: 60, price: 2000 }
+    { id: "starter", label: "Découverte", credits: 10, bonus: 0, price: 500 },
+    { id: "pro", label: "Passion", credits: 60, bonus: 0, price: 2000 }
   ]);
 });
 
@@ -32,7 +32,7 @@ test("normalizeCreditPacks ignore les packs invalides", () => {
     null,
     "invalide"
   ]);
-  assert.deepEqual(packs, [{ id: "ok", label: "10 crédits", credits: 10, price: 500 }]);
+  assert.deepEqual(packs, [{ id: "ok", label: "10 crédits", credits: 10, bonus: 0, price: 500 }]);
 });
 
 test("normalizeCreditPacks remplace les identifiants invalides ou dupliqués", () => {
@@ -51,4 +51,12 @@ test("normalizeCreditPacks limite à 8 packs", () => {
     Array.from({ length: 12 }, (_, index) => ({ id: `p${index}`, credits: 10, price: 500 }))
   );
   assert.equal(packs.length, 8);
+});
+
+test("normalizeCreditPacks conserve les bonus valides et ignore les bonus invalides", () => {
+  const packs = normalizeCreditPacks([
+    { id: "plus", credits: 30, bonus: 3, price: 1200 },
+    { id: "neg", credits: 10, bonus: -5, price: 500 }
+  ]);
+  assert.deepEqual(packs, [{ id: "plus", label: "30 crédits", credits: 30, bonus: 3, price: 1200 }]);
 });

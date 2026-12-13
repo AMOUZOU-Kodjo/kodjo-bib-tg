@@ -256,8 +256,11 @@ CREATE INDEX IF NOT EXISTS idx_admin_audit_admin ON admin_audit_log (admin_id, c
 -- Marketplace (documents payants)
 ALTER TABLE documents ADD COLUMN IF NOT EXISTS status TEXT NOT NULL DEFAULT 'approved';
 ALTER TABLE documents ADD COLUMN IF NOT EXISTS seller_id UUID REFERENCES users(id) ON DELETE SET NULL;
+ALTER TABLE documents ADD COLUMN IF NOT EXISTS featured_until TIMESTAMPTZ;
+ALTER TABLE documents ADD COLUMN IF NOT EXISTS featured_at TIMESTAMPTZ;
 CREATE INDEX IF NOT EXISTS idx_documents_seller ON documents (seller_id, created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_documents_status ON documents (status, created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_documents_featured ON documents (featured_until DESC) WHERE featured_until IS NOT NULL;
 
 CREATE TABLE IF NOT EXISTS seller_profiles (
   user_id UUID PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
@@ -266,10 +269,14 @@ CREATE TABLE IF NOT EXISTS seller_profiles (
   network TEXT CHECK (network IN ('togocel','moov_tg')),
   country TEXT NOT NULL DEFAULT 'TG',
   kyc_status TEXT NOT NULL DEFAULT 'none',
+  verified_badge BOOLEAN NOT NULL DEFAULT false,
+  badge_granted_at TIMESTAMPTZ,
   approved_at TIMESTAMPTZ,
   created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
   updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
+ALTER TABLE seller_profiles ADD COLUMN IF NOT EXISTS verified_badge BOOLEAN NOT NULL DEFAULT false;
+ALTER TABLE seller_profiles ADD COLUMN IF NOT EXISTS badge_granted_at TIMESTAMPTZ;
 
 CREATE TABLE IF NOT EXISTS document_orders (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -327,8 +334,11 @@ CREATE TABLE IF NOT EXISTS seller_ledger (
   payout_id UUID,
   amount NUMERIC(12,2) NOT NULL,
   entry_type TEXT NOT NULL CHECK (entry_type IN ('credit','debit')),
+  available_at TIMESTAMPTZ,
   created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
+ALTER TABLE seller_ledger ADD COLUMN IF NOT EXISTS available_at TIMESTAMPTZ;
+UPDATE seller_ledger SET available_at = created_at WHERE available_at IS NULL;
 CREATE INDEX IF NOT EXISTS idx_seller_ledger_seller_created ON seller_ledger (seller_id, created_at DESC);
 
 CREATE TABLE IF NOT EXISTS seller_payouts (

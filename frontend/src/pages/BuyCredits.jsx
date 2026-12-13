@@ -783,8 +783,17 @@ export default function BuyCredits() {
                       <div className="flex items-start justify-between gap-2">
                         <div>
                           <p className="text-sm font-semibold text-slate-900 dark:text-slate-100">{pack.label}</p>
-                          <p className="mt-1 text-2xl font-bold text-teal-700 dark:text-teal-300">{pack.credits}</p>
-                          <p className="text-xs text-slate-500 dark:text-slate-400">{t("creditsPage.credits")}</p>
+                          <p className="mt-1 text-2xl font-bold text-teal-700 dark:text-teal-300">
+                            {Number(pack.credits) + Number(pack.bonus || 0)}
+                          </p>
+                          <p className="text-xs text-slate-500 dark:text-slate-400">
+                            {t("creditsPage.credits")}
+                            {Number(pack.bonus) > 0 && (
+                              <span className="ml-1.5 rounded-full bg-amber-100 px-1.5 py-0.5 text-[10px] font-semibold text-amber-800 dark:bg-amber-500/15 dark:text-amber-300">
+                                +{pack.bonus} {t("creditsPage.bonus")}
+                              </span>
+                            )}
+                          </p>
                         </div>
                         {active && <ShieldCheck className="h-5 w-5 text-teal-700 dark:text-teal-300" />}
                       </div>

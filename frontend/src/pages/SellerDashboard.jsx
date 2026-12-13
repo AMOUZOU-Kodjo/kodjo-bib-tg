@@ -17,8 +17,10 @@ import {
   Banknote,
   CircleDollarSign,
   CheckCircle2,
-  BarChart3
+  BarChart3,
+  Sparkles
 } from "lucide-react";
+import { featureDocument } from "../api/documents";
 import { Button, Input, Select, FieldError, SpamProtection, useSpamProtection } from "../components/ui";
 import { toast } from "react-hot-toast";
 import { formatDate } from "../utils/format";
@@ -77,6 +79,7 @@ export default function SellerDashboard() {
   const [country, setCountry] = useState("TG");
   const [applying, setApplying] = useState(false);
   const [fieldErrors, setFieldErrors] = useState({});
+  const [featuringId, setFeaturingId] = useState(null);
   const applySpamGuard = useSpamProtection();
   const payoutSpamGuard = useSpamProtection();
 
@@ -169,6 +172,21 @@ export default function SellerDashboard() {
       payoutSpamGuard.reset();
     } finally {
       setRequesting(false);
+    }
+  };
+
+  const requestFeature = async (doc) => {
+    setFeaturingId(doc.id);
+    try {
+      const res = await featureDocument(doc.id);
+      toast.success(t("seller.featureSuccess", { days: res.data.durationDays }));
+      await load();
+    } catch (err) {
+      if (!applyServerFieldErrors(err, setFieldErrors)) {
+        toast.error(err.response?.data?.error?.message || t("common.error"));
+      }
+    } finally {
+      setFeaturingId(null);
     }
   };
 
@@ -275,7 +293,13 @@ export default function SellerDashboard() {
   // retrait en attente, pour éviter qu'un vendeur ne demande deux fois.
   const availableBalance = Number(data.availableBalance ?? data.balance ?? 0);
   const reservedBalance = Number(data.reservedBalance || 0);
+  const pendingClearance = Number(data.pendingClearanceBalance || 0);
+  const payoutDelayHours = Number(data.payoutDelayHours || 0);
+  const commissionRate = Number(data.commissionRate || 0);
   const minPayout = Number(data.minPayout || 0);
+  const featuredCostCredits = Number(data.featuredCostCredits || 0);
+  const featuredDurationDays = Number(data.featuredDurationDays || 0);
+  const sellerDocuments = data.documents || [];
 
   const salesCount = Number(data.salesCount ?? completedSales.length);
   const pendingSales = Number(data.pendingSales || 0);
@@ -305,6 +329,11 @@ export default function SellerDashboard() {
                 <p className="mt-1 text-3xl font-bold tracking-tight sm:text-4xl">{formatAmount(availableBalance)}</p>
                 {reservedBalance > 0 && (
                   <p className="mt-1 text-[11px] text-teal-100/75">{t("seller.reservedHint", { amount: formatAmount(reservedBalance) })}</p>
+                )}
+                {pendingClearance > 0 && (
+                  <p className="mt-1 text-[11px] text-teal-100/75">
+                    {t("seller.pendingClearanceHint", { amount: formatAmount(pendingClearance), hours: payoutDelayHours })}
+                  </p>
                 )}
               </div>
               <div className="flex gap-6">
@@ -536,6 +565,56 @@ export default function SellerDashboard() {
             </section>
           </div>
 
+          {/* Mise en avant payante */}
+          <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5 dark:border-slate-700 dark:bg-slate-900">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 className="flex items-center gap-2 text-sm font-semibold text-slate-900 dark:text-slate-100">
+                <Sparkles className="h-4 w-4 text-amber-500" aria-hidden="true" />
+                {t("seller.featureTitle")}
+              </h2>
+              <span className="rounded-full bg-amber-50 px-2.5 py-1 text-xs font-semibold text-amber-700 dark:bg-amber-950/40 dark:text-amber-300">
+                {t("seller.featureCost", { cost: featuredCostCredits, days: featuredDurationDays })}
+              </span>
+            </div>
+            <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">{t("seller.featureDesc")}</p>
+            {sellerDocuments.length === 0 ? (
+              <p className="mt-3 rounded-xl border border-dashed border-slate-200 px-3 py-6 text-center text-xs text-slate-500 dark:border-slate-700 dark:text-slate-400">
+                {t("seller.featureEmpty")}
+              </p>
+            ) : (
+              <ul className="mt-3 divide-y divide-slate-100 dark:divide-slate-800">
+                {sellerDocuments.map((doc) => {
+                  const active = doc.featured_until && new Date(doc.featured_until) > new Date();
+                  return (
+                    <li key={doc.id} className="flex flex-wrap items-center justify-between gap-3 py-2.5">
+                      <div className="min-w-0">
+                        <p className="truncate text-sm font-medium text-slate-900 dark:text-slate-100">{formatDocumentTitle(doc.title, t)}</p>
+                        <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                          {formatAmount(doc.price)} ·{" "}
+                          {active
+                            ? t("seller.featureActiveUntil", { date: formatDate(doc.featured_until) })
+                            : t("seller.featureInactive")}
+                        </p>
+                      </div>
+                      <Button
+                        variant="secondary"
+                        onClick={() => requestFeature(doc)}
+                        disabled={featuringId === doc.id}
+                      >
+                        <Sparkles className="h-3.5 w-3.5" />
+                        {featuringId === doc.id
+                          ? t("seller.featureProcessing")
+                          : active
+                            ? t("seller.featureExtend", { cost: featuredCostCredits })
+                            : t("seller.featureAction", { cost: featuredCostCredits })}
+                      </Button>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </section>
+
           {/* Demande de retrait */}
           <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5 dark:border-slate-700 dark:bg-slate-900">
             <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
@@ -549,6 +628,11 @@ export default function SellerDashboard() {
                   {t("seller.availableBalance")} : <span className="font-semibold text-slate-900 dark:text-slate-100">{formatAmount(availableBalance)}</span>
                   {minPayout > 0 && <> · {t("seller.minPayoutHint", { amount: formatAmount(minPayout) })}</>}
                 </p>
+                {payoutDelayHours > 0 && (
+                  <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                    {t("seller.payoutDelayHint", { hours: payoutDelayHours })}
+                  </p>
+                )}
                 <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
                   {networkLabel} · <span className="font-mono">{seller?.msisdn}</span>
                 </p>
@@ -650,7 +734,9 @@ export default function SellerDashboard() {
       {seller && isApproved && (
         <p className="flex items-center gap-2 text-xs text-slate-400 dark:text-slate-500">
           <Coins className="h-3.5 w-3.5" aria-hidden="true" />
-          {t("seller.footerNote")}
+          {commissionRate > 0
+            ? t("seller.footerNoteWithRate", { rate: Math.round(commissionRate * 100) })
+            : t("seller.footerNote")}
         </p>
       )}
     </div>

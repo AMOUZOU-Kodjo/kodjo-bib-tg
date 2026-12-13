@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { getStats, getAdminAnalytics, getUsers, updateUser, deleteUserAdmin, getAllDocuments, deleteDocumentAdmin, bulkDeleteDocuments, bulkUpdateDocumentsVisibility, getAdminSettings, updateAdminSettings, getAdminReports, updateAdminReportStatus, getAdminAudit, exportAdminData, getAdminCreditOrders, reviewAdminCreditOrder, broadcastAdmin, getAdminSellers, updateAdminSeller, getAdminSellerPayouts, updateAdminSellerPayout } from "../api/admin";
-import { Users, FileText, Download, MessageCircle, Shield, Trash2, Search, Settings, BookOpen, MailCheck, MailX, RefreshCw, Lock, Globe2, Flag, Check, X, History, BarChart3, HardDrive, Pencil, Coins, Save, RotateCcw, Wallet, Plus, Smartphone, FolderTree, Mail, Loader2, Eye, Home, User } from "lucide-react";
+import { getStats, getAdminAnalytics, getUsers, updateUser, deleteUserAdmin, getAllDocuments, deleteDocumentAdmin, bulkDeleteDocuments, bulkUpdateDocumentsVisibility, getAdminSettings, updateAdminSettings, getAdminReports, updateAdminReportStatus, getAdminAudit, exportAdminData, getAdminCreditOrders, reviewAdminCreditOrder, broadcastAdmin, getAdminSellers, updateAdminSeller, getAdminSellerPayouts, updateAdminSellerPayout, getAdminFinance } from "../api/admin";
+import { Users, FileText, Download, MessageCircle, Shield, Trash2, Search, Settings, BookOpen, MailCheck, MailX, RefreshCw, Lock, Globe2, Flag, Check, X, History, BarChart3, HardDrive, Pencil, Coins, Save, RotateCcw, Wallet, Plus, Smartphone, FolderTree, Mail, Loader2, Eye, Home, User, CircleDollarSign } from "lucide-react";
 import { Card, Button, Input, Select, Pagination, Toggle, Skeleton, FieldError } from "../components/ui";
 import CategoryManager from "../components/categories/CategoryManager";
 import AdminDocumentCard from "../components/documents/AdminDocumentCard";
@@ -33,6 +33,10 @@ const settingsKey = (value) => JSON.stringify({
   creditsInitiaux: Number(value?.creditsInitiaux) || 0,
   creditsParUpload: Number(value?.creditsParUpload) || 0,
   maxUploadSizeMb: Number(value?.maxUploadSizeMb) || 0,
+  commissionRate: Number(value?.commissionRate) || 0,
+  payoutDelayHours: Number(value?.payoutDelayHours) || 0,
+  featuredCostCredits: Number(value?.featuredCostCredits) || 0,
+  featuredDurationDays: Number(value?.featuredDurationDays) || 0,
   allowRegistrations: Boolean(value?.allowRegistrations),
   publicBrowsing: Boolean(value?.publicBrowsing),
   creditPacks: Array.isArray(value?.creditPacks) ? value.creditPacks : [],
@@ -66,6 +70,7 @@ export default function AdminDashboard() {
   const [sellerPayouts, setSellerPayouts] = useState([]);
   const [sellerPayoutsLoading, setSellerPayoutsLoading] = useState(false);
   const [payoutActionId, setPayoutActionId] = useState(null);
+  const [finance, setFinance] = useState(null);
   const [creditOrdersFilter, setCreditOrdersFilter] = useState("pending");
   const [reviewingOrderId, setReviewingOrderId] = useState(null);
   const [docsPage, setDocsPage] = useState(1);
@@ -105,6 +110,10 @@ export default function AdminDashboard() {
     creditsInitiaux: 0,
     creditsParUpload: 2,
     maxUploadSizeMb: 10,
+    commissionRate: 0.1,
+    payoutDelayHours: 48,
+    featuredCostCredits: 10,
+    featuredDurationDays: 30,
     allowRegistrations: true,
     publicBrowsing: true,
     creditPacks: [],
@@ -158,8 +167,12 @@ export default function AdminDashboard() {
   const loadSellerPayouts = async () => {
     setSellerPayoutsLoading(true);
     try {
-      const res = await getAdminSellerPayouts();
+      const [res, financeRes] = await Promise.all([
+        getAdminSellerPayouts(),
+        getAdminFinance().catch(() => null)
+      ]);
       setSellerPayouts(res.data.payouts || []);
+      setFinance(financeRes?.data || null);
     } catch (err) {
       toast.error(err.response?.data?.error?.message || t("admin.loadError"));
     } finally {
@@ -173,6 +186,22 @@ export default function AdminDashboard() {
       const res = await updateAdminSeller(seller.user_id, { status });
       setSellers((prev) => prev.map((item) => (item.user_id === seller.user_id ? { ...item, ...res.data.seller } : item)));
       toast.success("Statut vendeur mis à jour");
+    } catch (err) {
+      toast.error(err.response?.data?.error?.message || t("admin.loadError"));
+    } finally {
+      setSellerActionId(null);
+    }
+  };
+
+  const handleSellerBadge = async (seller) => {
+    setSellerActionId(seller.user_id);
+    try {
+      const res = await updateAdminSeller(seller.user_id, {
+        status: seller.status || "pending",
+        verifiedBadge: !seller.verified_badge
+      });
+      setSellers((prev) => prev.map((item) => (item.user_id === seller.user_id ? { ...item, ...res.data.seller } : item)));
+      toast.success(res.data.seller.verified_badge ? "Badge vérifié accordé" : "Badge vérifié retiré");
     } catch (err) {
       toast.error(err.response?.data?.error?.message || t("admin.loadError"));
     } finally {
@@ -368,6 +397,10 @@ export default function AdminDashboard() {
     const creditsInitiaux = Number(settings.creditsInitiaux);
     const creditsParUpload = Number(settings.creditsParUpload);
     const maxUploadSizeMb = Number(settings.maxUploadSizeMb);
+    const commissionRate = Number(settings.commissionRate);
+    const payoutDelayHours = Number(settings.payoutDelayHours);
+    const featuredCostCredits = Number(settings.featuredCostCredits);
+    const featuredDurationDays = Number(settings.featuredDurationDays);
     const tMoneyNumber = String(settings.tMoneyNumber ?? "").trim();
     const moovNumber = String(settings.moovNumber ?? "").trim();
     const beneficiaryName = String(settings.beneficiaryName ?? "").trim();
@@ -385,6 +418,18 @@ export default function AdminDashboard() {
     if (!Number.isInteger(maxUploadSizeMb) || maxUploadSizeMb < 1 || maxUploadSizeMb > 100) {
       nextErrors.maxUploadSizeMb = t("admin.maxUploadInvalid");
     }
+    if (!Number.isFinite(commissionRate) || commissionRate < 0 || commissionRate > 0.5) {
+      nextErrors.commissionRate = t("admin.commissionInvalid");
+    }
+    if (!Number.isInteger(payoutDelayHours) || payoutDelayHours < 0 || payoutDelayHours > 720) {
+      nextErrors.payoutDelayHours = t("admin.payoutDelayInvalid");
+    }
+    if (!Number.isInteger(featuredCostCredits) || featuredCostCredits < 0 || featuredCostCredits > 100000) {
+      nextErrors.featuredCostCredits = t("admin.creditsRangeInvalid");
+    }
+    if (!Number.isInteger(featuredDurationDays) || featuredDurationDays < 1 || featuredDurationDays > 365) {
+      nextErrors.featuredDurationDays = t("admin.featuredDurationInvalid");
+    }
     if (!/^[0-9+() .-]{0,30}$/.test(tMoneyNumber)) nextErrors.tMoneyNumber = t("admin.phoneInvalid");
     if (!/^[0-9+() .-]{0,30}$/.test(moovNumber)) nextErrors.moovNumber = t("admin.phoneInvalid");
     if (beneficiaryName.length > 80) nextErrors.beneficiaryName = t("common.fieldTooLong");
@@ -393,10 +438,12 @@ export default function AdminDashboard() {
     packs.forEach((pack, index) => {
       const label = String(pack.label ?? "").trim();
       const credits = Number(pack.credits);
+      const bonus = pack.bonus === undefined || pack.bonus === "" ? 0 : Number(pack.bonus);
       const price = Number(pack.price);
       if (!label) nextErrors[`packLabel-${index}`] = t("common.requiredField");
       else if (label.length > 40) nextErrors[`packLabel-${index}`] = t("common.fieldTooLong");
       if (!Number.isInteger(credits) || credits < 1 || credits > 100000) nextErrors[`packCredits-${index}`] = t("admin.creditsRangeInvalid");
+      if (!Number.isInteger(bonus) || bonus < 0 || bonus > 100000) nextErrors[`packBonus-${index}`] = t("admin.creditsRangeInvalid");
       if (!Number.isInteger(price) || price < 0 || price > 100000000) nextErrors[`packPrice-${index}`] = t("admin.priceInvalid");
     });
     setSettingsFieldErrors(nextErrors);
@@ -410,6 +457,10 @@ export default function AdminDashboard() {
         creditsInitiaux,
         creditsParUpload,
         maxUploadSizeMb,
+        commissionRate,
+        payoutDelayHours,
+        featuredCostCredits,
+        featuredDurationDays,
         allowRegistrations: Boolean(settings.allowRegistrations),
         publicBrowsing: Boolean(settings.publicBrowsing),
         creditPacks: settings.creditPacks,
@@ -441,6 +492,10 @@ export default function AdminDashboard() {
         creditsInitiaux: 0,
         creditsParUpload: 2,
         maxUploadSizeMb: 10,
+        commissionRate: 0.1,
+        payoutDelayHours: 48,
+        featuredCostCredits: 10,
+        featuredDurationDays: 30,
         allowRegistrations: true,
         publicBrowsing: true,
         creditPacks: [],
@@ -1931,6 +1986,12 @@ export default function AdminDashboard() {
                           <span className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${statusTone}`}>
                             {seller.status || "pending"}
                           </span>
+                          {seller.verified_badge && (
+                            <span className="inline-flex items-center gap-1 rounded-full bg-teal-50 px-2.5 py-0.5 text-xs font-medium text-teal-700 dark:bg-teal-500/10 dark:text-teal-300">
+                              <Shield className="h-3 w-3" />
+                              {t("admin.verifiedSellerBadge")}
+                            </span>
+                          )}
                           <span className="text-xs text-slate-500 dark:text-slate-400">{formatDate(seller.created_at)}</span>
                         </div>
                         <p className="mt-2 text-sm font-semibold text-slate-900 dark:text-slate-100">
@@ -1944,6 +2005,19 @@ export default function AdminDashboard() {
                         </div>
                       </div>
                       <div className="flex shrink-0 flex-wrap items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => handleSellerBadge(seller)}
+                          disabled={sellerActionId === seller.user_id}
+                          className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-medium disabled:opacity-50 ${
+                            seller.verified_badge
+                              ? "bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-700 dark:text-slate-200"
+                              : "bg-teal-50 text-teal-800 hover:bg-teal-100 dark:bg-teal-500/10 dark:text-teal-300"
+                          }`}
+                        >
+                          <Shield className="h-3.5 w-3.5" />
+                          {seller.verified_badge ? t("admin.removeVerifiedBadge") : t("admin.grantVerifiedBadge")}
+                        </button>
                         {seller.status !== "approved" && (
                           <button
                             type="button"
@@ -1992,6 +2066,42 @@ export default function AdminDashboard() {
             </Button>
           </div>
 
+          {finance && (
+            <div className="mb-4 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+              {[
+                { label: t("admin.financeGross"), value: finance.gross, tone: "border-slate-200 dark:border-slate-700" },
+                { label: t("admin.financePlatformFees", { rate: Math.round((finance.commissionRate || 0) * 100) }), value: finance.platformFees, tone: "border-teal-200 dark:border-teal-900" },
+                { label: t("admin.financeProviderFees"), value: finance.providerFees, tone: "border-amber-200 dark:border-amber-900" },
+                { label: t("admin.financeNetMargin"), value: finance.netMargin, tone: "border-emerald-200 dark:border-emerald-900" }
+              ].map((item) => (
+                <div key={item.label} className={`rounded-xl border bg-white p-3 dark:bg-slate-800 ${item.tone}`}>
+                  <p className="text-[11px] font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400">{item.label}</p>
+                  <p className="mt-1 text-lg font-bold text-slate-900 dark:text-slate-100">
+                    {new Intl.NumberFormat("fr-FR").format(Number(item.value) || 0)} FCFA
+                  </p>
+                </div>
+              ))}
+            </div>
+          )}
+          {finance && (
+            <p className="mb-4 rounded-xl border border-sky-100 bg-sky-50 px-3 py-2 text-xs text-sky-800 dark:border-sky-500/20 dark:bg-sky-500/10 dark:text-sky-200">
+              {t("admin.financeFeeMode", { mode: finance.saspayFeeMode || "—" })}
+              {" · "}
+              {t("admin.financePayouts", {
+                paid: new Intl.NumberFormat("fr-FR").format(finance.payoutsPaid || 0),
+                reserved: new Intl.NumberFormat("fr-FR").format(finance.payoutsReserved || 0),
+                count: finance.payoutsActive || 0
+              })}
+            </p>
+          )}
+          {finance && finance.saspayFeeMode === "DEDUCTED" && Number(finance.providerFees) > 0 && (
+            <p className="mb-4 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800 dark:border-amber-500/20 dark:bg-amber-500/10 dark:text-amber-200">
+              {t("admin.financeDeductedWarning", {
+                fees: new Intl.NumberFormat("fr-FR").format(finance.providerFees || 0)
+              })}
+            </p>
+          )}
+
           {sellerPayoutsLoading ? (
             <div className="py-12 text-center text-sm text-slate-500 dark:text-slate-400">{t("common.loading")}</div>
           ) : sellerPayouts.length === 0 ? (
@@ -2007,6 +2117,12 @@ export default function AdminDashboard() {
                       ? "bg-sky-50 text-sky-700 dark:bg-sky-500/10 dark:text-sky-300"
                       : "bg-amber-50 text-amber-700 dark:bg-amber-500/10 dark:text-amber-300";
                 const actionable = payout.status === "requested" || payout.status === "approved";
+                const ledgerBalance = Number(payout.ledger_balance) || 0;
+                const availableLedger = Number(payout.available_ledger) || 0;
+                const reservedBalance = Number(payout.reserved_balance) || 0;
+                const currentReserved = ["requested", "approved", "processing"].includes(payout.status) ? Number(payout.amount) || 0 : 0;
+                const availableBalance = Math.max(0, availableLedger - reservedBalance - currentReserved);
+                const pendingClearance = Math.max(0, ledgerBalance - availableLedger);
                 return (
                   <article key={payout.id} className="rounded-xl border border-slate-100 bg-white p-4 dark:border-slate-700 dark:bg-slate-800">
                     <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
@@ -2027,6 +2143,15 @@ export default function AdminDashboard() {
                           <span>Référence : <span className="font-mono">{payout.id.slice(0, 8)}</span></span>
                           {payout.paid_at && <span>Payé le : {formatDate(payout.paid_at)}</span>}
                           {payout.failure_reason && <span>Motif : {payout.failure_reason}</span>}
+                        </div>
+                        <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 rounded-lg bg-slate-50 px-2.5 py-1.5 text-xs text-slate-600 dark:bg-slate-900/50 dark:text-slate-300">
+                          <span>{t("admin.sellerLedger")} : <strong>{new Intl.NumberFormat("fr-FR").format(ledgerBalance)} FCFA</strong></span>
+                          <span>{t("admin.sellerAvailable")} : <strong className={availableBalance >= Number(payout.amount) ? "text-emerald-700 dark:text-emerald-400" : "text-red-600 dark:text-red-400"}>{new Intl.NumberFormat("fr-FR").format(availableBalance)} FCFA</strong></span>
+                          <span>{t("admin.sellerReserved")} : <strong>{new Intl.NumberFormat("fr-FR").format(reservedBalance)} FCFA</strong></span>
+                          {pendingClearance > 0 && (
+                            <span>{t("admin.sellerPendingClearance")} : <strong className="text-amber-700 dark:text-amber-400">{new Intl.NumberFormat("fr-FR").format(pendingClearance)} FCFA</strong></span>
+                          )}
+                          <span>{t("admin.sellerActivePayouts")} : <strong>{payout.active_payouts || 0}</strong></span>
                         </div>
                       </div>
                       {actionable && (
@@ -2376,6 +2501,99 @@ export default function AdminDashboard() {
                 </div>
               </Card>
 
+              <Card className="p-4 sm:p-6">
+                <div className="mb-5 flex items-start gap-3">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-300">
+                    <CircleDollarSign className="h-5 w-5" />
+                  </div>
+                  <div className="min-w-0">
+                    <h3 className="font-semibold text-slate-900 dark:text-slate-100">{t("admin.revenueSection")}</h3>
+                    <p className="text-xs text-slate-500 dark:text-slate-400">{t("admin.revenueSectionDesc")}</p>
+                  </div>
+                </div>
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  <div>
+                    <label htmlFor="settings-commission" className="mb-1 block text-sm text-slate-600 dark:text-slate-400">{t("admin.commissionRate")}</label>
+                    <Input
+                      id="settings-commission"
+                      type="number"
+                      min="0"
+                      max="0.5"
+                      step="0.01"
+                      value={settings.commissionRate}
+                      onChange={(e) => {
+                        setSettings({ ...settings, commissionRate: e.target.value });
+                        setSettingsFieldErrors((x) => ({ ...x, commissionRate: "" }));
+                      }}
+                      aria-invalid={Boolean(settingsFieldErrors.commissionRate)}
+                      aria-describedby={settingsFieldErrors.commissionRate ? "settings-commission-error" : "settings-commission-hint"}
+                      required
+                    />
+                    <FieldError id="settings-commission-error" message={settingsFieldErrors.commissionRate} />
+                    <p id="settings-commission-hint" className="mt-1 text-xs text-slate-500 dark:text-slate-400">{t("admin.commissionRateHint")}</p>
+                  </div>
+                  <div>
+                    <label htmlFor="settings-payout-delay" className="mb-1 block text-sm text-slate-600 dark:text-slate-400">{t("admin.payoutDelayHours")}</label>
+                    <Input
+                      id="settings-payout-delay"
+                      type="number"
+                      min="0"
+                      max="720"
+                      step="1"
+                      value={settings.payoutDelayHours}
+                      onChange={(e) => {
+                        setSettings({ ...settings, payoutDelayHours: e.target.value });
+                        setSettingsFieldErrors((x) => ({ ...x, payoutDelayHours: "" }));
+                      }}
+                      aria-invalid={Boolean(settingsFieldErrors.payoutDelayHours)}
+                      aria-describedby={settingsFieldErrors.payoutDelayHours ? "settings-payout-delay-error" : "settings-payout-delay-hint"}
+                      required
+                    />
+                    <FieldError id="settings-payout-delay-error" message={settingsFieldErrors.payoutDelayHours} />
+                    <p id="settings-payout-delay-hint" className="mt-1 text-xs text-slate-500 dark:text-slate-400">{t("admin.payoutDelayHint")}</p>
+                  </div>
+                  <div>
+                    <label htmlFor="settings-featured-cost" className="mb-1 block text-sm text-slate-600 dark:text-slate-400">{t("admin.featuredCostCredits")}</label>
+                    <Input
+                      id="settings-featured-cost"
+                      type="number"
+                      min="0"
+                      max="100000"
+                      step="1"
+                      value={settings.featuredCostCredits}
+                      onChange={(e) => {
+                        setSettings({ ...settings, featuredCostCredits: e.target.value });
+                        setSettingsFieldErrors((x) => ({ ...x, featuredCostCredits: "" }));
+                      }}
+                      aria-invalid={Boolean(settingsFieldErrors.featuredCostCredits)}
+                      aria-describedby={settingsFieldErrors.featuredCostCredits ? "settings-featured-cost-error" : "settings-featured-cost-hint"}
+                      required
+                    />
+                    <FieldError id="settings-featured-cost-error" message={settingsFieldErrors.featuredCostCredits} />
+                    <p id="settings-featured-cost-hint" className="mt-1 text-xs text-slate-500 dark:text-slate-400">{t("admin.featuredCostHint")}</p>
+                  </div>
+                  <div>
+                    <label htmlFor="settings-featured-days" className="mb-1 block text-sm text-slate-600 dark:text-slate-400">{t("admin.featuredDurationDays")}</label>
+                    <Input
+                      id="settings-featured-days"
+                      type="number"
+                      min="1"
+                      max="365"
+                      step="1"
+                      value={settings.featuredDurationDays}
+                      onChange={(e) => {
+                        setSettings({ ...settings, featuredDurationDays: e.target.value });
+                        setSettingsFieldErrors((x) => ({ ...x, featuredDurationDays: "" }));
+                      }}
+                      aria-invalid={Boolean(settingsFieldErrors.featuredDurationDays)}
+                      aria-describedby={settingsFieldErrors.featuredDurationDays ? "settings-featured-days-error" : undefined}
+                      required
+                    />
+                    <FieldError id="settings-featured-days-error" message={settingsFieldErrors.featuredDurationDays} />
+                  </div>
+                </div>
+              </Card>
+
               <Card className="p-4 sm:p-6 xl:col-span-2">
                 <div className="mb-5 flex items-start gap-3">
                   <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-teal-50 text-teal-700 dark:bg-teal-500/10 dark:text-teal-300">
@@ -2467,7 +2685,7 @@ export default function AdminDashboard() {
                     </p>
                   ) : (
                     (settings.creditPacks || []).map((pack, index) => (
-                      <div key={`${pack.id}-${index}`} className="grid grid-cols-1 gap-2 rounded-xl border border-slate-100 p-3 dark:border-slate-700 sm:grid-cols-[1.4fr_0.7fr_0.9fr_auto] sm:items-end">
+                      <div key={`${pack.id}-${index}`} className="grid grid-cols-1 gap-2 rounded-xl border border-slate-100 p-3 dark:border-slate-700 sm:grid-cols-[1.4fr_0.6fr_0.6fr_0.9fr_auto] sm:items-end">
                         <div>
                           <label className="mb-1 block text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400">{t("admin.packLabel")}</label>
                           <Input
@@ -2494,6 +2712,20 @@ export default function AdminDashboard() {
                             required
                           />
                           <FieldError id={`pack-credits-${index}-error`} message={settingsFieldErrors[`packCredits-${index}`]} />
+                        </div>
+                        <div>
+                          <label className="mb-1 block text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400">{t("admin.packBonus")}</label>
+                          <Input
+                            type="number"
+                            min="0"
+                            max="100000"
+                            step="1"
+                            value={pack.bonus ?? 0}
+                            onChange={(e) => updateCreditPack(index, "bonus", e.target.value)}
+                            aria-invalid={Boolean(settingsFieldErrors[`packBonus-${index}`])}
+                            aria-describedby={settingsFieldErrors[`packBonus-${index}`] ? `pack-bonus-${index}-error` : undefined}
+                          />
+                          <FieldError id={`pack-bonus-${index}-error`} message={settingsFieldErrors[`packBonus-${index}`]} />
                         </div>
                         <div>
                           <label className="mb-1 block text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400">{t("admin.packPrice")}</label>

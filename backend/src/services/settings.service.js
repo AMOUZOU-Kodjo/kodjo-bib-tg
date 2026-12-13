@@ -2,9 +2,9 @@ import { query } from "../config/db.js";
 import { config } from "../config/env.js";
 
 export const DEFAULT_CREDIT_PACKS = [
-  { id: "starter", label: "Découverte", credits: 10, price: 500 },
-  { id: "plus", label: "Confort", credits: 30, price: 1200 },
-  { id: "pro", label: "Passion", credits: 60, price: 2000 }
+  { id: "starter", label: "Découverte", credits: 10, bonus: 0, price: 500 },
+  { id: "plus", label: "Confort", credits: 30, bonus: 3, price: 1200 },
+  { id: "pro", label: "Passion", credits: 60, bonus: 10, price: 2000 }
 ];
 
 const DEFAULTS = {
@@ -18,6 +18,10 @@ const DEFAULTS = {
   allowRegistrations: true,
   publicBrowsing: config.publicBrowsing,
   creditPacks: DEFAULT_CREDIT_PACKS,
+  commissionRate: config.commissionRate,
+  payoutDelayHours: config.payoutDelayHours,
+  featuredCostCredits: config.featuredCostCredits,
+  featuredDurationDays: config.featuredDurationDays || 30,
   tMoneyNumber: "",
   moovNumber: "",
   beneficiaryName: ""
@@ -33,15 +37,17 @@ export function normalizeCreditPacks(value) {
   for (const [index, raw] of value.slice(0, MAX_PACKS).entries()) {
     if (!raw || typeof raw !== "object") continue;
     const credits = Number(raw.credits);
+    const bonus = raw.bonus === undefined || raw.bonus === null || raw.bonus === "" ? 0 : Number(raw.bonus);
     const price = Number(raw.price);
     if (!Number.isInteger(credits) || credits < 1 || credits > 100000) continue;
+    if (!Number.isInteger(bonus) || bonus < 0 || bonus > 100000) continue;
     if (!Number.isInteger(price) || price < 0 || price > 100000000) continue;
     let id = typeof raw.id === "string" ? raw.id.trim() : "";
     if (!PACK_ID_RE.test(id) || seen.has(id.toLowerCase())) id = `pack-${index + 1}`;
     while (seen.has(id.toLowerCase())) id = `${id}-${index + 1}`;
     seen.add(id.toLowerCase());
     const label = String(raw.label ?? "").replace(/\s+/g, " ").trim().slice(0, 40);
-    packs.push({ id, label: label || `${credits} crédits`, credits, price });
+    packs.push({ id, label: label || `${credits} crédits`, credits, bonus, price });
   }
   return packs;
 }
@@ -86,6 +92,22 @@ export async function getSettings({ fresh = false } = {}) {
         const value = Number(row.value);
         if (Number.isFinite(value)) settings[row.key] = value;
       }
+      if (row.key === "commissionRate") {
+        const value = Number(row.value);
+        if (Number.isFinite(value) && value >= 0 && value <= 0.5) settings.commissionRate = value;
+      }
+      if (row.key === "payoutDelayHours") {
+        const value = Number(row.value);
+        if (Number.isInteger(value) && value >= 0 && value <= 720) settings.payoutDelayHours = value;
+      }
+      if (row.key === "featuredCostCredits") {
+        const value = Number(row.value);
+        if (Number.isInteger(value) && value >= 0 && value <= 100000) settings.featuredCostCredits = value;
+      }
+      if (row.key === "featuredDurationDays") {
+        const value = Number(row.value);
+        if (Number.isInteger(value) && value >= 1 && value <= 365) settings.featuredDurationDays = value;
+      }
       if (row.key === "maxUploadSizeMb") {
         const value = Number(row.value);
         if (Number.isInteger(value) && value >= 1 && value <= 100) settings[row.key] = value;
@@ -126,6 +148,10 @@ export async function saveSettings(values) {
     ["allowRegistrations", values.allowRegistrations],
     ["publicBrowsing", values.publicBrowsing],
     ["creditPacks", values.creditPacks === undefined ? undefined : JSON.stringify(values.creditPacks)],
+    ["commissionRate", values.commissionRate],
+    ["payoutDelayHours", values.payoutDelayHours],
+    ["featuredCostCredits", values.featuredCostCredits],
+    ["featuredDurationDays", values.featuredDurationDays],
     ["tMoneyNumber", values.tMoneyNumber],
     ["moovNumber", values.moovNumber],
     ["beneficiaryName", values.beneficiaryName]

@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import toast from "react-hot-toast";
-import { BookOpen, Calendar, FileText, UserCheck, UserPlus } from "lucide-react";
+import { BadgeCheck, BookOpen, Calendar, FileText, UserCheck, UserPlus } from "lucide-react";
 import { getAuthor, getAuthorDocuments, toggleFollow } from "../api/users";
 import { useAuth } from "../context/AuthContext";
 import { DocumentCard } from "../components/documents/DocumentCard";
@@ -133,8 +133,11 @@ export default function Author() {
               <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-teal-700 dark:text-teal-300">
                 {t("author.profileLabel")}
               </p>
-              <h1 className="truncate text-xl font-bold tracking-tight text-slate-900 dark:text-slate-100 sm:text-2xl">
+              <h1 className="flex items-center gap-2 truncate text-xl font-bold tracking-tight text-slate-900 dark:text-slate-100 sm:text-2xl">
                 {author.display_name}
+                {author.verified_badge && (
+                  <BadgeCheck className="h-5 w-5 shrink-0 text-teal-600 dark:text-teal-400" aria-label={t("document.verifiedAuthor")} title={t("document.verifiedAuthor")} />
+                )}
               </h1>
               <div className="mt-1.5 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-slate-500 dark:text-slate-400">
                 <span className="inline-flex items-center gap-1.5">
