@@ -405,7 +405,7 @@ Important :
 - **Montant maximum de retrait** : réglable depuis l'administration (`maxPayout`, `MAX_PAYOUT_XOF`, 500 000 FCFA par défaut ; `0` = pas de plafond).
 - **Double vérification avant paiement** : l'admin revérifie le solde disponible avant d'envoyer le virement ; si les fonds ont disparu, le retrait est annulé automatiquement.
 - **Prix minimum d'un document payant** : réglable depuis l'administration (`minDocumentPrice`, `MIN_DOCUMENT_PRICE_XOF` en secours, 500 FCFA par défaut), validée côté backend et affichée dans le formulaire de dépôt.
-- **Documents privés** : un administrateur ne peut jamais rendre public un document marqué privé ; il peut seulement masquer un document public. Toute tentative renvoie `PRIVATE_DOCUMENT_LOCKED` (409).
+- **Documents privés** : un administrateur ne peut jamais rendre public un document marqué privé ; il peut seulement masquer un document public. Toute tentative renvoie `PRIVATE_DOCUMENT_LOCKED` (409). Le dépôt d'un document privé coûte 1 crédit payant (`paid_credits`) : les crédits gagnés par les dépôts ne sont jamais utilisés pour le financer. Un dépôt privé ne rapporte pas non plus les crédits de dépôt (`creditsParUpload`), réservés aux documents publics.
 - **Délai de sécurité (clearing)** : chaque crédit du ledger porte une date `available_at`. Une vente n'est retirable qu'après `MIN_PAYOUT_DELAY_HOURS` (48 h par défaut). Le tableau de bord distingue solde total, solde en attente de disponibilité, solde réservé et solde retirable.
 - **Écran admin des retraits** : `GET /admin/seller-payouts` renvoie, pour chaque retrait, le solde du ledger, le solde retirable, le solde réservé et le nombre de retraits actifs du vendeur.
 

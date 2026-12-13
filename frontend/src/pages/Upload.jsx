@@ -267,6 +267,8 @@ export default function Upload({ selling = false }) {
             ? t("upload.duplicateBlocked", { title: apiError.document.title })
             : t("upload.duplicateBlockedGeneric")
         );
+      } else if (apiError?.code === "INSUFFICIENT_CREDITS") {
+        toast.error(t("upload.privateCreditRequired"));
       } else if (!applyServerFieldErrors(err, setFieldErrors)) {
         toast.error(apiError?.message || t("upload.toastError"));
       }

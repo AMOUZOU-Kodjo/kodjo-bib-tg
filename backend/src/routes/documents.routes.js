@@ -441,20 +441,17 @@ router.post("/", authRequired, requireVerified, uploadLimiter, uploadSingle("fil
     return res.status(409).json(buildDuplicateError(duplicate, req.user.id));
   }
 
-  let privateCreditRequired = false;
+  // Un document privé est un dépôt payant : il coûte 1 crédit acheté.
+  // Les crédits gagnés en déposant des documents ne peuvent pas le payer.
   if (visibility === "private") {
-    const countRes = await query(
-      "SELECT COUNT(*)::int AS c FROM documents WHERE owner_id = $1 AND visibility = 'private'",
-      [req.user.id]
-    );
-    if ((countRes.rows[0]?.c || 0) >= 2) {
-      privateCreditRequired = true;
-      const userRes = await query("SELECT paid_credits FROM users WHERE id = $1", [req.user.id]);
-      if ((userRes.rows[0]?.paid_credits || 0) < 1) {
-        return res.status(402).json({
-          error: { code: "INSUFFICIENT_CREDITS", message: "Crédits insuffisants pour déposer un document privé (max 2 gratuits)" }
-        });
-      }
+    const userRes = await query("SELECT paid_credits FROM users WHERE id = $1", [req.user.id]);
+    if (Number(userRes.rows[0]?.paid_credits || 0) < 1) {
+      return res.status(402).json({
+        error: {
+          code: "INSUFFICIENT_CREDITS",
+          message: "Le dépôt d'un document privé coûte 1 crédit payant. Vos crédits gagnés par les dépôts ne sont pas utilisés."
+        }
+      });
     }
   }
 
@@ -483,22 +480,36 @@ router.post("/", authRequired, requireVerified, uploadLimiter, uploadSingle("fil
     }
     client = await pool.connect();
     await client.query("BEGIN");
+    if (visibility === "private") {
+      // Verrouille le solde pour éviter deux dépôts privés simultanés
+      // financés par le même crédit payant.
+      const lockRes = await client.query("SELECT paid_credits FROM users WHERE id = $1 FOR UPDATE", [req.user.id]);
+      if (Number(lockRes.rows[0]?.paid_credits || 0) < 1) {
+        const err = new Error("Le dépôt d'un document privé coûte 1 crédit payant. Vos crédits gagnés par les dépôts ne sont pas utilisés.");
+        err.status = 402;
+        err.code = "INSUFFICIENT_CREDITS";
+        throw err;
+      }
+    }
     const docRes = await client.query(
       `INSERT INTO documents (owner_id, title, description, category, category_id, original_filename, content_hash, mime_type, size_bytes, cloudinary_public_id, cloudinary_resource_type, preview_public_id, tags, visibility, price, seller_whatsapp)
        VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16) RETURNING *`,
       [req.user.id, title, description || null, category || null, categoryId, req.file.originalname, contentHash, req.file.mimetype, optimizedFile.finalSize, uploaded.public_id, "raw", preview?.public_id || null, tags, visibility, price, sellerWhatsapp]
     );
     const doc = docRes.rows[0];
-    let credits = await addCreditsOnUpload(client, req.user.id, doc.id);
-    if (privateCreditRequired) {
+    if (visibility === "private") {
+      // Le dépôt privé est payant : 1 crédit acheté, jamais un crédit gagné.
+      // Il ne rapporte pas non plus les crédits de dépôt, réservés aux publications.
       await client.query("UPDATE users SET paid_credits = paid_credits - 1 WHERE id = $1", [req.user.id]);
       await client.query(
         "INSERT INTO credit_transactions (user_id, delta, reason, document_id) VALUES ($1, $2, 'private_upload', $3)",
         [req.user.id, -1, doc.id]
       );
-      const finalRes = await client.query("SELECT credits, paid_credits FROM users WHERE id = $1", [req.user.id]);
-      credits = (finalRes.rows[0]?.credits || 0) + (finalRes.rows[0]?.paid_credits || 0);
+    } else {
+      await addCreditsOnUpload(client, req.user.id, doc.id);
     }
+    const balanceRes = await client.query("SELECT credits, paid_credits FROM users WHERE id = $1", [req.user.id]);
+    const credits = (balanceRes.rows[0]?.credits || 0) + (balanceRes.rows[0]?.paid_credits || 0);
     await client.query("COMMIT");
     committed = true;
     notifyDocumentUpload({ documentId: doc.id }).catch((err) => {
