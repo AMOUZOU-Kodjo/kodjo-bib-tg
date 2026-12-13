@@ -9,6 +9,7 @@ import {
   AUTH_ROUTES,
   FOCUS_ROUTES,
   FOOTERLESS_PREFIXES,
+  isSelfShellRoute,
   isWorkspaceRoute,
   matchesPath
 } from "../../config/layout";
@@ -16,14 +17,11 @@ import {
 export default function Layout({ children }) {
   const [commandOpen, setCommandOpen] = useState(false);
   const location = useLocation();
-  const isAdmin = location.pathname.startsWith("/admin");
   const isAuth = AUTH_ROUTES.includes(location.pathname);
   const isFocus = FOCUS_ROUTES.includes(location.pathname);
   const isWorkspace = isWorkspaceRoute(location.pathname);
-  const isProfile = location.pathname === "/profile";
   const hideNavbar = isAuth || isFocus || isWorkspace;
-  const hideFooter =
-    isAdmin || isAuth || isWorkspace || matchesPath(location.pathname, FOOTERLESS_PREFIXES);
+  const hideFooter = isAuth || isWorkspace || matchesPath(location.pathname, FOOTERLESS_PREFIXES);
 
   useEffect(() => {
     const open = () => setCommandOpen(true);
@@ -50,7 +48,7 @@ export default function Layout({ children }) {
       {!hideNavbar && <Navbar />}
       {isAuth || isWorkspace ? (
         <main className="flex h-full min-h-0 w-full flex-1">
-          {isWorkspace && !isProfile ? <WorkspacePage>{children}</WorkspacePage> : children}
+          {isWorkspace && !isSelfShellRoute(location.pathname) ? <WorkspacePage>{children}</WorkspacePage> : children}
         </main>
       ) : (
         <main
@@ -58,8 +56,8 @@ export default function Layout({ children }) {
             hideNavbar ? "" : "pt-[65px] sm:pt-[69px] lg:pt-[65px]"
           }`}
         >
-          {!isAdmin && <CategoryBar />}
-          <div className={isAdmin ? "w-full" : "mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8"}>
+          <CategoryBar />
+          <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
             {children}
           </div>
         </main>

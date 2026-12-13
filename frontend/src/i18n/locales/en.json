@@ -1385,6 +1385,13 @@
   },
   "admin": {
     "title": "Administration",
+    "groupPilotage": "Pilotage",
+    "groupModeration": "Moderation",
+    "groupCommerce": "Commerce",
+    "groupSystem": "System",
+    "sellers": "Sellers",
+    "sellerPayouts": "Seller payouts",
+    "broadcast": "Global message",
     "desc": "Dashboard and platform management.",
     "overview": "Overview",
     "analytics": "Analytics",

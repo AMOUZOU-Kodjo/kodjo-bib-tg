@@ -1,10 +1,13 @@
 import { useState, useEffect } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { getStats, getAdminAnalytics, getUsers, updateUser, deleteUserAdmin, getAllDocuments, deleteDocumentAdmin, bulkDeleteDocuments, bulkUpdateDocumentsVisibility, getAdminSettings, updateAdminSettings, getAdminReports, updateAdminReportStatus, getAdminAudit, exportAdminData, getAdminCreditOrders, reviewAdminCreditOrder, broadcastAdmin, getAdminSellers, updateAdminSeller, getAdminSellerPayouts, updateAdminSellerPayout } from "../api/admin";
-import { Users, FileText, Download, MessageCircle, Shield, Trash2, Search, Settings, BookOpen, MailCheck, MailX, RefreshCw, Lock, Globe2, Flag, Check, X, History, BarChart3, HardDrive, Pencil, Coins, Save, RotateCcw, Wallet, Plus, Smartphone, FolderTree, Mail, Loader2, Eye } from "lucide-react";
+import { Users, FileText, Download, MessageCircle, Shield, Trash2, Search, Settings, BookOpen, MailCheck, MailX, RefreshCw, Lock, Globe2, Flag, Check, X, History, BarChart3, HardDrive, Pencil, Coins, Save, RotateCcw, Wallet, Plus, Smartphone, FolderTree, Mail, Loader2, Eye, Home, User } from "lucide-react";
 import { Card, Button, Input, Select, Pagination, Toggle, Skeleton, FieldError } from "../components/ui";
 import CategoryManager from "../components/categories/CategoryManager";
 import AdminDocumentCard from "../components/documents/AdminDocumentCard";
+import WorkspaceLayout from "../components/layout/WorkspaceLayout";
+import { logout } from "../api/auth";
+import { APP_VERSION } from "../config/version";
 import toast from "react-hot-toast";
 import { formatDate, formatSize } from "../utils/format";
 import { useTranslation } from "react-i18next";
@@ -39,9 +42,10 @@ const settingsKey = (value) => JSON.stringify({
 
 export default function AdminDashboard() {
   const { t } = useTranslation();
+  const navigate = useNavigate();
   const confirm = useConfirm();
   const { refreshSettings } = useSiteSettings();
-  const { user: currentUser } = useAuth();
+  const { user: currentUser, setUser } = useAuth();
   const [stats, setStats] = useState({ users: 0, documents: 0, downloads: 0, comments: 0 });
   const [analytics, setAnalytics] = useState(null);
   const [analyticsLoading, setAnalyticsLoading] = useState(true);
@@ -762,79 +766,93 @@ export default function AdminDashboard() {
     { id: "users", label: t("admin.users"), icon: Users },
     { id: "documents", label: t("admin.documents"), icon: BookOpen },
     { id: "categories", label: t("admin.categories"), icon: FolderTree },
-    { id: "reports", label: t("admin.reports"), icon: Flag },
-    { id: "orders", label: t("admin.orders"), icon: Wallet },
-    { id: "sellers", label: "Vendeurs", icon: Users },
-    { id: "sellerPayouts", label: "Retraits vendeurs", icon: Coins },
+    { id: "reports", label: t("admin.reports"), icon: Flag, badge: pendingReports },
+    { id: "orders", label: t("admin.orders"), icon: Wallet, badge: pendingCreditOrders },
+    { id: "sellers", label: t("admin.sellers"), icon: Users },
+    { id: "sellerPayouts", label: t("admin.sellerPayouts"), icon: Coins },
     { id: "audit", label: t("admin.audit"), icon: History },
     { id: "settings", label: t("admin.settings"), icon: Settings },
-    { id: "broadcast", label: "Message global", icon: Mail },
+    { id: "broadcast", label: t("admin.broadcast"), icon: Mail }
   ];
 
-  const renderTabButton = (tab) => (
-    <button
-      key={tab.id}
-      onClick={() => setActiveTab(tab.id)}
-      className={`flex min-h-11 shrink-0 items-center gap-2 rounded-lg px-3.5 py-2 text-sm font-medium transition-all whitespace-nowrap sm:px-4 lg:w-full lg:justify-start ${
-        activeTab === tab.id
-          ? "bg-primary-600 text-white shadow-sm"
-          : "bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-900 border border-slate-200 dark:border-slate-700"
-      }`}
-    >
-      <tab.icon className="w-4 h-4" />
-      {tab.label}
-      {((tab.id === "reports" && pendingReports > 0) || (tab.id === "orders" && pendingCreditOrders > 0)) && (
-        <span className="rounded-full bg-red-600 px-1.5 py-0.5 text-[11px] font-bold leading-none text-white">
-          {tab.id === "reports" ? pendingReports : pendingCreditOrders}
+  const tabById = Object.fromEntries(tabs.map((tab) => [tab.id, tab]));
+  const adminGroups = [
+    { title: t("admin.groupPilotage"), ids: ["overview", "users"] },
+    { title: t("admin.groupModeration"), ids: ["documents", "categories", "reports"] },
+    { title: t("admin.groupCommerce"), ids: ["orders", "sellers", "sellerPayouts"] },
+    { title: t("admin.groupSystem"), ids: ["audit", "settings", "broadcast"] }
+  ].map((group) => ({
+    title: group.title,
+    items: group.ids.map((id) => tabById[id]).filter(Boolean)
+  }));
+
+  const activeTabMeta = tabById[activeTab] || tabs[0];
+
+  const refreshData = () => {
+    loadData();
+    setAnalyticsRefresh((value) => value + 1);
+  };
+
+  const handleLogout = async () => {
+    await logout();
+    setUser(null);
+    navigate("/");
+  };
+
+  const adminIdentity = (
+    <div className="flex items-center gap-3 pr-8 lg:pr-0">
+      <div className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-full bg-primary-50 text-base font-bold text-primary-700 dark:bg-primary-500/10 dark:text-primary-100">
+        {currentUser?.avatar_url ? (
+          <img
+            src={currentUser.avatar_url}
+            alt={currentUser?.display_name || t("admin.title")}
+            className="h-full w-full object-cover"
+          />
+        ) : (
+          (currentUser?.display_name || currentUser?.email || "A").charAt(0).toUpperCase()
+        )}
+      </div>
+      <div className="min-w-0">
+        <p className="truncate text-sm font-semibold text-slate-900 dark:text-slate-100">
+          {currentUser?.display_name || t("admin.title")}
+        </p>
+        <span className="mt-0.5 inline-flex items-center gap-1 rounded-full bg-red-50 px-2 py-0.5 text-[11px] font-medium text-red-700 dark:bg-red-950/40 dark:text-red-300">
+          <Shield className="h-3 w-3" />
+          {t("admin.adminRole")}
         </span>
-      )}
-    </button>
+        <p className="mt-0.5 truncate text-[11px] text-slate-400 dark:text-slate-500">{currentUser?.email}</p>
+      </div>
+    </div>
   );
 
-  return (
-    <div className="min-h-[calc(100vh-65px)] bg-slate-50 dark:bg-slate-950">
-      <aside className="fixed bottom-0 left-0 top-[65px] z-30 hidden w-64 flex-col border-r border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-900 lg:flex">
-        <div className="border-b border-slate-200 p-4 dark:border-slate-700">
-          <div className="flex items-center gap-2.5">
-            <Shield className="h-6 w-6 shrink-0 text-primary-600 dark:text-primary-100" />
-            <div className="min-w-0">
-              <h1 className="truncate text-base font-bold text-slate-900 dark:text-slate-100">{t("admin.title")}</h1>
-              <p className="truncate text-xs text-slate-500 dark:text-slate-400">{t("admin.subtitle")}</p>
-            </div>
-          </div>
-        </div>
-        <nav className="flex-1 space-y-1 overflow-y-auto p-3">
-          {tabs.map((tab) => renderTabButton(tab))}
-        </nav>
-        <div className="border-t border-slate-200 p-3 dark:border-slate-700">
-          <Button variant="secondary" className="w-full" onClick={() => { loadData(); setAnalyticsRefresh((value) => value + 1); }} disabled={loading || analyticsLoading}>
-            <RefreshCw className={`w-4 h-4 ${loading || analyticsLoading ? "animate-spin" : ""}`} />
-            {t("admin.refresh")}
-          </Button>
-        </div>
-      </aside>
+  const adminHeader = {
+    eyebrow: t("admin.title"),
+    title: activeTabMeta.label,
+    description: t("admin.subtitle"),
+    actions: (
+      <Button variant="secondary" onClick={refreshData} disabled={loading || analyticsLoading} className="shrink-0">
+        <RefreshCw className={`h-4 w-4 ${loading || analyticsLoading ? "animate-spin" : ""}`} />
+        <span className="hidden sm:inline">{t("admin.refresh")}</span>
+      </Button>
+    )
+  };
 
-      <div className="lg:pl-64">
-        <div className="h-[calc(100vh-65px)] overflow-y-auto">
-          <div className="mx-auto w-full max-w-7xl p-4 sm:p-6 lg:p-8">
-            <div className="mb-6 lg:hidden">
-              <div className="flex items-center justify-between gap-3">
-                <div className="min-w-0">
-                  <div className="flex items-center gap-2">
-                    <Shield className="h-5 w-5 shrink-0 text-primary-600 dark:text-primary-100" />
-                    <h1 className="truncate text-xl font-bold text-slate-900 dark:text-slate-100">{t("admin.title")}</h1>
-                  </div>
-                  <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{t("admin.subtitle")}</p>
-                </div>
-                <Button variant="secondary" onClick={() => { loadData(); setAnalyticsRefresh((value) => value + 1); }} disabled={loading || analyticsLoading}>
-                  <RefreshCw className={`w-4 h-4 ${loading || analyticsLoading ? "animate-spin" : ""}`} />
-                  {t("admin.refresh")}
-                </Button>
-              </div>
-              <nav className="-mx-4 mt-4 flex gap-2 overflow-x-auto px-4 pb-1">
-                {tabs.map((tab) => renderTabButton(tab))}
-              </nav>
-            </div>
+  return (
+    <WorkspaceLayout
+      identity={adminIdentity}
+      groups={adminGroups}
+      activeId={activeTab}
+      onSelect={setActiveTab}
+      onLogout={handleLogout}
+      version={`v${APP_VERSION}`}
+      topLink={{ href: "/", label: t("nav.home"), icon: Home }}
+      topLinks={[{ href: "/profile", label: t("nav.mySpace"), icon: User }]}
+      menuLabel={t("nav.openMenu")}
+      closeLabel={t("common.close")}
+      logoutLabel={t("nav.logout")}
+      header={adminHeader}
+    >
+      <div className="space-y-4">
       {activeTab === "overview" && (
         <>
           <div className="mb-8 grid grid-cols-1 gap-3 min-[480px]:grid-cols-2 sm:gap-6 lg:grid-cols-4">
@@ -2545,9 +2563,7 @@ export default function AdminDashboard() {
           </form>
         </div>
       )}
-          </div>
-        </div>
       </div>
-    </div>
+    </WorkspaceLayout>
   );
 }

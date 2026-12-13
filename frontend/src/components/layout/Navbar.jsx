@@ -7,7 +7,7 @@ import { useTheme } from "../../context/ThemeContext";
 import { useSiteSettings } from "../../context/SiteSettingsContext";
 import { SALES_ENABLED } from "../../config/features";
 import {
-  User, LogIn, UserPlus, BookOpen, Menu, X, Search, Newspaper, ShoppingBag, Languages
+  Upload, User, LogIn, UserPlus, BookOpen, Menu, X, Search, Newspaper, ShoppingBag, Languages
 } from "lucide-react";
 import { Moon, Sun } from "lucide-react";
 
@@ -72,6 +72,12 @@ export default function Navbar() {
                   <span className="hidden xl:inline">{t("nav.news")}</span>
                 </Link>
               </>
+            )}
+            {user?.email_verified && !isAdminPage && (
+              <Link to="/upload" className={desktopLink} title={t("nav.upload")}>
+                <Upload className="h-4 w-4 shrink-0" />
+                <span className="hidden xl:inline">{t("nav.upload")}</span>
+              </Link>
             )}
             {user ? (
               <Link
@@ -172,17 +178,25 @@ export default function Navbar() {
               )}
 
               {user ? (
-                <Link
-                  to="/profile"
-                  onClick={closeMenu}
-                  className={`${mobileAccentLink} bg-teal-50 text-teal-800 hover:bg-teal-100 dark:bg-teal-500/10 dark:text-teal-200 dark:hover:bg-teal-500/20`}
-                >
-                  <User className="h-4 w-4 shrink-0" />
-                  {t("nav.mySpace")}
-                  <span className="ml-auto rounded-full bg-teal-100 px-2 py-0.5 text-xs font-semibold text-teal-800 dark:bg-teal-500/20 dark:text-teal-200">
-                    {t("nav.credits", { count: user.credits })}
-                  </span>
-                </Link>
+                <>
+                  {user.email_verified && !isAdminPage && (
+                    <Link to="/upload" onClick={closeMenu} className={mobileLink}>
+                      <Upload className="h-4 w-4 shrink-0" />
+                      {t("nav.uploadDoc")}
+                    </Link>
+                  )}
+                  <Link
+                    to="/profile"
+                    onClick={closeMenu}
+                    className={`${mobileAccentLink} bg-teal-50 text-teal-800 hover:bg-teal-100 dark:bg-teal-500/10 dark:text-teal-200 dark:hover:bg-teal-500/20`}
+                  >
+                    <User className="h-4 w-4 shrink-0" />
+                    {t("nav.mySpace")}
+                    <span className="ml-auto rounded-full bg-teal-100 px-2 py-0.5 text-xs font-semibold text-teal-800 dark:bg-teal-500/20 dark:text-teal-200">
+                      {t("nav.credits", { count: user.credits })}
+                    </span>
+                  </Link>
+                </>
               ) : (
                 <>
                   <Link to="/login" onClick={closeMenu} className={mobileLink}>

@@ -1385,6 +1385,13 @@
   },
   "admin": {
     "title": "Administration",
+    "groupPilotage": "Pilotage",
+    "groupModeration": "Modération",
+    "groupCommerce": "Commerce",
+    "groupSystem": "Système",
+    "sellers": "Vendeurs",
+    "sellerPayouts": "Retraits vendeurs",
+    "broadcast": "Message global",
     "desc": "Tableau de bord et gestion de la plateforme.",
     "overview": "Vue d'ensemble",
     "analytics": "Statistiques",

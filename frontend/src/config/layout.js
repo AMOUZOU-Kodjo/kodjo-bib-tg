@@ -6,6 +6,7 @@ export const FOCUS_ROUTES = ["/verify-email"];
 // Espaces applicatifs : le pied de page global propose trop de sorties
 // (catalogue, actualités, réseaux) au milieu d'une tâche en cours.
 export const APP_PREFIXES = [
+  "/admin",
   "/profile",
   "/credits",
   "/upload",
@@ -23,6 +24,11 @@ export const APP_PREFIXES = [
 // On réutilise APP_PREFIXES : toute nouvelle page ajoutée là hérite
 // automatiquement de la coquille (et ne fera pas réapparaître la navbar).
 export const WORKSPACE_PREFIXES = APP_PREFIXES;
+
+// Pages qui rendent elles-mêmes la coquille WorkspaceLayout (identité et
+// navigation spécifiques) : elles ne doivent pas être enveloppées par
+// WorkspacePage pour éviter une double sidebar.
+export const SELF_SHELL_PREFIXES = ["/profile", "/admin"];
 
 // Pages publiques autonomes : footer masqué, navbar conservée pour explorer.
 export const STANDALONE_PREFIXES = ["/share"];
@@ -53,4 +59,9 @@ export function matchesPath(pathname, prefixes) {
 // Réutilisée pour masquer navbar/footer et appliquer la coquille plein écran.
 export function isWorkspaceRoute(pathname) {
   return matchesPath(pathname, WORKSPACE_PREFIXES);
+}
+
+// Ces pages fournissent leur propre sidebar : pas d'enveloppe WorkspacePage.
+export function isSelfShellRoute(pathname) {
+  return matchesPath(pathname, SELF_SHELL_PREFIXES);
 }
