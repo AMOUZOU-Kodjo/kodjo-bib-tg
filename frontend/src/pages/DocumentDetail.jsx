@@ -9,7 +9,7 @@ import {
 import { summarizeDocument, translateText } from "../api/ai";
 import { useAuth } from "../context/AuthContext";
 import toast from "react-hot-toast";
-import { FileText, Heart, Eye, Download, Calendar, User, ChevronRight, Share2, Maximize2, Mail, Lock, Shield, Bookmark, Flag, AlignLeft, Loader2, Languages, MessageCircle, CreditCard } from "lucide-react";
+import { FileText, Heart, Eye, Download, Calendar, User, Share2, Maximize2, Mail, Lock, Shield, Bookmark, Flag, AlignLeft, Loader2, Languages, MessageCircle, CreditCard } from "lucide-react";
 import { formatSize, formatDate } from "../utils/format";
 import { ReadingProgress } from "../components/ui";
 import ContactModal from "../components/contact/ContactModal";
@@ -435,21 +435,6 @@ export default function DocumentDetail() {
   return (
     <div>
       <ReadingProgress />
-      <nav className="mb-4 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-500 dark:text-slate-400 sm:mb-6 sm:text-sm">
-        <Link to="/" className="inline-flex min-h-11 items-center px-1 py-1 hover:text-teal-700 dark:hover:text-teal-300">{t("document.home")}</Link>
-        <ChevronRight className="w-4 h-4" />
-        <Link to="/documents" className="inline-flex min-h-11 items-center px-1 py-1 hover:text-teal-700 dark:hover:text-teal-300">{t("document.books")}</Link>
-        {doc.category && (
-          <>
-            <ChevronRight className="w-4 h-4" />
-            <Link to={`/documents?category=${encodeURIComponent(doc.category_slug || doc.category)}`} className="inline-flex min-h-11 items-center px-1 py-1 hover:text-teal-700 dark:hover:text-teal-300">
-              {formatCategoryName(doc.category, t)}
-            </Link>
-          </>
-        )}
-        <ChevronRight className="w-4 h-4" />
-        <span className="text-slate-900 dark:text-slate-100 line-clamp-1">{displayTitle}</span>
-      </nav>
 
       <div className="mb-10 grid grid-cols-1 gap-6 lg:grid-cols-[320px_minmax(0,1fr)] lg:gap-8">
         <aside>
