@@ -1,15 +1,13 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { ensureLocale } from "../../i18n";
 import { useAuth } from "../../context/AuthContext";
 import { useTheme } from "../../context/ThemeContext";
 import { useSiteSettings } from "../../context/SiteSettingsContext";
-import { logout } from "../../api/auth";
 import { SALES_ENABLED } from "../../config/features";
-import NotificationBell from "../notifications/NotificationBell";
 import {
-  DollarSign, Upload, User, LogOut, LogIn, UserPlus, Shield, BookOpen, Mail, Menu, X, Search, Heart, Download, Languages, Coins, Newspaper, ShoppingBag, Receipt, ChevronDown, Store
+  User, LogIn, UserPlus, BookOpen, Menu, X, Search, Newspaper, ShoppingBag, Languages
 } from "lucide-react";
 import { Moon, Sun } from "lucide-react";
 
@@ -21,47 +19,21 @@ const mobileAccentLink =
   "flex items-center gap-2.5 rounded-xl px-3 py-3 text-sm font-medium transition-colors";
 
 export default function Navbar() {
-  const { user, setUser } = useAuth();
+  const { user } = useAuth();
   const { siteName, siteTagline, allowRegistrations } = useSiteSettings();
   const { theme, toggleTheme } = useTheme();
   const { t, i18n } = useTranslation();
   const location = useLocation();
   const [menuOpen, setMenuOpen] = useState(false);
-  const [accountOpen, setAccountOpen] = useState(false);
-  const accountMenuRef = useRef(null);
   const currentLang = (i18n.resolvedLanguage || i18n.language || "fr").startsWith("en") ? "en" : "fr";
   const isAdminPage = location.pathname.startsWith("/admin");
 
   useEffect(() => {
     setMenuOpen(false);
-    setAccountOpen(false);
   }, [location.pathname]);
-
-  useEffect(() => {
-    if (!accountOpen) return undefined;
-    const onPointerDown = (event) => {
-      if (accountMenuRef.current && !accountMenuRef.current.contains(event.target)) setAccountOpen(false);
-    };
-    const onKeyDown = (event) => {
-      if (event.key === "Escape") setAccountOpen(false);
-    };
-    document.addEventListener("mousedown", onPointerDown);
-    document.addEventListener("keydown", onKeyDown);
-    return () => {
-      document.removeEventListener("mousedown", onPointerDown);
-      document.removeEventListener("keydown", onKeyDown);
-    };
-  }, [accountOpen]);
 
   const closeMenu = () => {
     setMenuOpen(false);
-    setAccountOpen(false);
-  };
-
-  const handleLogout = async () => {
-    closeMenu();
-    await logout();
-    setUser(null);
   };
 
   return (
@@ -101,97 +73,18 @@ export default function Navbar() {
                 </Link>
               </>
             )}
-            {user?.email_verified && !isAdminPage && (
-              <Link to="/upload" className={desktopLink} title={t("nav.upload")}>
-                <Upload className="h-4 w-4 shrink-0" />
-                <span className="hidden xl:inline">{t("nav.upload")}</span>
-              </Link>
-            )}
             {user ? (
-              <div ref={accountMenuRef} className="relative">
-                <button
-                  type="button"
-                  onClick={() => setAccountOpen((open) => !open)}
-                  className={desktopLink}
-                  title={t("nav.mySpace")}
-                  aria-haspopup="menu"
-                  aria-expanded={accountOpen}
-                >
-                  <span className="relative inline-flex shrink-0">
-                    <User className="h-4 w-4" />
-                    {!user.email_verified && <span className="absolute -right-0.5 -top-0.5 h-2 w-2 rounded-full bg-amber-500 ring-2 ring-white dark:ring-slate-900" />}
-                  </span>
-                  <span className="hidden 2xl:inline">{t("nav.mySpace")}</span>
-                  <ChevronDown className={`h-3.5 w-3.5 shrink-0 transition-transform ${accountOpen ? "rotate-180" : ""}`} />
-                </button>
-                {accountOpen && (
-                  <div role="menu" className="absolute right-0 top-full z-[70] mt-2 w-64 overflow-hidden rounded-2xl border border-slate-100 bg-white shadow-2xl dark:border-slate-700 dark:bg-slate-800">
-                    <div className="border-b border-slate-100 px-4 py-3 dark:border-slate-700">
-                      <p className="truncate text-sm font-semibold text-slate-900 dark:text-slate-100">{user.name || user.email}</p>
-                      <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">{t("nav.credits", { count: user.credits })}</p>
-                    </div>
-                    <div className="p-1.5">
-                      {!user.email_verified && (
-                        <Link to="/verify-email" state={{ email: user.email }} onClick={closeMenu} className={`${mobileLink} bg-amber-50 text-amber-700 hover:bg-amber-100 dark:bg-amber-500/10 dark:text-amber-300 dark:hover:bg-amber-500/20`} role="menuitem">
-                          <Mail className="h-4 w-4 shrink-0" />
-                          {t("nav.verifyEmail")}
-                        </Link>
-                      )}
-                      {!isAdminPage && (
-                        <>
-                          {user.email_verified && SALES_ENABLED && (
-                            <Link to="/vendre" onClick={closeMenu} className={mobileLink} role="menuitem">
-                              <DollarSign className="h-4 w-4 shrink-0" />
-                              {t("nav.sell")}
-                            </Link>
-                          )}
-                          {SALES_ENABLED && (
-                            <Link to="/vendeur" onClick={closeMenu} className={mobileLink} role="menuitem">
-                              <Store className="h-4 w-4 shrink-0" />
-                              {t("nav.sellerDashboard")}
-                            </Link>
-                          )}
-                          <Link to="/favorites" onClick={closeMenu} className={mobileLink} role="menuitem">
-                            <Heart className="h-4 w-4 shrink-0" />
-                            {t("nav.favorites")}
-                          </Link>
-                          <Link to="/downloads" onClick={closeMenu} className={mobileLink} role="menuitem">
-                            <Download className="h-4 w-4 shrink-0" />
-                            {t("nav.downloads")}
-                          </Link>
-                          {SALES_ENABLED && (
-                            <Link to="/mes-achats" onClick={closeMenu} className={mobileLink} role="menuitem">
-                              <Receipt className="h-4 w-4 shrink-0" />
-                              {t("nav.purchases")}
-                            </Link>
-                          )}
-                          <Link to="/credits" onClick={closeMenu} className={mobileLink} role="menuitem">
-                            <Coins className="h-4 w-4 shrink-0" />
-                            {t("nav.buyCredits")}
-                          </Link>
-                        </>
-                      )}
-                      <Link to="/profile" onClick={closeMenu} className={mobileLink} role="menuitem">
-                        <User className="h-4 w-4 shrink-0" />
-                        {t("nav.myProfile")}
-                        <span className="ml-auto rounded-full bg-teal-50 px-2 py-0.5 text-xs font-semibold text-teal-700 dark:bg-teal-500/10 dark:text-teal-300">
-                          {t("nav.credits", { count: user.credits })}
-                        </span>
-                      </Link>
-                      {user.role === "admin" && (
-                        <Link to="/admin" onClick={closeMenu} className={`${mobileAccentLink} bg-red-50 text-red-600 hover:bg-red-100 dark:bg-red-500/10 dark:text-red-400 dark:hover:bg-red-500/20`} role="menuitem">
-                          <Shield className="h-4 w-4 shrink-0" />
-                          {t("nav.admin")}
-                        </Link>
-                      )}
-                      <button type="button" onClick={handleLogout} className={`${mobileAccentLink} w-full text-red-600 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-500/10`} role="menuitem">
-                        <LogOut className="h-4 w-4 shrink-0" />
-                        {t("nav.logout")}
-                      </button>
-                    </div>
-                  </div>
-                )}
-              </div>
+              <Link
+                to="/profile"
+                className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg bg-teal-50 px-3 py-2 text-sm font-semibold text-teal-800 transition-colors hover:bg-teal-100 dark:bg-teal-500/10 dark:text-teal-200 dark:hover:bg-teal-500/20"
+                title={t("nav.mySpace")}
+              >
+                <span className="relative inline-flex shrink-0">
+                  <User className="h-4 w-4" />
+                  {!user.email_verified && <span className="absolute -right-0.5 -top-0.5 h-2 w-2 rounded-full bg-amber-500 ring-2 ring-white dark:ring-slate-900" />}
+                </span>
+                <span>{t("nav.mySpace")}</span>
+              </Link>
             ) : (
               <>
                 <Link to="/login" className={desktopLink}>
@@ -209,7 +102,6 @@ export default function Navbar() {
           </div>
 
           <div className="flex items-center gap-1">
-            <NotificationBell />
             <button
               type="button"
               onClick={() => window.dispatchEvent(new Event("open-command-palette"))}
@@ -280,112 +172,17 @@ export default function Navbar() {
               )}
 
               {user ? (
-                <>
-                  {user.role === "admin" && (
-                    <Link to="/admin" onClick={closeMenu} className={`${mobileAccentLink} bg-red-50 text-red-600 hover:bg-red-100 dark:bg-red-500/10 dark:text-red-400 dark:hover:bg-red-500/20`}>
-                      <Shield className="h-4 w-4 shrink-0" />
-                      {t("nav.admin")}
-                    </Link>
-                  )}
-
-                  {user.email_verified ? (
-                    <>
-                      {!isAdminPage && (
-                        <>
-                          <Link to="/upload" onClick={closeMenu} className={mobileLink}>
-                            <Upload className="h-4 w-4 shrink-0" />
-                            {t("nav.uploadDoc")}
-                          </Link>
-                          {SALES_ENABLED && (
-                            <Link to="/vendre" onClick={closeMenu} className={mobileLink}>
-                              <DollarSign className="h-4 w-4 shrink-0" />
-                              {t("nav.sellDoc")}
-                            </Link>
-                          )}
-                          {SALES_ENABLED && (
-                            <Link to="/vendeur" onClick={closeMenu} className={mobileLink}>
-                              <Store className="h-4 w-4 shrink-0" />
-                              {t("nav.sellerDashboard")}
-                            </Link>
-                          )}
-                          <Link to="/favorites" onClick={closeMenu} className={mobileLink}>
-                            <Heart className="h-4 w-4 shrink-0" />
-                            {t("nav.favorites")}
-                          </Link>
-                          <Link to="/downloads" onClick={closeMenu} className={mobileLink}>
-                            <Download className="h-4 w-4 shrink-0" />
-                            {t("nav.downloads")}
-                          </Link>
-                          {SALES_ENABLED && (
-                            <Link to="/mes-achats" onClick={closeMenu} className={mobileLink}>
-                              <Receipt className="h-4 w-4 shrink-0" />
-                              {t("nav.purchases")}
-                            </Link>
-                          )}
-                        </>
-                      )}
-                      <Link to="/profile" onClick={closeMenu} className={mobileLink}>
-                        <User className="h-4 w-4 shrink-0" />
-                        {t("nav.myProfile")}
-                        <span className="ml-auto rounded-full bg-teal-50 px-2 py-0.5 text-xs font-semibold text-teal-700 dark:bg-teal-500/10 dark:text-teal-300">
-                          {t("nav.credits", { count: user.credits })}
-                        </span>
-                      </Link>
-                      {!isAdminPage && (
-                        <Link to="/credits" onClick={closeMenu} className={mobileLink}>
-                          <Coins className="h-4 w-4 shrink-0" />
-                          {t("nav.buyCredits")}
-                        </Link>
-                      )}
-                    </>
-                  ) : (
-                    <>
-                      <Link to="/verify-email" state={{ email: user.email }} onClick={closeMenu} className={`${mobileAccentLink} bg-amber-50 text-amber-700 hover:bg-amber-100 dark:bg-amber-500/10 dark:text-amber-300 dark:hover:bg-amber-500/20`}>
-                        <Mail className="h-4 w-4 shrink-0" />
-                        {t("nav.verifyEmail")}
-                      </Link>
-                      {!isAdminPage && (
-                        <>
-                          <Link to="/favorites" onClick={closeMenu} className={mobileLink}>
-                            <Heart className="h-4 w-4 shrink-0" />
-                            {t("nav.favorites")}
-                          </Link>
-                          <Link to="/downloads" onClick={closeMenu} className={mobileLink}>
-                            <Download className="h-4 w-4 shrink-0" />
-                            {t("nav.downloads")}
-                          </Link>
-                          {SALES_ENABLED && (
-                            <Link to="/mes-achats" onClick={closeMenu} className={mobileLink}>
-                              <Receipt className="h-4 w-4 shrink-0" />
-                              {t("nav.purchases")}
-                            </Link>
-                          )}
-                          {SALES_ENABLED && (
-                            <Link to="/vendeur" onClick={closeMenu} className={mobileLink}>
-                              <Store className="h-4 w-4 shrink-0" />
-                              {t("nav.sellerDashboard")}
-                            </Link>
-                          )}
-                        </>
-                      )}
-                      <Link to="/profile" onClick={closeMenu} className={mobileLink}>
-                        <User className="h-4 w-4 shrink-0" />
-                        {t("nav.myProfile")}
-                      </Link>
-                      {!isAdminPage && (
-                        <Link to="/credits" onClick={closeMenu} className={mobileLink}>
-                          <Coins className="h-4 w-4 shrink-0" />
-                          {t("nav.buyCredits")}
-                        </Link>
-                      )}
-                    </>
-                  )}
-
-                  <button onClick={handleLogout} className={`${mobileAccentLink} text-red-600 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-500/10`}>
-                    <LogOut className="h-4 w-4 shrink-0" />
-                    {t("nav.logout")}
-                  </button>
-                </>
+                <Link
+                  to="/profile"
+                  onClick={closeMenu}
+                  className={`${mobileAccentLink} bg-teal-50 text-teal-800 hover:bg-teal-100 dark:bg-teal-500/10 dark:text-teal-200 dark:hover:bg-teal-500/20`}
+                >
+                  <User className="h-4 w-4 shrink-0" />
+                  {t("nav.mySpace")}
+                  <span className="ml-auto rounded-full bg-teal-100 px-2 py-0.5 text-xs font-semibold text-teal-800 dark:bg-teal-500/20 dark:text-teal-200">
+                    {t("nav.credits", { count: user.credits })}
+                  </span>
+                </Link>
               ) : (
                 <>
                   <Link to="/login" onClick={closeMenu} className={mobileLink}>

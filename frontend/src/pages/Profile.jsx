@@ -34,6 +34,7 @@ import { useLiveVersion } from "../context/LiveUpdatesContext";
 import WorkspaceLayout from "../components/layout/WorkspaceLayout";
 import { logout } from "../api/auth";
 import { APP_VERSION } from "../config/version";
+import { buildWorkspaceGroups } from "../config/workspaceNav";
 
 const PROFILE_TAB_IDS = ["overview", "documents", "favorites", "settings", "notifications", "credits", "danger", ...(SALES_ENABLED ? ["seller"] : [])];
 
@@ -537,6 +538,12 @@ export default function Profile() {
     setActiveTab((current) => (current === next ? current : next));
   }, [searchParams]);
 
+  // Les liens de la sidebar changent de section : on remonte le panneau.
+  useEffect(() => {
+    const panel = document.getElementById("workspace-panel");
+    if (panel) panel.scrollTo({ top: 0 });
+  }, [activeTab]);
+
   useEffect(() => {
     setPrefs({
       notify_email: user?.notify_email ?? true,
@@ -854,32 +861,12 @@ export default function Profile() {
     navigate("/");
   };
 
-  const navGroups = [
-    {
-      title: t("profile.groupActivity"),
-      items: [
-        { id: "overview", label: t("profile.tabOverview"), icon: LayoutDashboard },
-        { id: "documents", label: t("profile.myDocs"), icon: FileText, badge: docs.length },
-        { id: "favorites", label: t("profile.readingList"), icon: Bookmark, badge: favoritesTotal },
-        { id: "notifications", label: t("profile.notifications"), icon: Bell }
-      ]
-    },
-    {
-      title: t("profile.groupAccount"),
-      items: [
-        { id: "settings", label: t("profile.accountSettings"), icon: Settings2 },
-        { id: "credits", label: t("profile.credits"), icon: Coins },
-        { id: "danger", label: t("profile.dangerZone"), icon: Trash2 }
-      ]
-    },
-    {
-      title: t("profile.groupTools"),
-      items: [
-        ...(SALES_ENABLED ? [{ id: "seller", label: t("profile.sellerCardTitle"), icon: Store }] : []),
-        { id: "upload-link", href: "/upload", label: t("nav.upload"), icon: Upload }
-      ]
-    }
-  ];
+  const navGroups = buildWorkspaceGroups(t, {
+    salesEnabled: SALES_ENABLED,
+    isAdmin: user?.role === "admin",
+    emailVerified: user?.email_verified,
+    badges: { documents: docs.length, favorites: favoritesTotal, credits }
+  });
 
   const tabMeta = {
     overview: { title: t("profile.tabOverview"), description: t("profile.overviewDesc") },

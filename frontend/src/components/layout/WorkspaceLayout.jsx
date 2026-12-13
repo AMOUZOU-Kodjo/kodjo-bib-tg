@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { Menu, X, LogOut } from "lucide-react";
+import NotificationBell from "../notifications/NotificationBell";
 
-function SidebarPanel({ identity, groups, activeId, onSelect, onLogout, version, topLink, onClose, closeLabel, logoutLabel }) {
+function SidebarPanel({ identity, groups, activeId, onSelect, onLogout, version, topLink, footerAction, onClose, closeLabel, logoutLabel }) {
   return (
     <div className="flex h-full min-h-0 flex-col bg-white dark:bg-slate-900">
       <div className="relative border-b border-slate-100 p-4 dark:border-slate-800">
@@ -79,14 +80,17 @@ function SidebarPanel({ identity, groups, activeId, onSelect, onLogout, version,
       </nav>
 
       <div className="border-t border-slate-100 p-3 dark:border-slate-800">
-        <button
-          type="button"
-          onClick={onLogout}
-          className="inline-flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium text-slate-600 transition-colors hover:bg-red-50 hover:text-red-600 dark:text-slate-300 dark:hover:bg-red-950/30 dark:hover:text-red-300"
-        >
-          <LogOut className="h-4 w-4 shrink-0" />
-          {logoutLabel}
-        </button>
+        <div className="flex items-center gap-1.5">
+          <button
+            type="button"
+            onClick={onLogout}
+            className="inline-flex min-w-0 flex-1 items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium text-slate-600 transition-colors hover:bg-red-50 hover:text-red-600 dark:text-slate-300 dark:hover:bg-red-950/30 dark:hover:text-red-300"
+          >
+            <LogOut className="h-4 w-4 shrink-0" />
+            <span className="truncate">{logoutLabel}</span>
+          </button>
+          {footerAction}
+        </div>
         {version && <p className="mt-2 px-3 text-[11px] text-slate-400 dark:text-slate-500">{version}</p>}
       </div>
     </div>
@@ -131,8 +135,11 @@ export default function WorkspaceLayout({
     onLogout,
     version,
     topLink,
+    footerAction: <NotificationBell openUp />,
     logoutLabel
   };
+
+  const hasHeader = Boolean(header?.eyebrow || header?.title || header?.description || header?.actions);
 
   return (
     <div className="flex h-full w-full overflow-hidden bg-white text-slate-900 dark:bg-slate-950 dark:text-slate-100">
@@ -158,36 +165,59 @@ export default function WorkspaceLayout({
       </aside>
 
       <div className="flex min-h-0 min-w-0 flex-1 flex-col p-2">
-        <div id="workspace-panel" className="min-h-0 flex-1 overflow-y-auto rounded-2xl bg-[#F5F5F5] dark:bg-slate-900">
-          <header className="sticky top-0 z-10 border-b border-slate-200/70 bg-white/80 px-4 py-3 backdrop-blur-md dark:border-slate-800 dark:bg-slate-900/80 sm:px-6">
-            <div className="flex items-center justify-between gap-3">
-              <div className="flex min-w-0 items-center gap-2.5">
+        <div id="workspace-panel" className="min-h-0 flex-1 overflow-y-auto rounded-2xl bg-[#F5F5F5] ring-1 ring-slate-200/60 dark:bg-slate-900 dark:ring-slate-800">
+          <header
+            className={
+              hasHeader
+                ? "sticky top-0 z-10 border-b border-slate-200/70 bg-[#F5F5F5]/85 px-4 py-3 backdrop-blur-md dark:border-slate-800 dark:bg-slate-900/85 sm:px-6"
+                : "sticky top-0 z-10 border-b border-slate-200/70 bg-[#F5F5F5]/85 px-3 py-2 backdrop-blur-md lg:hidden dark:border-slate-800 dark:bg-slate-900/85"
+            }
+          >
+            {hasHeader ? (
+              <div className="flex items-center justify-between gap-3">
+                <div className="flex min-w-0 items-center gap-2.5">
+                  <button
+                    type="button"
+                    onClick={() => setDrawerOpen(true)}
+                    aria-label={menuLabel}
+                    className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 transition-colors hover:bg-slate-50 lg:hidden dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700"
+                  >
+                    <Menu className="h-4 w-4" />
+                  </button>
+                  <div className="min-w-0">
+                    {header.eyebrow && (
+                      <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-teal-700 dark:text-teal-300">
+                        {header.eyebrow}
+                      </p>
+                    )}
+                    {header.title && (
+                      <h1 className="truncate text-lg font-bold leading-tight text-slate-900 dark:text-slate-100 sm:text-xl">
+                        {header.title}
+                      </h1>
+                    )}
+                    {header.description && (
+                      <p className="hidden truncate text-xs text-slate-500 dark:text-slate-400 sm:block">
+                        {header.description}
+                      </p>
+                    )}
+                  </div>
+                </div>
+                <div className="flex shrink-0 items-center gap-2">
+                  {header.actions}
+                </div>
+              </div>
+            ) : (
+              <div className="flex items-center gap-2.5">
                 <button
                   type="button"
                   onClick={() => setDrawerOpen(true)}
                   aria-label={menuLabel}
-                  className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 transition-colors hover:bg-slate-50 lg:hidden dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700"
+                  className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 transition-colors hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700"
                 >
                   <Menu className="h-4 w-4" />
                 </button>
-                <div className="min-w-0">
-                  {header.eyebrow && (
-                    <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-teal-700 dark:text-teal-300">
-                      {header.eyebrow}
-                    </p>
-                  )}
-                  <h1 className="truncate text-lg font-bold leading-tight text-slate-900 dark:text-slate-100 sm:text-xl">
-                    {header.title}
-                  </h1>
-                  {header.description && (
-                    <p className="hidden truncate text-xs text-slate-500 dark:text-slate-400 sm:block">
-                      {header.description}
-                    </p>
-                  )}
-                </div>
               </div>
-              {header.actions && <div className="flex shrink-0 items-center gap-2">{header.actions}</div>}
-            </div>
+            )}
           </header>
           <div className="p-4 sm:p-6">{children}</div>
         </div>

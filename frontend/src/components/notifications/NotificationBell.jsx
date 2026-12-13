@@ -7,7 +7,7 @@ import { getNotifications, markAllNotificationsRead, markNotificationRead } from
 import { formatDate } from "../../utils/format";
 import { useLiveVersion } from "../../context/LiveUpdatesContext";
 
-export default function NotificationBell() {
+export default function NotificationBell({ openUp = false }) {
   const { t } = useTranslation();
   const { user } = useAuth();
   const navigate = useNavigate();
@@ -110,7 +110,7 @@ export default function NotificationBell() {
       </button>
 
       {open && (
-        <div className="fixed inset-x-3 top-[4.5rem] z-[70] overflow-hidden rounded-2xl border border-slate-100 dark:border-slate-700 bg-white dark:bg-slate-800 shadow-2xl sm:absolute sm:inset-x-auto sm:right-0 sm:top-full sm:mt-2 sm:w-80">
+        <div className={`fixed inset-x-3 top-[4.5rem] z-[70] overflow-hidden rounded-2xl border border-slate-100 dark:border-slate-700 bg-white dark:bg-slate-800 shadow-2xl sm:absolute sm:inset-x-auto sm:right-0 sm:w-80 ${openUp ? "sm:bottom-full sm:mb-2" : "sm:top-full sm:mt-2"}`}>
           <div className="flex items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-700 px-4 py-3">
             <p className="text-sm font-semibold text-slate-900 dark:text-slate-100">{t("notifications.title")}</p>
             {unread > 0 && (

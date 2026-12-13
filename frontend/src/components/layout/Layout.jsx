@@ -4,6 +4,7 @@ import Navbar from "./Navbar";
 import CategoryBar from "./CategoryBar";
 import Footer from "./Footer";
 import CommandPalette from "./CommandPalette";
+import WorkspacePage from "./WorkspacePage";
 import {
   AUTH_ROUTES,
   FOCUS_ROUTES,
@@ -19,6 +20,7 @@ export default function Layout({ children }) {
   const isAuth = AUTH_ROUTES.includes(location.pathname);
   const isFocus = FOCUS_ROUTES.includes(location.pathname);
   const isWorkspace = isWorkspaceRoute(location.pathname);
+  const isProfile = location.pathname === "/profile";
   const hideNavbar = isAuth || isFocus || isWorkspace;
   const hideFooter =
     isAdmin || isAuth || isWorkspace || matchesPath(location.pathname, FOOTERLESS_PREFIXES);
@@ -47,7 +49,9 @@ export default function Layout({ children }) {
     >
       {!hideNavbar && <Navbar />}
       {isAuth || isWorkspace ? (
-        <main className="flex h-full min-h-0 w-full flex-1">{children}</main>
+        <main className="flex h-full min-h-0 w-full flex-1">
+          {isWorkspace && !isProfile ? <WorkspacePage>{children}</WorkspacePage> : children}
+        </main>
       ) : (
         <main
           className={`min-h-screen w-full flex-1 ${

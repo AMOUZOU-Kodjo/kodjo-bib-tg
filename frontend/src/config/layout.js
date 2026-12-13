@@ -20,9 +20,9 @@ export const APP_PREFIXES = [
 // Espaces de travail « plein écran » : navbar, barre de catégories et footer
 // masqués, mise en page dédiée (sidebar + panneau). Source de vérité unique
 // utilisée par Layout et par les pages pour appliquer la bonne coquille.
-export const WORKSPACE_PREFIXES = [
-  "/profile"
-];
+// On réutilise APP_PREFIXES : toute nouvelle page ajoutée là hérite
+// automatiquement de la coquille (et ne fera pas réapparaître la navbar).
+export const WORKSPACE_PREFIXES = APP_PREFIXES;
 
 // Pages publiques autonomes : footer masqué, navbar conservée pour explorer.
 export const STANDALONE_PREFIXES = ["/share"];
