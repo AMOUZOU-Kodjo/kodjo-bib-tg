@@ -190,8 +190,8 @@ export default function WorkspaceLayout({
           <header
             className={
               hasHeader
-                ? "sticky top-0 z-10 border-b border-slate-200/70 bg-[#F5F5F5]/85 px-4 py-3 backdrop-blur-md dark:border-slate-800 dark:bg-slate-950/85 sm:px-6"
-                : "sticky top-0 z-10 border-b border-slate-200/70 bg-[#F5F5F5]/85 px-3 py-2 backdrop-blur-md lg:hidden dark:border-slate-800 dark:bg-slate-950/85"
+                ? "sticky top-0 z-30 border-b border-slate-200/70 bg-[#F5F5F5]/85 px-4 py-3 backdrop-blur-md dark:border-slate-800 dark:bg-slate-950/85 sm:px-6"
+                : "sticky top-0 z-30 border-b border-slate-200/70 bg-[#F5F5F5]/85 px-3 py-2 backdrop-blur-md lg:hidden dark:border-slate-800 dark:bg-slate-950/85"
             }
           >
             {hasHeader ? (
