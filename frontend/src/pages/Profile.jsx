@@ -913,13 +913,13 @@ export default function Profile() {
         </aside>
 
         <div id="profile-content" className="min-w-0 space-y-6 lg:col-start-2">
-          <section aria-labelledby="profile-hero-title" className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-teal-950 via-teal-800 to-emerald-800 px-5 py-6 text-white shadow-xl shadow-teal-950/10 sm:px-8 sm:py-8">
-            <div className="pointer-events-none absolute -right-20 -top-24 h-64 w-64 rounded-full bg-white/10 blur-3xl" />
-            <div className="pointer-events-none absolute -bottom-28 left-1/3 h-56 w-56 rounded-full bg-emerald-300/10 blur-3xl" />
-            <div className="relative flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
-              <div className="flex min-w-0 items-center gap-4 sm:gap-5">
+          <section aria-labelledby="profile-hero-title" className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-teal-950 via-teal-800 to-emerald-800 px-4 py-4 text-white shadow-lg shadow-teal-950/10 sm:px-5 sm:py-5">
+            <div className="pointer-events-none absolute -right-16 -top-20 h-52 w-52 rounded-full bg-white/10 blur-3xl" />
+            <div className="pointer-events-none absolute -bottom-24 left-1/3 h-44 w-44 rounded-full bg-emerald-300/10 blur-3xl" />
+            <div className="relative flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+              <div className="flex min-w-0 items-center gap-3.5">
                 <div className="relative shrink-0">
-                  <div className="flex h-20 w-20 items-center justify-center overflow-hidden rounded-2xl border-4 border-white/25 bg-white/15 text-2xl font-bold shadow-lg backdrop-blur sm:h-24 sm:w-24 sm:text-3xl">
+                  <div className="flex h-14 w-14 items-center justify-center overflow-hidden rounded-full border-2 border-white/25 bg-white/15 text-xl font-bold shadow-md backdrop-blur sm:h-16 sm:w-16 sm:text-2xl">
                     {user?.avatar_url ? (
                       <img
                         src={user.avatar_url}
@@ -934,10 +934,10 @@ export default function Profile() {
                     type="button"
                     onClick={() => avatarInputRef.current?.click()}
                     disabled={avatarBusy}
-                    className="absolute -bottom-2 -right-2 inline-flex h-11 w-11 items-center justify-center rounded-full border-2 border-teal-900 bg-white text-teal-800 shadow-lg transition hover:bg-teal-50 disabled:opacity-60"
+                    className="absolute -bottom-1 -right-1 inline-flex h-7 w-7 items-center justify-center rounded-full border-2 border-teal-900 bg-white text-teal-800 shadow transition hover:bg-teal-50 disabled:opacity-60"
                     aria-label={t("profile.changePhoto")}
                   >
-                    {avatarBusy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Camera className="h-4 w-4" />}
+                    {avatarBusy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Camera className="h-3.5 w-3.5" />}
                   </button>
                   <input
                     ref={avatarInputRef}
@@ -949,114 +949,106 @@ export default function Profile() {
                 </div>
 
                 <div className="min-w-0">
-                  <p className="text-xs font-semibold uppercase tracking-[0.18em] text-teal-100/75">{t("profile.myAccount")}</p>
-                  <h1 id="profile-hero-title" className="mt-1 truncate text-2xl font-bold sm:text-3xl">{user?.display_name || t("profile.title")}</h1>
-                  <p className="mt-1 truncate text-sm text-teal-50/85">{user?.email}</p>
-                  <div className="mt-3 flex flex-wrap items-center gap-2 text-xs">
-                    <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 font-medium ${user?.email_verified ? "bg-emerald-400/15 text-emerald-100" : "bg-amber-300/15 text-amber-100"}`}>
-                      {user?.email_verified ? <CheckCircle2 className="h-3.5 w-3.5" /> : <AlertCircle className="h-3.5 w-3.5" />}
-                      {user?.email_verified ? t("profile.verified") : t("profile.unverified")}
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-teal-100/70">{t("profile.myAccount")}</p>
+                  <h1 id="profile-hero-title" className="flex items-center gap-1.5 text-xl font-bold leading-tight sm:text-2xl">
+                    <span className="truncate">{user?.display_name || t("profile.title")}</span>
+                    <span className="inline-flex shrink-0 items-center" title={user?.email_verified ? t("profile.verified") : t("profile.unverified")}>
+                      {user?.email_verified ? <CheckCircle2 className="h-4 w-4 text-emerald-300" /> : <AlertCircle className="h-4 w-4 text-amber-300" />}
+                      <span className="sr-only">{user?.email_verified ? t("profile.verified") : t("profile.unverified")}</span>
                     </span>
-                    <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-2.5 py-1 font-medium text-teal-50">
-                      <Shield className="h-3.5 w-3.5" />
+                  </h1>
+                  <p className="truncate text-xs text-teal-50/80">{user?.email}</p>
+                  <div className="mt-2 flex flex-wrap items-center gap-1.5 text-[11px]">
+                    <span className="inline-flex items-center gap-1 rounded-full bg-white/10 px-2 py-0.5 font-medium text-teal-50">
+                      <Shield className="h-3 w-3" />
                       {user?.role === "admin" ? t("profile.roleAdmin") : t("profile.roleUser")}
                     </span>
                     {SALES_ENABLED && sellerStatusLabel && (
                       <button
                         type="button"
                         onClick={() => selectTab("seller")}
-                        className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-2.5 py-1 font-medium text-teal-50 transition-colors hover:bg-white/20"
+                        className="inline-flex items-center gap-1 rounded-full bg-white/10 px-2 py-0.5 font-medium text-teal-50 transition-colors hover:bg-white/20"
                       >
-                        <Store className="h-3.5 w-3.5" />
+                        <Store className="h-3 w-3" />
                         {sellerStatusLabel}
                       </button>
                     )}
                     {user?.created_at && (
-                      <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-2.5 py-1 text-teal-50/90">
-                        <CalendarDays className="h-3.5 w-3.5" />
+                      <span className="inline-flex items-center gap-1 rounded-full bg-white/10 px-2 py-0.5 text-teal-50/90">
+                        <CalendarDays className="h-3 w-3" />
                         {t("profile.memberSince", { date: formatDate(user.created_at) })}
                       </span>
-                    )}
-                  </div>
-                  <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-teal-100/80">
-                    <button
-                      type="button"
-                      onClick={() => avatarInputRef.current?.click()}
-                      disabled={avatarBusy}
-                      className="inline-flex min-h-11 items-center font-medium text-white underline-offset-4 hover:underline disabled:opacity-60"
-                    >
-                      {user?.avatar_url ? t("profile.changePhoto") : t("profile.uploadPhoto")}
-                    </button>
-                    {user?.avatar_url && (
-                      <button
-                        type="button"
-                        onClick={removeAvatar}
-                        disabled={avatarBusy}
-                        className="inline-flex min-h-11 items-center font-medium text-red-100 underline-offset-4 hover:underline disabled:opacity-60"
-                      >
-                        {t("profile.removePhoto")}
-                      </button>
-                    )}
-                    <span>{t("profile.avatarHint")}</span>
-                  </div>
-                  <div className="mt-4 flex flex-wrap items-center gap-2">
-                    <button
-                      type="button"
-                      onClick={() => selectTab("settings")}
-                      className="inline-flex min-h-11 items-center gap-1.5 rounded-lg bg-white px-3.5 py-2 text-xs font-semibold text-teal-800 shadow-sm transition-colors hover:bg-teal-50"
-                    >
-                      <Settings2 className="h-4 w-4" />
-                      {t("profile.editProfile")}
-                    </button>
-                    <Link
-                      to="/upload"
-                      className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-white/20 bg-white/10 px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-white/15"
-                    >
-                      <Upload className="h-4 w-4" />
-                      {t("nav.upload")}
-                    </Link>
-                    {SALES_ENABLED && (
-                      <Link
-                        to="/vendeur"
-                        className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-white/20 bg-white/10 px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-white/15"
-                      >
-                        <Store className="h-4 w-4" />
-                        {t("profile.quickSeller")}
-                      </Link>
                     )}
                   </div>
                 </div>
               </div>
 
-              <div className="grid grid-cols-3 gap-2 sm:min-w-[320px] sm:gap-3">
+              <div className="grid grid-cols-3 gap-2 lg:w-64 lg:shrink-0">
                 <button
                   type="button"
                   onClick={() => selectTab("documents")}
                   aria-label={t("profile.statDocumentsAria")}
-                  className="rounded-2xl bg-white/10 px-3 py-3 text-center backdrop-blur transition-colors hover:bg-white/20"
+                  className="rounded-xl bg-white/10 px-2 py-2 text-center backdrop-blur transition-colors hover:bg-white/20"
                 >
-                  <p className="text-xl font-bold sm:text-2xl">{docs.length}</p>
-                  <p className="mt-0.5 text-xs font-medium uppercase tracking-wide text-teal-50">{t("profile.documentsStat")}</p>
+                  <p className="text-lg font-bold leading-none">{docs.length}</p>
+                  <p className="mt-1 text-[10px] font-medium uppercase tracking-wide text-teal-50">{t("profile.documentsStat")}</p>
                 </button>
                 <button
                   type="button"
                   onClick={() => selectTab("favorites")}
                   aria-label={t("profile.statFavoritesAria")}
-                  className="rounded-2xl bg-white/10 px-3 py-3 text-center backdrop-blur transition-colors hover:bg-white/20"
+                  className="rounded-xl bg-white/10 px-2 py-2 text-center backdrop-blur transition-colors hover:bg-white/20"
                 >
-                  <p className="text-xl font-bold sm:text-2xl">{favoritesTotal}</p>
-                  <p className="mt-0.5 text-xs font-medium uppercase tracking-wide text-teal-50">{t("profile.favoritesStat")}</p>
+                  <p className="text-lg font-bold leading-none">{favoritesTotal}</p>
+                  <p className="mt-1 text-[10px] font-medium uppercase tracking-wide text-teal-50">{t("profile.favoritesStat")}</p>
                 </button>
                 <button
                   type="button"
                   onClick={() => selectTab("credits")}
                   aria-label={t("profile.statCreditsAria")}
-                  className="rounded-2xl bg-white/10 px-3 py-3 text-center backdrop-blur transition-colors hover:bg-white/20"
+                  className="rounded-xl bg-white/10 px-2 py-2 text-center backdrop-blur transition-colors hover:bg-white/20"
                 >
-                  <p className="text-xl font-bold sm:text-2xl">{credits}</p>
-                  <p className="mt-0.5 text-xs font-medium uppercase tracking-wide text-teal-50">{t("profile.creditsStat")}</p>
+                  <p className="text-lg font-bold leading-none">{credits}</p>
+                  <p className="mt-1 text-[10px] font-medium uppercase tracking-wide text-teal-50">{t("profile.creditsStat")}</p>
                 </button>
               </div>
+            </div>
+
+            <div className="relative mt-4 flex flex-wrap items-center gap-2 border-t border-white/10 pt-3">
+              <button
+                type="button"
+                onClick={() => selectTab("settings")}
+                className="inline-flex min-h-9 items-center gap-1.5 rounded-lg bg-white px-3 py-1.5 text-xs font-semibold text-teal-800 shadow-sm transition-colors hover:bg-teal-50"
+              >
+                <Settings2 className="h-4 w-4" />
+                {t("profile.editProfile")}
+              </button>
+              <Link
+                to="/upload"
+                className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-white/20 bg-white/10 px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-white/15"
+              >
+                <Upload className="h-4 w-4" />
+                {t("nav.upload")}
+              </Link>
+              {SALES_ENABLED && (
+                <Link
+                  to="/vendeur"
+                  className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-white/20 bg-white/10 px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-white/15"
+                >
+                  <Store className="h-4 w-4" />
+                  {t("profile.quickSeller")}
+                </Link>
+              )}
+              {user?.avatar_url && (
+                <button
+                  type="button"
+                  onClick={removeAvatar}
+                  disabled={avatarBusy}
+                  className="ml-auto inline-flex min-h-9 items-center text-xs font-medium text-red-100 underline-offset-4 hover:underline disabled:opacity-60"
+                >
+                  {t("profile.removePhoto")}
+                </button>
+              )}
             </div>
           </section>
 
@@ -1083,87 +1075,51 @@ export default function Profile() {
           </nav>
 
           {activeTab === "overview" && (
-            <div className="space-y-6">
-              <section className="rounded-2xl border border-slate-100 bg-white p-5 shadow-sm dark:border-slate-700 dark:bg-slate-800 sm:p-6">
-                <h2 className="flex items-center gap-2 text-lg font-bold text-slate-900 dark:text-slate-100">
-                  <LayoutDashboard className="h-4 w-4 text-teal-700 dark:text-teal-300" />
-                  {t("profile.quickAccess")}
-                </h2>
-                <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">{t("profile.overviewDesc")}</p>
-                <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
-                  <Link to="/downloads" className="group flex items-center gap-3 rounded-xl border border-slate-100 bg-slate-50/60 p-3.5 transition-colors hover:border-teal-200 hover:bg-teal-50/50 dark:border-slate-700 dark:bg-slate-900/60 dark:hover:border-teal-800 dark:hover:bg-teal-950/20">
-                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-white text-teal-700 shadow-sm dark:bg-slate-800 dark:text-teal-300">
-                      <Download className="h-4 w-4" />
+            <section className="rounded-2xl border border-slate-100 bg-white p-4 shadow-sm dark:border-slate-700 dark:bg-slate-800 sm:p-5">
+              <div className="flex items-start gap-2.5">
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-teal-50 text-teal-700 dark:bg-teal-950/40 dark:text-teal-300">
+                  <LayoutDashboard className="h-4 w-4" />
+                </span>
+                <div className="min-w-0">
+                  <h2 className="font-bold text-slate-900 dark:text-slate-100">{t("profile.quickAccess")}</h2>
+                  <p className="text-xs leading-relaxed text-slate-500 dark:text-slate-400">{t("profile.overviewDesc")}</p>
+                </div>
+              </div>
+              <div className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2">
+                <Link to="/downloads" className="group flex items-center gap-2.5 rounded-lg border border-slate-100 bg-slate-50/60 px-3 py-2.5 transition-colors hover:border-teal-200 hover:bg-teal-50/50 dark:border-slate-700 dark:bg-slate-900/60 dark:hover:border-teal-800 dark:hover:bg-teal-950/20">
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white text-teal-700 shadow-sm dark:bg-slate-800 dark:text-teal-300">
+                    <Download className="h-4 w-4" />
+                  </span>
+                  <span className="min-w-0 flex-1 truncate text-sm font-medium text-slate-900 dark:text-slate-100">{t("profile.quickDownloads")}</span>
+                  <ChevronRight className="h-4 w-4 shrink-0 text-slate-500 dark:text-slate-400 transition-transform group-hover:translate-x-0.5" />
+                </Link>
+                {SALES_ENABLED && (
+                  <Link to="/mes-achats" className="group flex items-center gap-2.5 rounded-lg border border-slate-100 bg-slate-50/60 px-3 py-2.5 transition-colors hover:border-teal-200 hover:bg-teal-50/50 dark:border-slate-700 dark:bg-slate-900/60 dark:hover:border-teal-800 dark:hover:bg-teal-950/20">
+                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white text-teal-700 shadow-sm dark:bg-slate-800 dark:text-teal-300">
+                      <ShoppingBag className="h-4 w-4" />
                     </span>
-                    <span className="min-w-0 flex-1 truncate text-sm font-medium text-slate-900 dark:text-slate-100">{t("profile.quickDownloads")}</span>
+                    <span className="min-w-0 flex-1 truncate text-sm font-medium text-slate-900 dark:text-slate-100">{t("profile.quickPurchases")}</span>
                     <ChevronRight className="h-4 w-4 shrink-0 text-slate-500 dark:text-slate-400 transition-transform group-hover:translate-x-0.5" />
                   </Link>
-                  {SALES_ENABLED && (
-                    <Link to="/mes-achats" className="group flex items-center gap-3 rounded-xl border border-slate-100 bg-slate-50/60 p-3.5 transition-colors hover:border-teal-200 hover:bg-teal-50/50 dark:border-slate-700 dark:bg-slate-900/60 dark:hover:border-teal-800 dark:hover:bg-teal-950/20">
-                      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-white text-teal-700 shadow-sm dark:bg-slate-800 dark:text-teal-300">
-                        <ShoppingBag className="h-4 w-4" />
-                      </span>
-                      <span className="min-w-0 flex-1 truncate text-sm font-medium text-slate-900 dark:text-slate-100">{t("profile.quickPurchases")}</span>
-                      <ChevronRight className="h-4 w-4 shrink-0 text-slate-500 dark:text-slate-400 transition-transform group-hover:translate-x-0.5" />
-                    </Link>
-                  )}
-                  {SALES_ENABLED && (
-                    <Link to="/vendeur" className="group flex items-center gap-3 rounded-xl border border-slate-100 bg-slate-50/60 p-3.5 transition-colors hover:border-teal-200 hover:bg-teal-50/50 dark:border-slate-700 dark:bg-slate-900/60 dark:hover:border-teal-800 dark:hover:bg-teal-950/20">
-                      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-white text-teal-700 shadow-sm dark:bg-slate-800 dark:text-teal-300">
-                        <Store className="h-4 w-4" />
-                      </span>
-                      <span className="min-w-0 flex-1 truncate text-sm font-medium text-slate-900 dark:text-slate-100">{t("profile.quickSeller")}</span>
-                      <ChevronRight className="h-4 w-4 shrink-0 text-slate-500 dark:text-slate-400 transition-transform group-hover:translate-x-0.5" />
-                    </Link>
-                  )}
-                  <Link to="/credits" className="group flex items-center gap-3 rounded-xl border border-slate-100 bg-slate-50/60 p-3.5 transition-colors hover:border-teal-200 hover:bg-teal-50/50 dark:border-slate-700 dark:bg-slate-900/60 dark:hover:border-teal-800 dark:hover:bg-teal-950/20">
-                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-white text-teal-700 shadow-sm dark:bg-slate-800 dark:text-teal-300">
-                      <Coins className="h-4 w-4" />
+                )}
+                {SALES_ENABLED && (
+                  <Link to="/vendeur" className="group flex items-center gap-2.5 rounded-lg border border-slate-100 bg-slate-50/60 px-3 py-2.5 transition-colors hover:border-teal-200 hover:bg-teal-50/50 dark:border-slate-700 dark:bg-slate-900/60 dark:hover:border-teal-800 dark:hover:bg-teal-950/20">
+                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white text-teal-700 shadow-sm dark:bg-slate-800 dark:text-teal-300">
+                      <Store className="h-4 w-4" />
                     </span>
-                    <span className="min-w-0 flex-1 truncate text-sm font-medium text-slate-900 dark:text-slate-100">{t("profile.quickCredits")}</span>
+                    <span className="min-w-0 flex-1 truncate text-sm font-medium text-slate-900 dark:text-slate-100">{t("profile.quickSeller")}</span>
                     <ChevronRight className="h-4 w-4 shrink-0 text-slate-500 dark:text-slate-400 transition-transform group-hover:translate-x-0.5" />
                   </Link>
-                </div>
-              </section>
-
-              <section className="rounded-2xl border border-slate-100 bg-white p-5 shadow-sm dark:border-slate-700 dark:bg-slate-800 sm:p-6">
-                <h2 className="flex items-center gap-2 text-lg font-bold text-slate-900 dark:text-slate-100">
-                  <User className="h-4 w-4 text-teal-700 dark:text-teal-300" />
-                  {t("profile.accountSettings")}
-                </h2>
-                <div className="mt-4 space-y-3 text-sm">
-                  <div className="flex items-center justify-between gap-3">
-                    <span className="inline-flex items-center gap-2 text-slate-600 dark:text-slate-400"><Mail className="h-4 w-4" />{t("profile.email")}</span>
-                    <span className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${user?.email_verified ? "bg-green-50 text-green-700 dark:bg-green-950/40 dark:text-green-300" : "bg-amber-50 text-amber-700 dark:bg-amber-950/40 dark:text-amber-300"}`}>
-                      {user?.email_verified ? t("profile.verified") : t("profile.unverified")}
-                    </span>
-                  </div>
-                  <div className="flex items-center justify-between gap-3">
-                    <span className="inline-flex items-center gap-2 text-slate-600 dark:text-slate-400"><Shield className="h-4 w-4" />{t("profile.role")}</span>
-                    <span className="font-medium text-slate-900 dark:text-slate-100">{user?.role === "admin" ? t("profile.roleAdmin") : t("profile.roleUser")}</span>
-                  </div>
-                  {user?.created_at && (
-                    <div className="flex items-center justify-between gap-3">
-                      <span className="inline-flex items-center gap-2 text-slate-600 dark:text-slate-400"><CalendarDays className="h-4 w-4" />{t("profile.memberSince", { date: formatDate(user.created_at) })}</span>
-                    </div>
-                  )}
-                  {SALES_ENABLED && (
-                    <div className="flex items-center justify-between gap-3">
-                      <span className="inline-flex items-center gap-2 text-slate-600 dark:text-slate-400"><Store className="h-4 w-4" />{t("profile.sellerCardTitle")}</span>
-                      <span className="font-medium text-slate-900 dark:text-slate-100">{sellerStatusLabel || t("profile.sellerCardNone")}</span>
-                    </div>
-                  )}
-                </div>
-                <button
-                  type="button"
-                  onClick={() => selectTab("settings")}
-                  className="mt-5 inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-teal-700 hover:underline dark:text-teal-300"
-                >
-                  {t("profile.editProfile")}
-                  <ChevronRight className="h-4 w-4" />
-                </button>
-              </section>
-            </div>
+                )}
+                <Link to="/credits" className="group flex items-center gap-2.5 rounded-lg border border-slate-100 bg-slate-50/60 px-3 py-2.5 transition-colors hover:border-teal-200 hover:bg-teal-50/50 dark:border-slate-700 dark:bg-slate-900/60 dark:hover:border-teal-800 dark:hover:bg-teal-950/20">
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white text-teal-700 shadow-sm dark:bg-slate-800 dark:text-teal-300">
+                    <Coins className="h-4 w-4" />
+                  </span>
+                  <span className="min-w-0 flex-1 truncate text-sm font-medium text-slate-900 dark:text-slate-100">{t("profile.quickCredits")}</span>
+                  <ChevronRight className="h-4 w-4 shrink-0 text-slate-500 dark:text-slate-400 transition-transform group-hover:translate-x-0.5" />
+                </Link>
+              </div>
+            </section>
           )}
 
           {activeTab === "documents" && (
