@@ -22,7 +22,7 @@ function SidebarPanel({ identity, groups, activeId, onSelect, onLogout, version,
         {identity}
       </div>
 
-      <nav className="no-scrollbar min-h-0 flex-1 space-y-4 overflow-y-auto px-2 py-3" aria-label="Navigation">
+      <nav className="scrollbar-subtle min-h-0 flex-1 space-y-4 overflow-y-auto px-2 py-3" aria-label="Navigation">
         {[...(topLink ? [topLink] : []), ...topLinks].map((link) => (
           <Link
             key={`${link.href}-${link.label}`}
