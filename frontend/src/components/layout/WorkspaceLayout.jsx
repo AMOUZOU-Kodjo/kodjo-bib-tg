@@ -22,7 +22,7 @@ function SidebarPanel({ identity, groups, activeId, onSelect, onLogout, version,
         {identity}
       </div>
 
-      <nav className="min-h-0 flex-1 space-y-4 overflow-y-auto px-2 py-3" aria-label="Navigation">
+      <nav className="no-scrollbar min-h-0 flex-1 space-y-4 overflow-y-auto px-2 py-3" aria-label="Navigation">
         {[...(topLink ? [topLink] : []), ...topLinks].map((link) => (
           <Link
             key={`${link.href}-${link.label}`}
@@ -186,7 +186,7 @@ export default function WorkspaceLayout({
       </aside>
 
       <div className="flex min-h-0 min-w-0 flex-1 flex-col p-2">
-        <div id="workspace-panel" className="min-h-0 flex-1 overflow-y-auto rounded-2xl bg-[#F5F5F5] ring-1 ring-slate-200 dark:bg-slate-950 dark:ring-slate-800">
+        <div id="workspace-panel" className="scrollbar-subtle min-h-0 flex-1 overflow-y-auto rounded-2xl bg-[#F5F5F5] ring-1 ring-slate-200 dark:bg-slate-950 dark:ring-slate-800">
           <header
             className={
               hasHeader
