@@ -403,6 +403,7 @@ router.post("/", authRequired, requireVerified, uploadLimiter, uploadSingle("fil
     ["category", category.length > 80, "La catégorie ne doit pas dépasser 80 caractères"],
     ["category", Boolean(categoryId) && !UUID_RE.test(categoryId), "Catégorie invalide"],
     ["price", Boolean(priceRaw) && (!Number.isFinite(price) || price < 0), "Le prix doit être un nombre positif"],
+    ["price", Number.isFinite(price) && price > 0 && price < config.minDocumentPriceXof, `Le prix minimum pour vendre un document est de ${config.minDocumentPriceXof} FCFA`],
     ["visibility", !["public", "private"].includes(visibility), "Choisissez une visibilité valide"]
   ]);
   if (hasFieldErrors(fieldErrors)) return validationError(res, fieldErrors);

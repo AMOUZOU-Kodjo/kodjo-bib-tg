@@ -384,6 +384,14 @@ Important :
 - un retry doit réutiliser la même `Idempotency-Key` ;
 - ne jamais créer un nouveau retrait pour le même retry réseau.
 
+### Garde-fous appliqués par le code
+
+- **Un seul retrait actif par vendeur** : une demande est refusée tant qu'un retrait est au statut `requested`, `approved` ou `processing`.
+- **Solde réservé** : le montant d'un retrait en attente est déduit du solde retirable. Le vendeur ne peut donc pas demander deux fois le même argent.
+- **Montant minimum de retrait** : variable `MIN_PAYOUT_XOF` (5 000 FCFA par défaut).
+- **Double vérification avant paiement** : l'admin revérifie le solde disponible avant d'envoyer le virement ; si les fonds ont disparu, le retrait est annulé automatiquement.
+- **Prix minimum d'un document payant** : variable `MIN_DOCUMENT_PRICE_XOF` (500 FCFA par défaut), validée côté backend et affichée dans le formulaire de dépôt.
+
 ## 11.11 Sécurité et conformité
 
 - La clé API SasPay reste côté serveur uniquement.

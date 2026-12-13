@@ -8,6 +8,7 @@ const DEFAULTS = {
   contactEmail: "",
   creditsInitiaux: 0,
   creditsParUpload: 2,
+  minDocumentPrice: 500,
   maxUploadSizeMb: 10,
   allowRegistrations: true,
   publicBrowsing: true,

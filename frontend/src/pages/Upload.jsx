@@ -33,7 +33,7 @@ async function hashFile(file) {
 }
 
 export default function Upload({ selling = false }) {
-  const { maxUploadSizeMb } = useSiteSettings();
+  const { maxUploadSizeMb, minDocumentPrice } = useSiteSettings();
   const { setUser } = useAuth();
   const { t } = useTranslation();
   useSeo({
@@ -195,6 +195,9 @@ export default function Upload({ selling = false }) {
     if (tagCount > 5) nextErrors.tags = t("upload.toastMaxTags");
     if (selling && !price.trim()) nextErrors.price = t("upload.priceRequired");
     else if (selling && (!Number.isFinite(Number(price)) || Number(price) < 0)) nextErrors.price = t("upload.priceInvalid");
+    else if (selling && Number(price) > 0 && Number(price) < Number(minDocumentPrice || 0)) {
+      nextErrors.price = t("upload.priceMinimum", { min: minDocumentPrice });
+    }
     if (selling && !sellerWhatsapp.trim()) nextErrors.sellerWhatsapp = t("upload.whatsappRequired");
     setFieldErrors(nextErrors);
     if (Object.keys(nextErrors).length > 0) return;
@@ -585,8 +588,11 @@ export default function Upload({ selling = false }) {
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   <div>
                     <label className="block text-sm font-semibold text-slate-900 dark:text-slate-100 mb-2">{t("upload.price")} <span className="text-red-500">*</span></label>
-                    <Input type="number" min="0" step="0.01" value={price} onChange={(e) => { setPrice(e.target.value); setFieldErrors((x) => ({ ...x, price: "" })); }} aria-invalid={Boolean(fieldErrors.price)} aria-describedby={fieldErrors.price ? "upload-price-error" : undefined} placeholder={t("upload.pricePlaceholder")} />
+                    <Input type="number" min={minDocumentPrice || 0} step="0.01" value={price} onChange={(e) => { setPrice(e.target.value); setFieldErrors((x) => ({ ...x, price: "" })); }} aria-invalid={Boolean(fieldErrors.price)} aria-describedby={fieldErrors.price ? "upload-price-error" : (Number(minDocumentPrice) > 0 ? "upload-price-hint" : undefined)} placeholder={t("upload.pricePlaceholder")} />
                     <FieldError id="upload-price-error" message={fieldErrors.price} />
+                    {Number(minDocumentPrice) > 0 && (
+                      <p id="upload-price-hint" className="mt-1 text-xs text-amber-700 dark:text-amber-300">{t("upload.priceMinHint", { min: minDocumentPrice })}</p>
+                    )}
                   </div>
                   <div>
                     <label className="block text-sm font-semibold text-slate-900 dark:text-slate-100 mb-2">{t("upload.sellerWhatsapp")} <span className="text-red-500">*</span></label>

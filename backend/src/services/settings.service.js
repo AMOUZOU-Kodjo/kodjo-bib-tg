@@ -13,6 +13,7 @@ const DEFAULTS = {
   contactEmail: config.contactEmail,
   creditsInitiaux: config.creditsInitiaux,
   creditsParUpload: config.creditsParUpload,
+  minDocumentPrice: config.minDocumentPriceXof,
   maxUploadSizeMb: config.maxFileSizeMb,
   allowRegistrations: true,
   publicBrowsing: config.publicBrowsing,

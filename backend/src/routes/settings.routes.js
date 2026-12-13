@@ -13,6 +13,7 @@ router.get("/", async (req, res, next) => {
       contactEmail: settings.contactEmail,
       creditsInitiaux: settings.creditsInitiaux,
       creditsParUpload: settings.creditsParUpload,
+      minDocumentPrice: settings.minDocumentPrice,
       maxUploadSizeMb: settings.maxUploadSizeMb,
       allowRegistrations: settings.allowRegistrations,
       publicBrowsing: settings.publicBrowsing,

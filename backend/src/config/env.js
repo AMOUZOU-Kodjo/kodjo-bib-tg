@@ -61,6 +61,10 @@ export const config = {
   maxFileSizeMb: positiveNumber(process.env.MAX_FILE_SIZE_MB, 10),
   creditsInitiaux: nonNegativeInt(process.env.CREDITS_INITIAUX, 0),
   creditsParUpload: nonNegativeInt(process.env.CREDITS_PAR_UPLOAD, 2),
+  // Garde-fous de la vente : prix minimum d'un document payant et montant
+  // minimum d'une demande de retrait. Configurables sans redéploiement de code.
+  minDocumentPriceXof: nonNegativeInt(process.env.MIN_DOCUMENT_PRICE_XOF, 500),
+  minPayoutXof: nonNegativeInt(process.env.MIN_PAYOUT_XOF, 5000),
   publicBrowsing: process.env.PUBLIC_BROWSING !== "false",
   salesEnabled: process.env.SALES_ENABLED === "true",
   saspay: {

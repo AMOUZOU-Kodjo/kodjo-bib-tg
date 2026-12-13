@@ -39,6 +39,8 @@ const STATUS_META = {
 
 const PAYOUT_STATUS = {
   pending: { labelKey: "seller.payoutPending", tone: "bg-amber-50 text-amber-700 dark:bg-amber-950/40 dark:text-amber-300" },
+  requested: { labelKey: "seller.payoutRequested", tone: "bg-amber-50 text-amber-700 dark:bg-amber-950/40 dark:text-amber-300" },
+  approved: { labelKey: "seller.payoutApproved", tone: "bg-sky-50 text-sky-700 dark:bg-sky-950/40 dark:text-sky-300" },
   processing: { labelKey: "seller.payoutProcessing", tone: "bg-sky-50 text-sky-700 dark:bg-sky-950/40 dark:text-sky-300" },
   paid: { labelKey: "seller.payoutPaid", tone: "bg-teal-50 text-teal-700 dark:bg-teal-950/40 dark:text-teal-300" },
   failed: { labelKey: "seller.payoutFailed", tone: "bg-red-50 text-red-700 dark:bg-red-950/40 dark:text-red-300" },
@@ -138,6 +140,18 @@ export default function SellerDashboard() {
     }
     if (!Number.isFinite(value) || value <= 0) {
       setFieldErrors({ amount: t("seller.invalidAmount") });
+      return;
+    }
+    if (hasPendingPayout) {
+      toast.error(t("seller.payoutPendingBlocked"));
+      return;
+    }
+    if (minPayout > 0 && value < minPayout) {
+      setFieldErrors({ amount: t("seller.payoutMinimum", { min: minPayout }) });
+      return;
+    }
+    if (value > availableBalance) {
+      setFieldErrors({ amount: t("seller.payoutTooHigh", { amount: formatAmount(availableBalance) }) });
       return;
     }
     setFieldErrors({});
@@ -253,7 +267,15 @@ export default function SellerDashboard() {
   const paidPayoutsTotal = payouts
     .filter((payout) => payout.status === "paid")
     .reduce((sum, payout) => sum + Number(payout.amount || 0), 0);
-  const pendingPayouts = payouts.filter((payout) => ["pending", "processing"].includes(payout.status)).length;
+  const activePayoutStatuses = ["requested", "approved", "processing"];
+  const pendingPayouts = payouts.filter((payout) => activePayoutStatuses.includes(payout.status)).length;
+  const hasPendingPayout = Boolean(data.hasPendingPayout) || pendingPayouts > 0;
+  const pendingPayout = data.pendingPayout || payouts.find((payout) => activePayoutStatuses.includes(payout.status)) || null;
+  // Le solde affiché et retirable exclut les montants déjà réservés par un
+  // retrait en attente, pour éviter qu'un vendeur ne demande deux fois.
+  const availableBalance = Number(data.availableBalance ?? data.balance ?? 0);
+  const reservedBalance = Number(data.reservedBalance || 0);
+  const minPayout = Number(data.minPayout || 0);
 
   const salesCount = Number(data.salesCount ?? completedSales.length);
   const pendingSales = Number(data.pendingSales || 0);
@@ -279,8 +301,11 @@ export default function SellerDashboard() {
             <p className="mt-1.5 max-w-md text-sm text-teal-50/90">{t("seller.subtitle")}</p>
             <div className="mt-4 flex flex-wrap items-end gap-x-8 gap-y-3">
               <div>
-                <p className="text-[11px] font-medium uppercase tracking-wide text-teal-100/70">{t("seller.balance")}</p>
-                <p className="mt-1 text-3xl font-bold tracking-tight sm:text-4xl">{formatAmount(data.balance)}</p>
+                <p className="text-[11px] font-medium uppercase tracking-wide text-teal-100/70">{t("seller.availableBalance")}</p>
+                <p className="mt-1 text-3xl font-bold tracking-tight sm:text-4xl">{formatAmount(availableBalance)}</p>
+                {reservedBalance > 0 && (
+                  <p className="mt-1 text-[11px] text-teal-100/75">{t("seller.reservedHint", { amount: formatAmount(reservedBalance) })}</p>
+                )}
               </div>
               <div className="flex gap-6">
                 <div>
@@ -521,20 +546,34 @@ export default function SellerDashboard() {
                 </h2>
                 <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">{t("seller.payoutDesc")}</p>
                 <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
-                  {t("seller.balance")} : <span className="font-semibold text-slate-900 dark:text-slate-100">{formatAmount(data.balance)}</span> · {networkLabel} · <span className="font-mono">{seller?.msisdn}</span>
+                  {t("seller.availableBalance")} : <span className="font-semibold text-slate-900 dark:text-slate-100">{formatAmount(availableBalance)}</span>
+                  {minPayout > 0 && <> · {t("seller.minPayoutHint", { amount: formatAmount(minPayout) })}</>}
                 </p>
+                <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                  {networkLabel} · <span className="font-mono">{seller?.msisdn}</span>
+                </p>
+                {hasPendingPayout && (
+                  <p className="mt-3 inline-flex items-start gap-2 rounded-xl bg-amber-50 px-3 py-2 text-xs font-medium text-amber-800 dark:bg-amber-950/40 dark:text-amber-300">
+                    <Clock className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                    {pendingPayout
+                      ? t("seller.payoutPendingNotice", { amount: formatAmount(pendingPayout.amount) })
+                      : t("seller.payoutPendingBlocked")}
+                  </p>
+                )}
               </div>
               <div className="w-full sm:max-w-sm">
                 <div className="flex gap-2">
                   <Input
                     value={amount}
                     onChange={(event) => { setAmount(event.target.value); setFieldErrors((x) => ({ ...x, amount: "" })); }}
-                    placeholder={t("seller.payoutAmount")}
+                    placeholder={minPayout > 0 ? t("seller.payoutAmountMin", { min: minPayout }) : t("seller.payoutAmount")}
                     inputMode="numeric"
+                    max={availableBalance}
+                    disabled={hasPendingPayout}
                     aria-invalid={Boolean(fieldErrors.amount)}
                     aria-describedby={fieldErrors.amount ? "seller-amount-error" : undefined}
                   />
-                  <Button onClick={requestPayout} disabled={requesting}>
+                  <Button onClick={requestPayout} disabled={requesting || hasPendingPayout}>
                     {requesting ? t("seller.payoutRequesting") : t("seller.payoutRequest")}
                   </Button>
                 </div>

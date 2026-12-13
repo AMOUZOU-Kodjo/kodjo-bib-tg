@@ -1087,7 +1087,47 @@ router.patch("/seller-payouts/:id", async (req, res, next) => {
       return res.status(400).json({ error: { code: "MISSING_PAYOUT_DETAILS", message: "Coordonnées de retrait manquantes" } });
     }
 
-    await query("UPDATE seller_payouts SET status = 'processing' WHERE id = $1", [req.params.id]);
+    // Dernier garde-fou avant le versement : on revérifie le solde du vendeur
+    // et on passe le retrait en traitement dans la même transaction, en
+    // verrouillant la ligne utilisateur. Une nouvelle demande concurrente est
+    // ainsi sérialisée et ne peut pas réserver les mêmes fonds.
+    const fundsClient = await pool.connect();
+    let funded = false;
+    try {
+      await fundsClient.query("BEGIN");
+      await fundsClient.query("SELECT id FROM users WHERE id = $1 FOR UPDATE", [payout.seller_id]);
+      const fundsRes = await fundsClient.query(
+        `SELECT
+           COALESCE((SELECT SUM(CASE WHEN entry_type = 'credit' THEN amount ELSE -amount END)
+                     FROM seller_ledger WHERE seller_id = $1), 0)
+           - COALESCE((SELECT SUM(amount) FROM seller_payouts
+                       WHERE seller_id = $1 AND id <> $2
+                         AND status IN ('requested','approved','processing')), 0) AS available`,
+        [payout.seller_id, payout.id]
+      );
+      funded = Number(fundsRes.rows[0]?.available || 0) >= Number(payout.amount);
+      if (funded) {
+        await fundsClient.query("UPDATE seller_payouts SET status = 'processing' WHERE id = $1", [req.params.id]);
+      } else {
+        await fundsClient.query(
+          "UPDATE seller_payouts SET status = 'cancelled', failure_reason = $2 WHERE id = $1",
+          [req.params.id, "Solde insuffisant"]
+        );
+      }
+      await fundsClient.query("COMMIT");
+    } catch (err) {
+      await fundsClient.query("ROLLBACK").catch(() => {});
+      throw err;
+    } finally {
+      fundsClient.release();
+    }
+
+    if (!funded) {
+      await audit(req, "seller_payout.cancel", "seller_payout", payout.id, { amount: payout.amount, reason: "insufficient_balance" });
+      return res.status(409).json({
+        error: { code: "INSUFFICIENT_BALANCE", message: "Solde insuffisant pour ce retrait : il a été annulé" }
+      });
+    }
 
     try {
       const payoutResult = await createPayout({

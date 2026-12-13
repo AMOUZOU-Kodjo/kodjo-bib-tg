@@ -1,12 +1,44 @@
 import express from "express";
 import { ensureFeatureSchema, pool, query } from "../config/db.js";
+import { config } from "../config/env.js";
 import { authRequired, requireVerified } from "../middlewares/auth.js";
 import { payoutLimiter, sellerApplyLimiter } from "../middlewares/rateLimit.js";
 import { honeypot, verifyTurnstile } from "../middlewares/spam.js";
-import { createPayout, verifyPayout } from "../services/saspay.service.js";
 import { collectFieldErrors, hasFieldErrors, validationError } from "../utils/validation.js";
 
 const router = express.Router();
+
+// Un retrait est "engagé" dès sa demande : le montant reste réservé tant que
+// l'admin ne l'a pas payé ou annulé. Il ne peut donc pas être redemandé.
+const ACTIVE_PAYOUT_STATUSES = ["requested", "approved", "processing"];
+
+const BALANCE_SQL = `SELECT COALESCE(SUM(CASE WHEN entry_type = 'credit' THEN amount ELSE -amount END), 0) AS balance
+  FROM seller_ledger
+  WHERE seller_id = $1`;
+
+function reservedSql(excludePayoutId = false) {
+  const exclude = excludePayoutId ? " AND id <> $3" : "";
+  return `SELECT COALESCE(SUM(amount), 0) AS reserved
+    FROM seller_payouts
+    WHERE seller_id = $1 AND status = ANY($2::text[])${exclude}`;
+}
+
+async function loadFunds(run, sellerId, excludePayoutId = null) {
+  const balanceRes = await run(BALANCE_SQL, [sellerId]);
+  const reservedRes = await run(
+    reservedSql(Boolean(excludePayoutId)),
+    excludePayoutId
+      ? [sellerId, ACTIVE_PAYOUT_STATUSES, excludePayoutId]
+      : [sellerId, ACTIVE_PAYOUT_STATUSES]
+  );
+  const balance = Number(balanceRes.rows[0]?.balance || 0);
+  const reserved = Number(reservedRes.rows[0]?.reserved || 0);
+  return {
+    balance,
+    reserved,
+    available: Math.max(0, Number((balance - reserved).toFixed(2)))
+  };
+}
 
 function normalizePhone(value) {
   const phone = String(value || "").replace(/[\s().-]/g, "");
@@ -77,13 +109,7 @@ router.get("/me/dashboard", authRequired, async (req, res, next) => {
     );
     const profile = profileRes.rows[0] || null;
 
-    const balanceRes = await query(
-      `SELECT COALESCE(SUM(CASE WHEN entry_type = 'credit' THEN amount ELSE -amount END), 0) AS balance
-       FROM seller_ledger
-       WHERE seller_id = $1`,
-      [req.user.id]
-    );
-    const balance = Number(balanceRes.rows[0]?.balance || 0);
+    const funds = await loadFunds(query, req.user.id);
 
     const salesRes = await query(
       `SELECT o.id, o.document_id, d.title, o.amount_xof, o.platform_fee_xof, o.seller_share_xof, o.status, o.created_at, o.paid_at
@@ -117,9 +143,18 @@ router.get("/me/dashboard", authRequired, async (req, res, next) => {
       [req.user.id]
     );
 
+    // Un seul retrait peut être en attente par vendeur : on l'expose pour que
+    // l'interface bloque la demande suivante et affiche le montant réservé.
+    const activePayout = payoutsRes.rows.find((payout) => ACTIVE_PAYOUT_STATUSES.includes(payout.status)) || null;
+
     res.json({
       seller: profile,
-      balance,
+      balance: funds.balance,
+      availableBalance: funds.available,
+      reservedBalance: funds.reserved,
+      minPayout: config.minPayoutXof,
+      pendingPayout: activePayout,
+      hasPendingPayout: Boolean(activePayout),
       sales: salesRes.rows,
       salesCount: Number(salesStats.sales_count) || 0,
       pendingSales: Number(salesStats.pending_count) || 0,
@@ -147,26 +182,68 @@ router.post("/me/payouts", authRequired, requireVerified, payoutLimiter, honeypo
     if (!Number.isFinite(amount) || amount <= 0) {
       return validationError(res, { amount: "Saisissez un montant valide supérieur à 0" }, { code: "INVALID_AMOUNT" });
     }
-
-    const balanceRes = await query(
-      `SELECT COALESCE(SUM(CASE WHEN entry_type = 'credit' THEN amount ELSE -amount END), 0) AS balance
-       FROM seller_ledger
-       WHERE seller_id = $1`,
-      [req.user.id]
-    );
-    const balance = Number(balanceRes.rows[0]?.balance || 0);
-    if (amount > balance) {
-      return validationError(res, { amount: "Solde disponible insuffisant" }, { code: "INSUFFICIENT_BALANCE" });
+    if (amount < config.minPayoutXof) {
+      return validationError(
+        res,
+        { amount: `Le montant minimum de retrait est de ${config.minPayoutXof} FCFA` },
+        { code: "AMOUNT_BELOW_MINIMUM" }
+      );
     }
 
-    const idempotencyKey = `payout-${req.user.id}-${Date.now()}`;
-    const result = await query(
-      `INSERT INTO seller_payouts (seller_id, amount, status, idempotency_key)
-       VALUES ($1, $2, 'requested', $3)
-       RETURNING id, seller_id, amount, status, idempotency_key, created_at`,
-      [req.user.id, amount, idempotencyKey]
-    );
-    res.status(201).json({ payout: result.rows[0] });
+    // Verrouille la ligne utilisateur le temps de la demande : deux requêtes
+    // simultanées ne peuvent pas réserver deux fois le même solde.
+    const client = await pool.connect();
+    try {
+      await client.query("BEGIN");
+      await client.query("SELECT id FROM users WHERE id = $1 FOR UPDATE", [req.user.id]);
+
+      const pendingRes = await client.query(
+        `SELECT id, amount, status, created_at
+         FROM seller_payouts
+         WHERE seller_id = $1 AND status = ANY($2::text[])
+         ORDER BY created_at DESC
+         LIMIT 1`,
+        [req.user.id, ACTIVE_PAYOUT_STATUSES]
+      );
+      if (pendingRes.rows.length > 0) {
+        await client.query("ROLLBACK");
+        return res.status(409).json({
+          error: {
+            code: "PAYOUT_PENDING",
+            message: "Un retrait est déjà en cours de traitement. Attendez sa validation ou son annulation."
+          },
+          payout: pendingRes.rows[0]
+        });
+      }
+
+      const funds = await loadFunds(client.query.bind(client), req.user.id);
+      if (amount > funds.available) {
+        await client.query("ROLLBACK");
+        return validationError(
+          res,
+          { amount: `Solde disponible insuffisant (${Math.floor(funds.available)} FCFA)` },
+          { code: "INSUFFICIENT_BALANCE" }
+        );
+      }
+
+      const idempotencyKey = `payout-${req.user.id}-${Date.now()}`;
+      const result = await client.query(
+        `INSERT INTO seller_payouts (seller_id, amount, status, idempotency_key)
+         VALUES ($1, $2, 'requested', $3)
+         RETURNING id, seller_id, amount, status, idempotency_key, created_at`,
+        [req.user.id, amount, idempotencyKey]
+      );
+      await client.query("COMMIT");
+      res.status(201).json({
+        payout: result.rows[0],
+        availableBalance: Math.max(0, Number((funds.available - amount).toFixed(2)))
+      });
+    } catch (err) {
+      await client.query("ROLLBACK").catch(() => {});
+      throw err;
+    } finally {
+      client.release();
+    }
   } catch (err) {
     next(err);
   }
