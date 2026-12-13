@@ -70,6 +70,7 @@ export const config = {
   // minimum d'une demande de retrait. Configurables sans redéploiement de code.
   minDocumentPriceXof: nonNegativeInt(process.env.MIN_DOCUMENT_PRICE_XOF, 500),
   minPayoutXof: nonNegativeInt(process.env.MIN_PAYOUT_XOF, 5000),
+  maxPayoutXof: nonNegativeInt(process.env.MAX_PAYOUT_XOF, 500000),
   // Taux de commission prélevé sur chaque vente (0.10 = 10 %). Surchargeable
   // depuis l'administration pour ajuster la marge sans redéploiement.
   commissionRate: commissionRate(process.env.COMMISSION_RATE, 0.10),

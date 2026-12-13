@@ -52,6 +52,9 @@ router.put("/settings", async (req, res, next) => {
     const creditsInitiaux = Number(req.body.creditsInitiaux);
     const creditsParUpload = Number(req.body.creditsParUpload);
     const maxUploadSizeMb = Number(req.body.maxUploadSizeMb);
+    const minDocumentPrice = req.body.minDocumentPrice === undefined ? undefined : Number(req.body.minDocumentPrice);
+    const minPayout = req.body.minPayout === undefined ? undefined : Number(req.body.minPayout);
+    const maxPayout = req.body.maxPayout === undefined ? undefined : Number(req.body.maxPayout);
     const commissionRate = req.body.commissionRate === undefined ? undefined : Number(req.body.commissionRate);
     const payoutDelayHours = req.body.payoutDelayHours === undefined ? undefined : Number(req.body.payoutDelayHours);
     const featuredCostCredits = req.body.featuredCostCredits === undefined ? undefined : Number(req.body.featuredCostCredits);
@@ -92,6 +95,10 @@ router.put("/settings", async (req, res, next) => {
       ["allowRegistrations", allowRegistrations !== undefined && typeof allowRegistrations !== "boolean", "Valeur invalide pour les inscriptions"],
       ["publicBrowsing", publicBrowsing !== undefined && typeof publicBrowsing !== "boolean", "Valeur invalide pour la navigation publique"],
       ["creditPacks", packsInvalid, "Les packs de crédits sont invalides (1 à 8 packs, crédits et prix entiers positifs)"],
+      ["minDocumentPrice", minDocumentPrice !== undefined && (!Number.isInteger(minDocumentPrice) || minDocumentPrice < 0 || minDocumentPrice > 100000000), "Le prix minimum doit être un entier positif"],
+      ["minPayout", minPayout !== undefined && (!Number.isInteger(minPayout) || minPayout < 0 || minPayout > 100000000), "Le retrait minimum doit être un entier positif"],
+      ["maxPayout", maxPayout !== undefined && (!Number.isInteger(maxPayout) || maxPayout < 0 || maxPayout > 100000000), "Le retrait maximum doit être un entier positif"],
+      ["maxPayout", minPayout !== undefined && maxPayout !== undefined && maxPayout > 0 && minPayout > maxPayout, "Le retrait maximum doit être supérieur ou égal au minimum"],
       ["commissionRate", commissionRate !== undefined && (!Number.isFinite(commissionRate) || commissionRate < 0 || commissionRate > 0.5), "La commission doit être comprise entre 0 et 50 %"],
       ["payoutDelayHours", payoutDelayHours !== undefined && (!Number.isInteger(payoutDelayHours) || payoutDelayHours < 0 || payoutDelayHours > 720), "Le délai de retrait doit être un entier entre 0 et 720 heures"],
       ["featuredCostCredits", featuredCostCredits !== undefined && (!Number.isInteger(featuredCostCredits) || featuredCostCredits < 0 || featuredCostCredits > 100000), "Le coût de mise en avant doit être un entier positif"],
@@ -110,6 +117,9 @@ router.put("/settings", async (req, res, next) => {
       creditsInitiaux,
       creditsParUpload,
       maxUploadSizeMb,
+      minDocumentPrice,
+      minPayout,
+      maxPayout,
       allowRegistrations,
       publicBrowsing,
       creditPacks,
@@ -128,6 +138,9 @@ router.put("/settings", async (req, res, next) => {
       creditsInitiaux,
       creditsParUpload,
       maxUploadSizeMb,
+      minDocumentPrice,
+      minPayout,
+      maxPayout,
       commissionRate,
       payoutDelayHours,
       featuredCostCredits,
@@ -807,6 +820,23 @@ router.post("/documents/bulk-visibility", async (req, res, next) => {
     }
     if (!["public", "private"].includes(visibility)) {
       return res.status(400).json({ error: { code: "INVALID_VISIBILITY", message: "Visibilité invalide" } });
+    }
+    // Un document privé appartient à son auteur : l'administration ne peut pas
+    // le rendre public. Elle peut uniquement masquer un document public.
+    if (visibility === "public") {
+      const privateRes = await query(
+        "SELECT id FROM documents WHERE id = ANY($1::uuid[]) AND visibility = 'private'",
+        [ids]
+      );
+      if (privateRes.rows.length > 0) {
+        return res.status(409).json({
+          error: {
+            code: "PRIVATE_DOCUMENT_LOCKED",
+            message: "Un document privé ne peut pas être rendu public par un administrateur.",
+            ids: privateRes.rows.map((row) => row.id)
+          }
+        });
+      }
     }
     const result = await query(
       `UPDATE documents

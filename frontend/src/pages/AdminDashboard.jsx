@@ -33,6 +33,9 @@ const settingsKey = (value) => JSON.stringify({
   creditsInitiaux: Number(value?.creditsInitiaux) || 0,
   creditsParUpload: Number(value?.creditsParUpload) || 0,
   maxUploadSizeMb: Number(value?.maxUploadSizeMb) || 0,
+  minDocumentPrice: Number(value?.minDocumentPrice) || 0,
+  minPayout: Number(value?.minPayout) || 0,
+  maxPayout: Number(value?.maxPayout) || 0,
   commissionRate: Number(value?.commissionRate) || 0,
   payoutDelayHours: Number(value?.payoutDelayHours) || 0,
   featuredCostCredits: Number(value?.featuredCostCredits) || 0,
@@ -110,6 +113,9 @@ export default function AdminDashboard() {
     creditsInitiaux: 0,
     creditsParUpload: 2,
     maxUploadSizeMb: 10,
+    minDocumentPrice: 500,
+    minPayout: 5000,
+    maxPayout: 500000,
     commissionRate: 0.1,
     payoutDelayHours: 48,
     featuredCostCredits: 10,
@@ -397,6 +403,9 @@ export default function AdminDashboard() {
     const creditsInitiaux = Number(settings.creditsInitiaux);
     const creditsParUpload = Number(settings.creditsParUpload);
     const maxUploadSizeMb = Number(settings.maxUploadSizeMb);
+    const minDocumentPrice = Number(settings.minDocumentPrice);
+    const minPayout = Number(settings.minPayout);
+    const maxPayout = Number(settings.maxPayout);
     const commissionRate = Number(settings.commissionRate);
     const payoutDelayHours = Number(settings.payoutDelayHours);
     const featuredCostCredits = Number(settings.featuredCostCredits);
@@ -417,6 +426,17 @@ export default function AdminDashboard() {
     }
     if (!Number.isInteger(maxUploadSizeMb) || maxUploadSizeMb < 1 || maxUploadSizeMb > 100) {
       nextErrors.maxUploadSizeMb = t("admin.maxUploadInvalid");
+    }
+    if (!Number.isInteger(minDocumentPrice) || minDocumentPrice < 0 || minDocumentPrice > 100000000) {
+      nextErrors.minDocumentPrice = t("admin.amountInvalid");
+    }
+    if (!Number.isInteger(minPayout) || minPayout < 0 || minPayout > 100000000) {
+      nextErrors.minPayout = t("admin.amountInvalid");
+    }
+    if (!Number.isInteger(maxPayout) || maxPayout < 0 || maxPayout > 100000000) {
+      nextErrors.maxPayout = t("admin.amountInvalid");
+    } else if (maxPayout > 0 && minPayout > maxPayout) {
+      nextErrors.maxPayout = t("admin.payoutBoundsInvalid");
     }
     if (!Number.isFinite(commissionRate) || commissionRate < 0 || commissionRate > 0.5) {
       nextErrors.commissionRate = t("admin.commissionInvalid");
@@ -457,6 +477,9 @@ export default function AdminDashboard() {
         creditsInitiaux,
         creditsParUpload,
         maxUploadSizeMb,
+        minDocumentPrice,
+        minPayout,
+        maxPayout,
         commissionRate,
         payoutDelayHours,
         featuredCostCredits,
@@ -492,6 +515,9 @@ export default function AdminDashboard() {
         creditsInitiaux: 0,
         creditsParUpload: 2,
         maxUploadSizeMb: 10,
+        minDocumentPrice: 500,
+        minPayout: 5000,
+        maxPayout: 500000,
         commissionRate: 0.1,
         payoutDelayHours: 48,
         featuredCostCredits: 10,
@@ -570,6 +596,13 @@ export default function AdminDashboard() {
 
   const handleBulkVisibility = async (visibility) => {
     if (selectedDocIds.length === 0) return;
+    if (visibility === "public") {
+      const locked = docs.filter((doc) => selectedDocIds.includes(doc.id) && doc.visibility === "private");
+      if (locked.length > 0) {
+        toast.error(t("admin.privateCannotBePublic", { count: locked.length }));
+        return;
+      }
+    }
     setBulkBusy(true);
     try {
       const res = await bulkUpdateDocumentsVisibility(selectedDocIds, visibility);
@@ -600,6 +633,10 @@ export default function AdminDashboard() {
   };
 
   const handleToggleDocVisibility = async (doc) => {
+    if (doc.visibility === "private") {
+      toast.error(t("admin.privateCannotBePublic", { count: 1 }));
+      return;
+    }
     const visibility = doc.visibility === "private" ? "public" : "private";
     setBusyVisibilityId(doc.id);
     try {
@@ -2531,6 +2568,66 @@ export default function AdminDashboard() {
                     />
                     <FieldError id="settings-commission-error" message={settingsFieldErrors.commissionRate} />
                     <p id="settings-commission-hint" className="mt-1 text-xs text-slate-500 dark:text-slate-400">{t("admin.commissionRateHint")}</p>
+                  </div>
+                  <div>
+                    <label htmlFor="settings-min-doc-price" className="mb-1 block text-sm text-slate-600 dark:text-slate-400">{t("admin.minDocumentPrice")}</label>
+                    <Input
+                      id="settings-min-doc-price"
+                      type="number"
+                      min="0"
+                      max="100000000"
+                      step="1"
+                      value={settings.minDocumentPrice}
+                      onChange={(e) => {
+                        setSettings({ ...settings, minDocumentPrice: e.target.value });
+                        setSettingsFieldErrors((x) => ({ ...x, minDocumentPrice: "" }));
+                      }}
+                      aria-invalid={Boolean(settingsFieldErrors.minDocumentPrice)}
+                      aria-describedby={settingsFieldErrors.minDocumentPrice ? "settings-min-doc-price-error" : "settings-min-doc-price-hint"}
+                      required
+                    />
+                    <FieldError id="settings-min-doc-price-error" message={settingsFieldErrors.minDocumentPrice} />
+                    <p id="settings-min-doc-price-hint" className="mt-1 text-xs text-slate-500 dark:text-slate-400">{t("admin.minDocumentPriceHint")}</p>
+                  </div>
+                  <div>
+                    <label htmlFor="settings-min-payout" className="mb-1 block text-sm text-slate-600 dark:text-slate-400">{t("admin.minPayout")}</label>
+                    <Input
+                      id="settings-min-payout"
+                      type="number"
+                      min="0"
+                      max="100000000"
+                      step="1"
+                      value={settings.minPayout}
+                      onChange={(e) => {
+                        setSettings({ ...settings, minPayout: e.target.value });
+                        setSettingsFieldErrors((x) => ({ ...x, minPayout: "" }));
+                      }}
+                      aria-invalid={Boolean(settingsFieldErrors.minPayout)}
+                      aria-describedby={settingsFieldErrors.minPayout ? "settings-min-payout-error" : "settings-min-payout-hint"}
+                      required
+                    />
+                    <FieldError id="settings-min-payout-error" message={settingsFieldErrors.minPayout} />
+                    <p id="settings-min-payout-hint" className="mt-1 text-xs text-slate-500 dark:text-slate-400">{t("admin.minPayoutHint")}</p>
+                  </div>
+                  <div>
+                    <label htmlFor="settings-max-payout" className="mb-1 block text-sm text-slate-600 dark:text-slate-400">{t("admin.maxPayout")}</label>
+                    <Input
+                      id="settings-max-payout"
+                      type="number"
+                      min="0"
+                      max="100000000"
+                      step="1"
+                      value={settings.maxPayout}
+                      onChange={(e) => {
+                        setSettings({ ...settings, maxPayout: e.target.value });
+                        setSettingsFieldErrors((x) => ({ ...x, maxPayout: "" }));
+                      }}
+                      aria-invalid={Boolean(settingsFieldErrors.maxPayout)}
+                      aria-describedby={settingsFieldErrors.maxPayout ? "settings-max-payout-error" : "settings-max-payout-hint"}
+                      required
+                    />
+                    <FieldError id="settings-max-payout-error" message={settingsFieldErrors.maxPayout} />
+                    <p id="settings-max-payout-hint" className="mt-1 text-xs text-slate-500 dark:text-slate-400">{t("admin.maxPayoutHint")}</p>
                   </div>
                   <div>
                     <label htmlFor="settings-payout-delay" className="mb-1 block text-sm text-slate-600 dark:text-slate-400">{t("admin.payoutDelayHours")}</label>

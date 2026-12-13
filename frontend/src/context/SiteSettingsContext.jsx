@@ -9,6 +9,8 @@ const DEFAULTS = {
   creditsInitiaux: 0,
   creditsParUpload: 2,
   minDocumentPrice: 500,
+  minPayout: 5000,
+  maxPayout: 500000,
   maxUploadSizeMb: 10,
   allowRegistrations: true,
   publicBrowsing: true,

@@ -391,6 +391,10 @@ router.get("/:id", optionalAuth, async (req, res, next) => {
 });
 
 router.post("/", authRequired, requireVerified, uploadLimiter, uploadSingle("file"), honeypot, verifyTurnstile, async (req, res, next) => {
+  const settings = await getSettings();
+  const minDocumentPrice = Number.isFinite(Number(settings.minDocumentPrice))
+    ? Math.max(0, Number(settings.minDocumentPrice))
+    : config.minDocumentPriceXof;
   const { visibility = "public" } = req.body;
   const priceRaw = asString(req.body.price).trim();
   const price = priceRaw ? Number(priceRaw) : null;
@@ -408,7 +412,7 @@ router.post("/", authRequired, requireVerified, uploadLimiter, uploadSingle("fil
     ["category", category.length > 80, "La catégorie ne doit pas dépasser 80 caractères"],
     ["category", Boolean(categoryId) && !UUID_RE.test(categoryId), "Catégorie invalide"],
     ["price", Boolean(priceRaw) && (!Number.isFinite(price) || price < 0), "Le prix doit être un nombre positif"],
-    ["price", Number.isFinite(price) && price > 0 && price < config.minDocumentPriceXof, `Le prix minimum pour vendre un document est de ${config.minDocumentPriceXof} FCFA`],
+    ["price", Number.isFinite(price) && price > 0 && price < minDocumentPrice, `Le prix minimum pour vendre un document est de ${minDocumentPrice} FCFA`],
     ["visibility", !["public", "private"].includes(visibility), "Choisissez une visibilité valide"]
   ]);
   if (hasFieldErrors(fieldErrors)) return validationError(res, fieldErrors);

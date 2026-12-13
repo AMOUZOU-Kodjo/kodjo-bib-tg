@@ -178,7 +178,8 @@ router.get("/me/dashboard", authRequired, async (req, res, next) => {
       availableBalance: funds.available,
       reservedBalance: funds.reserved,
       pendingClearanceBalance: funds.pendingClearance,
-      minPayout: config.minPayoutXof,
+      minPayout: settings.minPayout,
+      maxPayout: settings.maxPayout,
       payoutDelayHours: settings.payoutDelayHours,
       commissionRate: settings.commissionRate,
       saspayFeeMode: config.saspay.defaultFeeMode,
@@ -201,6 +202,9 @@ router.get("/me/dashboard", authRequired, async (req, res, next) => {
 router.post("/me/payouts", authRequired, requireVerified, payoutLimiter, honeypot, verifyTurnstile, async (req, res, next) => {
   try {
     await ensureFeatureSchema();
+    const settings = await getSettings();
+    const minPayout = Math.max(0, Number(settings.minPayout) || 0);
+    const maxPayout = Math.max(0, Number(settings.maxPayout) || 0);
     const profileRes = await query("SELECT * FROM seller_profiles WHERE user_id = $1", [req.user.id]);
     const profile = profileRes.rows[0];
     if (!profile || profile.status !== "approved") {
@@ -214,11 +218,18 @@ router.post("/me/payouts", authRequired, requireVerified, payoutLimiter, honeypo
     if (!Number.isFinite(amount) || amount <= 0) {
       return validationError(res, { amount: "Saisissez un montant valide supérieur à 0" }, { code: "INVALID_AMOUNT" });
     }
-    if (amount < config.minPayoutXof) {
+    if (amount < minPayout) {
       return validationError(
         res,
-        { amount: `Le montant minimum de retrait est de ${config.minPayoutXof} FCFA` },
+        { amount: `Le montant minimum de retrait est de ${minPayout} FCFA` },
         { code: "AMOUNT_BELOW_MINIMUM" }
+      );
+    }
+    if (maxPayout > 0 && amount > maxPayout) {
+      return validationError(
+        res,
+        { amount: `Le montant maximum de retrait est de ${maxPayout} FCFA` },
+        { code: "AMOUNT_ABOVE_MAXIMUM" }
       );
     }
 

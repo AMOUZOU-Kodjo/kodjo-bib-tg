@@ -14,6 +14,8 @@ router.get("/", async (req, res, next) => {
       creditsInitiaux: settings.creditsInitiaux,
       creditsParUpload: settings.creditsParUpload,
       minDocumentPrice: settings.minDocumentPrice,
+      minPayout: settings.minPayout,
+      maxPayout: settings.maxPayout,
       maxUploadSizeMb: settings.maxUploadSizeMb,
       allowRegistrations: settings.allowRegistrations,
       publicBrowsing: settings.publicBrowsing,

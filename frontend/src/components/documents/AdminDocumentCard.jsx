@@ -185,10 +185,10 @@ export default function AdminDocumentCard({
           <button
             type="button"
             onClick={() => onToggleVisibility(doc)}
-            disabled={visibilityBusy}
-            title={isPrivate ? t("admin.togglePublic") : t("admin.togglePrivate")}
-            aria-label={isPrivate ? t("admin.togglePublicAria", { title: displayTitle }) : t("admin.togglePrivateAria", { title: displayTitle })}
-            className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-teal-50 hover:text-teal-700 disabled:opacity-50 dark:text-slate-400 dark:hover:bg-teal-950/40 dark:hover:text-teal-300"
+            disabled={visibilityBusy || isPrivate}
+            title={isPrivate ? t("admin.privateLocked") : t("admin.togglePrivate")}
+            aria-label={isPrivate ? t("admin.privateLockedAria", { title: displayTitle }) : t("admin.togglePrivateAria", { title: displayTitle })}
+            className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-teal-50 hover:text-teal-700 disabled:cursor-not-allowed disabled:opacity-40 dark:text-slate-400 dark:hover:bg-teal-950/40 dark:hover:text-teal-300"
           >
             {visibilityBusy ? <Loader2 className="h-4 w-4 animate-spin" /> : isPrivate ? <Lock className="h-4 w-4" /> : <Globe2 className="h-4 w-4" />}
           </button>

@@ -153,6 +153,10 @@ export default function SellerDashboard() {
       setFieldErrors({ amount: t("seller.payoutMinimum", { min: minPayout }) });
       return;
     }
+    if (maxPayout > 0 && value > maxPayout) {
+      setFieldErrors({ amount: t("seller.payoutMaximum", { max: maxPayout }) });
+      return;
+    }
     if (value > availableBalance) {
       setFieldErrors({ amount: t("seller.payoutTooHigh", { amount: formatAmount(availableBalance) }) });
       return;
@@ -297,6 +301,7 @@ export default function SellerDashboard() {
   const payoutDelayHours = Number(data.payoutDelayHours || 0);
   const commissionRate = Number(data.commissionRate || 0);
   const minPayout = Number(data.minPayout || 0);
+  const maxPayout = Number(data.maxPayout || 0);
   const featuredCostCredits = Number(data.featuredCostCredits || 0);
   const featuredDurationDays = Number(data.featuredDurationDays || 0);
   const sellerDocuments = data.documents || [];
@@ -627,6 +632,7 @@ export default function SellerDashboard() {
                 <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
                   {t("seller.availableBalance")} : <span className="font-semibold text-slate-900 dark:text-slate-100">{formatAmount(availableBalance)}</span>
                   {minPayout > 0 && <> · {t("seller.minPayoutHint", { amount: formatAmount(minPayout) })}</>}
+                  {maxPayout > 0 && <> · {t("seller.maxPayoutHint", { amount: formatAmount(maxPayout) })}</>}
                 </p>
                 {payoutDelayHours > 0 && (
                   <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">

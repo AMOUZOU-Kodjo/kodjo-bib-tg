@@ -14,6 +14,8 @@ const DEFAULTS = {
   creditsInitiaux: config.creditsInitiaux,
   creditsParUpload: config.creditsParUpload,
   minDocumentPrice: config.minDocumentPriceXof,
+  minPayout: config.minPayoutXof,
+  maxPayout: config.maxPayoutXof,
   maxUploadSizeMb: config.maxFileSizeMb,
   allowRegistrations: true,
   publicBrowsing: config.publicBrowsing,
@@ -92,6 +94,10 @@ export async function getSettings({ fresh = false } = {}) {
         const value = Number(row.value);
         if (Number.isFinite(value)) settings[row.key] = value;
       }
+      if (row.key === "minDocumentPrice" || row.key === "minPayout" || row.key === "maxPayout") {
+        const value = Number(row.value);
+        if (Number.isInteger(value) && value >= 0 && value <= 100000000) settings[row.key] = value;
+      }
       if (row.key === "commissionRate") {
         const value = Number(row.value);
         if (Number.isFinite(value) && value >= 0 && value <= 0.5) settings.commissionRate = value;
@@ -148,6 +154,9 @@ export async function saveSettings(values) {
     ["allowRegistrations", values.allowRegistrations],
     ["publicBrowsing", values.publicBrowsing],
     ["creditPacks", values.creditPacks === undefined ? undefined : JSON.stringify(values.creditPacks)],
+    ["minDocumentPrice", values.minDocumentPrice],
+    ["minPayout", values.minPayout],
+    ["maxPayout", values.maxPayout],
     ["commissionRate", values.commissionRate],
     ["payoutDelayHours", values.payoutDelayHours],
     ["featuredCostCredits", values.featuredCostCredits],
