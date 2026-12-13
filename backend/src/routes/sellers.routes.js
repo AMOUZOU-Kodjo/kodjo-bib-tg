@@ -89,11 +89,24 @@ router.get("/me/dashboard", authRequired, async (req, res, next) => {
       `SELECT o.id, o.document_id, d.title, o.amount_xof, o.platform_fee_xof, o.seller_share_xof, o.status, o.created_at, o.paid_at
        FROM document_orders o
        JOIN documents d ON d.id = o.document_id
-       WHERE o.seller_id = $1
-       ORDER BY o.created_at DESC
+       WHERE o.seller_id = $1 AND o.status = 'approved'
+       ORDER BY COALESCE(o.paid_at, o.created_at) DESC
        LIMIT 50`,
       [req.user.id]
     );
+
+    // Seules les commandes réellement payées comptent comme ventes : les
+    // commandes en attente ou échouées restent visibles à part.
+    const salesStatsRes = await query(
+      `SELECT
+         COUNT(*) FILTER (WHERE status = 'approved')::int AS sales_count,
+         COUNT(*) FILTER (WHERE status IN ('awaiting_payment', 'processing'))::int AS pending_count,
+         COALESCE(SUM(seller_share_xof) FILTER (WHERE status = 'approved'), 0) AS sales_total
+       FROM document_orders
+       WHERE seller_id = $1`,
+      [req.user.id]
+    );
+    const salesStats = salesStatsRes.rows[0] || { sales_count: 0, pending_count: 0, sales_total: 0 };
 
     const payoutsRes = await query(
       `SELECT id, amount, status, failure_reason, created_at, paid_at
@@ -108,6 +121,9 @@ router.get("/me/dashboard", authRequired, async (req, res, next) => {
       seller: profile,
       balance,
       sales: salesRes.rows,
+      salesCount: Number(salesStats.sales_count) || 0,
+      pendingSales: Number(salesStats.pending_count) || 0,
+      salesTotal: Number(salesStats.sales_total) || 0,
       payouts: payoutsRes.rows
     });
   } catch (err) {

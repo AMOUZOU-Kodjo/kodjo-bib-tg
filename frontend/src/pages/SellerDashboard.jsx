@@ -22,6 +22,14 @@ const STATUS_META = {
   approved: { titleKey: "seller.approvedTitle", descKey: "seller.approvedDesc", icon: ShieldCheck, tone: "border-teal-200 bg-teal-50 text-teal-900 dark:border-teal-900/50 dark:bg-teal-950/30 dark:text-teal-200" }
 };
 
+const PAYOUT_STATUS = {
+  pending: { labelKey: "seller.payoutPending", tone: "bg-amber-50 text-amber-700 dark:bg-amber-950/40 dark:text-amber-300" },
+  processing: { labelKey: "seller.payoutProcessing", tone: "bg-sky-50 text-sky-700 dark:bg-sky-950/40 dark:text-sky-300" },
+  paid: { labelKey: "seller.payoutPaid", tone: "bg-teal-50 text-teal-700 dark:bg-teal-950/40 dark:text-teal-300" },
+  failed: { labelKey: "seller.payoutFailed", tone: "bg-red-50 text-red-700 dark:bg-red-950/40 dark:text-red-300" },
+  cancelled: { labelKey: "seller.payoutCancelled", tone: "bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300" }
+};
+
 export default function SellerDashboard() {
   const { user } = useAuth();
   const { t } = useTranslation();
@@ -133,6 +141,14 @@ export default function SellerDashboard() {
     : seller?.status === "rejected"
       ? t("seller.statusRejected")
       : t("seller.statusPending");
+  // Filet de sécurité si l'API renvoie encore des commandes non payées :
+  // seules les commandes approuvées sont de vraies ventes.
+  const completedSales = (data.sales || []).filter((sale) => sale.status === "approved");
+  const salesCount = Number(data.salesCount ?? completedSales.length);
+  const pendingSales = Number(data.pendingSales || 0);
+  const salesTotal = Number(
+    data.salesTotal ?? completedSales.reduce((sum, sale) => sum + Number(sale.seller_share_xof || 0), 0)
+  );
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-8 space-y-6">
@@ -231,15 +247,24 @@ export default function SellerDashboard() {
       )}
 
       <div className="grid gap-4 sm:grid-cols-3">
-        <div className="rounded-xl border p-4 dark:border-slate-700">
+        <div className="rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-800">
           <div className="flex items-center gap-2 text-sm text-slate-500 dark:text-slate-400"><Wallet className="h-4 w-4" /> {t("seller.balance")}</div>
           <div className="mt-2 text-2xl font-bold">{Number(data.balance || 0).toLocaleString("fr-FR")} FCFA</div>
         </div>
-        <div className="rounded-xl border p-4 dark:border-slate-700">
-          <div className="flex items-center gap-2 text-sm text-slate-500 dark:text-slate-400"><Download className="h-4 w-4" /> {t("seller.sales")}</div>
-          <div className="mt-2 text-2xl font-bold">{data.sales?.length || 0}</div>
+        <div className="rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-800">
+          <div className="flex items-center gap-2 text-sm text-slate-500 dark:text-slate-400"><Download className="h-4 w-4" /> {t("seller.paidSales")}</div>
+          <div className="mt-2 text-2xl font-bold">{salesCount}</div>
+          {pendingSales > 0 ? (
+            <p className="mt-1 text-xs font-medium text-amber-600 dark:text-amber-400">
+              {t("seller.pendingSales", { count: pendingSales })}
+            </p>
+          ) : (
+            <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+              {t("seller.salesRevenue", { amount: salesTotal.toLocaleString("fr-FR") })}
+            </p>
+          )}
         </div>
-        <div className="rounded-xl border p-4 dark:border-slate-700">
+        <div className="rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-800">
           <div className="flex items-center gap-2 text-sm text-slate-500 dark:text-slate-400"><Coins className="h-4 w-4" /> {t("seller.payouts")}</div>
           <div className="mt-2 text-2xl font-bold">{data.payouts?.length || 0}</div>
         </div>
@@ -263,29 +288,42 @@ export default function SellerDashboard() {
         </p>
       ) : null}
 
-      <div className="rounded-xl border p-4 dark:border-slate-700">
-        <h2 className="text-lg font-semibold mb-3">{t("seller.recentSales")}</h2>
-        <div className="space-y-2 text-sm">
-          {(data.sales || []).map((sale) => (
-            <div key={sale.id} className="flex justify-between gap-3 border-b pb-2 dark:border-slate-700">
-              <span className="min-w-0 truncate">{formatDocumentTitle(sale.title, t)}</span>
-              <span className="shrink-0">{Number(sale.seller_share_xof).toLocaleString("fr-FR")} FCFA</span>
+      <div className="rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-800">
+        <h2 className="mb-2 text-lg font-semibold">{t("seller.recentSales")}</h2>
+        <div className="text-sm">
+          {completedSales.map((sale) => (
+            <div key={sale.id} className="flex items-center justify-between gap-3 border-b border-slate-100 py-2.5 last:border-0 dark:border-slate-700">
+              <div className="min-w-0">
+                <p className="truncate font-medium text-slate-900 dark:text-slate-100">{formatDocumentTitle(sale.title, t)}</p>
+                <p className="text-xs text-slate-500 dark:text-slate-400">{formatDate(sale.paid_at || sale.created_at)}</p>
+              </div>
+              <span className="shrink-0 font-semibold text-teal-700 dark:text-teal-300">
+                +{Number(sale.seller_share_xof).toLocaleString("fr-FR")} FCFA
+              </span>
             </div>
           ))}
-          {(!data.sales || data.sales.length === 0) && <p className="text-slate-500 dark:text-slate-400">{t("seller.noSales")}</p>}
+          {completedSales.length === 0 && <p className="py-1 text-slate-500 dark:text-slate-400">{t("seller.noSales")}</p>}
         </div>
       </div>
 
-      <div className="rounded-xl border p-4 dark:border-slate-700">
-        <h2 className="text-lg font-semibold mb-3">{t("seller.recentPayouts")}</h2>
-        <div className="space-y-2 text-sm">
-          {(data.payouts || []).map((payout) => (
-            <div key={payout.id} className="flex justify-between gap-3 border-b pb-2 dark:border-slate-700">
-              <span>{Number(payout.amount).toLocaleString("fr-FR")} FCFA</span>
-              <span>{payout.status}</span>
-            </div>
-          ))}
-          {(!data.payouts || data.payouts.length === 0) && <p className="text-slate-500 dark:text-slate-400">{t("seller.noPayouts")}</p>}
+      <div className="rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-800">
+        <h2 className="mb-2 text-lg font-semibold">{t("seller.recentPayouts")}</h2>
+        <div className="text-sm">
+          {(data.payouts || []).map((payout) => {
+            const meta = PAYOUT_STATUS[payout.status];
+            return (
+              <div key={payout.id} className="flex items-center justify-between gap-3 border-b border-slate-100 py-2.5 last:border-0 dark:border-slate-700">
+                <div>
+                  <p className="font-medium text-slate-900 dark:text-slate-100">{Number(payout.amount).toLocaleString("fr-FR")} FCFA</p>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">{formatDate(payout.paid_at || payout.created_at)}</p>
+                </div>
+                <span className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold ${meta ? meta.tone : "bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300"}`}>
+                  {meta ? t(meta.labelKey) : payout.status}
+                </span>
+              </div>
+            );
+          })}
+          {(!data.payouts || data.payouts.length === 0) && <p className="py-1 text-slate-500 dark:text-slate-400">{t("seller.noPayouts")}</p>}
         </div>
       </div>
     </div>
