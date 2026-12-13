@@ -163,7 +163,7 @@ export default function WorkspaceLayout({
   const hasHeader = Boolean(header?.eyebrow || header?.title || header?.description || header?.actions);
 
   return (
-    <div className="flex h-full w-full overflow-hidden bg-[#F5F5F5] text-slate-900 dark:bg-slate-950 dark:text-slate-100">
+    <div className="flex h-full w-full overflow-hidden bg-white text-slate-900 dark:bg-slate-900 dark:text-slate-100">
       <aside className="hidden w-64 shrink-0 lg:block">
         <SidebarPanel {...sidebarProps} />
       </aside>
@@ -186,7 +186,7 @@ export default function WorkspaceLayout({
       </aside>
 
       <div className="flex min-h-0 min-w-0 flex-1 flex-col p-2">
-        <div id="workspace-panel" className="min-h-0 flex-1 overflow-y-auto rounded-2xl bg-[#F5F5F5] ring-1 ring-slate-200/70 dark:bg-slate-950 dark:ring-slate-800">
+        <div id="workspace-panel" className="min-h-0 flex-1 overflow-y-auto rounded-2xl bg-[#F5F5F5] ring-1 ring-slate-200 dark:bg-slate-950 dark:ring-slate-800">
           <header
             className={
               hasHeader
