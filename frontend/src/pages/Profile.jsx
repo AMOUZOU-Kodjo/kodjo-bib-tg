@@ -6,8 +6,8 @@ import {
   User, Mail, Shield, Coins, AlertCircle, FileText,
   Upload, X, Check, History, Copy, Globe2, Link2, Lock,
   RotateCw, Share2, Bookmark, Bell, Trash2, PenLine, Loader2,
-  Camera, CalendarDays, CheckCircle2, Settings2, Download, ShoppingBag,
-  Store, ChevronDown, ChevronRight, LayoutDashboard
+  Camera, CheckCircle2, Settings2, Download, ShoppingBag,
+  Store, ChevronDown, ChevronRight, LayoutDashboard, Home
 } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { useSiteSettings } from "../context/SiteSettingsContext";
@@ -31,6 +31,9 @@ import useSeo from "../hooks/useSeo";
 import useDialog from "../hooks/useDialog";
 import { applyServerFieldErrors } from "../utils/validation";
 import { useLiveVersion } from "../context/LiveUpdatesContext";
+import WorkspaceLayout from "../components/layout/WorkspaceLayout";
+import { logout } from "../api/auth";
+import { APP_VERSION } from "../config/version";
 
 const PROFILE_TAB_IDS = ["overview", "documents", "favorites", "settings", "notifications", "credits", "danger", ...(SALES_ENABLED ? ["seller"] : [])];
 
@@ -832,11 +835,8 @@ export default function Profile() {
       else next.set("tab", id);
       return next;
     });
-    if (!window.matchMedia("(min-width: 1024px)").matches) return;
-    const target = document.getElementById("profile-content");
-    if (!target) return;
-    const top = target.getBoundingClientRect().top + window.scrollY - 120;
-    window.scrollTo({ top: Math.max(0, top), behavior: "smooth" });
+    const panel = document.getElementById("workspace-panel");
+    if (panel) panel.scrollTo({ top: 0, behavior: "smooth" });
   };
 
   const sellerStatus = seller?.status || null;
@@ -848,233 +848,157 @@ export default function Profile() {
         ? t("seller.statusRejected")
         : null;
 
-  const tabs = [
-    { id: "overview", label: t("profile.tabOverview"), icon: LayoutDashboard },
-    { id: "documents", label: t("profile.myDocs"), icon: FileText, badge: docs.length },
-    { id: "favorites", label: t("profile.readingList"), icon: Bookmark, badge: favoritesTotal },
-    { id: "settings", label: t("profile.accountSettings"), icon: Settings2 },
-    { id: "notifications", label: t("profile.notifications"), icon: Bell },
-    { id: "credits", label: t("profile.credits"), icon: Coins },
-    ...(SALES_ENABLED ? [{ id: "seller", label: t("profile.sellerCardTitle"), icon: Store }] : []),
-    { id: "danger", label: t("profile.dangerZone"), icon: Trash2 }
+  const handleLogout = async () => {
+    await logout();
+    setUser(null);
+    navigate("/");
+  };
+
+  const navGroups = [
+    {
+      title: t("profile.groupActivity"),
+      items: [
+        { id: "overview", label: t("profile.tabOverview"), icon: LayoutDashboard },
+        { id: "documents", label: t("profile.myDocs"), icon: FileText, badge: docs.length },
+        { id: "favorites", label: t("profile.readingList"), icon: Bookmark, badge: favoritesTotal },
+        { id: "notifications", label: t("profile.notifications"), icon: Bell }
+      ]
+    },
+    {
+      title: t("profile.groupAccount"),
+      items: [
+        { id: "settings", label: t("profile.accountSettings"), icon: Settings2 },
+        { id: "credits", label: t("profile.credits"), icon: Coins },
+        { id: "danger", label: t("profile.dangerZone"), icon: Trash2 }
+      ]
+    },
+    {
+      title: t("profile.groupTools"),
+      items: [
+        ...(SALES_ENABLED ? [{ id: "seller", label: t("profile.sellerCardTitle"), icon: Store }] : []),
+        { id: "upload-link", href: "/upload", label: t("nav.upload"), icon: Upload }
+      ]
+    }
   ];
 
-  return (
-    <div className="mx-auto max-w-7xl pb-6">
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[260px_minmax(0,1fr)] lg:items-start">
-        <aside className="hidden overflow-hidden rounded-2xl border border-slate-100 bg-white shadow-sm dark:border-slate-700 dark:bg-slate-800 lg:fixed lg:left-[max(2rem,calc(50%_-_40rem_+_2rem))] lg:top-[125px] lg:z-20 lg:block lg:max-h-[calc(100vh-140px)] lg:w-[260px] lg:overflow-y-auto">
-          <div className="border-b border-slate-100 p-4 dark:border-slate-700">
-            <div className="flex items-center gap-3">
-              <div className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-teal-50 text-base font-bold text-teal-800 dark:bg-teal-950/40 dark:text-teal-200">
-                {user?.avatar_url ? (
-                  <img src={user.avatar_url} alt="" className="h-full w-full object-cover" />
-                ) : (
-                  (user?.display_name || user?.email || "?").charAt(0).toUpperCase()
-                )}
-              </div>
-              <div className="min-w-0">
-                <p className="truncate text-sm font-semibold text-slate-900 dark:text-slate-100">{user?.display_name || t("profile.title")}</p>
-                <p className="truncate text-xs text-slate-500 dark:text-slate-400">{user?.email}</p>
-              </div>
-            </div>
-          </div>
-          <nav className="space-y-1 p-2" aria-label={t("profile.sectionNav")}>
-            {tabs.map((tab) => {
-              const active = activeTab === tab.id;
-              return (
-                <button
-                  key={tab.id}
-                  type="button"
-                  onClick={() => selectTab(tab.id)}
-                  aria-current={active ? "page" : undefined}
-                  className={`flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-sm font-medium transition-colors ${
-                    active
-                      ? "bg-teal-700 text-white shadow-sm"
-                      : "text-slate-600 hover:bg-slate-50 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-900 dark:hover:text-slate-100"
-                  }`}
-                >
-                  <tab.icon className="h-4 w-4 shrink-0" />
-                  <span className="min-w-0 flex-1 truncate">{tab.label}</span>
-                  {typeof tab.badge === "number" && tab.badge > 0 && (
-                    <span className={`rounded-full px-1.5 py-0.5 text-[11px] font-bold leading-none ${active ? "bg-teal-800 text-white" : "bg-slate-100 text-slate-600 dark:bg-slate-700 dark:text-slate-200"}`}>
-                      {tab.badge}
-                    </span>
-                  )}
-                </button>
-              );
-            })}
-          </nav>
-          <div className="border-t border-slate-100 p-3 dark:border-slate-700">
-            <Link to="/upload" className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-teal-200 bg-white px-3 py-2.5 text-sm font-medium text-teal-700 transition-colors hover:bg-teal-50 dark:border-teal-800 dark:bg-slate-800 dark:text-teal-300 dark:hover:bg-slate-700">
-              <Upload className="h-4 w-4" />
-              {t("nav.upload")}
-            </Link>
-          </div>
-        </aside>
+  const tabMeta = {
+    overview: { title: t("profile.tabOverview"), description: t("profile.overviewDesc") },
+    documents: { title: t("profile.myDocs"), description: t("profile.docsTotal", { count: docs.length }) },
+    favorites: { title: t("profile.readingList"), description: t("profile.favoritesCount", { count: favoritesTotal }) },
+    settings: { title: t("profile.accountSettings"), description: t("profile.accountSettingsDesc") },
+    notifications: { title: t("profile.notifications"), description: t("profile.notifyIntro") },
+    credits: { title: t("profile.credits"), description: t("profile.creditsSummary", { count: creditsParUpload }) },
+    seller: { title: t("profile.sellerCardTitle"), description: t("profile.sellerCardDesc") },
+    danger: { title: t("profile.dangerZone"), description: t("profile.deleteAccountDesc") }
+  };
 
-        <div id="profile-content" className="min-w-0 space-y-6 lg:col-start-2">
-          <section aria-labelledby="profile-hero-title" className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-teal-950 via-teal-800 to-emerald-800 px-4 py-4 text-white shadow-lg shadow-teal-950/10 sm:px-5 sm:py-5">
-            <div className="pointer-events-none absolute -right-16 -top-20 h-52 w-52 rounded-full bg-white/10 blur-3xl" />
-            <div className="pointer-events-none absolute -bottom-24 left-1/3 h-44 w-44 rounded-full bg-emerald-300/10 blur-3xl" />
-            <div className="relative flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-              <div className="flex min-w-0 items-center gap-3.5">
-                <div className="relative shrink-0">
-                  <div className="flex h-14 w-14 items-center justify-center overflow-hidden rounded-full border-2 border-white/25 bg-white/15 text-xl font-bold shadow-md backdrop-blur sm:h-16 sm:w-16 sm:text-2xl">
-                    {user?.avatar_url ? (
-                      <img
-                        src={user.avatar_url}
-                        alt={t("profile.avatarAlt", { name: user?.display_name || "" })}
-                        className="h-full w-full object-cover"
-                      />
-                    ) : (
-                      (user?.display_name || user?.email || "?").charAt(0).toUpperCase()
-                    )}
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => avatarInputRef.current?.click()}
-                    disabled={avatarBusy}
-                    className="absolute -bottom-1 -right-1 inline-flex h-7 w-7 items-center justify-center rounded-full border-2 border-teal-900 bg-white text-teal-800 shadow transition hover:bg-teal-50 disabled:opacity-60"
-                    aria-label={t("profile.changePhoto")}
-                  >
-                    {avatarBusy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Camera className="h-3.5 w-3.5" />}
-                  </button>
-                  <input
-                    ref={avatarInputRef}
-                    type="file"
-                    accept="image/jpeg,image/jpg,image/png,image/webp"
-                    className="hidden"
-                    onChange={onAvatarSelected}
-                  />
-                </div>
+  const headerActions = activeTab === "credits" ? (
+    <Link to="/credits" className="inline-flex min-h-9 items-center gap-1.5 rounded-lg bg-teal-700 px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-teal-800">
+      <Coins className="h-4 w-4" />
+      {t("profile.buyCredits")}
+    </Link>
+  ) : activeTab === "documents" || activeTab === "overview" ? (
+    <Link to="/upload" className="inline-flex min-h-9 items-center gap-1.5 rounded-lg bg-teal-700 px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-teal-800">
+      <Upload className="h-4 w-4" />
+      {t("nav.upload")}
+    </Link>
+  ) : null;
 
-                <div className="min-w-0">
-                  <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-teal-100/70">{t("profile.myAccount")}</p>
-                  <h1 id="profile-hero-title" className="flex items-center gap-1.5 text-xl font-bold leading-tight sm:text-2xl">
-                    <span className="truncate">{user?.display_name || t("profile.title")}</span>
-                    <span className="inline-flex shrink-0 items-center" title={user?.email_verified ? t("profile.verified") : t("profile.unverified")}>
-                      {user?.email_verified ? <CheckCircle2 className="h-4 w-4 text-emerald-300" /> : <AlertCircle className="h-4 w-4 text-amber-300" />}
-                      <span className="sr-only">{user?.email_verified ? t("profile.verified") : t("profile.unverified")}</span>
-                    </span>
-                  </h1>
-                  <p className="truncate text-xs text-teal-50/80">{user?.email}</p>
-                  <div className="mt-2 flex flex-wrap items-center gap-1.5 text-[11px]">
-                    <span className="inline-flex items-center gap-1 rounded-full bg-white/10 px-2 py-0.5 font-medium text-teal-50">
-                      <Shield className="h-3 w-3" />
-                      {user?.role === "admin" ? t("profile.roleAdmin") : t("profile.roleUser")}
-                    </span>
-                    {SALES_ENABLED && sellerStatusLabel && (
-                      <button
-                        type="button"
-                        onClick={() => selectTab("seller")}
-                        className="inline-flex items-center gap-1 rounded-full bg-white/10 px-2 py-0.5 font-medium text-teal-50 transition-colors hover:bg-white/20"
-                      >
-                        <Store className="h-3 w-3" />
-                        {sellerStatusLabel}
-                      </button>
-                    )}
-                    {user?.created_at && (
-                      <span className="inline-flex items-center gap-1 rounded-full bg-white/10 px-2 py-0.5 text-teal-50/90">
-                        <CalendarDays className="h-3 w-3" />
-                        {t("profile.memberSince", { date: formatDate(user.created_at) })}
-                      </span>
-                    )}
-                  </div>
-                </div>
-              </div>
+  const header = {
+    eyebrow: t("profile.myAccount"),
+    title: tabMeta[activeTab]?.title || t("profile.title"),
+    description: tabMeta[activeTab]?.description,
+    actions: headerActions
+  };
 
-              <div className="grid grid-cols-3 gap-2 lg:w-64 lg:shrink-0">
-                <button
-                  type="button"
-                  onClick={() => selectTab("documents")}
-                  aria-label={t("profile.statDocumentsAria")}
-                  className="rounded-xl bg-white/10 px-2 py-2 text-center backdrop-blur transition-colors hover:bg-white/20"
-                >
-                  <p className="text-lg font-bold leading-none">{docs.length}</p>
-                  <p className="mt-1 text-[10px] font-medium uppercase tracking-wide text-teal-50">{t("profile.documentsStat")}</p>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => selectTab("favorites")}
-                  aria-label={t("profile.statFavoritesAria")}
-                  className="rounded-xl bg-white/10 px-2 py-2 text-center backdrop-blur transition-colors hover:bg-white/20"
-                >
-                  <p className="text-lg font-bold leading-none">{favoritesTotal}</p>
-                  <p className="mt-1 text-[10px] font-medium uppercase tracking-wide text-teal-50">{t("profile.favoritesStat")}</p>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => selectTab("credits")}
-                  aria-label={t("profile.statCreditsAria")}
-                  className="rounded-xl bg-white/10 px-2 py-2 text-center backdrop-blur transition-colors hover:bg-white/20"
-                >
-                  <p className="text-lg font-bold leading-none">{credits}</p>
-                  <p className="mt-1 text-[10px] font-medium uppercase tracking-wide text-teal-50">{t("profile.creditsStat")}</p>
-                </button>
-              </div>
-            </div>
-
-            <div className="relative mt-4 flex flex-wrap items-center gap-2 border-t border-white/10 pt-3">
-              <button
-                type="button"
-                onClick={() => selectTab("settings")}
-                className="inline-flex min-h-9 items-center gap-1.5 rounded-lg bg-white px-3 py-1.5 text-xs font-semibold text-teal-800 shadow-sm transition-colors hover:bg-teal-50"
-              >
-                <Settings2 className="h-4 w-4" />
-                {t("profile.editProfile")}
-              </button>
-              <Link
-                to="/upload"
-                className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-white/20 bg-white/10 px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-white/15"
-              >
-                <Upload className="h-4 w-4" />
-                {t("nav.upload")}
-              </Link>
-              {SALES_ENABLED && (
-                <Link
-                  to="/vendeur"
-                  className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-white/20 bg-white/10 px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-white/15"
-                >
-                  <Store className="h-4 w-4" />
-                  {t("profile.quickSeller")}
-                </Link>
-              )}
-              {user?.avatar_url && (
-                <button
-                  type="button"
-                  onClick={removeAvatar}
-                  disabled={avatarBusy}
-                  className="ml-auto inline-flex min-h-9 items-center text-xs font-medium text-red-100 underline-offset-4 hover:underline disabled:opacity-60"
-                >
-                  {t("profile.removePhoto")}
-                </button>
-              )}
-            </div>
-          </section>
-
-          <nav
-            aria-label={t("profile.sectionNav")}
-            className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 lg:hidden"
+  const identity = (
+    <div className="flex items-center gap-3 pr-8 lg:pr-0">
+      <div className="relative shrink-0">
+        <div className="flex h-11 w-11 items-center justify-center overflow-hidden rounded-full bg-teal-50 text-base font-bold text-teal-800 dark:bg-teal-950/40 dark:text-teal-200">
+          {user?.avatar_url ? (
+            <img src={user.avatar_url} alt={t("profile.avatarAlt", { name: user?.display_name || "" })} className="h-full w-full object-cover" />
+          ) : (
+            (user?.display_name || user?.email || "?").charAt(0).toUpperCase()
+          )}
+        </div>
+        <button
+          type="button"
+          onClick={() => avatarInputRef.current?.click()}
+          disabled={avatarBusy}
+          className="absolute -bottom-1 -right-1 inline-flex h-6 w-6 items-center justify-center rounded-full border-2 border-white bg-teal-700 text-white shadow transition hover:bg-teal-800 disabled:opacity-60 dark:border-slate-900"
+          aria-label={t("profile.changePhoto")}
+        >
+          {avatarBusy ? <Loader2 className="h-3 w-3 animate-spin" /> : <Camera className="h-3 w-3" />}
+        </button>
+        <input
+          ref={avatarInputRef}
+          type="file"
+          accept="image/jpeg,image/jpg,image/png,image/webp"
+          className="hidden"
+          onChange={onAvatarSelected}
+        />
+      </div>
+      <div className="min-w-0">
+        <p className="truncate text-sm font-semibold text-slate-900 dark:text-slate-100">{user?.display_name || t("profile.title")}</p>
+        <div className="mt-0.5 flex flex-wrap items-center gap-1 text-[11px]">
+          <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2 py-0.5 font-medium text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+            <Shield className="h-3 w-3" />
+            {user?.role === "admin" ? t("profile.roleAdmin") : t("profile.roleUser")}
+          </span>
+          <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 font-medium ${user?.email_verified ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300" : "bg-amber-50 text-amber-700 dark:bg-amber-950/40 dark:text-amber-300"}`}>
+            {user?.email_verified ? <CheckCircle2 className="h-3 w-3" /> : <AlertCircle className="h-3 w-3" />}
+            {user?.email_verified ? t("profile.verified") : t("profile.unverified")}
+          </span>
+        </div>
+        <p className="mt-0.5 truncate text-[11px] text-slate-400 dark:text-slate-500">{user?.email}</p>
+        {user?.avatar_url && (
+          <button
+            type="button"
+            onClick={removeAvatar}
+            disabled={avatarBusy}
+            className="mt-1 text-[11px] font-medium text-red-500 underline-offset-2 hover:underline disabled:opacity-60 dark:text-red-400"
           >
-            {tabs.map((tab) => (
-              <button
-                key={tab.id}
-                type="button"
-                onClick={() => selectTab(tab.id)}
-                aria-current={activeTab === tab.id ? "page" : undefined}
-                className={`flex min-h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-lg px-3.5 py-2 text-sm font-medium transition-colors ${
-                  activeTab === tab.id
-                    ? "bg-teal-700 text-white shadow-sm"
-                    : "border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-900"
-                }`}
-              >
-                <tab.icon className="h-4 w-4" />
-                {tab.label}
-              </button>
-            ))}
-          </nav>
+            {t("profile.removePhoto")}
+          </button>
+        )}
+      </div>
+    </div>
+  );
+
+  const topLink = { href: "/", label: t("nav.home"), icon: Home };
+
+  return (
+    <WorkspaceLayout
+      identity={identity}
+      groups={navGroups}
+      activeId={activeTab}
+      onSelect={selectTab}
+      onLogout={handleLogout}
+      version={`v${APP_VERSION}`}
+      topLink={topLink}
+      menuLabel={t("nav.openMenu")}
+      closeLabel={t("common.close")}
+      logoutLabel={t("nav.logout")}
+      header={header}
+    >
+      <div className="space-y-4">
 
           {activeTab === "overview" && (
+            <>
+              <div className="grid grid-cols-3 gap-3">
+                <button type="button" onClick={() => selectTab("documents")} aria-label={t("profile.statDocumentsAria")} className="rounded-2xl border border-slate-100 bg-white p-3 text-center shadow-sm transition-colors hover:border-teal-200 dark:border-slate-700 dark:bg-slate-800 dark:hover:border-teal-800">
+                  <p className="text-xl font-bold text-slate-900 dark:text-slate-100">{docs.length}</p>
+                  <p className="mt-0.5 text-[11px] font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400">{t("profile.documentsStat")}</p>
+                </button>
+                <button type="button" onClick={() => selectTab("favorites")} aria-label={t("profile.statFavoritesAria")} className="rounded-2xl border border-slate-100 bg-white p-3 text-center shadow-sm transition-colors hover:border-teal-200 dark:border-slate-700 dark:bg-slate-800 dark:hover:border-teal-800">
+                  <p className="text-xl font-bold text-slate-900 dark:text-slate-100">{favoritesTotal}</p>
+                  <p className="mt-0.5 text-[11px] font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400">{t("profile.favoritesStat")}</p>
+                </button>
+                <button type="button" onClick={() => selectTab("credits")} aria-label={t("profile.statCreditsAria")} className="rounded-2xl border border-slate-100 bg-white p-3 text-center shadow-sm transition-colors hover:border-teal-200 dark:border-slate-700 dark:bg-slate-800 dark:hover:border-teal-800">
+                  <p className="text-xl font-bold text-slate-900 dark:text-slate-100">{credits}</p>
+                  <p className="mt-0.5 text-[11px] font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400">{t("profile.creditsStat")}</p>
+                </button>
+              </div>
             <section className="rounded-2xl border border-slate-100 bg-white p-4 shadow-sm dark:border-slate-700 dark:bg-slate-800 sm:p-5">
               <div className="flex items-start gap-2.5">
                 <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-teal-50 text-teal-700 dark:bg-teal-950/40 dark:text-teal-300">
@@ -1120,6 +1044,7 @@ export default function Profile() {
                 </Link>
               </div>
             </section>
+            </>
           )}
 
           {activeTab === "documents" && (
@@ -1481,7 +1406,6 @@ export default function Profile() {
             </form>
           </details>
           )}
-        </div>
       </div>
 
       {editingDoc && (
@@ -1499,6 +1423,6 @@ export default function Profile() {
           onChanged={onDocSaved}
         />
       )}
-    </div>
+    </WorkspaceLayout>
   );
 }

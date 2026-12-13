@@ -8,6 +8,7 @@ import {
   AUTH_ROUTES,
   FOCUS_ROUTES,
   FOOTERLESS_PREFIXES,
+  isWorkspaceRoute,
   matchesPath
 } from "../../config/layout";
 
@@ -17,9 +18,10 @@ export default function Layout({ children }) {
   const isAdmin = location.pathname.startsWith("/admin");
   const isAuth = AUTH_ROUTES.includes(location.pathname);
   const isFocus = FOCUS_ROUTES.includes(location.pathname);
-  const hideNavbar = isAuth || isFocus;
+  const isWorkspace = isWorkspaceRoute(location.pathname);
+  const hideNavbar = isAuth || isFocus || isWorkspace;
   const hideFooter =
-    isAdmin || isAuth || matchesPath(location.pathname, FOOTERLESS_PREFIXES);
+    isAdmin || isAuth || isWorkspace || matchesPath(location.pathname, FOOTERLESS_PREFIXES);
 
   useEffect(() => {
     const open = () => setCommandOpen(true);
@@ -40,11 +42,11 @@ export default function Layout({ children }) {
   return (
     <div
       className={`flex w-full flex-col overflow-x-clip bg-white text-slate-900 transition-colors dark:bg-slate-900 dark:text-slate-100 ${
-        isAuth ? "h-[100dvh] overflow-hidden" : "min-h-screen"
+        isAuth || isWorkspace ? "h-[100dvh] overflow-hidden" : "min-h-screen"
       }`}
     >
       {!hideNavbar && <Navbar />}
-      {isAuth ? (
+      {isAuth || isWorkspace ? (
         <main className="flex h-full min-h-0 w-full flex-1">{children}</main>
       ) : (
         <main

@@ -1,0 +1,197 @@
+import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
+import { Menu, X, LogOut } from "lucide-react";
+
+function SidebarPanel({ identity, groups, activeId, onSelect, onLogout, version, topLink, onClose, closeLabel, logoutLabel }) {
+  return (
+    <div className="flex h-full min-h-0 flex-col bg-white dark:bg-slate-900">
+      <div className="relative border-b border-slate-100 p-4 dark:border-slate-800">
+        {onClose && (
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label={closeLabel}
+            className="absolute right-2 top-2 inline-flex h-9 w-9 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-700 lg:hidden dark:text-slate-400 dark:hover:bg-slate-800"
+          >
+            <X className="h-4 w-4" />
+          </button>
+        )}
+        {identity}
+      </div>
+
+      <nav className="min-h-0 flex-1 space-y-4 overflow-y-auto px-2 py-3" aria-label="Navigation">
+        {topLink && (
+          <Link
+            to={topLink.href}
+            onClick={onClose}
+            className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium text-slate-600 transition-colors hover:bg-slate-50 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-slate-100"
+          >
+            <topLink.icon className="h-4 w-4 shrink-0" />
+            <span className="min-w-0 flex-1 truncate">{topLink.label}</span>
+          </Link>
+        )}
+        {groups.map((group) => (
+          <div key={group.title}>
+            <p className="px-3 pb-1.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-400 dark:text-slate-500">
+              {group.title}
+            </p>
+            <div className="space-y-0.5">
+              {group.items.map((item) => {
+                const active = activeId === item.id;
+                const className = `relative flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm font-medium transition-colors ${
+                  active
+                    ? "bg-teal-50 text-teal-800 dark:bg-teal-950/40 dark:text-teal-200"
+                    : "text-slate-600 hover:bg-slate-50 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-slate-100"
+                }`;
+                const inner = (
+                  <>
+                    {active && (
+                      <span className="absolute left-0 top-1/2 h-5 w-1 -translate-y-1/2 rounded-r-full bg-teal-600 dark:bg-teal-400" />
+                    )}
+                    <item.icon className="h-4 w-4 shrink-0" />
+                    <span className="min-w-0 flex-1 truncate">{item.label}</span>
+                    {typeof item.badge === "number" && item.badge > 0 && (
+                      <span
+                        className={`rounded-full px-1.5 py-0.5 text-[11px] font-bold leading-none ${
+                          active
+                            ? "bg-teal-700 text-white dark:bg-teal-500 dark:text-teal-950"
+                            : "bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300"
+                        }`}
+                      >
+                        {item.badge}
+                      </span>
+                    )}
+                  </>
+                );
+                return item.href ? (
+                  <Link key={item.id} to={item.href} onClick={onClose} className={className}>
+                    {inner}
+                  </Link>
+                ) : (
+                  <button key={item.id} type="button" onClick={() => onSelect(item.id)} className={className}>
+                    {inner}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        ))}
+      </nav>
+
+      <div className="border-t border-slate-100 p-3 dark:border-slate-800">
+        <button
+          type="button"
+          onClick={onLogout}
+          className="inline-flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium text-slate-600 transition-colors hover:bg-red-50 hover:text-red-600 dark:text-slate-300 dark:hover:bg-red-950/30 dark:hover:text-red-300"
+        >
+          <LogOut className="h-4 w-4 shrink-0" />
+          {logoutLabel}
+        </button>
+        {version && <p className="mt-2 px-3 text-[11px] text-slate-400 dark:text-slate-500">{version}</p>}
+      </div>
+    </div>
+  );
+}
+
+export default function WorkspaceLayout({
+  identity,
+  groups,
+  activeId,
+  onSelect,
+  onLogout,
+  version,
+  topLink,
+  header = {},
+  children,
+  menuLabel = "Menu",
+  closeLabel = "Fermer",
+  logoutLabel = "Déconnexion"
+}) {
+  const [drawerOpen, setDrawerOpen] = useState(false);
+
+  useEffect(() => {
+    if (!drawerOpen) return undefined;
+    const onKeyDown = (event) => {
+      if (event.key === "Escape") setDrawerOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [drawerOpen]);
+
+  const handleSelect = (id) => {
+    setDrawerOpen(false);
+    onSelect?.(id);
+  };
+
+  const sidebarProps = {
+    identity,
+    groups,
+    activeId,
+    onSelect: handleSelect,
+    onLogout,
+    version,
+    topLink,
+    logoutLabel
+  };
+
+  return (
+    <div className="flex h-full w-full overflow-hidden bg-white text-slate-900 dark:bg-slate-950 dark:text-slate-100">
+      <aside className="hidden w-64 shrink-0 border-r border-slate-100 lg:block dark:border-slate-800">
+        <SidebarPanel {...sidebarProps} />
+      </aside>
+
+      {drawerOpen && (
+        <div
+          className="fixed inset-0 z-40 bg-slate-900/40 backdrop-blur-sm lg:hidden"
+          onClick={() => setDrawerOpen(false)}
+          aria-hidden="true"
+        />
+      )}
+      <aside
+        className={`fixed inset-y-0 left-0 z-50 w-[280px] max-w-[85vw] border-r border-slate-100 bg-white shadow-xl transition-transform duration-300 ease-out lg:hidden dark:border-slate-800 dark:bg-slate-900 ${
+          drawerOpen ? "translate-x-0" : "-translate-x-full"
+        }`}
+        style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
+        aria-hidden={!drawerOpen}
+      >
+        <SidebarPanel {...sidebarProps} onClose={() => setDrawerOpen(false)} closeLabel={closeLabel} />
+      </aside>
+
+      <div className="flex min-h-0 min-w-0 flex-1 flex-col p-2">
+        <div id="workspace-panel" className="min-h-0 flex-1 overflow-y-auto rounded-2xl bg-[#F5F5F5] dark:bg-slate-900">
+          <header className="sticky top-0 z-10 border-b border-slate-200/70 bg-white/80 px-4 py-3 backdrop-blur-md dark:border-slate-800 dark:bg-slate-900/80 sm:px-6">
+            <div className="flex items-center justify-between gap-3">
+              <div className="flex min-w-0 items-center gap-2.5">
+                <button
+                  type="button"
+                  onClick={() => setDrawerOpen(true)}
+                  aria-label={menuLabel}
+                  className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 transition-colors hover:bg-slate-50 lg:hidden dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700"
+                >
+                  <Menu className="h-4 w-4" />
+                </button>
+                <div className="min-w-0">
+                  {header.eyebrow && (
+                    <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-teal-700 dark:text-teal-300">
+                      {header.eyebrow}
+                    </p>
+                  )}
+                  <h1 className="truncate text-lg font-bold leading-tight text-slate-900 dark:text-slate-100 sm:text-xl">
+                    {header.title}
+                  </h1>
+                  {header.description && (
+                    <p className="hidden truncate text-xs text-slate-500 dark:text-slate-400 sm:block">
+                      {header.description}
+                    </p>
+                  )}
+                </div>
+              </div>
+              {header.actions && <div className="flex shrink-0 items-center gap-2">{header.actions}</div>}
+            </div>
+          </header>
+          <div className="p-4 sm:p-6">{children}</div>
+        </div>
+      </div>
+    </div>
+  );
+}

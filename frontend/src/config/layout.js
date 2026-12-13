@@ -17,6 +17,13 @@ export const APP_PREFIXES = [
   "/notifications"
 ];
 
+// Espaces de travail « plein écran » : navbar, barre de catégories et footer
+// masqués, mise en page dédiée (sidebar + panneau). Source de vérité unique
+// utilisée par Layout et par les pages pour appliquer la bonne coquille.
+export const WORKSPACE_PREFIXES = [
+  "/profile"
+];
+
 // Pages publiques autonomes : footer masqué, navbar conservée pour explorer.
 export const STANDALONE_PREFIXES = ["/share"];
 
@@ -40,4 +47,10 @@ export function matchesPath(pathname, prefixes) {
   return prefixes.some(
     (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`)
   );
+}
+
+// Détection centralisée des espaces de travail (compte, admin, messagerie…).
+// Réutilisée pour masquer navbar/footer et appliquer la coquille plein écran.
+export function isWorkspaceRoute(pathname) {
+  return matchesPath(pathname, WORKSPACE_PREFIXES);
 }

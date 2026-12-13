@@ -2,6 +2,7 @@
   "nav": {
     "search": "Rechercher",
     "mySpace": "Mon espace",
+    "home": "Accueil",
     "login": "Connexion",
     "register": "Inscription",
     "registerFree": "Inscription gratuite",
@@ -2014,6 +2015,9 @@
     "quickSeller": "Espace vendeur",
     "quickCredits": "Acheter des crédits",
     "sectionNav": "Sections du profil",
+    "groupActivity": "Activité",
+    "groupAccount": "Compte",
+    "groupTools": "Outils",
     "sellerCardTitle": "Activité vendeur",
     "sellerCardDesc": "Suivez votre solde, vos ventes et vos retraits.",
     "sellerCardIntro": "Vendez vos documents et recevez vos gains par Mobile Money.",
