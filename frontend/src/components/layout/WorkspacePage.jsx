@@ -87,9 +87,27 @@ export default function WorkspacePage({ children }) {
     </div>
   );
 
+  const identityCompact = (
+    <div
+      className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-teal-50 text-base font-bold text-teal-800 dark:bg-teal-950/40 dark:text-teal-200"
+      title={user?.display_name || user?.email || ""}
+    >
+      {user?.avatar_url ? (
+        <img
+          src={user.avatar_url}
+          alt={t("profile.avatarAlt", { name: user?.display_name || "" })}
+          className="h-full w-full object-cover"
+        />
+      ) : (
+        (user?.display_name || user?.email || "?").charAt(0).toUpperCase()
+      )}
+    </div>
+  );
+
   return (
     <WorkspaceLayout
       identity={identity}
+      identityCompact={identityCompact}
       groups={groups}
       activeId={activeId}
       onLogout={handleLogout}

@@ -1,14 +1,41 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { Menu, X, LogOut, Moon, Sun } from "lucide-react";
+import { Menu, X, LogOut, Moon, Sun, ChevronLeft, ChevronRight } from "lucide-react";
 import NotificationBell from "../notifications/NotificationBell";
 import { useTheme } from "../../context/ThemeContext";
 
-function SidebarPanel({ identity, groups, activeId, onSelect, onLogout, version, topLink, topLinks = [], footerAction, onClose, closeLabel, logoutLabel }) {
+function SidebarPanel({ identity, identityCompact, groups, activeId, onSelect, onLogout, version, topLink, topLinks = [], footerAction, onClose, closeLabel, logoutLabel, collapsed = false, onToggleCollapse, collapseLabel, expandLabel }) {
+  const navItemClass = (active) =>
+    `relative flex w-full items-center rounded-lg text-left text-sm font-medium transition-colors ${
+      collapsed ? "justify-center px-2 py-2.5" : "gap-2.5 px-3 py-2"
+    } ${
+      active
+        ? "bg-teal-50 text-teal-800 dark:bg-teal-950/40 dark:text-teal-200"
+        : "text-slate-600 hover:bg-slate-50 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-slate-100"
+    }`;
+
+  const collapseButton = onToggleCollapse ? (
+    <button
+      type="button"
+      onClick={onToggleCollapse}
+      aria-expanded={!collapsed}
+      aria-label={collapsed ? expandLabel : collapseLabel}
+      title={collapsed ? expandLabel : collapseLabel}
+      className={
+        collapsed
+          ? "inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-500 transition-colors hover:bg-slate-50 hover:text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-400 dark:hover:bg-slate-700"
+          : "mt-3 inline-flex w-full items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-[11px] font-semibold text-slate-500 transition-colors hover:bg-slate-50 hover:text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-400 dark:hover:bg-slate-700"
+      }
+    >
+      {collapsed ? <ChevronRight className="h-4 w-4" /> : <ChevronLeft className="h-4 w-4" />}
+      {!collapsed && <span>{collapseLabel}</span>}
+    </button>
+  ) : null;
+
   return (
     <div className="flex h-full min-h-0 flex-col bg-white dark:bg-slate-900">
-      <div className="relative border-b border-slate-200/70 p-4 dark:border-slate-800">
+      <div className={`relative border-b border-slate-200/70 dark:border-slate-800 ${collapsed ? "px-2 py-3" : "p-4"}`}>
         {onClose && (
           <button
             type="button"
@@ -19,42 +46,68 @@ function SidebarPanel({ identity, groups, activeId, onSelect, onLogout, version,
             <X className="h-4 w-4" />
           </button>
         )}
-        {identity}
+        {collapsed ? (
+          <div className="flex flex-col items-center gap-2.5">
+            {identityCompact || identity}
+            {collapseButton}
+          </div>
+        ) : (
+          <>
+            {identity}
+            {collapseButton}
+          </>
+        )}
       </div>
 
-      <nav className="scrollbar-subtle min-h-0 flex-1 space-y-4 overflow-y-auto px-2 py-3" aria-label="Navigation">
+      <nav className={`scrollbar-subtle min-h-0 flex-1 overflow-y-auto px-2 py-3 ${collapsed ? "space-y-1" : "space-y-4"}`} aria-label="Navigation">
         {[...(topLink ? [topLink] : []), ...topLinks].map((link) => (
           <Link
             key={`${link.href}-${link.label}`}
             to={link.href}
             onClick={onClose}
-            className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium text-slate-600 transition-colors hover:bg-slate-50 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-slate-100"
+            title={collapsed ? link.label : undefined}
+            className={navItemClass(false)}
           >
             <link.icon className="h-4 w-4 shrink-0" />
-            <span className="min-w-0 flex-1 truncate">{link.label}</span>
+            <span className={collapsed ? "sr-only" : "min-w-0 flex-1 truncate"}>{link.label}</span>
           </Link>
         ))}
-        {groups.map((group) => (
+        {groups.map((group, groupIndex) => (
           <div key={group.title}>
-            <p className="px-3 pb-1.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-400 dark:text-slate-500">
-              {group.title}
-            </p>
+            {collapsed ? (
+              <div
+                className={`mx-auto mb-2 h-px w-8 rounded-full bg-slate-200 dark:bg-slate-700 ${groupIndex === 0 ? "mt-0" : "mt-3"}`}
+                aria-hidden="true"
+              />
+            ) : (
+              <p className="px-3 pb-1.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-400 dark:text-slate-500">
+                {group.title}
+              </p>
+            )}
             <div className="space-y-0.5">
               {group.items.map((item) => {
                 const active = activeId === item.id;
-                const className = `relative flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm font-medium transition-colors ${
-                  active
-                    ? "bg-teal-50 text-teal-800 dark:bg-teal-950/40 dark:text-teal-200"
-                    : "text-slate-600 hover:bg-slate-50 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-slate-100"
-                }`;
+                const className = navItemClass(active);
+                const hasBadge = typeof item.badge === "number" && item.badge > 0;
+                const tooltip = collapsed
+                  ? `${item.label}${hasBadge ? ` (${item.badge})` : ""}`
+                  : undefined;
                 const inner = (
                   <>
                     {active && (
                       <span className="absolute left-0 top-1/2 h-5 w-1 -translate-y-1/2 rounded-r-full bg-teal-600 dark:bg-teal-400" />
                     )}
-                    <item.icon className="h-4 w-4 shrink-0" />
-                    <span className="min-w-0 flex-1 truncate">{item.label}</span>
-                    {typeof item.badge === "number" && item.badge > 0 && (
+                    <span className="relative shrink-0">
+                      <item.icon className="h-4 w-4" />
+                      {collapsed && hasBadge && (
+                        <span
+                          className="absolute -right-1.5 -top-1.5 h-2 w-2 rounded-full bg-teal-600 ring-2 ring-white dark:bg-teal-400 dark:ring-slate-900"
+                          aria-hidden="true"
+                        />
+                      )}
+                    </span>
+                    {!collapsed && <span className="min-w-0 flex-1 truncate">{item.label}</span>}
+                    {!collapsed && hasBadge && (
                       <span
                         className={`rounded-full px-1.5 py-0.5 text-[11px] font-bold leading-none ${
                           active
@@ -68,11 +121,11 @@ function SidebarPanel({ identity, groups, activeId, onSelect, onLogout, version,
                   </>
                 );
                 return item.href ? (
-                  <Link key={item.id} to={item.href} onClick={onClose} className={className}>
+                  <Link key={item.id} to={item.href} onClick={onClose} title={tooltip} className={className}>
                     {inner}
                   </Link>
                 ) : (
-                  <button key={item.id} type="button" onClick={() => onSelect(item.id)} className={className}>
+                  <button key={item.id} type="button" onClick={() => onSelect(item.id)} title={tooltip} className={className}>
                     {inner}
                   </button>
                 );
@@ -82,19 +135,22 @@ function SidebarPanel({ identity, groups, activeId, onSelect, onLogout, version,
         ))}
       </nav>
 
-      <div className="border-t border-slate-200/70 p-3 dark:border-slate-800">
-        <div className="flex items-center gap-1.5">
+      <div className={`border-t border-slate-200/70 dark:border-slate-800 ${collapsed ? "p-2" : "p-3"}`}>
+        <div className={collapsed ? "flex flex-col items-center gap-1.5" : "flex items-center gap-1.5"}>
           <button
             type="button"
             onClick={onLogout}
-            className="inline-flex min-w-0 flex-1 items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium text-slate-600 transition-colors hover:bg-red-50 hover:text-red-600 dark:text-slate-300 dark:hover:bg-red-950/30 dark:hover:text-red-300"
+            title={logoutLabel}
+            className={`inline-flex items-center rounded-lg text-sm font-medium text-slate-600 transition-colors hover:bg-red-50 hover:text-red-600 dark:text-slate-300 dark:hover:bg-red-950/30 dark:hover:text-red-300 ${
+              collapsed ? "h-9 w-9 justify-center" : "min-w-0 flex-1 gap-2.5 px-3 py-2"
+            }`}
           >
             <LogOut className="h-4 w-4 shrink-0" />
-            <span className="truncate">{logoutLabel}</span>
+            {!collapsed && <span className="truncate">{logoutLabel}</span>}
           </button>
           {footerAction}
         </div>
-        {version && <p className="mt-2 px-3 text-[11px] text-slate-400 dark:text-slate-500">{version}</p>}
+        {version && !collapsed && <p className="mt-2 px-3 text-[11px] text-slate-400 dark:text-slate-500">{version}</p>}
       </div>
     </div>
   );
@@ -102,6 +158,7 @@ function SidebarPanel({ identity, groups, activeId, onSelect, onLogout, version,
 
 export default function WorkspaceLayout({
   identity,
+  identityCompact,
   groups,
   activeId,
   onSelect,
@@ -116,8 +173,27 @@ export default function WorkspaceLayout({
   logoutLabel = "Déconnexion"
 }) {
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [collapsed, setCollapsed] = useState(() => {
+    try {
+      return window.localStorage.getItem("workspace-sidebar-collapsed") === "1";
+    } catch {
+      return false;
+    }
+  });
   const { t } = useTranslation();
   const { theme, toggleTheme } = useTheme();
+
+  const toggleCollapsed = () => {
+    setCollapsed((current) => {
+      const next = !current;
+      try {
+        window.localStorage.setItem("workspace-sidebar-collapsed", next ? "1" : "0");
+      } catch {
+        /* stockage indisponible */
+      }
+      return next;
+    });
+  };
 
   const themeToggle = (
     <button
@@ -164,8 +240,15 @@ export default function WorkspaceLayout({
 
   return (
     <div className="flex h-full w-full overflow-hidden bg-white text-slate-900 dark:bg-slate-900 dark:text-slate-100">
-      <aside className="hidden w-64 shrink-0 lg:block">
-        <SidebarPanel {...sidebarProps} />
+      <aside className={`hidden shrink-0 transition-[width] duration-200 ease-out lg:block ${collapsed ? "w-[76px]" : "w-64"}`}>
+        <SidebarPanel
+          {...sidebarProps}
+          identityCompact={identityCompact}
+          collapsed={collapsed}
+          onToggleCollapse={toggleCollapsed}
+          collapseLabel={t("common.collapseSidebar")}
+          expandLabel={t("common.expandSidebar")}
+        />
       </aside>
 
       {drawerOpen && (

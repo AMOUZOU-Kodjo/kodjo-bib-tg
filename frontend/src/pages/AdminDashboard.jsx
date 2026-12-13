@@ -826,6 +826,23 @@ export default function AdminDashboard() {
     </div>
   );
 
+  const adminIdentityCompact = (
+    <div
+      className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-primary-50 text-base font-bold text-primary-700 dark:bg-primary-500/10 dark:text-primary-100"
+      title={currentUser?.display_name || currentUser?.email || t("admin.title")}
+    >
+      {currentUser?.avatar_url ? (
+        <img
+          src={currentUser.avatar_url}
+          alt={currentUser?.display_name || t("admin.title")}
+          className="h-full w-full object-cover"
+        />
+      ) : (
+        (currentUser?.display_name || currentUser?.email || "A").charAt(0).toUpperCase()
+      )}
+    </div>
+  );
+
   const adminHeader = {
     eyebrow: t("admin.title"),
     title: activeTabMeta.label,
@@ -841,6 +858,7 @@ export default function AdminDashboard() {
   return (
     <WorkspaceLayout
       identity={adminIdentity}
+      identityCompact={adminIdentityCompact}
       groups={adminGroups}
       activeId={activeTab}
       onSelect={setActiveTab}
