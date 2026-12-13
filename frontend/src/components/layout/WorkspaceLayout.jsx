@@ -7,7 +7,7 @@ import { useTheme } from "../../context/ThemeContext";
 
 function SidebarPanel({ identity, groups, activeId, onSelect, onLogout, version, topLink, topLinks = [], footerAction, onClose, closeLabel, logoutLabel }) {
   return (
-    <div className="flex h-full min-h-0 flex-col bg-[#F5F5F5] dark:bg-slate-950">
+    <div className="flex h-full min-h-0 flex-col bg-white dark:bg-slate-900">
       <div className="relative border-b border-slate-200/70 p-4 dark:border-slate-800">
         {onClose && (
           <button
@@ -28,7 +28,7 @@ function SidebarPanel({ identity, groups, activeId, onSelect, onLogout, version,
             key={`${link.href}-${link.label}`}
             to={link.href}
             onClick={onClose}
-            className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium text-slate-600 transition-colors hover:bg-white hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-900 dark:hover:text-slate-100"
+            className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium text-slate-600 transition-colors hover:bg-slate-50 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-slate-100"
           >
             <link.icon className="h-4 w-4 shrink-0" />
             <span className="min-w-0 flex-1 truncate">{link.label}</span>
@@ -45,7 +45,7 @@ function SidebarPanel({ identity, groups, activeId, onSelect, onLogout, version,
                 const className = `relative flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm font-medium transition-colors ${
                   active
                     ? "bg-teal-50 text-teal-800 dark:bg-teal-950/40 dark:text-teal-200"
-                    : "text-slate-600 hover:bg-white hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-900 dark:hover:text-slate-100"
+                    : "text-slate-600 hover:bg-slate-50 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-slate-100"
                 }`;
                 const inner = (
                   <>
@@ -59,7 +59,7 @@ function SidebarPanel({ identity, groups, activeId, onSelect, onLogout, version,
                         className={`rounded-full px-1.5 py-0.5 text-[11px] font-bold leading-none ${
                           active
                             ? "bg-teal-700 text-white dark:bg-teal-500 dark:text-teal-950"
-                            : "bg-white text-slate-600 dark:bg-slate-800 dark:text-slate-300"
+                            : "bg-slate-100 text-slate-600 dark:bg-slate-700 dark:text-slate-300"
                         }`}
                       >
                         {item.badge}
@@ -176,7 +176,7 @@ export default function WorkspaceLayout({
         />
       )}
       <aside
-        className={`fixed inset-y-0 left-0 z-50 w-[280px] max-w-[85vw] border-r border-slate-200/60 bg-[#F5F5F5] shadow-xl transition-transform duration-300 ease-out lg:hidden dark:border-slate-800 dark:bg-slate-950 ${
+        className={`fixed inset-y-0 left-0 z-50 w-[280px] max-w-[85vw] border-r border-slate-200/60 bg-white shadow-xl transition-transform duration-300 ease-out lg:hidden dark:border-slate-800 dark:bg-slate-900 ${
           drawerOpen ? "translate-x-0" : "-translate-x-full"
         }`}
         style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
@@ -186,12 +186,12 @@ export default function WorkspaceLayout({
       </aside>
 
       <div className="flex min-h-0 min-w-0 flex-1 flex-col p-2">
-        <div id="workspace-panel" className="min-h-0 flex-1 overflow-y-auto rounded-2xl bg-white ring-1 ring-slate-200/70 dark:bg-slate-900 dark:ring-slate-800">
+        <div id="workspace-panel" className="min-h-0 flex-1 overflow-y-auto rounded-2xl bg-[#F5F5F5] ring-1 ring-slate-200/70 dark:bg-slate-950 dark:ring-slate-800">
           <header
             className={
               hasHeader
-                ? "sticky top-0 z-10 border-b border-slate-200/70 bg-white/85 px-4 py-3 backdrop-blur-md dark:border-slate-800 dark:bg-slate-900/85 sm:px-6"
-                : "sticky top-0 z-10 border-b border-slate-200/70 bg-white/85 px-3 py-2 backdrop-blur-md lg:hidden dark:border-slate-800 dark:bg-slate-900/85"
+                ? "sticky top-0 z-10 border-b border-slate-200/70 bg-[#F5F5F5]/85 px-4 py-3 backdrop-blur-md dark:border-slate-800 dark:bg-slate-950/85 sm:px-6"
+                : "sticky top-0 z-10 border-b border-slate-200/70 bg-[#F5F5F5]/85 px-3 py-2 backdrop-blur-md lg:hidden dark:border-slate-800 dark:bg-slate-950/85"
             }
           >
             {hasHeader ? (
