@@ -34,6 +34,9 @@ import {
 } from "../services/saspay.service.js";
 import { collectFieldErrors, hasFieldErrors, validationError } from "../utils/validation.js";
 import { normalizeRecommendationProfileInput } from "../services/recommendationProfile.service.js";
+import { buildAccountExport, ExportLimitError } from "../services/accountExport.service.js";
+import { fetchDocumentBuffer } from "../services/documentStream.service.js";
+import { logAccess } from "../services/accessLog.service.js";
 
 const router = express.Router();
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -98,7 +101,7 @@ router.get("/me/documents", authRequired, async (req, res, next) => {
       `SELECT id, title, description, category, category_id, tags, visibility, share_enabled, original_filename, mime_type, cloudinary_public_id, preview_public_id, size_bytes, price, seller_whatsapp,
               view_count, download_count, like_count, comment_count, featured_until, featured_at, created_at
        FROM documents
-       WHERE owner_id = $1
+       WHERE owner_id = $1 AND deleted_at IS NULL
        ORDER BY created_at DESC`,
       [req.user.id]
     );
@@ -118,13 +121,85 @@ router.get("/me/documents", authRequired, async (req, res, next) => {
   }
 });
 
+/*
+ * Export complet de SON compte : fichiers + métadonnées, sans données d'un
+ * autre utilisateur. Le nombre de documents est plafonné pour éviter un
+ * export interminable ou une pression mémoire excessive.
+ */
+router.get("/me/trash", authRequired, async (req, res, next) => {
+  try {
+    const resDocs = await query(
+      `SELECT id, title, original_filename, mime_type, size_bytes, deleted_at,
+              (deleted_at + interval '30 days') AS restore_until
+       FROM documents
+       WHERE owner_id = $1 AND deleted_at IS NOT NULL
+       ORDER BY deleted_at DESC
+       LIMIT 100`,
+      [req.user.id]
+    );
+    res.json({ documents: resDocs.rows, retentionDays: 30 });
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.get("/me/export", authRequired, async (req, res, next) => {
+  try {
+    const docsRes = await query(
+      `SELECT id, title, description, category, tags, visibility, price, original_filename, mime_type,
+              size_bytes, cloudinary_public_id, created_at, view_count, download_count, like_count
+       FROM documents
+       WHERE owner_id = $1
+       ORDER BY created_at DESC
+       LIMIT 201`,
+      [req.user.id]
+    );
+    if (docsRes.rows.length > 200) {
+      return res.status(413).json({
+        error: {
+          code: "EXPORT_TOO_MANY_DOCUMENTS",
+          message: "Trop de documents à exporter. Contactez le support pour un export complet."
+        }
+      });
+    }
+    const userRes = await query(
+      `SELECT id, email, display_name, account_type, profile_type, education_level, field_of_study,
+              institution, interests, learning_goal, created_at
+       FROM users WHERE id = $1`,
+      [req.user.id]
+    );
+    const { buffer, metadata } = await buildAccountExport({
+      user: userRes.rows[0] || req.user,
+      documents: docsRes.rows,
+      fetchFile: fetchDocumentBuffer
+    });
+    await logAccess({
+      req,
+      userId: req.user.id,
+      action: "account.export",
+      meta: { outcome: "success", documentCount: metadata.totals.documents, failedCount: metadata.failedDocuments.length }
+    });
+    const date = new Date().toISOString().slice(0, 10);
+    res.setHeader("Content-Type", "application/zip");
+    res.setHeader("Content-Disposition", `attachment; filename="archivia-export-${date}.zip"`);
+    res.setHeader("Cache-Control", "no-store");
+    res.send(buffer);
+  } catch (err) {
+    if (err instanceof ExportLimitError) {
+      return res.status(413).json({ error: { code: err.code, message: err.message } });
+    }
+    next(err);
+  }
+});
+
 router.get("/me/favorites", authRequired, async (req, res, next) => {
   try {
     await ensureFeatureSchema();
     const page = Math.min(Math.max(1, Number(req.query.page) || 1), 10000);
     const limit = Math.min(Math.max(1, Number(req.query.limit) || 12), 50);
     const offset = (page - 1) * limit;
-    const visibilityFilter = req.user.role === "admin" ? "" : "AND (d.visibility = 'public' OR d.owner_id = $1)";
+    let visibilityFilter = "AND d.deleted_at IS NULL";
+    if (req.user.role !== "admin") visibilityFilter += " AND (d.visibility = 'public' OR d.owner_id = $1)";
     const params = [req.user.id];
     const countRes = await query(
       `SELECT COUNT(*)::int AS total
@@ -783,7 +858,7 @@ router.get("/:id/public", optionalAuth, async (req, res, next) => {
       return res.status(404).json({ error: { code: "NOT_FOUND", message: "Auteur introuvable" } });
     }
     const [docsRes, followersRes, followingRes] = await Promise.all([
-      query("SELECT COUNT(*)::int AS total FROM documents WHERE owner_id = $1 AND visibility = 'public'", [req.params.id]),
+      query("SELECT COUNT(*)::int AS total FROM documents WHERE owner_id = $1 AND visibility = 'public' AND deleted_at IS NULL", [req.params.id]),
       query("SELECT COUNT(*)::int AS total FROM follows WHERE author_id = $1", [req.params.id]),
       req.user
         ? query("SELECT 1 FROM follows WHERE follower_id = $1 AND author_id = $2", [req.user.id, req.params.id])
@@ -826,7 +901,7 @@ router.get("/:id/documents", optionalAuth, async (req, res, next) => {
     const limit = Math.min(Math.max(1, Number(req.query.limit) || 12), 50);
     const offset = (page - 1) * limit;
     const countRes = await query(
-      "SELECT COUNT(*)::int AS total FROM documents WHERE owner_id = $1 AND visibility = 'public'",
+      "SELECT COUNT(*)::int AS total FROM documents WHERE owner_id = $1 AND visibility = 'public' AND deleted_at IS NULL",
       [req.params.id]
     );
     const listRes = await query(
@@ -835,7 +910,7 @@ router.get("/:id/documents", optionalAuth, async (req, res, next) => {
               d.comment_count, d.created_at, d.featured_until, u.display_name AS author_name, u.id AS owner_id,
               EXISTS (SELECT 1 FROM seller_profiles sp WHERE sp.user_id = u.id AND sp.verified_badge) AS author_verified
        FROM documents d JOIN users u ON u.id = d.owner_id
-       WHERE d.owner_id = $1 AND d.visibility = 'public'
+       WHERE d.owner_id = $1 AND d.visibility = 'public' AND d.deleted_at IS NULL
        ORDER BY (d.featured_until IS NOT NULL AND d.featured_until > now()) DESC, d.created_at DESC
        LIMIT $2 OFFSET $3`,
       [req.params.id, limit, offset]
@@ -896,7 +971,7 @@ router.get("/me/downloads", authRequired, async (req, res, next) => {
               u.display_name as author_name, u.id as owner_id,
               dl.created_at as downloaded_at
        FROM downloads dl
-       JOIN documents d ON d.id = dl.document_id
+       JOIN documents d ON d.id = dl.document_id AND d.deleted_at IS NULL
        LEFT JOIN users u ON u.id = d.owner_id
        WHERE dl.user_id = $1
        ORDER BY dl.created_at DESC
@@ -925,7 +1000,7 @@ router.get("/me/purchases", authRequired, async (req, res, next) => {
               o.id AS order_id, o.amount_xof, o.platform_fee_xof, o.seller_share_xof, o.currency,
               o.status AS order_status, o.provider_status, o.paid_at, o.saspay_network
        FROM document_purchases p
-       JOIN documents d ON d.id = p.document_id
+       JOIN documents d ON d.id = p.document_id AND d.deleted_at IS NULL
        JOIN document_orders o ON o.id = p.order_id
        LEFT JOIN users u ON u.id = d.owner_id
        WHERE p.buyer_id = $1

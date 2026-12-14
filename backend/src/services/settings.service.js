@@ -118,6 +118,14 @@ export async function getSettings({ fresh = false } = {}) {
         const value = Number(row.value);
         if (Number.isInteger(value) && value >= 1 && value <= 100) settings[row.key] = value;
       }
+      if (row.key === "twoFactorEnabled") {
+        const value = String(row.value).toLowerCase();
+        if (value === "true" || value === "false") settings.twoFactorEnabled = value === "true";
+      }
+      if (row.key === "recoveryEmailEnabled") {
+        const value = String(row.value).toLowerCase();
+        if (value === "true" || value === "false") settings.recoveryEmailEnabled = value === "true";
+      }
       if (row.key === "allowRegistrations" || row.key === "publicBrowsing") {
         settings[row.key] = row.value !== "false";
       }
@@ -163,7 +171,9 @@ export async function saveSettings(values) {
     ["featuredDurationDays", values.featuredDurationDays],
     ["tMoneyNumber", values.tMoneyNumber],
     ["moovNumber", values.moovNumber],
-    ["beneficiaryName", values.beneficiaryName]
+    ["beneficiaryName", values.beneficiaryName],
+    ["twoFactorEnabled", values.twoFactorEnabled],
+    ["recoveryEmailEnabled", values.recoveryEmailEnabled]
   ];
   for (const [key, value] of entries) {
     if (value === undefined) continue;

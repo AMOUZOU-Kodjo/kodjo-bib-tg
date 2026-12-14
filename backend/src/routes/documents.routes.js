@@ -16,7 +16,8 @@ import { notifyDocumentUpload } from "../services/notifications.service.js";
 import { notifyFollowersNewDocument } from "../services/notificationCenter.service.js";
 import { sendFirstPublicationThanks } from "../services/welcome.service.js";
 import { fetchDocumentBuffer, getDocumentPreviewContent, inlineContentDisposition, streamDocumentFile } from "../services/documentStream.service.js";
-import { createDocumentShareToken, getDocumentShareUrl } from "../services/share.service.js";
+import { createDocumentShareToken, getDocumentShareUrl, normalizeShareExpiresIn } from "../services/share.service.js";
+import { logAccess } from "../services/accessLog.service.js";
 import { config } from "../config/env.js";
 import { getSettings } from "../services/settings.service.js";
 import { createCheckoutSession, createSoftPayPayment, softPayNetworkForOperator, verifyPayment, getCheckoutSessionStatus, getPayinRates } from "../services/saspay.service.js";
@@ -184,7 +185,7 @@ router.get("/meta/stats", optionalAuth, async (req, res, next) => {
         `SELECT COUNT(*)::int AS total,
                 COUNT(*) FILTER (WHERE visibility = 'public')::int AS public_count,
                 COUNT(*) FILTER (WHERE visibility = 'private')::int AS private_count
-         FROM documents`
+         FROM documents WHERE deleted_at IS NULL`
       ),
       query("SELECT COUNT(*)::int AS total FROM categories WHERE is_active = TRUE"),
       query("SELECT COUNT(*)::int AS total FROM users WHERE email_verified = TRUE")
@@ -215,12 +216,12 @@ router.get("/meta/categories", optionalAuth, async (req, res, next) => {
         `SELECT t.tag, COUNT(*)::int AS count
          FROM documents d
          CROSS JOIN LATERAL unnest(d.tags) AS t(tag)
-         WHERE d.visibility = 'public'
+         WHERE d.visibility = 'public' AND d.deleted_at IS NULL
          GROUP BY t.tag
          ORDER BY count DESC, t.tag ASC
          LIMIT 50`
       ),
-      query("SELECT COUNT(*)::int as total FROM documents WHERE visibility = 'public'")
+      query("SELECT COUNT(*)::int as total FROM documents WHERE visibility = 'public' AND deleted_at IS NULL")
     ]);
     res.json({ categories, tags: tagsRes.rows, total: totalRes.rows[0].total });
   } catch (err) {
@@ -253,7 +254,7 @@ router.get("/", optionalAuth, async (req, res, next) => {
     const pageNum = Math.min(Math.max(1, Number(page) || 1), 10000);
     const limitNum = Math.min(Math.max(1, Number(limit) || 12), 50);
     const offset = (pageNum - 1) * limitNum;
-    let where = ["d.visibility = 'public'"];
+    let where = ["d.visibility = 'public'", "d.deleted_at IS NULL"];
     if (forSale === "true" || forSale === "1") {
       where.push("d.price IS NOT NULL AND d.price > 0");
     }
@@ -355,7 +356,7 @@ router.get("/check-duplicate", authRequired, requireVerified, async (req, res, n
       return res.status(400).json({ error: { code: "INVALID_HASH", message: "Hash invalide" } });
     }
     const { rows } = await query(
-      "SELECT id, title, owner_id, visibility FROM documents WHERE content_hash = $1 ORDER BY created_at ASC LIMIT 20",
+      "SELECT id, title, owner_id, visibility FROM documents WHERE content_hash = $1 AND deleted_at IS NULL ORDER BY created_at ASC LIMIT 20",
       [contentHash]
     );
     if (rows.length === 0) {
@@ -390,7 +391,7 @@ router.get("/:id", optionalAuth, async (req, res, next) => {
          JOIN users u ON u.id = d.owner_id
          LEFT JOIN categories c ON c.id = d.category_id
          LEFT JOIN categories p ON p.id = c.parent_id
-         WHERE d.id = $1`,
+         WHERE d.id = $1 AND d.deleted_at IS NULL`,
         [req.params.id]
       ),
       req.user
@@ -438,7 +439,7 @@ router.get("/:id/recommendations", optionalAuth, async (req, res, next) => {
     }
     await ensureFeatureSchema();
     const sourceRes = await query(
-      "SELECT id, owner_id, visibility FROM documents WHERE id = $1",
+      "SELECT id, owner_id, visibility FROM documents WHERE id = $1 AND deleted_at IS NULL",
       [req.params.id]
     );
     if (sourceRes.rows.length === 0 || !canAccessDocument(sourceRes.rows[0], req.user)) {
@@ -498,7 +499,7 @@ router.post("/", authRequired, requireVerified, uploadLimiter, uploadSingle("fil
 
   const contentHash = hashDocument(req.file.buffer);
   const duplicateRes = await query(
-    "SELECT id, title, owner_id, visibility FROM documents WHERE content_hash = $1 LIMIT 1",
+    "SELECT id, title, owner_id, visibility FROM documents WHERE content_hash = $1 AND deleted_at IS NULL LIMIT 1",
     [contentHash]
   );
   const duplicate = duplicateRes.rows[0];
@@ -624,7 +625,7 @@ router.post("/", authRequired, requireVerified, uploadLimiter, uploadSingle("fil
     }
     if (err?.code === "23505" && err?.constraint === "idx_documents_content_hash_unique") {
       const conflictRes = await query(
-        "SELECT id, title, owner_id, visibility FROM documents WHERE content_hash = $1 LIMIT 1",
+        "SELECT id, title, owner_id, visibility FROM documents WHERE content_hash = $1 AND deleted_at IS NULL LIMIT 1",
         [contentHash]
       );
       const conflict = conflictRes.rows[0] || { id: "", title: "", owner_id: "", visibility: "private" };
@@ -638,7 +639,7 @@ router.post("/", authRequired, requireVerified, uploadLimiter, uploadSingle("fil
 
 router.patch("/:id", authRequired, requireVerified, async (req, res, next) => {
   try {
-    const docRes = await query("SELECT owner_id FROM documents WHERE id = $1", [req.params.id]);
+    const docRes = await query("SELECT owner_id FROM documents WHERE id = $1 AND deleted_at IS NULL", [req.params.id]);
     if (docRes.rows.length === 0) return res.status(404).json({ error: { code: "NOT_FOUND", message: "Document introuvable" } });
     if (docRes.rows[0].owner_id !== req.user.id) return res.status(403).json({ error: { code: "FORBIDDEN", message: "Interdit" } });
     await ensureCategoriesSchema();
@@ -701,7 +702,7 @@ router.post("/:id/feature", authRequired, requireVerified, async (req, res, next
   try {
     await client.query("BEGIN");
     const docRes = await client.query(
-      "SELECT id, owner_id, title, visibility FROM documents WHERE id = $1 FOR UPDATE",
+      "SELECT id, owner_id, title, visibility FROM documents WHERE id = $1 AND deleted_at IS NULL FOR UPDATE",
       [req.params.id]
     );
     if (docRes.rows.length === 0) {
@@ -760,7 +761,7 @@ router.post("/:id/feature", authRequired, requireVerified, async (req, res, next
 router.get("/:id/share", authRequired, requireVerified, async (req, res, next) => {
   try {
     const docRes = await query(
-      "SELECT id, owner_id, visibility, share_enabled, share_version, price FROM documents WHERE id = $1",
+      "SELECT id, owner_id, visibility, share_enabled, share_version, price FROM documents WHERE id = $1 AND deleted_at IS NULL",
       [req.params.id]
     );
     if (docRes.rows.length === 0) return res.status(404).json({ error: { code: "NOT_FOUND", message: "Document introuvable" } });
@@ -774,17 +775,23 @@ router.get("/:id/share", authRequired, requireVerified, async (req, res, next) =
     if (doc.visibility === "private" && !doc.share_enabled) {
       return res.json({ enabled: false, visibility: doc.visibility });
     }
+    const requestedExpiry = req.query.expiresIn;
+    const expiresIn = requestedExpiry == null ? "30d" : normalizeShareExpiresIn(String(requestedExpiry));
+    if (!expiresIn) {
+      return res.status(400).json({ error: { code: "INVALID_EXPIRY", message: "Durée de partage invalide (valeurs possibles : 24h, 7d, 30d)." } });
+    }
     if (!doc.share_enabled) {
       await query(
         `UPDATE documents SET share_enabled = true, share_version = share_version + 1 WHERE id = $1 RETURNING share_version`,
         [doc.id]
       );
-      const up2 = await query("SELECT share_version FROM documents WHERE id = $1", [doc.id]);
-      const token = createDocumentShareToken(doc.id, up2.rows[0].share_version, { allowDownload: !(config.salesEnabled && Number(doc.price) > 0) });
-      return res.json({ enabled: true, url: getDocumentShareUrl(token, req) });
+      const up2 = await query("SELECT share_version FROM documents WHERE id = $1 AND deleted_at IS NULL", [doc.id]);
+      const token = createDocumentShareToken(doc.id, up2.rows[0].share_version, { allowDownload: !(config.salesEnabled && Number(doc.price) > 0), expiresIn });
+      await logAccess({ req, userId: req.user.id, action: "document.share.create", documentId: doc.id, meta: { outcome: "granted", rotate: true, expiresIn, visibility: doc.visibility } });
+      return res.json({ enabled: true, url: getDocumentShareUrl(token, req), expiresIn });
     }
-    const token = createDocumentShareToken(doc.id, doc.share_version, { allowDownload: !(config.salesEnabled && Number(doc.price) > 0) });
-    res.json({ enabled: true, url: getDocumentShareUrl(token, req) });
+    const token = createDocumentShareToken(doc.id, doc.share_version, { allowDownload: !(config.salesEnabled && Number(doc.price) > 0), expiresIn });
+    res.json({ enabled: true, url: getDocumentShareUrl(token, req), expiresIn });
   } catch (err) {
     next(err);
   }
@@ -793,7 +800,7 @@ router.get("/:id/share", authRequired, requireVerified, async (req, res, next) =
 router.post("/:id/share", authRequired, requireVerified, async (req, res, next) => {
   try {
     const docRes = await query(
-      "SELECT id, owner_id, visibility, share_version, price FROM documents WHERE id = $1",
+      "SELECT id, owner_id, visibility, share_version, price FROM documents WHERE id = $1 AND deleted_at IS NULL",
       [req.params.id]
     );
     if (docRes.rows.length === 0) return res.status(404).json({ error: { code: "NOT_FOUND", message: "Document introuvable" } });
@@ -804,6 +811,11 @@ router.post("/:id/share", authRequired, requireVerified, async (req, res, next) 
     if (config.salesEnabled && Number(doc.price) > 0 && doc.owner_id !== req.user.id) {
       return res.status(403).json({ error: { code: "FORBIDDEN", message: "Seul le propriétaire peut partager le lien de téléchargement" } });
     }
+    const requestedExpiry = req.body?.expiresIn;
+    const expiresIn = requestedExpiry == null ? "30d" : normalizeShareExpiresIn(requestedExpiry);
+    if (!expiresIn) {
+      return res.status(400).json({ error: { code: "INVALID_EXPIRY", message: "Durée de partage invalide (valeurs possibles : 24h, 7d, 30d)." } });
+    }
     const rotate = req.body?.rotate === true;
     const up = await query(
       `UPDATE documents
@@ -813,8 +825,9 @@ router.post("/:id/share", authRequired, requireVerified, async (req, res, next) 
        RETURNING share_version`,
       [rotate, doc.id]
     );
-    const token = createDocumentShareToken(doc.id, up.rows[0].share_version, { allowDownload: !(config.salesEnabled && Number(doc.price) > 0) });
-    res.json({ enabled: true, url: getDocumentShareUrl(token, req) });
+    const token = createDocumentShareToken(doc.id, up.rows[0].share_version, { allowDownload: !(config.salesEnabled && Number(doc.price) > 0), expiresIn });
+    await logAccess({ req, userId: req.user.id, action: "document.share.create", documentId: doc.id, meta: { outcome: "granted", rotate, expiresIn, visibility: doc.visibility } });
+    res.json({ enabled: true, url: getDocumentShareUrl(token, req), expiresIn });
   } catch (err) {
     next(err);
   }
@@ -822,7 +835,7 @@ router.post("/:id/share", authRequired, requireVerified, async (req, res, next) 
 
 router.delete("/:id/share", authRequired, requireVerified, async (req, res, next) => {
   try {
-    const docRes = await query("SELECT id, owner_id FROM documents WHERE id = $1", [req.params.id]);
+    const docRes = await query("SELECT id, owner_id FROM documents WHERE id = $1 AND deleted_at IS NULL", [req.params.id]);
     if (docRes.rows.length === 0) return res.status(404).json({ error: { code: "NOT_FOUND", message: "Document introuvable" } });
     if (docRes.rows[0].owner_id !== req.user.id) {
       return res.status(403).json({ error: { code: "FORBIDDEN", message: "Interdit" } });
@@ -831,21 +844,63 @@ router.delete("/:id/share", authRequired, requireVerified, async (req, res, next
       "UPDATE documents SET share_enabled = false, share_version = share_version + 1 WHERE id = $1",
       [docRes.rows[0].id]
     );
+    await logAccess({ req, userId: req.user.id, action: "document.share.revoke", documentId: docRes.rows[0].id, meta: { outcome: "revoked" } });
     res.json({ ok: true });
   } catch (err) {
     next(err);
   }
 });
 
+const TRASH_RETENTION_DAYS = 30;
+const TRASH_RETENTION_MS = TRASH_RETENTION_DAYS * 24 * 60 * 60 * 1000;
+
+// Suppression réversible : le fichier est conservé 30 jours pour permettre
+// une restauration. La purge n'est faite que par le script dédié, jamais ici.
 router.delete("/:id", authRequired, requireVerified, async (req, res, next) => {
   try {
-    const docRes = await query("SELECT owner_id, cloudinary_public_id, preview_public_id FROM documents WHERE id = $1", [req.params.id]);
+    const docRes = await query("SELECT owner_id FROM documents WHERE id = $1 AND deleted_at IS NULL", [req.params.id]);
     if (docRes.rows.length === 0) return res.status(404).json({ error: { code: "NOT_FOUND", message: "Document introuvable" } });
     if (docRes.rows[0].owner_id !== req.user.id) return res.status(403).json({ error: { code: "FORBIDDEN", message: "Interdit" } });
+    await query("UPDATE documents SET deleted_at = now() WHERE id = $1 AND deleted_at IS NULL", [req.params.id]);
+    await logAccess({ req, userId: req.user.id, action: "document.trash", documentId: req.params.id, meta: { outcome: "trashed", retentionDays: TRASH_RETENTION_DAYS } });
+    res.json({ ok: true, trashed: true, restoreUntil: new Date(Date.now() + TRASH_RETENTION_MS).toISOString() });
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.post("/:id/restore", authRequired, requireVerified, async (req, res, next) => {
+  try {
+    const docRes = await query("SELECT owner_id, deleted_at FROM documents WHERE id = $1", [req.params.id]);
+    if (docRes.rows.length === 0) return res.status(404).json({ error: { code: "NOT_FOUND", message: "Document introuvable" } });
+    if (docRes.rows[0].owner_id !== req.user.id) return res.status(403).json({ error: { code: "FORBIDDEN", message: "Interdit" } });
+    if (!docRes.rows[0].deleted_at) {
+      return res.status(400).json({ error: { code: "NOT_IN_TRASH", message: "Ce document n'est pas dans la corbeille" } });
+    }
+    if (Date.now() - new Date(docRes.rows[0].deleted_at).getTime() > TRASH_RETENTION_MS) {
+      return res.status(410).json({ error: { code: "TRASH_EXPIRED", message: "Le délai de restauration de 30 jours est écoulé" } });
+    }
+    await query("UPDATE documents SET deleted_at = NULL WHERE id = $1 AND deleted_at IS NOT NULL", [req.params.id]);
+    await logAccess({ req, userId: req.user.id, action: "document.restore", documentId: req.params.id, meta: { outcome: "restored" } });
+    res.json({ ok: true, restored: true });
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.delete("/:id/permanent", authRequired, requireVerified, async (req, res, next) => {
+  try {
+    const docRes = await query("SELECT owner_id, deleted_at, cloudinary_public_id, preview_public_id FROM documents WHERE id = $1", [req.params.id]);
+    if (docRes.rows.length === 0) return res.status(404).json({ error: { code: "NOT_FOUND", message: "Document introuvable" } });
+    if (docRes.rows[0].owner_id !== req.user.id) return res.status(403).json({ error: { code: "FORBIDDEN", message: "Interdit" } });
+    if (!docRes.rows[0].deleted_at) {
+      return res.status(400).json({ error: { code: "NOT_IN_TRASH", message: "Supprimez d'abord le document avant de l'effacer définitivement" } });
+    }
     await deleteRaw(docRes.rows[0].cloudinary_public_id);
     await deletePreview(docRes.rows[0].preview_public_id);
-    await query("DELETE FROM documents WHERE id = $1", [req.params.id]);
-    res.json({ ok: true });
+    await query("DELETE FROM documents WHERE id = $1 AND deleted_at IS NOT NULL", [req.params.id]);
+    await logAccess({ req, userId: req.user.id, action: "document.purge_requested", documentId: req.params.id, meta: { outcome: "deleted" } });
+    res.json({ ok: true, deleted: true });
   } catch (err) {
     next(err);
   }
@@ -856,7 +911,7 @@ router.post("/:id/view", optionalAuth, async (req, res, next) => {
     if (!(await getSettings()).publicBrowsing && !req.user) {
       return res.status(401).json({ error: { code: "UNAUTHORIZED", message: "Authentification requise" } });
     }
-    const docRes = await query("SELECT owner_id, visibility FROM documents WHERE id = $1", [req.params.id]);
+    const docRes = await query("SELECT owner_id, visibility FROM documents WHERE id = $1 AND deleted_at IS NULL", [req.params.id]);
     if (docRes.rows.length === 0 || !canAccessDocument(docRes.rows[0], req.user)) {
       return res.status(404).json({ error: { code: "NOT_FOUND", message: "Document introuvable" } });
     }
@@ -872,6 +927,13 @@ router.post("/:id/view", optionalAuth, async (req, res, next) => {
       await client.query("INSERT INTO views (document_id, viewer_key) VALUES ($1,$2)", [req.params.id, viewerKey]);
       await client.query("UPDATE documents SET view_count = view_count + 1 WHERE id = $1", [req.params.id]);
       await client.query("COMMIT");
+      await logAccess({
+        req,
+        userId: req.user?.id || null,
+        action: "document.view",
+        documentId: req.params.id,
+        meta: { outcome: "granted", visibility: docRes.rows[0].visibility }
+      });
       res.json({ ok: true, counted: true });
     } catch (e) {
       await client.query("ROLLBACK");
@@ -887,7 +949,7 @@ router.post("/:id/view", optionalAuth, async (req, res, next) => {
 router.post("/:id/favorite", authRequired, requireVerified, async (req, res, next) => {
   try {
     await ensureFeatureSchema();
-    const docRes = await query("SELECT id, owner_id, visibility FROM documents WHERE id = $1", [req.params.id]);
+    const docRes = await query("SELECT id, owner_id, visibility FROM documents WHERE id = $1 AND deleted_at IS NULL", [req.params.id]);
     if (docRes.rows.length === 0 || !canAccessDocument(docRes.rows[0], req.user)) {
       return res.status(404).json({ error: { code: "NOT_FOUND", message: "Document introuvable" } });
     }
@@ -910,7 +972,7 @@ router.post("/:id/like", authRequired, requireVerified, async (req, res, next) =
   const client = await pool.connect();
   try {
     await client.query("BEGIN");
-    const docRes = await client.query("SELECT owner_id, visibility FROM documents WHERE id = $1", [req.params.id]);
+    const docRes = await client.query("SELECT owner_id, visibility FROM documents WHERE id = $1 AND deleted_at IS NULL", [req.params.id]);
     if (docRes.rows.length === 0 || !canAccessDocument(docRes.rows[0], req.user)) {
       await client.query("ROLLBACK");
       return res.status(404).json({ error: { code: "NOT_FOUND", message: "Document introuvable" } });
@@ -939,7 +1001,7 @@ router.post("/:id/download", authRequired, requireVerified, async (req, res, nex
   try {
     await client.query("BEGIN");
      const userRes = await client.query("SELECT id, credits, paid_credits FROM users WHERE id = $1 FOR UPDATE", [req.user.id]);
-    const docRes = await client.query("SELECT id, owner_id, visibility, cloudinary_public_id, cloudinary_resource_type, original_filename, price FROM documents WHERE id = $1", [req.params.id]);
+    const docRes = await client.query("SELECT id, owner_id, visibility, cloudinary_public_id, cloudinary_resource_type, original_filename, price FROM documents WHERE id = $1 AND deleted_at IS NULL", [req.params.id]);
     if (docRes.rows.length === 0) {
       await client.query("ROLLBACK");
       return res.status(404).json({ error: { code: "NOT_FOUND", message: "Document introuvable" } });
@@ -956,6 +1018,7 @@ router.post("/:id/download", authRequired, requireVerified, async (req, res, nex
       );
       const url = await getSignedDownloadUrl(doc.cloudinary_public_id, doc.original_filename, doc.cloudinary_resource_type);
       await client.query("COMMIT");
+      await logAccess({ req, userId: req.user.id, action: "document.download", documentId: doc.id, meta: { outcome: "granted", reason: "owner_or_admin", visibility: doc.visibility, charged: false } });
       return res.json({ url, credits: userRes.rows[0].credits + userRes.rows[0].paid_credits, paid_credits: userRes.rows[0].paid_credits, charged: false });
     }
     if (config.salesEnabled && Number(doc.price) > 0) {
@@ -968,9 +1031,11 @@ router.post("/:id/download", authRequired, requireVerified, async (req, res, nex
         await client.query("INSERT INTO downloads (user_id, document_id) VALUES ($1, $2) ON CONFLICT (user_id, document_id) DO NOTHING", [req.user.id, req.params.id]);
         await client.query("UPDATE documents SET download_count = download_count + 1 WHERE id = $1", [req.params.id]);
         await client.query("COMMIT");
+        await logAccess({ req, userId: req.user.id, action: "document.download", documentId: doc.id, meta: { outcome: "granted", reason: "purchased", visibility: doc.visibility, charged: false } });
         return res.json({ url, credits: userRes.rows[0].credits + userRes.rows[0].paid_credits, paid_credits: userRes.rows[0].paid_credits, charged: false });
       }
       await client.query("ROLLBACK");
+      await logAccess({ req, userId: req.user.id, action: "document.download.denied", documentId: doc.id, meta: { outcome: "denied", reason: "paid_document", visibility: doc.visibility } });
       return res.status(403).json({
         error: {
           code: "PAID_DOCUMENT",
@@ -982,10 +1047,12 @@ router.post("/:id/download", authRequired, requireVerified, async (req, res, nex
     if (already.rows.length > 0) {
       const url = await getSignedDownloadUrl(doc.cloudinary_public_id, doc.original_filename, doc.cloudinary_resource_type);
       await client.query("COMMIT");
+      await logAccess({ req, userId: req.user.id, action: "document.download", documentId: doc.id, meta: { outcome: "granted", reason: "already_downloaded", visibility: doc.visibility, charged: false } });
       return res.json({ url, credits: userRes.rows[0].credits + userRes.rows[0].paid_credits, paid_credits: userRes.rows[0].paid_credits, charged: false });
     }
     if ((userRes.rows[0].credits + userRes.rows[0].paid_credits) < 1) {
       await client.query("ROLLBACK");
+      await logAccess({ req, userId: req.user.id, action: "document.download.denied", documentId: doc.id, meta: { outcome: "denied", reason: "insufficient_credits", visibility: doc.visibility } });
       return res.status(403).json({ error: { code: "INSUFFICIENT_CREDITS", message: "Crédits insuffisants. Déposez un document pour en obtenir." } });
     }
     // Deduct from paid credits for private docs, earned first for public docs
@@ -1006,6 +1073,7 @@ router.post("/:id/download", authRequired, requireVerified, async (req, res, nex
     await client.query("UPDATE documents SET download_count = download_count + 1 WHERE id = $1", [req.params.id]);
     const url = await getSignedDownloadUrl(doc.cloudinary_public_id, doc.original_filename, doc.cloudinary_resource_type);
     await client.query("COMMIT");
+    await logAccess({ req, userId: req.user.id, action: "document.download", documentId: doc.id, meta: { outcome: "granted", reason: "credits", visibility: doc.visibility, charged: true } });
     res.json({ url, credits: newCredits + newPaid, paid_credits: newPaid, charged: true });
   } catch (err) {
     await client.query("ROLLBACK");
@@ -1017,7 +1085,7 @@ router.post("/:id/download", authRequired, requireVerified, async (req, res, nex
 
 router.get("/:id/preview", authRequired, requireVerified, async (req, res, next) => {
   try {
-    const docRes = await query("SELECT id, owner_id, visibility, price, cloudinary_public_id, cloudinary_resource_type, original_filename, mime_type FROM documents WHERE id = $1", [req.params.id]);
+    const docRes = await query("SELECT id, owner_id, visibility, price, cloudinary_public_id, cloudinary_resource_type, original_filename, mime_type FROM documents WHERE id = $1 AND deleted_at IS NULL", [req.params.id]);
     if (docRes.rows.length === 0) return res.status(404).json({ error: { code: "NOT_FOUND", message: "Document introuvable" } });
     const doc = docRes.rows[0];
     if (!canAccessDocument(doc, req.user)) {
@@ -1025,6 +1093,7 @@ router.get("/:id/preview", authRequired, requireVerified, async (req, res, next)
     }
     const fullAccess = await hasFullPreviewAccess(doc, req.user);
     if (!fullAccess) {
+      await logAccess({ req, userId: req.user.id, action: "document.preview", documentId: doc.id, meta: { outcome: "granted", limited: true, visibility: doc.visibility } });
       return res.json({
         url: `${req.protocol}://${req.get("host")}${req.baseUrl}/${doc.id}/view-file`,
         mimeType: doc.mime_type,
@@ -1034,6 +1103,7 @@ router.get("/:id/preview", authRequired, requireVerified, async (req, res, next)
       });
     }
     const url = await getSignedViewUrl(doc.cloudinary_public_id, doc.original_filename, doc.cloudinary_resource_type);
+    await logAccess({ req, userId: req.user.id, action: "document.preview", documentId: doc.id, meta: { outcome: "granted", limited: false, visibility: doc.visibility } });
     res.json({ url, mimeType: doc.mime_type, fileName: doc.original_filename });
   } catch (err) {
     next(err);
@@ -1042,7 +1112,7 @@ router.get("/:id/preview", authRequired, requireVerified, async (req, res, next)
 
 router.get("/:id/preview-content", authRequired, requireVerified, async (req, res, next) => {
   try {
-    const docRes = await query("SELECT id, owner_id, visibility, price, cloudinary_public_id, cloudinary_resource_type, original_filename, mime_type FROM documents WHERE id = $1", [req.params.id]);
+    const docRes = await query("SELECT id, owner_id, visibility, price, cloudinary_public_id, cloudinary_resource_type, original_filename, mime_type FROM documents WHERE id = $1 AND deleted_at IS NULL", [req.params.id]);
     if (docRes.rows.length === 0) return res.status(404).json({ error: { code: "NOT_FOUND", message: "Document introuvable" } });
     const doc = docRes.rows[0];
     if (!canAccessDocument(doc, req.user)) {
@@ -1055,6 +1125,7 @@ router.get("/:id/preview-content", authRequired, requireVerified, async (req, re
         error: { code: "PREVIEW_UNSUPPORTED", message: "Ce format ne peut pas être prévisualisé en ligne." }
       });
     }
+    await logAccess({ req, userId: req.user.id, action: "document.preview", documentId: doc.id, meta: { outcome: "granted", limited: !fullAccess, kind: "content", visibility: doc.visibility } });
     res.setHeader("Cache-Control", "private, max-age=300");
     res.json({ ...preview, limited: !fullAccess, maxPages: fullAccess ? null : 2 });
   } catch (err) {
@@ -1070,7 +1141,7 @@ router.get("/:id/preview-content", authRequired, requireVerified, async (req, re
 
 router.get("/:id/view-file", authRequired, requireVerified, async (req, res, next) => {
   try {
-    const docRes = await query("SELECT id, owner_id, visibility, price, cloudinary_public_id, cloudinary_resource_type, original_filename, mime_type FROM documents WHERE id = $1", [req.params.id]);
+    const docRes = await query("SELECT id, owner_id, visibility, price, cloudinary_public_id, cloudinary_resource_type, original_filename, mime_type FROM documents WHERE id = $1 AND deleted_at IS NULL", [req.params.id]);
     if (docRes.rows.length === 0) return res.status(404).json({ error: { code: "NOT_FOUND", message: "Document introuvable" } });
     const doc = docRes.rows[0];
     if (!canAccessDocument(doc, req.user)) {
@@ -1096,8 +1167,10 @@ router.get("/:id/view-file", authRequired, requireVerified, async (req, res, nex
       res.setHeader("Content-Disposition", inlineContentDisposition(doc.original_filename));
       res.setHeader("X-Content-Type-Options", "nosniff");
       res.setHeader("Cache-Control", "private, max-age=300");
+      await logAccess({ req, userId: req.user.id, action: "document.view_file", documentId: doc.id, meta: { outcome: "granted", limited: true, visibility: doc.visibility } });
       return res.status(200).send(limited);
     }
+    await logAccess({ req, userId: req.user.id, action: "document.view_file", documentId: doc.id, meta: { outcome: "granted", limited: false, visibility: doc.visibility } });
     await streamDocumentFile(doc, req, res);
   } catch (err) {
     if (res.headersSent) {
@@ -1125,7 +1198,7 @@ router.post("/:id/contact", authRequired, requireVerified, contactLimiter, honey
       ["message", Boolean(message) && message.length > 3000, "Le message ne doit pas dépasser 3000 caractères"]
     ]);
     if (hasFieldErrors(fieldErrors)) return validationError(res, fieldErrors);
-    const docRes = await query("SELECT id, owner_id, visibility, title FROM documents WHERE id = $1", [req.params.id]);
+    const docRes = await query("SELECT id, owner_id, visibility, title FROM documents WHERE id = $1 AND deleted_at IS NULL", [req.params.id]);
     if (docRes.rows.length === 0) return res.status(404).json({ error: { code: "NOT_FOUND", message: "Document introuvable" } });
     const doc = docRes.rows[0];
     if (!canAccessDocument(doc, req.user)) return res.status(404).json({ error: { code: "NOT_FOUND", message: "Document introuvable" } });
@@ -1178,7 +1251,7 @@ router.post("/:id/purchase", authRequired, requireVerified, async (req, res, nex
       return res.status(404).json({ error: { code: "SALES_DISABLED", message: "La vente de documents est désactivée" } });
     }
     const docRes = await query(
-      "SELECT id, owner_id, visibility, price FROM documents WHERE id = $1",
+      "SELECT id, owner_id, visibility, price FROM documents WHERE id = $1 AND deleted_at IS NULL",
       [req.params.id]
     );
     if (docRes.rows.length === 0) {

@@ -29,7 +29,9 @@ async function loadUserFromToken(token) {
   } catch {
     throw authError("Token invalide");
   }
-  if (!payload.id) throw authError("Token utilisateur invalide");
+  // Un jeton délivré pour une étape intermédiaire (ex. défi 2FA) ne doit jamais
+  // servir de session : il n'a pas les droits d'un jeton d'accès.
+  if (!payload.id || payload.purpose) throw authError("Token utilisateur invalide");
 
   await ensureSecuritySchema();
   await ensureFeatureSchema();

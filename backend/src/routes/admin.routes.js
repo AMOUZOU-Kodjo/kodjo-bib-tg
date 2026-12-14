@@ -12,6 +12,7 @@ import { createCategory, deleteCategory, ensureCategoriesSchema, getCategoryTree
 import { createPayout, verifyPayout } from "../services/saspay.service.js";
 import { uploadAttachmentsMultiple } from "../middlewares/upload.js";
 import { collectFieldErrors, hasFieldErrors, validationError } from "../utils/validation.js";
+import { getClientIp, hashIp } from "../services/accessLog.service.js";
 
 const router = express.Router();
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -22,10 +23,15 @@ const normalizeName = (value) => (typeof value === "string" ? value.replace(/\s+
 
 async function audit(req, action, targetType, targetId = null, details = null) {
   try {
+    const safeDetails = details && typeof details === "object" && !Array.isArray(details) ? { ...details } : (details ? { value: details } : {});
+    if (!safeDetails.ip_hash) safeDetails.ip_hash = hashIp(getClientIp(req));
+    if (!safeDetails.user_agent && typeof req?.headers?.["user-agent"] === "string") {
+      safeDetails.user_agent = req.headers["user-agent"].slice(0, 300);
+    }
     await query(
       `INSERT INTO admin_audit_log (admin_id, action, target_type, target_id, details)
        VALUES ($1,$2,$3,$4,$5)`,
-      [req.user.id, action, targetType, targetId, details ? JSON.stringify(details) : null]
+      [req.user.id, action, targetType, targetId, JSON.stringify(safeDetails)]
     );
   } catch (err) {
     console.error("Échec de l'écriture du journal d'audit:", err.message);
@@ -769,6 +775,36 @@ router.get("/audit", async (req, res, next) => {
         "SELECT COUNT(*)::int AS total FROM admin_audit_log WHERE ($1::text IS NULL OR action = $1)",
         [action]
       )
+    ]);
+    res.json({ entries: listRes.rows, total: countRes.rows[0].total, page, limit });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// Journal d'accès sensible (les identifiants/IP/jetons y sont déjà hachés)
+router.get("/access-logs", async (req, res, next) => {
+  try {
+    const page = Math.min(Math.max(1, Number(req.query.page) || 1), 10000);
+    const limit = Math.min(Math.max(1, Number(req.query.limit) || 30), 100);
+    const offset = (page - 1) * limit;
+    const action = req.query.action ? String(req.query.action).slice(0, 80) : null;
+    const documentId = UUID_RE.test(String(req.query.documentId || "")) ? String(req.query.documentId) : null;
+    const userId = UUID_RE.test(String(req.query.userId || "")) ? String(req.query.userId) : null;
+    const where = "WHERE ($1::text IS NULL OR l.action = $1) AND ($2::uuid IS NULL OR l.document_id = $2::uuid) AND ($3::uuid IS NULL OR l.user_id = $3::uuid)";
+    const params = [action, documentId, userId];
+    const [listRes, countRes] = await Promise.all([
+      query(
+        `SELECT l.id, l.user_id, l.action, l.document_id, l.share_token_hash, l.ip_hash, l.user_agent, l.meta, l.created_at,
+                u.display_name AS user_name
+         FROM access_logs l
+         LEFT JOIN users u ON u.id = l.user_id
+         ${where}
+         ORDER BY l.created_at DESC
+         LIMIT $4 OFFSET $5`,
+        [...params, limit, offset]
+      ),
+      query(`SELECT COUNT(*)::int AS total FROM access_logs l ${where}`, params)
     ]);
     res.json({ entries: listRes.rows, total: countRes.rows[0].total, page, limit });
   } catch (err) {

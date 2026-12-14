@@ -137,7 +137,7 @@ export async function getRecommendedDocuments({ documentId, userId = null, limit
         d.search_vector,
         plainto_tsquery('french', COALESCE(d.title, '') || ' ' || COALESCE(d.description, '')) AS text_query
       FROM documents d
-      WHERE d.id = $1
+      WHERE d.id = $1 AND d.deleted_at IS NULL
     ),
     ${userCte}
     SELECT
@@ -171,6 +171,7 @@ export async function getRecommendedDocuments({ documentId, userId = null, limit
     ${userJoins}
     WHERE d.id <> s.id
       AND d.visibility = 'public'
+      AND d.deleted_at IS NULL
       AND (
         d.category_id = s.category_id
         OR d.category = s.category
@@ -264,6 +265,7 @@ export async function getPersonalizedRecommendations({ userId = null, limit = DE
     LEFT JOIN user_profile up ON true
     ${userJoins}
     WHERE d.visibility = 'public'
+      AND d.deleted_at IS NULL
     ${userFilters}
     ORDER BY recommendation_score DESC, d.created_at DESC
     LIMIT $1

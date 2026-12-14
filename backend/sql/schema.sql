@@ -21,6 +21,14 @@ CREATE TABLE users (
   institution TEXT,
   interests TEXT[] NOT NULL DEFAULT '{}',
   learning_goal TEXT,
+  two_factor_enabled BOOLEAN NOT NULL DEFAULT false,
+  two_factor_secret TEXT,
+  extracted_text TEXT,
+  password_hash TEXT,
+  folder TEXT,
+  two_factor_confirmed_at TIMESTAMPTZ,
+  recovery_email TEXT,
+  recovery_email_verified_at TIMESTAMPTZ,
   created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 ALTER TABLE users ADD COLUMN IF NOT EXISTS token_version INTEGER NOT NULL DEFAULT 0;
@@ -36,17 +44,33 @@ ALTER TABLE users ADD COLUMN IF NOT EXISTS field_of_study TEXT;
 ALTER TABLE users ADD COLUMN IF NOT EXISTS institution TEXT;
 ALTER TABLE users ADD COLUMN IF NOT EXISTS interests TEXT[] NOT NULL DEFAULT '{}';
 ALTER TABLE users ADD COLUMN IF NOT EXISTS learning_goal TEXT;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS two_factor_enabled BOOLEAN NOT NULL DEFAULT false;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS two_factor_secret TEXT;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS two_factor_confirmed_at TIMESTAMPTZ;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS recovery_email TEXT;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS recovery_email_verified_at TIMESTAMPTZ;
+
+CREATE TABLE IF NOT EXISTS user_backup_codes (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  code_hash TEXT NOT NULL,
+  used_at TIMESTAMPTZ,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS idx_user_backup_codes_user ON user_backup_codes (user_id);
 
 CREATE TABLE email_codes (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-  purpose TEXT NOT NULL CHECK (purpose IN ('verify_email','reset_password')),
+  purpose TEXT NOT NULL CHECK (purpose IN ('verify_email','reset_password','verify_recovery')),
   code_hash TEXT NOT NULL,
   expires_at TIMESTAMPTZ NOT NULL,
   attempts INTEGER NOT NULL DEFAULT 0,
   used_at TIMESTAMPTZ,
   created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
+ALTER TABLE email_codes DROP CONSTRAINT IF EXISTS email_codes_purpose_check;
+ALTER TABLE email_codes ADD CONSTRAINT email_codes_purpose_check CHECK (purpose IN ('verify_email','reset_password','verify_recovery'));
 
 CREATE TABLE documents (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -275,6 +299,24 @@ ALTER TABLE documents ADD COLUMN IF NOT EXISTS featured_at TIMESTAMPTZ;
 CREATE INDEX IF NOT EXISTS idx_documents_seller ON documents (seller_id, created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_documents_status ON documents (status, created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_documents_featured ON documents (featured_until DESC) WHERE featured_until IS NOT NULL;
+ALTER TABLE documents ADD COLUMN IF NOT EXISTS deleted_at TIMESTAMPTZ;
+CREATE INDEX IF NOT EXISTS idx_documents_deleted ON documents (owner_id, deleted_at) WHERE deleted_at IS NOT NULL;
+
+CREATE TABLE IF NOT EXISTS access_logs (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id UUID REFERENCES users(id) ON DELETE SET NULL,
+  action TEXT NOT NULL,
+  document_id UUID REFERENCES documents(id) ON DELETE SET NULL,
+  share_token_hash TEXT,
+  ip_hash TEXT,
+  user_agent TEXT,
+  meta JSONB NOT NULL DEFAULT '{}'::jsonb,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS idx_access_logs_created ON access_logs (created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_access_logs_document ON access_logs (document_id, created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_access_logs_user ON access_logs (user_id, created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_access_logs_action ON access_logs (action, created_at DESC);
 
 CREATE TABLE IF NOT EXISTS seller_profiles (
   user_id UUID PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,

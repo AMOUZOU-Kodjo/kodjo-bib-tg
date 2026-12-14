@@ -30,6 +30,8 @@ export const uploadDocument = (formData, onProgress) =>
   });
 export const updateDocument = (id, data) => client.patch(`/documents/${id}`, data);
 export const deleteDocument = (id) => client.delete(`/documents/${id}`);
+export const restoreDocument = (id) => client.post(`/documents/${id}/restore`);
+export const deleteDocumentPermanently = (id) => client.delete(`/documents/${id}/permanent`);
 export const featureDocument = (id) => client.post(`/documents/${id}/feature`);
 export const viewDocument = (id) => client.post(`/documents/${id}/view`);
 export const likeDocument = (id) => client.post(`/documents/${id}/like`);
@@ -38,6 +40,10 @@ export const downloadDocument = (id) => client.post(`/documents/${id}/download`)
 export const purchaseDocument = (id, data = {}) => client.post(`/documents/${id}/purchase`, data);
 export const getDocumentPurchaseStatus = (id) => client.get(`/documents/${id}/purchase-status`);
 export const contactAuthor = (id, data) => client.post(`/documents/${id}/contact`, data);
-export const getDocumentShareLink = (id) => client.get(`/documents/${id}/share`);
-export const createDocumentShareLink = (id, rotate = false) => client.post(`/documents/${id}/share`, { rotate });
+export const getDocumentShareLink = (id, expiresIn) =>
+  client.get(`/documents/${id}/share`, expiresIn ? { params: { expiresIn } } : undefined);
+export const createDocumentShareLink = (id, options = {}) => {
+  const { rotate = false, expiresIn } = typeof options === "boolean" ? { rotate: options } : options;
+  return client.post(`/documents/${id}/share`, { rotate, ...(expiresIn ? { expiresIn } : {}) });
+};
 export const disableDocumentShare = (id) => client.delete(`/documents/${id}/share`);

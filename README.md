@@ -322,11 +322,13 @@ Les documents de référence sont rangés dans `docs/` :
 - `docs/Documentation_et_Maintenance.md` (+ PDF) : architecture, flux et maintenance.
 - `docs/market.md` (+ PDF) : analyse marché et positionnement.
 - `docs/SKILL.md` : référence d'intégration SasPay (formats, statuts, webhooks).
+- `docs/fiabilite-sauvegarde.md` : journal d'accès, sessions, export ZIP, corbeille 30 jours, sauvegarde/restauration et disponibilité.
 - `docs/video-prompt.md` (+ PDF) : script de présentation vidéo.
 
 ## Tests et qualité
 
-- `cd backend && npm test` exécute la suite de tests native Node.js (validation, signatures de webhook SasPay, packs de crédits, aperçus XLSX/CSV).
+- `cd backend && npm test` exécute la suite de tests native Node.js (validation, webhooks SasPay, autorisation, journal d'accès, sessions, partage, export ZIP, corbeille, aperçus XLSX/CSV).
+- `cd backend && npm run test:ops` vérifie les scripts de sauvegarde/restauration avec des commandes factices, sans base réelle.
 - `cd backend && npm run lint` et `cd frontend && npm run lint` vérifient le code avec ESLint.
 - La CI GitHub Actions installe, lint, teste, vérifie la syntaxe backend, construit le frontend et contrôle les balises SEO pré-rendues.
 - Les dépendances backend utilisent des `overrides` ciblés pour garder `npm audit` à zéro vulnérabilité connue.

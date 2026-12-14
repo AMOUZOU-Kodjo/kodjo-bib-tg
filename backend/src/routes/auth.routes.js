@@ -13,6 +13,11 @@ import { ensureInitialCredits } from "../services/credits.service.js";
 import { sendWelcomeMessage } from "../services/welcome.service.js";
 import { getSettings } from "../services/settings.service.js";
 import { EMAIL_RE, collectFieldErrors, hasFieldErrors, normalizeEmail, validationError } from "../utils/validation.js";
+import { getRequestToken, hashSessionToken, logAccess } from "../services/accessLog.service.js";
+import {
+  buildOtpauthUrl, decryptTotpSecret, encryptTotpSecret, generateBackupCodes,
+  generateTotpSecret, hashBackupCode, verifyBackupCode, verifyTotp
+} from "../services/twoFactor.service.js";
 
 const router = express.Router();
 
@@ -237,28 +242,128 @@ router.post("/login", authLimiter, honeypot, verifyTurnstile, async (req, res, n
     ]);
     if (hasFieldErrors(fieldErrors)) return validationError(res, fieldErrors, { code: "MISSING_FIELDS" });
     const userRes = await query("SELECT id, email, display_name, password_hash, email_verified, role, credits + paid_credits AS credits, paid_credits, token_version, notify_email, notify_new_documents, notify_document_updates, avatar_url, created_at, account_type, profile_type, education_level, field_of_study, institution, interests, learning_goal FROM users WHERE email = $1", [email]);
-    if (userRes.rows.length === 0) return res.status(401).json({ error: { code: "INVALID_CREDENTIALS", message: "Identifiants invalides" } });
+    if (userRes.rows.length === 0) {
+      await logAccess({ req, action: "auth.login.failed", meta: { outcome: "denied", reason: "unknown_email" } });
+      return res.status(401).json({ error: { code: "INVALID_CREDENTIALS", message: "Identifiants invalides" } });
+    }
     const user = userRes.rows[0];
     const okPass = await bcrypt.compare(password, user.password_hash);
-    if (!okPass) return res.status(401).json({ error: { code: "INVALID_CREDENTIALS", message: "Identifiants invalides" } });
+    if (!okPass) {
+      await logAccess({ req, userId: user.id, action: "auth.login.failed", meta: { outcome: "denied", reason: "invalid_password" } });
+      return res.status(401).json({ error: { code: "INVALID_CREDENTIALS", message: "Identifiants invalides" } });
+    }
     if (!user.email_verified) {
+      await logAccess({ req, userId: user.id, action: "auth.login.failed", meta: { outcome: "denied", reason: "email_not_verified" } });
       return res.status(403).json({ error: { code: "EMAIL_NOT_VERIFIED", message: "Vérification de l'e-mail requise", email: user.email } });
     }
     const token = jwt.sign({ id: user.id, email: user.email, displayName: user.display_name, emailVerified: true, role: user.role, tokenVersion: user.token_version }, config.jwtSecret, { expiresIn: config.jwtExpiresIn });
     res.cookie("token", token, { httpOnly: true, sameSite: config.nodeEnv === "production" ? "none" : "lax", secure: config.nodeEnv === "production" });
+    await logAccess({ req, userId: user.id, action: "auth.login", meta: { outcome: "success", sessionHash: hashSessionToken(token), tokenVersion: user.token_version } });
     res.json({ ok: true, user: publicUser(user) });
   } catch (err) {
     next(err);
   }
 });
 
-router.post("/logout", authRequired, (req, res) => {
+router.post("/logout", authRequired, async (req, res) => {
   res.clearCookie("token", {
     httpOnly: true,
     sameSite: config.nodeEnv === "production" ? "none" : "lax",
     secure: config.nodeEnv === "production"
   });
+  await logAccess({
+    req,
+    userId: req.user.id,
+    action: "auth.logout",
+    meta: { outcome: "success", sessionHash: hashSessionToken(getRequestToken(req)) }
+  });
   res.json({ ok: true });
+});
+
+/*
+ * Historique des connexions. Les jetons ne sont jamais renvoyés : seul un
+ * hash de la session courante permet d'indiquer quelle entrée est la session
+ * active. Les tentatives échouées ne sont pas listing ici (elles restent dans
+ * le journal d'accès admin).
+ */
+router.get("/sessions", authRequired, async (req, res, next) => {
+  try {
+    const page = Math.min(Math.max(1, Number(req.query.page) || 1), 10000);
+    const limit = Math.min(Math.max(1, Number(req.query.limit) || 10), 30);
+    const offset = (page - 1) * limit;
+    const actions = ["auth.login", "auth.logout_others"];
+    const [listRes, countRes] = await Promise.all([
+      query(
+        `SELECT id, action, meta, user_agent, ip_hash, created_at
+         FROM access_logs
+         WHERE user_id = $1 AND action = ANY($2::text[])
+         ORDER BY created_at DESC
+         LIMIT $3 OFFSET $4`,
+        [req.user.id, actions, limit, offset]
+      ),
+      query(
+        "SELECT COUNT(*)::int AS total FROM access_logs WHERE user_id = $1 AND action = ANY($2::text[])",
+        [req.user.id, actions]
+      )
+    ]);
+    const currentHash = hashSessionToken(getRequestToken(req));
+    const sessions = listRes.rows.map((row) => ({
+      id: row.id,
+      action: row.action,
+      user_agent: row.user_agent || null,
+      ip_hash: row.ip_hash || null,
+      created_at: row.created_at,
+      current: row.action === "auth.login" && Boolean(currentHash) && row.meta?.sessionHash === currentHash
+    }));
+    res.json({ sessions, total: countRes.rows[0]?.total || 0, page, limit });
+  } catch (err) {
+    next(err);
+  }
+});
+
+/*
+ * Déconnecte toutes les autres sessions en incrémentant token_version.
+ * La session courante est re-signée avec la nouvelle version et reste active.
+ */
+router.post("/logout-others", authRequired, async (req, res, next) => {
+  try {
+    const userRes = await query("SELECT id, email, display_name, role, token_version FROM users WHERE id = $1", [req.user.id]);
+    const user = userRes.rows[0];
+    if (!user) return res.status(401).json({ error: { code: "UNAUTHORIZED", message: "Session expirée" } });
+    const newVersion = Number(user.token_version || 0) + 1;
+    const updated = await query(
+      "UPDATE users SET token_version = $1 WHERE id = $2 AND token_version = $3 RETURNING token_version",
+      [newVersion, user.id, req.user.tokenVersion]
+    );
+    if (updated.rows.length === 0) {
+      return res.json({ ok: true, alreadyRevoked: true });
+    }
+    const token = jwt.sign(
+      { id: user.id, email: user.email, displayName: user.display_name, emailVerified: true, role: user.role, tokenVersion: newVersion },
+      config.jwtSecret,
+      { expiresIn: config.jwtExpiresIn }
+    );
+    res.cookie("token", token, {
+      httpOnly: true,
+      sameSite: config.nodeEnv === "production" ? "none" : "lax",
+      secure: config.nodeEnv === "production"
+    });
+    await logAccess({
+      req,
+      userId: user.id,
+      action: "auth.logout_others",
+      meta: { outcome: "success", previousVersion: req.user.tokenVersion, tokenVersion: newVersion }
+    });
+    await logAccess({
+      req,
+      userId: user.id,
+      action: "auth.login",
+      meta: { outcome: "success", reason: "current_session_kept", sessionHash: hashSessionToken(token), tokenVersion: newVersion }
+    });
+    res.json({ ok: true, tokenVersion: newVersion });
+  } catch (err) {
+    next(err);
+  }
 });
 
 router.post("/forgot-password", authLimiter, passwordResetLimiter, honeypot, verifyTurnstile, async (req, res, next) => {
@@ -418,6 +523,7 @@ router.get("/google/callback", async (req, res, next) => {
 
     const token = jwt.sign({ id: user.id, email: user.email, displayName: user.display_name, emailVerified: true, role: user.role, tokenVersion: user.token_version }, config.jwtSecret, { expiresIn: config.jwtExpiresIn });
     res.cookie("token", token, { httpOnly: true, sameSite: config.nodeEnv === "production" ? "none" : "lax", secure: config.nodeEnv === "production" });
+    await logAccess({ req, userId: user.id, action: "auth.login", meta: { outcome: "success", reason: "google", sessionHash: hashSessionToken(token), tokenVersion: user.token_version } });
     res.redirect(`${config.frontendUrl}/`);
   } catch (err) {
     next(err);

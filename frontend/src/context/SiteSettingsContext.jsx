@@ -23,7 +23,9 @@ const DEFAULTS = {
   moovNumber: "",
   beneficiaryName: "",
   turnstileSiteKey: "",
-  googleEnabled: false
+  googleEnabled: false,
+  twoFactorEnabled: false,
+  recoveryEmailEnabled: false
 };
 
 const SiteSettingsContext = createContext({ ...DEFAULTS, refreshSettings: async () => {} });

@@ -13,3 +13,8 @@ prods.json
 
 backend/keygen
 backend/keygen.pub
+
+# Sauvegardes locales (contiennent des données utilisateur)
+backend/backups/
+*.dump
+*.dump.sha256

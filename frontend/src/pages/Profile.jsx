@@ -7,19 +7,20 @@ import {
   Upload, X, Check, History, Copy, Globe2, Link2, Lock,
   RotateCw, Share2, Bookmark, Bell, Trash2, PenLine, Loader2,
   Camera, CheckCircle2, Settings2, Download, ShoppingBag,
-  Store, ChevronDown, ChevronRight, LayoutDashboard, Home, Search, Sparkles, BookOpen
+  Store, ChevronDown, ChevronRight, LayoutDashboard, Home, Search, Sparkles, BookOpen,
+  RotateCcw
 } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { useSiteSettings } from "../context/SiteSettingsContext";
 import { useConfirm } from "../context/ConfirmContext";
-import { getMyDocuments, getMyCredits, getMyFavorites, updateMyProfile, uploadMyAvatar, deleteMyAvatar, updateNotificationPreferences, deleteMyAccount } from "../api/users";
+import { getMyDocuments, getMyCredits, getMyFavorites, updateMyProfile, uploadMyAvatar, deleteMyAvatar, updateNotificationPreferences, deleteMyAccount, exportMyData, getMyTrash } from "../api/users";
 import { getSellerDashboard } from "../api/sellers";
 import { SALES_ENABLED } from "../config/features";
 import { formatDocumentTitle } from "../utils/document";
 import { getPushConfig, subscribePush, unsubscribePush } from "../api/notifications";
 import {
   updateDocument, deleteDocument, getDocumentShareLink,
-  createDocumentShareLink, disableDocumentShare
+  createDocumentShareLink, disableDocumentShare, restoreDocument, deleteDocumentPermanently
 } from "../api/documents";
 import { improveDescription } from "../api/ai";
 import { formatDate } from "../utils/format";
@@ -34,7 +35,7 @@ import { applyServerFieldErrors } from "../utils/validation";
 import { useLiveVersion } from "../context/LiveUpdatesContext";
 import WorkspaceLayout from "../components/layout/WorkspaceLayout";
 import RecommendationProfileForm from "../components/profile/RecommendationProfileForm";
-import { logout } from "../api/auth";
+import { logout, getMySessions, logoutOtherSessions } from "../api/auth";
 import { APP_VERSION } from "../config/version";
 import { buildWorkspaceGroups } from "../config/workspaceNav";
 
@@ -519,6 +520,13 @@ export default function Profile() {
   const [deletingAccount, setDeletingAccount] = useState(false);
   const [avatarBusy, setAvatarBusy] = useState(false);
   const [seller, setSeller] = useState(null);
+  const [sessions, setSessions] = useState([]);
+  const [sessionsLoading, setSessionsLoading] = useState(false);
+  const [revokingSessions, setRevokingSessions] = useState(false);
+  const [exporting, setExporting] = useState(false);
+  const [trash, setTrash] = useState([]);
+  const [trashOpen, setTrashOpen] = useState(false);
+  const [trashBusy, setTrashBusy] = useState(null);
   const [searchParams, setSearchParams] = useSearchParams();
   const [activeTab, setActiveTab] = useState(() => {
     const tab = searchParams.get("tab");
@@ -555,6 +563,26 @@ export default function Profile() {
     const panel = document.getElementById("workspace-panel");
     if (panel) panel.scrollTo({ top: 0 });
   }, [activeTab]);
+
+  useEffect(() => {
+    if (activeTab !== "settings" || !user?.id) return;
+    let active = true;
+    setSessionsLoading(true);
+    getMySessions({ limit: 5 })
+      .then((res) => { if (active) setSessions(res.data.sessions || []); })
+      .catch(() => { if (active) setSessions([]); })
+      .finally(() => { if (active) setSessionsLoading(false); });
+    return () => { active = false; };
+  }, [activeTab, user?.id]);
+
+  useEffect(() => {
+    if (activeTab !== "documents" || !user?.id) return;
+    let active = true;
+    getMyTrash()
+      .then((res) => { if (active) setTrash(res.data.documents || []); })
+      .catch(() => { if (active) setTrash([]); });
+    return () => { active = false; };
+  }, [activeTab, user?.id, docs.length]);
 
   useEffect(() => {
     setPrefs({
@@ -803,8 +831,86 @@ export default function Profile() {
     }
   };
 
+  const refreshTrash = async () => {
+    const res = await getMyTrash();
+    setTrash(res.data.documents || []);
+  };
+
+  const restoreTrashDoc = async (doc) => {
+    setTrashBusy(doc.id);
+    try {
+      await restoreDocument(doc.id);
+      await Promise.all([
+        refreshTrash(),
+        getMyDocuments().then((res) => setDocs(res.data.documents || [])).catch(() => {})
+      ]);
+      toast.success(t("profile.trashRestored"));
+    } catch (err) {
+      toast.error(err.response?.data?.error?.message || t("profile.trashRestoreError"));
+    } finally {
+      setTrashBusy(null);
+    }
+  };
+
+  const purgeTrashDoc = async (doc) => {
+    if (!(await confirm({
+      message: t("profile.trashPurgeConfirm", { title: doc.title }),
+      confirmLabel: t("common.delete")
+    }))) return;
+    setTrashBusy(doc.id);
+    try {
+      await deleteDocumentPermanently(doc.id);
+      await refreshTrash();
+      toast.success(t("profile.trashPurged"));
+    } catch (err) {
+      toast.error(err.response?.data?.error?.message || t("profile.trashPurgeError"));
+    } finally {
+      setTrashBusy(null);
+    }
+  };
+
   const onDocSaved = (updated) => {
     setDocs((list) => list.map((d) => (d.id === updated.id ? { ...d, ...updated } : d)));
+  };
+
+  const revokeOtherSessions = async () => {
+    if (!(await confirm({
+      message: t("profile.sessionsRevokeConfirm"),
+      confirmLabel: t("common.confirm"),
+      tone: "primary"
+    }))) return;
+    setRevokingSessions(true);
+    try {
+      await logoutOtherSessions();
+      const res = await getMySessions({ limit: 5 });
+      setSessions(res.data.sessions || []);
+      toast.success(t("profile.sessionsRevoked"));
+    } catch (err) {
+      toast.error(err.response?.data?.error?.message || t("profile.sessionsRevokeError"));
+    } finally {
+      setRevokingSessions(false);
+    }
+  };
+
+  const downloadExport = async () => {
+    setExporting(true);
+    try {
+      const res = await exportMyData();
+      const blob = res.data instanceof Blob ? res.data : new Blob([res.data], { type: "application/zip" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `archivia-export-${new Date().toISOString().slice(0, 10)}.zip`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+      toast.success(t("profile.exportReady"));
+    } catch (err) {
+      toast.error(err.response?.data?.error?.message || t("profile.exportError"));
+    } finally {
+      setExporting(false);
+    }
   };
 
   const removeAccount = async (e) => {
@@ -1217,6 +1323,61 @@ export default function Profile() {
             {docsTotalPages > 1 && (
               <Pagination page={currentDocsPage} totalPages={docsTotalPages} onPageChange={goToDocsPage} />
             )}
+
+            <div className="rounded-2xl border border-slate-100 bg-white p-4 shadow-sm dark:border-slate-700 dark:bg-slate-800 sm:p-5">
+              <button
+                type="button"
+                onClick={() => setTrashOpen((open) => !open)}
+                aria-expanded={trashOpen}
+                className="flex w-full items-center justify-between gap-3 text-left"
+              >
+                <span className="flex items-center gap-2 text-sm font-semibold text-slate-800 dark:text-slate-100">
+                  <Trash2 className="h-4 w-4" />
+                  {t("profile.trashTitle")}
+                  {trash.length > 0 && (
+                    <span className="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-600 dark:bg-slate-700 dark:text-slate-200">{trash.length}</span>
+                  )}
+                </span>
+                <ChevronDown className={`h-4 w-4 text-slate-500 transition-transform ${trashOpen ? "rotate-180" : ""}`} />
+              </button>
+              <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{t("profile.trashDesc")}</p>
+              {trashOpen && (
+                <div className="mt-3 space-y-2">
+                  {trash.length === 0 ? (
+                    <p className="text-xs text-slate-500 dark:text-slate-400">{t("profile.trashEmpty")}</p>
+                  ) : trash.map((doc) => (
+                    <div key={doc.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-100 dark:border-slate-700 px-3 py-2">
+                      <span className="min-w-0 text-sm text-slate-700 dark:text-slate-200">
+                        <span className="block truncate font-medium">{doc.title}</span>
+                        <span className="block text-[11px] text-slate-500 dark:text-slate-400">
+                          {t("profile.trashRestoreUntil", { date: formatDate(doc.restore_until) })}
+                        </span>
+                      </span>
+                      <span className="flex items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => restoreTrashDoc(doc)}
+                          disabled={trashBusy === doc.id}
+                          className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-slate-200 dark:border-slate-700 px-2.5 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-900 disabled:opacity-50"
+                        >
+                          <RotateCcw className="h-3.5 w-3.5" />
+                          {t("profile.trashRestore")}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => purgeTrashDoc(doc)}
+                          disabled={trashBusy === doc.id}
+                          className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-red-200 px-2.5 py-1.5 text-xs font-medium text-red-700 hover:bg-red-50 dark:border-red-900/50 dark:text-red-300 dark:hover:bg-red-950/30 disabled:opacity-50"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                          {t("profile.trashPurge")}
+                        </button>
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
           </section>
           )}
 
@@ -1330,6 +1491,51 @@ export default function Profile() {
                 <span className="inline-flex items-center gap-2 text-slate-600 dark:text-slate-400"><Coins className="w-4 h-4" />{t("profile.credits")}</span>
                 <span className="text-slate-900 dark:text-slate-100 font-semibold">{credits}</span>
               </div>
+            </div>
+
+            <div className="mt-5 pt-5 border-t border-slate-100 dark:border-slate-700">
+              <h3 className="text-sm font-semibold text-slate-800 dark:text-slate-100">{t("profile.sessionsTitle")}</h3>
+              <p className="mt-0.5 text-xs leading-relaxed text-slate-500 dark:text-slate-400">{t("profile.sessionsDesc")}</p>
+              {sessionsLoading ? (
+                <p className="mt-3 text-xs text-slate-500">{t("common.loading")}</p>
+              ) : sessions.length > 0 ? (
+                <ul className="mt-3 space-y-2">
+                  {sessions.map((session) => (
+                    <li key={session.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-100 dark:border-slate-700 px-3 py-2 text-xs">
+                      <span className="min-w-0 text-slate-600 dark:text-slate-300">
+                        {formatDate(session.created_at)}
+                        {session.user_agent ? <span className="block truncate text-slate-500 dark:text-slate-400">{session.user_agent}</span> : null}
+                      </span>
+                      {session.current ? (
+                        <span className="rounded-full bg-teal-50 px-2 py-0.5 font-medium text-teal-700 dark:bg-teal-950/40 dark:text-teal-300">{t("profile.sessionCurrent")}</span>
+                      ) : null}
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
+              <button
+                type="button"
+                onClick={revokeOtherSessions}
+                disabled={revokingSessions}
+                className="mt-3 inline-flex min-h-10 items-center gap-2 rounded-lg border border-slate-200 dark:border-slate-700 px-3 py-2 text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-900 disabled:opacity-50"
+              >
+                <Lock className="h-4 w-4" />
+                {revokingSessions ? t("common.loading") : t("profile.sessionsRevoke")}
+              </button>
+            </div>
+
+            <div className="mt-5 pt-5 border-t border-slate-100 dark:border-slate-700">
+              <h3 className="text-sm font-semibold text-slate-800 dark:text-slate-100">{t("profile.exportTitle")}</h3>
+              <p className="mt-0.5 text-xs leading-relaxed text-slate-500 dark:text-slate-400">{t("profile.exportDesc")}</p>
+              <button
+                type="button"
+                onClick={downloadExport}
+                disabled={exporting}
+                className="mt-3 inline-flex min-h-10 items-center gap-2 rounded-lg border border-slate-200 dark:border-slate-700 px-3 py-2 text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-900 disabled:opacity-50"
+              >
+                <Download className="h-4 w-4" />
+                {exporting ? t("profile.exporting") : t("profile.exportButton")}
+              </button>
             </div>
 
             <form onSubmit={saveName} className="mt-5 pt-5 border-t border-slate-100 dark:border-slate-700" noValidate>

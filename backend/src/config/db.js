@@ -46,6 +46,24 @@ export function ensureSecuritySchema() {
       ALTER TABLE users ADD COLUMN IF NOT EXISTS institution TEXT;
       ALTER TABLE users ADD COLUMN IF NOT EXISTS interests TEXT[] NOT NULL DEFAULT '{}';
       ALTER TABLE users ADD COLUMN IF NOT EXISTS learning_goal TEXT;
+      ALTER TABLE users ADD COLUMN IF NOT EXISTS two_factor_enabled BOOLEAN NOT NULL DEFAULT false;
+      ALTER TABLE documents ADD COLUMN IF NOT EXISTS extracted_text TEXT;
+      ALTER TABLE documents ADD COLUMN IF NOT EXISTS password_hash TEXT;
+      ALTER TABLE documents ADD COLUMN IF NOT EXISTS folder TEXT;
+      ALTER TABLE users ADD COLUMN IF NOT EXISTS two_factor_secret TEXT;
+      ALTER TABLE users ADD COLUMN IF NOT EXISTS two_factor_confirmed_at TIMESTAMPTZ;
+      ALTER TABLE users ADD COLUMN IF NOT EXISTS recovery_email TEXT;
+      ALTER TABLE users ADD COLUMN IF NOT EXISTS recovery_email_verified_at TIMESTAMPTZ;
+      CREATE TABLE IF NOT EXISTS user_backup_codes (
+        id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+        user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        code_hash TEXT NOT NULL,
+        used_at TIMESTAMPTZ,
+        created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+      );
+      CREATE INDEX IF NOT EXISTS idx_user_backup_codes_user ON user_backup_codes (user_id);
+      ALTER TABLE email_codes DROP CONSTRAINT IF EXISTS email_codes_purpose_check;
+      ALTER TABLE email_codes ADD CONSTRAINT email_codes_purpose_check CHECK (purpose IN ('verify_email','reset_password','verify_recovery'));
       ALTER TABLE credit_transactions DROP CONSTRAINT IF EXISTS credit_transactions_reason_check;
       ALTER TABLE credit_transactions ADD CONSTRAINT credit_transactions_reason_check CHECK (reason IN ('initial','upload','download','admin','purchase','purchase_saspay','private_upload','feature'));
     `).catch((err) => {
@@ -251,9 +269,27 @@ export function ensureFeatureSchema() {
       ALTER TABLE documents ADD COLUMN IF NOT EXISTS seller_id UUID REFERENCES users(id) ON DELETE SET NULL;
       ALTER TABLE documents ADD COLUMN IF NOT EXISTS featured_until TIMESTAMPTZ;
       ALTER TABLE documents ADD COLUMN IF NOT EXISTS featured_at TIMESTAMPTZ;
+      ALTER TABLE documents ADD COLUMN IF NOT EXISTS deleted_at TIMESTAMPTZ;
+      CREATE INDEX IF NOT EXISTS idx_documents_deleted ON documents (owner_id, deleted_at) WHERE deleted_at IS NOT NULL;
       CREATE INDEX IF NOT EXISTS idx_documents_seller ON documents (seller_id, created_at DESC);
       CREATE INDEX IF NOT EXISTS idx_documents_status ON documents (status, created_at DESC);
       CREATE INDEX IF NOT EXISTS idx_documents_featured ON documents (featured_until DESC) WHERE featured_until IS NOT NULL;
+
+      CREATE TABLE IF NOT EXISTS access_logs (
+        id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+        user_id UUID REFERENCES users(id) ON DELETE SET NULL,
+        action TEXT NOT NULL,
+        document_id UUID REFERENCES documents(id) ON DELETE SET NULL,
+        share_token_hash TEXT,
+        ip_hash TEXT,
+        user_agent TEXT,
+        meta JSONB NOT NULL DEFAULT '{}'::jsonb,
+        created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+      );
+      CREATE INDEX IF NOT EXISTS idx_access_logs_created ON access_logs (created_at DESC);
+      CREATE INDEX IF NOT EXISTS idx_access_logs_document ON access_logs (document_id, created_at DESC);
+      CREATE INDEX IF NOT EXISTS idx_access_logs_user ON access_logs (user_id, created_at DESC);
+      CREATE INDEX IF NOT EXISTS idx_access_logs_action ON access_logs (action, created_at DESC);
 
       CREATE TABLE IF NOT EXISTS seller_profiles (
         user_id UUID PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,

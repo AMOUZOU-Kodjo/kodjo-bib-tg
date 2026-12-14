@@ -28,3 +28,5 @@ export const uploadMyAvatar = (file) => {
 export const deleteMyAvatar = () => client.delete("/users/me/avatar");
 export const updateNotificationPreferences = (data) => client.patch("/users/me/preferences", data);
 export const deleteMyAccount = (data) => client.delete("/users/me", { data });
+export const exportMyData = () => client.get("/users/me/export", { responseType: "blob", timeout: 180000 });
+export const getMyTrash = () => client.get("/users/me/trash");

@@ -7,6 +7,7 @@ import { getArticle } from "../services/news.service.js";
 import { getUserArticle } from "../services/userArticles.service.js";
 import { authRequired } from "../middlewares/auth.js";
 import { config } from "../config/env.js";
+import { logAccess } from "../services/accessLog.service.js";
 
 const router = express.Router();
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -160,7 +161,7 @@ async function loadSharedDocument(token) {
     `SELECT d.*, u.display_name AS author_name
      FROM documents d
      JOIN users u ON u.id = d.owner_id
-     WHERE d.id = $1`,
+     WHERE d.id = $1 AND d.deleted_at IS NULL`,
     [payload.documentId]
   );
   const doc = docRes.rows[0];
@@ -168,6 +169,12 @@ async function loadSharedDocument(token) {
   if (doc.visibility === "private") {
     if (!doc.share_enabled) return null;
     if (doc.share_version !== payload.shareVersion) return null;
+    // Vérifier le mot de passe si le lien en possède un
+    if (payload.passwordHash && doc.password_hash) {
+      if (payload.passwordHash !== doc.password_hash) return null;
+    }
+    // Vérifier la limite de téléchargements
+    if (payload.downloadLimit && doc.download_count >= payload.downloadLimit) return null;
     return { ...doc, __sharePayload: payload };
   }
   if (doc.visibility === "public") {
@@ -183,7 +190,7 @@ async function loadPublicDocument(id) {
     `SELECT d.*, u.display_name AS author_name
      FROM documents d
      JOIN users u ON u.id = d.owner_id
-     WHERE d.id = $1 AND d.visibility = 'public'`,
+     WHERE d.id = $1 AND d.visibility = 'public' AND d.deleted_at IS NULL`,
     [id]
   );
   return docRes.rows[0] || null;
@@ -413,8 +420,12 @@ router.get("/:token", async (req, res, next) => {
 router.get("/:token/file", async (req, res, next) => {
   try {
     const doc = await loadSharedDocument(req.params.token);
-    if (!doc) return res.status(404).json({ error: { code: "NOT_FOUND", message: "Lien de partage invalide ou expiré" } });
+    if (!doc) {
+      await logAccess({ req, action: "share.file.denied", shareToken: req.params.token, meta: { outcome: "denied", reason: "invalid_or_expired" } });
+      return res.status(404).json({ error: { code: "NOT_FOUND", message: "Lien de partage invalide ou expiré" } });
+    }
     if (isPaidDocument(doc)) {
+      await logAccess({ req, action: "share.file.denied", documentId: doc.id, shareToken: req.params.token, meta: { outcome: "denied", reason: "paid_document", visibility: doc.visibility } });
       return res.status(403).json({
         error: {
           code: "PAID_DOCUMENT",
@@ -422,6 +433,7 @@ router.get("/:token/file", async (req, res, next) => {
         }
       });
     }
+    await logAccess({ req, action: "share.file", documentId: doc.id, shareToken: req.params.token, meta: { outcome: "granted", visibility: doc.visibility } });
     await streamDocumentFile(doc, req, res, { cacheControl: "no-store" });
   } catch (err) {
     if (res.headersSent) {
@@ -435,8 +447,12 @@ router.get("/:token/file", async (req, res, next) => {
 router.get("/:token/download", authRequired, async (req, res, next) => {
   try {
     const doc = await loadSharedDocument(req.params.token);
-    if (!doc) return res.status(404).json({ error: { code: "NOT_FOUND", message: "Lien de partage invalide ou expiré" } });
+    if (!doc) {
+      await logAccess({ req, userId: req.user.id, action: "share.download.denied", shareToken: req.params.token, meta: { outcome: "denied", reason: "invalid_or_expired" } });
+      return res.status(404).json({ error: { code: "NOT_FOUND", message: "Lien de partage invalide ou expiré" } });
+    }
     if (isPaidDocument(doc) && !(await hasDocumentPurchase(req.user.id, doc.id))) {
+      await logAccess({ req, userId: req.user.id, action: "share.download.denied", documentId: doc.id, shareToken: req.params.token, meta: { outcome: "denied", reason: "paid_document", visibility: doc.visibility } });
       return res.status(403).json({
         error: {
           code: "PAID_DOCUMENT",
@@ -446,6 +462,7 @@ router.get("/:token/download", authRequired, async (req, res, next) => {
     }
     await query("UPDATE documents SET download_count = download_count + 1 WHERE id = $1", [doc.id]);
     const url = await getSignedDownloadUrl(doc.cloudinary_public_id, doc.original_filename, doc.cloudinary_resource_type);
+    await logAccess({ req, userId: req.user.id, action: "share.download", documentId: doc.id, shareToken: req.params.token, meta: { outcome: "granted", visibility: doc.visibility } });
     res.json({ url });
   } catch (err) {
     next(err);

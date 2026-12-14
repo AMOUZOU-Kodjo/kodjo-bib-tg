@@ -42,6 +42,7 @@ export default function DocumentDetail() {
   const [contactOpen, setContactOpen] = useState(false);
   const [reportOpen, setReportOpen] = useState(false);
   const [shareOpen, setShareOpen] = useState(false);
+  const [shareExpiry, setShareExpiry] = useState("30d");
   const [thumbnailFailed, setThumbnailFailed] = useState(false);
   const [creditsOpen, setCreditsOpen] = useState(false);
   const creditsDialogRef = useDialog(() => setCreditsOpen(false), creditsOpen);
@@ -399,8 +400,8 @@ export default function DocumentDetail() {
     }
     try {
       const res = doc.shareEnabled
-        ? await getDocumentShareLink(doc.id)
-        : await createDocumentShareLink(doc.id);
+        ? await getDocumentShareLink(doc.id, shareExpiry)
+        : await createDocumentShareLink(doc.id, { expiresIn: shareExpiry });
       const shareUrl = res?.data?.url || window.location.href;
       if (res?.data?.url) {
         setDoc((current) => ({ ...current, shareEnabled: true }));
@@ -547,6 +548,25 @@ export default function DocumentDetail() {
                     ? t("document.verifyEmailBtn")
                     : t("document.loginToPreview")}
           </button>
+          {doc.visibility !== "public" && user?.email_verified && (
+            <label className="block mb-3">
+              <span className="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">
+                {t("document.shareExpiry")}
+              </span>
+              <select
+                value={shareExpiry}
+                onChange={(event) => setShareExpiry(event.target.value)}
+                className="w-full min-h-11 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 px-3 py-2 text-sm"
+              >
+                <option value="24h">{t("document.expiry24h")}</option>
+                <option value="7d">{t("document.expiry7d")}</option>
+                <option value="30d">{t("document.expiry30d")}</option>
+              </select>
+              <span className="block text-[11px] text-slate-500 dark:text-slate-400 mt-1">
+                {t("document.shareExpiryHint")}
+              </span>
+            </label>
+          )}
           <button
             onClick={share}
             disabled={doc.visibility !== "public" && !user?.email_verified}
