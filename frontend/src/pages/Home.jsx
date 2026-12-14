@@ -25,7 +25,7 @@ import hero640 from "../assets/hero-640.webp";
 import hero960 from "../assets/hero-960.webp";
 import hero1280 from "../assets/hero-1280.webp";
 import { prefetchHandlers } from "../utils/prefetch";
-import { getDocuments, getDocumentStats } from "../api/documents";
+import { getDocuments, getDocumentStats, getRecommendedDocuments } from "../api/documents";
 import { getNews } from "../api/news";
 import { DocumentCard } from "../components/documents/DocumentCard";
 import { useAuth } from "../context/AuthContext";
@@ -104,6 +104,9 @@ export default function Home() {
   const [recentDocs, setRecentDocs] = useState([]);
   const [recentLoading, setRecentLoading] = useState(true);
 
+  const [recommendedDocs, setRecommendedDocs] = useState([]);
+  const [recommendedLoading, setRecommendedLoading] = useState(true);
+
   const [stats, setStats] = useState(null);
   const [statsLoading, setStatsLoading] = useState(true);
 
@@ -136,6 +139,24 @@ export default function Home() {
       active = false;
     };
   }, [documentsVersion]);
+
+  useEffect(() => {
+    let active = true;
+    setRecommendedLoading(true);
+    getRecommendedDocuments({ limit: 6 })
+      .then((res) => {
+        if (active) setRecommendedDocs(res.data?.documents || []);
+      })
+      .catch(() => {
+        if (active) setRecommendedDocs([]);
+      })
+      .finally(() => {
+        if (active) setRecommendedLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [documentsVersion, user?.id]);
 
   useEffect(() => {
     let active = true;
@@ -399,6 +420,35 @@ export default function Home() {
       {/* Sections sous la ligne de flottaison : rendues à l'approche du
           viewport pour alléger le premier rendu (TBT mobile). */}
       <Deferred rootMargin="200px">
+        {(recommendedLoading || recommendedDocs.length > 0) && (
+          <section className="py-16 sm:py-20">
+            <Reveal>
+              <div className="mb-6 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between sm:gap-4">
+                <SectionHeading
+                  title={t(user ? "home.recommendedTitleUser" : "home.recommendedTitle")}
+                  description={t(user ? "home.recommendedDescUser" : "home.recommendedDesc")}
+                />
+                <Link to="/documents" className="inline-flex min-h-11 shrink-0 items-center gap-1 self-center py-1 text-sm font-medium text-teal-700 hover:underline sm:self-auto dark:text-teal-300">
+                  {t("common.seeAll")} <ArrowRight className="h-4 w-4" />
+                </Link>
+              </div>
+            </Reveal>
+            {recommendedLoading ? (
+              <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
+                {Array.from({ length: 6 }).map((_, i) => <SkeletonCard key={i} />)}
+              </div>
+            ) : (
+              <RevealGroup className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6" stagger={0.05}>
+                {recommendedDocs.map((doc) => (
+                  <RevealItem key={doc.id} className="h-full">
+                    <DocumentCard doc={doc} />
+                  </RevealItem>
+                ))}
+              </RevealGroup>
+            )}
+          </section>
+        )}
+
         {(recentLoading || recentDocs.length > 0) && (
           <section className="py-16 sm:py-20">
             <Reveal>

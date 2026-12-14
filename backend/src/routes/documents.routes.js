@@ -22,6 +22,7 @@ import { getSettings } from "../services/settings.service.js";
 import { createCheckoutSession, createSoftPayPayment, softPayNetworkForOperator, verifyPayment, getCheckoutSessionStatus, getPayinRates } from "../services/saspay.service.js";
 import { createDocumentOrder, attachDocumentCheckout, attachDocumentSoftPay, getDocumentOrder, getDocumentPurchase, settleDocumentPayment } from "../services/documentSales.service.js";
 import { suggestCategory } from "../services/categoryClassifier.js";
+import { getPersonalizedRecommendations, getRecommendedDocuments } from "../services/recommendations.service.js";
 import { collectFieldErrors, hasFieldErrors, validationError } from "../utils/validation.js";
 import {
   ensureCategoriesSchema,
@@ -118,6 +119,27 @@ function isDocumentOwner(doc, user) {
   return Boolean(user && String(user.id) === String(doc.owner_id));
 }
 
+function serializeDocumentRow(row, req) {
+  let thumbnail = null;
+  try {
+    thumbnail = getDocumentThumbnailUrl(row.cloudinary_public_id, row.mime_type, row.preview_public_id);
+  } catch {
+    thumbnail = null;
+  }
+  const doc = { ...row };
+  delete doc.liked_by_me;
+  delete doc.already_downloaded;
+  delete doc.cloudinary_public_id;
+  delete doc.preview_public_id;
+  return {
+    ...doc,
+    likedByMe: !!row.liked_by_me,
+    alreadyDownloaded: !!row.already_downloaded,
+    isOwner: Boolean(req.user && String(req.user.id) === String(row.owner_id)),
+    thumbnail
+  };
+}
+
 async function hasFullPreviewAccess(doc, user) {
   if (!user) return false;
   if (user.role === "admin") return true;
@@ -130,6 +152,25 @@ async function hasFullPreviewAccess(doc, user) {
   );
   return purchase.rows.length > 0;
 }
+
+router.get("/recommendations", optionalAuth, async (req, res, next) => {
+  try {
+    if (!(await getSettings()).publicBrowsing && !req.user) {
+      return res.status(401).json({ error: { code: "UNAUTHORIZED", message: "Authentification requise" } });
+    }
+    await ensureFeatureSchema();
+    const rows = await getPersonalizedRecommendations({
+      userId: req.user?.id || null,
+      limit: req.query.limit
+    });
+    res.json({
+      documents: rows.map((row) => serializeDocumentRow(row, req)),
+      personalized: Boolean(req.user)
+    });
+  } catch (err) {
+    next(err);
+  }
+});
 
 router.get("/meta/stats", optionalAuth, async (req, res, next) => {
   try {
@@ -385,6 +426,30 @@ router.get("/:id", optionalAuth, async (req, res, next) => {
         shareEnabled: share_enabled
       }
     });
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.get("/:id/recommendations", optionalAuth, async (req, res, next) => {
+  try {
+    if (!(await getSettings()).publicBrowsing && !req.user) {
+      return res.status(401).json({ error: { code: "UNAUTHORIZED", message: "Authentification requise" } });
+    }
+    await ensureFeatureSchema();
+    const sourceRes = await query(
+      "SELECT id, owner_id, visibility FROM documents WHERE id = $1",
+      [req.params.id]
+    );
+    if (sourceRes.rows.length === 0 || !canAccessDocument(sourceRes.rows[0], req.user)) {
+      return res.status(404).json({ error: { code: "NOT_FOUND", message: "Document introuvable" } });
+    }
+    const rows = await getRecommendedDocuments({
+      documentId: req.params.id,
+      userId: req.user?.id || null,
+      limit: req.query.limit
+    });
+    res.json({ documents: rows.map((row) => serializeDocumentRow(row, req)) });
   } catch (err) {
     next(err);
   }

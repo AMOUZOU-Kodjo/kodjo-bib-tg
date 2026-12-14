@@ -2,6 +2,8 @@ import client from "./client";
 
 export const getDocuments = (params) => client.get("/documents", { params });
 export const getDocument = (id) => client.get(`/documents/${id}`);
+export const getDocumentRecommendations = (id, params) => client.get(`/documents/${id}/recommendations`, { params });
+export const getRecommendedDocuments = (params) => client.get("/documents/recommendations", { params });
 export const getDocumentCategories = () => client.get("/documents/meta/categories");
 export const getDocumentStats = () => client.get("/documents/meta/stats");
 export const suggestDocumentCategory = (filename) => client.post("/documents/suggest-category", { filename });

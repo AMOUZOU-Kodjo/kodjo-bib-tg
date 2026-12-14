@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import toast from "react-hot-toast";
 import { ArrowRight, Calendar, Compass, Copy, Download, ExternalLink, FileText, Lock, MessageCircle, ShoppingBag, User } from "lucide-react";
 import { getSharedDocument, downloadSharedDocument, getSharedFileUrl, getPublicShareUrl } from "../api/share";
-import { getDocuments } from "../api/documents";
+import { getDocumentRecommendations, getRecommendedDocuments } from "../api/documents";
 import { useAuth } from "../context/AuthContext";
 import { formatSize, formatDate } from "../utils/format";
 import { getCategoryColor, formatCategoryName, formatDocumentTitle } from "../utils/document";
@@ -54,19 +54,24 @@ export default function SharedDocument() {
         if (!active) return;
         const sharedDoc = res.data.document;
         setDoc(sharedDoc);
-        if (sharedDoc.category) {
-          getDocuments({ category: sharedDoc.category, limit: 6 })
-            .then((relatedRes) => {
-              if (!active) return;
-              const items = (relatedRes.data.documents || [])
-                .filter((item) => item.id !== sharedDoc.id)
-                .slice(0, 3);
-              setRelated(items);
-            })
-            .catch(() => {
-              if (active) setRelated([]);
-            });
-        }
+        getDocumentRecommendations(sharedDoc.id, { limit: 3 })
+          .then((relatedRes) => {
+            if (!active) return;
+            const items = (relatedRes.data.documents || [])
+              .filter((item) => item.id !== sharedDoc.id)
+              .slice(0, 3);
+            setRelated(items);
+          })
+          .catch(() => {
+            // Document privé ou accès restreint : on retombe sur le flux global.
+            getRecommendedDocuments({ limit: 3 })
+              .then((fallbackRes) => {
+                if (active) setRelated((fallbackRes.data.documents || []).slice(0, 3));
+              })
+              .catch(() => {
+                if (active) setRelated([]);
+              });
+          });
       })
       .catch((err) => {
         if (!active) return;
@@ -347,10 +352,10 @@ export default function SharedDocument() {
         <section className="mt-10">
           <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
             <h2 className="text-lg font-bold text-slate-900 dark:text-slate-100 sm:text-xl">
-              {t("share.moreInCategory", { category: formatCategoryName(doc.category, t) })}
+              {t("share.recommendedTitle")}
             </h2>
             <Link
-              to={`/documents?category=${encodeURIComponent(doc.category)}`}
+              to="/documents"
               className="inline-flex items-center gap-1 text-sm font-medium text-teal-700 hover:underline dark:text-teal-300"
             >
               {t("common.seeAll")}

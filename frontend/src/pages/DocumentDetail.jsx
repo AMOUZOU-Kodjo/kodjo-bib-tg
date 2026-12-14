@@ -2,7 +2,7 @@ import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react"
 import { useParams, Link, useLocation, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import {
-  getDocument, viewDocument, downloadDocument, likeDocument, getDocuments,
+  getDocument, getDocumentRecommendations, viewDocument, downloadDocument, likeDocument,
   getDocumentViewFile, fetchDocumentViewBlob, getDocumentShareLink, createDocumentShareLink,
   toggleFavorite, purchaseDocument, getDocumentPurchaseStatus
 } from "../api/documents";
@@ -131,14 +131,11 @@ export default function DocumentDetail() {
     getDocument(id)
       .then((res) => {
         setDoc(res.data.document);
-        if (res.data.document?.category) {
-          getDocuments({ category: res.data.document.category_slug || res.data.document.category, limit: 6 })
-            .then((r) => {
-              const items = (r.data.documents || []).filter((d) => d.id !== id).slice(0, 3);
-              setRelated(items);
-            })
-            .catch(() => setRelated([]));
-        }
+        getDocumentRecommendations(id, { limit: 3 })
+          .then((r) => {
+            setRelated((r.data.documents || []).filter((d) => d.id !== id).slice(0, 3));
+          })
+          .catch(() => setRelated([]));
       })
       .catch(() => toast.error(t("document.notFoundToast")))
       .finally(() => setLoading(false));
@@ -921,7 +918,7 @@ export default function DocumentDetail() {
 
       {related.length > 0 && (
         <section>
-          <h2 className="mb-5 text-lg font-bold text-slate-900 dark:text-slate-100 sm:text-xl md:text-2xl">{t("document.sameCategory")}</h2>
+          <h2 className="mb-5 text-lg font-bold text-slate-900 dark:text-slate-100 sm:text-xl md:text-2xl">{t("document.recommendedForYou")}</h2>
           <div className="grid grid-cols-1 gap-4 min-[360px]:grid-cols-2 sm:gap-5 lg:grid-cols-3">
             {related.map((item) => (
               <DocumentCard key={item.id} doc={item} />
