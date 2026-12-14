@@ -33,6 +33,7 @@ import {
   verifyPayment
 } from "../services/saspay.service.js";
 import { collectFieldErrors, hasFieldErrors, validationError } from "../utils/validation.js";
+import { normalizeRecommendationProfileInput } from "../services/recommendationProfile.service.js";
 
 const router = express.Router();
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -617,6 +618,36 @@ router.delete("/me", authRequired, authLimiter, async (req, res, next) => {
   }
 });
 
+router.patch("/me/recommendation-profile", authRequired, async (req, res, next) => {
+  try {
+    const { values, fieldErrors } = normalizeRecommendationProfileInput(req.body);
+    if (hasFieldErrors(fieldErrors)) {
+      return validationError(res, fieldErrors, { code: "INVALID_RECOMMENDATION_PROFILE" });
+    }
+    const up = await query(
+      `UPDATE users
+       SET profile_type = $1, education_level = $2, field_of_study = $3,
+           institution = $4, interests = $5, learning_goal = $6
+       WHERE id = $7
+       RETURNING id, email, display_name, email_verified, credits + paid_credits AS credits, paid_credits, role,
+                 notify_email, notify_new_documents, notify_document_updates, avatar_url, created_at,
+                 profile_type, education_level, field_of_study, institution, interests, learning_goal`,
+      [
+        values.profileType,
+        values.educationLevel,
+        values.fieldOfStudy,
+        values.institution,
+        values.interests,
+        values.learningGoal,
+        req.user.id
+      ]
+    );
+    res.json({ user: up.rows[0] });
+  } catch (err) {
+    next(err);
+  }
+});
+
 router.patch("/me", authRequired, async (req, res, next) => {
   try {
     const rawDisplayName = req.body.displayName ?? req.body.display_name;
@@ -628,7 +659,7 @@ router.patch("/me", authRequired, async (req, res, next) => {
     if (hasFieldErrors(fieldErrors)) return validationError(res, fieldErrors);
 
     const up = await query(
-      "UPDATE users SET display_name = $1 WHERE id = $2 RETURNING id, email, display_name, email_verified, credits + paid_credits AS credits, paid_credits, role, token_version, notify_email, notify_new_documents, notify_document_updates, avatar_url, created_at",
+      "UPDATE users SET display_name = $1 WHERE id = $2 RETURNING id, email, display_name, email_verified, credits + paid_credits AS credits, paid_credits, role, token_version, notify_email, notify_new_documents, notify_document_updates, avatar_url, created_at, profile_type, education_level, field_of_study, institution, interests, learning_goal",
       [displayName, req.user.id]
     );
     const user = up.rows[0];
@@ -663,7 +694,7 @@ router.post("/me/avatar", authRequired, uploadLimiter, uploadAvatarSingle("avata
     const up = await query(
       `UPDATE users SET avatar_url = $1, avatar_public_id = $2 WHERE id = $3
        RETURNING id, email, display_name, email_verified, credits + paid_credits AS credits, paid_credits, role,
-                 notify_email, notify_new_documents, notify_document_updates, avatar_url, created_at`,
+                 notify_email, notify_new_documents, notify_document_updates, avatar_url, created_at, profile_type, education_level, field_of_study, institution, interests, learning_goal`,
       [uploaded.secure_url, uploaded.public_id, req.user.id]
     );
     const previousAvatar = currentRes.rows[0]?.avatar_public_id;
@@ -683,7 +714,7 @@ router.delete("/me/avatar", authRequired, async (req, res, next) => {
     const up = await query(
       `UPDATE users SET avatar_url = NULL, avatar_public_id = NULL WHERE id = $1
        RETURNING id, email, display_name, email_verified, credits + paid_credits AS credits, paid_credits, role,
-                 notify_email, notify_new_documents, notify_document_updates, avatar_url, created_at`,
+                 notify_email, notify_new_documents, notify_document_updates, avatar_url, created_at, profile_type, education_level, field_of_study, institution, interests, learning_goal`,
       [req.user.id]
     );
     await deleteAvatar(currentRes.rows[0]?.avatar_public_id);
@@ -720,7 +751,7 @@ router.patch("/me/preferences", authRequired, async (req, res, next) => {
     const up = await query(
       `UPDATE users SET ${updates.join(", ")} WHERE id = $${values.length}
        RETURNING id, email, display_name, email_verified, credits + paid_credits AS credits, paid_credits, role,
-                 notify_email, notify_new_documents, notify_document_updates, avatar_url, created_at`,
+                 notify_email, notify_new_documents, notify_document_updates, avatar_url, created_at, profile_type, education_level, field_of_study, institution, interests, learning_goal`,
       values
     );
     res.json({ user: up.rows[0] });

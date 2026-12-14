@@ -37,6 +37,12 @@ export function ensureSecuritySchema() {
       ALTER TABLE users ADD COLUMN IF NOT EXISTS avatar_url TEXT;
       ALTER TABLE users ADD COLUMN IF NOT EXISTS avatar_public_id TEXT;
       ALTER TABLE users ADD COLUMN IF NOT EXISTS whatsapp TEXT;
+      ALTER TABLE users ADD COLUMN IF NOT EXISTS profile_type TEXT;
+      ALTER TABLE users ADD COLUMN IF NOT EXISTS education_level TEXT;
+      ALTER TABLE users ADD COLUMN IF NOT EXISTS field_of_study TEXT;
+      ALTER TABLE users ADD COLUMN IF NOT EXISTS institution TEXT;
+      ALTER TABLE users ADD COLUMN IF NOT EXISTS interests TEXT[] NOT NULL DEFAULT '{}';
+      ALTER TABLE users ADD COLUMN IF NOT EXISTS learning_goal TEXT;
       ALTER TABLE credit_transactions DROP CONSTRAINT IF EXISTS credit_transactions_reason_check;
       ALTER TABLE credit_transactions ADD CONSTRAINT credit_transactions_reason_check CHECK (reason IN ('initial','upload','download','admin','purchase','purchase_saspay','private_upload','feature'));
     `).catch((err) => {

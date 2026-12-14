@@ -1,4 +1,5 @@
 import { query } from "../config/db.js";
+import { buildDeclaredProfile } from "./recommendationProfile.service.js";
 
 const DEFAULT_SIMILAR_LIMIT = 6;
 const DEFAULT_FEED_LIMIT = 8;
@@ -46,6 +47,35 @@ const DOCUMENT_COLUMNS = `
   u.display_name AS author_name, u.id AS owner_id,
   EXISTS (SELECT 1 FROM seller_profiles sp WHERE sp.user_id = u.id AND sp.verified_badge) AS author_verified`;
 
+async function loadDeclaredProfile(userId) {
+  const { rows } = await query(
+    `SELECT profile_type, education_level, field_of_study, institution, interests, learning_goal
+     FROM users WHERE id = $1`,
+    [userId]
+  );
+  return buildDeclaredProfile(rows[0] || null);
+}
+
+/**
+ * Ajoute au tableau de paramètres les valeurs du profil déclaré et renvoie
+ * l'expression SQL de score correspondante. Sans profil, le score est neutre.
+ */
+function appendDeclaredScore(params, declared) {
+  if (!declared?.hasProfile) return "+ 0::float";
+  params.push(declared.categories, declared.interests, declared.profileText);
+  const categoryIndex = params.length - 2;
+  const tagIndex = params.length - 1;
+  const textIndex = params.length;
+  return `
+    + CASE WHEN COALESCE(c.name, d.category) = ANY($${categoryIndex}::text[]) THEN 3.0 ELSE 0.0 END
+    + 1.5 * COALESCE((
+        SELECT COUNT(*)::int
+        FROM unnest(COALESCE(d.tags, ARRAY[]::text[])) AS dt(tag)
+        WHERE lower(dt.tag) = ANY($${tagIndex}::text[])
+      ), 0)
+    + 6.0 * ts_rank_cd(COALESCE(d.search_vector, ''::tsvector), plainto_tsquery('french', $${textIndex}))`;
+}
+
 /**
  * Recommande des documents publics proches d'un document source.
  *
@@ -71,6 +101,7 @@ export async function getRecommendedDocuments({ documentId, userId = null, limit
   let userJoins = "";
   let userSelect = "false AS liked_by_me,";
   let userScore = "+ 0::float";
+  let declaredScore = "+ 0::float";
   let downloadedSelect = "false AS already_downloaded,";
 
   if (userId) {
@@ -92,6 +123,7 @@ export async function getRecommendedDocuments({ documentId, userId = null, limit
       + CASE WHEN d.owner_id = ANY(up.preferred_author_ids) THEN 1.5 ELSE 0.0 END
       + CASE WHEN my_fav.user_id IS NOT NULL THEN -0.5 ELSE 0.0 END
       + CASE WHEN my_dl.user_id IS NOT NULL THEN -1.5 ELSE 0.0 END`;
+    declaredScore = appendDeclaredScore(params, await loadDeclaredProfile(userId));
   }
 
   const sql = `
@@ -128,6 +160,7 @@ export async function getRecommendedDocuments({ documentId, userId = null, limit
         ${POPULARITY_SCORE}
         ${FRESHNESS_SCORE}
         ${userScore}
+        ${declaredScore}
       )::float AS recommendation_score
     FROM documents d
     JOIN users u ON u.id = d.owner_id
@@ -186,6 +219,7 @@ export async function getPersonalizedRecommendations({ userId = null, limit = DE
   let userSelect = "false AS liked_by_me,";
   let userFilters = "";
   let userScore = "";
+  let declaredScore = "+ 0::float";
 
   if (userId) {
     params.push(userId);
@@ -207,6 +241,7 @@ export async function getPersonalizedRecommendations({ userId = null, limit = DE
         ), 0)
       + CASE WHEN d.owner_id = ANY(up.preferred_author_ids) THEN 2.5 ELSE 0.0 END
       + CASE WHEN my_fav.user_id IS NOT NULL THEN 0.5 ELSE 0.0 END`;
+    declaredScore = appendDeclaredScore(params, await loadDeclaredProfile(userId));
   }
 
   const sql = `
@@ -220,6 +255,7 @@ export async function getPersonalizedRecommendations({ userId = null, limit = DE
         ${FRESHNESS_SCORE}
         + CASE WHEN d.featured_until IS NOT NULL AND d.featured_until > now() THEN 1.5 ELSE 0.0 END
         ${userScore}
+        ${declaredScore}
       )::float AS recommendation_score
     FROM documents d
     JOIN users u ON u.id = d.owner_id

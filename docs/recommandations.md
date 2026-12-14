@@ -29,10 +29,36 @@ Il reste donc explicable, peu coûteux et facile à ajuster.
 | Personnalisation | Auteur déjà consommé | +1,5 / +2,5 |
 | Personnalisation | Document déjà en favori | −0,5 (fiche) / +0,5 (accueil) |
 | Personnalisation | Document déjà téléchargé | −1,5 (fiche) ; exclu de l'accueil |
+| Profil déclaré | Catégorie correspondant au statut, au niveau ou à l'objectif | +3 |
+| Profil déclaré | Centre d'intérêt présent dans les tags | +1,5 par tag |
+| Profil déclaré | Filière, intérêts et mots-clés associés (plein texte) | +6 × score de similarité |
 
 La personnalisation s'appuie sur l'historique de l'utilisateur connecté :
 téléchargements, likes et favoris. Sans utilisateur connecté, seuls le contenu,
 la popularité, la fraîcheur et la mise en avant sont utilisés.
+
+### Profil déclaré
+
+Les utilisateurs connectés peuvent compléter un profil de recommandation depuis
+`Profil > Paramètres` :
+
+- **statut** : étudiant, enseignant, parent, professionnel, chercheur, autre ;
+- **niveau d'études** : collège, lycée, université, master, doctorat, formation ;
+- **filière / domaine** ;
+- **établissement** (facultatif, conservé pour de futurs usages) ;
+- **centres d'intérêt** (8 mots-clés maximum) ;
+- **objectif** : révision, examens, recherche, enseignement, carrière, culture.
+
+Ces informations sont privées : elles ne sont jamais renvoyées par les routes
+publiques de profil. Elles sont enregistrées via
+`PATCH /api/users/me/recommendation-profile`.
+
+Le service traduit le statut, le niveau et l'objectif en catégories éditoriales
+(`Cours`, `TD / TP`, `Examens / Annales`, `Fiches`, `Rapports / Mémoires`,
+`CV & Lettres`) puis ajoute une recherche plein texte sur la filière et les
+centres d'intérêt. Un profil déclaré complète l'historique : il permet de
+recommander des documents pertinents même à un nouvel utilisateur qui n'a
+encore rien téléchargé.
 
 ## Routes API
 

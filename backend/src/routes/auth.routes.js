@@ -50,6 +50,12 @@ function publicUser(user) {
     notify_new_documents: user.notify_new_documents ?? true,
     notify_document_updates: user.notify_document_updates ?? true,
     avatar_url: user.avatar_url ?? null,
+    profile_type: user.profile_type ?? null,
+    education_level: user.education_level ?? null,
+    field_of_study: user.field_of_study ?? null,
+    institution: user.institution ?? null,
+    interests: user.interests ?? [],
+    learning_goal: user.learning_goal ?? null,
     created_at: user.created_at
   };
 }
@@ -133,7 +139,7 @@ router.post("/verify-email", authLimiter, honeypot, verifyTurnstile, async (req,
       ["code", Boolean(code) && !/^\d{6}$/.test(code), "Le code doit contenir 6 chiffres"]
     ]);
     if (hasFieldErrors(fieldErrors)) return validationError(res, fieldErrors, { code: "INVALID_CODE" });
-    const userRes = await query("SELECT id, email, display_name, email_verified, role, credits + paid_credits AS credits, paid_credits, token_version, notify_email, notify_new_documents, notify_document_updates, avatar_url, created_at FROM users WHERE email = $1", [email]);
+    const userRes = await query("SELECT id, email, display_name, email_verified, role, credits + paid_credits AS credits, paid_credits, token_version, notify_email, notify_new_documents, notify_document_updates, avatar_url, created_at, profile_type, education_level, field_of_study, institution, interests, learning_goal FROM users WHERE email = $1", [email]);
     if (userRes.rows.length === 0) return validationError(res, { code: "Code invalide" }, { code: "INVALID_CODE" });
     const user = userRes.rows[0];
     const codeRes = await query(
@@ -227,7 +233,7 @@ router.post("/login", authLimiter, honeypot, verifyTurnstile, async (req, res, n
       ["password", !password, "Le mot de passe est requis"]
     ]);
     if (hasFieldErrors(fieldErrors)) return validationError(res, fieldErrors, { code: "MISSING_FIELDS" });
-    const userRes = await query("SELECT id, email, display_name, password_hash, email_verified, role, credits + paid_credits AS credits, paid_credits, token_version, notify_email, notify_new_documents, notify_document_updates, avatar_url, created_at FROM users WHERE email = $1", [email]);
+    const userRes = await query("SELECT id, email, display_name, password_hash, email_verified, role, credits + paid_credits AS credits, paid_credits, token_version, notify_email, notify_new_documents, notify_document_updates, avatar_url, created_at, profile_type, education_level, field_of_study, institution, interests, learning_goal FROM users WHERE email = $1", [email]);
     if (userRes.rows.length === 0) return res.status(401).json({ error: { code: "INVALID_CREDENTIALS", message: "Identifiants invalides" } });
     const user = userRes.rows[0];
     const okPass = await bcrypt.compare(password, user.password_hash);
@@ -325,7 +331,7 @@ router.post("/reset-password", authLimiter, passwordResetLimiter, honeypot, veri
 router.get("/me", optionalAuth, async (req, res, next) => {
   try {
     if (!req.user) return res.json({ user: null });
-    const userRes = await query("SELECT id, email, display_name, email_verified, credits + paid_credits AS credits, paid_credits, role, notify_email, notify_new_documents, notify_document_updates, avatar_url, created_at FROM users WHERE id = $1", [req.user.id]);
+    const userRes = await query("SELECT id, email, display_name, email_verified, credits + paid_credits AS credits, paid_credits, role, notify_email, notify_new_documents, notify_document_updates, avatar_url, created_at, profile_type, education_level, field_of_study, institution, interests, learning_goal FROM users WHERE id = $1", [req.user.id]);
     res.json({ user: userRes.rows[0] || null });
   } catch (err) {
     next(err);
@@ -383,14 +389,14 @@ router.get("/google/callback", async (req, res, next) => {
     const displayName = String(profile.name || profile.given_name || email.split("@")[0] || "Utilisateur").trim().slice(0, 60);
     if (!email) return res.status(400).redirect(`${config.frontendUrl}/login?error=oauth_email`);
 
-    let userRes = await query("SELECT id, email, display_name, email_verified, role, credits + paid_credits AS credits, paid_credits, token_version, notify_email, notify_new_documents, notify_document_updates, avatar_url, created_at FROM users WHERE email = $1", [email]);
+    let userRes = await query("SELECT id, email, display_name, email_verified, role, credits + paid_credits AS credits, paid_credits, token_version, notify_email, notify_new_documents, notify_document_updates, avatar_url, created_at, profile_type, education_level, field_of_study, institution, interests, learning_goal FROM users WHERE email = $1", [email]);
     let user;
     if (userRes.rows.length === 0) {
       const { allowRegistrations, creditsInitiaux } = await getSettings();
       if (!allowRegistrations) return res.status(403).redirect(`${config.frontendUrl}/login?error=registrations_closed`);
       const randomHash = await bcrypt.hash(crypto.randomUUID(), 10);
       const inserted = await query(
-        "INSERT INTO users (email, display_name, password_hash, email_verified, credits) VALUES ($1,$2,$3,true,$4) RETURNING id, email, display_name, email_verified, role, credits + paid_credits AS credits, paid_credits, token_version, notify_email, notify_new_documents, notify_document_updates, avatar_url, created_at",
+        "INSERT INTO users (email, display_name, password_hash, email_verified, credits) VALUES ($1,$2,$3,true,$4) RETURNING id, email, display_name, email_verified, role, credits + paid_credits AS credits, paid_credits, token_version, notify_email, notify_new_documents, notify_document_updates, avatar_url, created_at, profile_type, education_level, field_of_study, institution, interests, learning_goal",
         [email, displayName, randomHash, creditsInitiaux]
       );
       user = inserted.rows[0];

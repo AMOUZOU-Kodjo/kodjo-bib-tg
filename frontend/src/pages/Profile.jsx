@@ -7,7 +7,7 @@ import {
   Upload, X, Check, History, Copy, Globe2, Link2, Lock,
   RotateCw, Share2, Bookmark, Bell, Trash2, PenLine, Loader2,
   Camera, CheckCircle2, Settings2, Download, ShoppingBag,
-  Store, ChevronDown, ChevronRight, LayoutDashboard, Home, Search
+  Store, ChevronDown, ChevronRight, LayoutDashboard, Home, Search, Sparkles
 } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { useSiteSettings } from "../context/SiteSettingsContext";
@@ -33,6 +33,7 @@ import useDialog from "../hooks/useDialog";
 import { applyServerFieldErrors } from "../utils/validation";
 import { useLiveVersion } from "../context/LiveUpdatesContext";
 import WorkspaceLayout from "../components/layout/WorkspaceLayout";
+import RecommendationProfileForm from "../components/profile/RecommendationProfileForm";
 import { logout } from "../api/auth";
 import { APP_VERSION } from "../config/version";
 import { buildWorkspaceGroups } from "../config/workspaceNav";
@@ -524,6 +525,14 @@ export default function Profile() {
     return PROFILE_TAB_IDS.includes(tab) ? tab : "overview";
   });
   const avatarInputRef = useRef(null);
+
+  const hasRecoProfile = Boolean(
+    user?.profile_type ||
+    user?.education_level ||
+    user?.learning_goal ||
+    user?.field_of_study ||
+    (user?.interests?.length ?? 0) > 0
+  );
 
   useSeo({
     title: t("profile.title"),
@@ -1035,6 +1044,29 @@ export default function Profile() {
                   <p className="mt-0.5 text-[11px] font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400">{t("profile.creditsStat")}</p>
                 </button>
               </div>
+            {!hasRecoProfile && (
+              <section className="rounded-2xl border border-teal-100 bg-teal-50/70 p-4 dark:border-teal-900/40 dark:bg-teal-950/20">
+                <div className="flex items-start gap-2.5">
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white text-teal-700 shadow-sm dark:bg-slate-800 dark:text-teal-300">
+                    <Sparkles className="h-4 w-4" />
+                  </span>
+                  <div className="min-w-0">
+                    <h2 className="font-bold text-slate-900 dark:text-slate-100">{t("profile.recoCalloutTitle")}</h2>
+                    <p className="mt-0.5 text-xs leading-relaxed text-slate-600 dark:text-slate-400">
+                      {t("profile.recoCalloutDesc")}
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => selectTab("settings")}
+                      className="mt-2.5 inline-flex items-center gap-1.5 rounded-lg bg-teal-700 px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-teal-800"
+                    >
+                      {t("profile.recoCalloutCta")}
+                      <ChevronRight className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
+                </div>
+              </section>
+            )}
             <section className="rounded-2xl border border-slate-100 bg-white p-4 shadow-sm dark:border-slate-700 dark:bg-slate-800 sm:p-5">
               <div className="flex items-start gap-2.5">
                 <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-teal-50 text-teal-700 dark:bg-teal-950/40 dark:text-teal-300">
@@ -1325,6 +1357,8 @@ export default function Profile() {
               </div>
               <FieldError id="profile-name-error" message={nameFieldErrors.displayName || nameFieldErrors.display_name} />
             </form>
+
+            <RecommendationProfileForm />
 
             {!user?.email_verified && (
               <div className="mt-5 p-4 bg-amber-50 dark:bg-amber-950/40 border border-amber-100 rounded-xl">

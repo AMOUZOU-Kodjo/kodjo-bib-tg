@@ -19,6 +19,7 @@ export const getAuthor = (id) => client.get(`/users/${id}/public`);
 export const getAuthorDocuments = (id, params) => client.get(`/users/${id}/documents`, { params });
 export const toggleFollow = (id) => client.post(`/users/${id}/follow`);
 export const updateMyProfile = (data) => client.patch("/users/me", data);
+export const updateRecommendationProfile = (data) => client.patch("/users/me/recommendation-profile", data);
 export const uploadMyAvatar = (file) => {
   const form = new FormData();
   form.append("avatar", file);

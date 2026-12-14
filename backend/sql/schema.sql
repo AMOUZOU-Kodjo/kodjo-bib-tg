@@ -14,6 +14,12 @@ CREATE TABLE users (
   notify_document_updates BOOLEAN NOT NULL DEFAULT true,
   avatar_url TEXT,
   avatar_public_id TEXT,
+  profile_type TEXT,
+  education_level TEXT,
+  field_of_study TEXT,
+  institution TEXT,
+  interests TEXT[] NOT NULL DEFAULT '{}',
+  learning_goal TEXT,
   created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 ALTER TABLE users ADD COLUMN IF NOT EXISTS token_version INTEGER NOT NULL DEFAULT 0;
@@ -22,6 +28,12 @@ ALTER TABLE users ADD COLUMN IF NOT EXISTS notify_new_documents BOOLEAN NOT NULL
 ALTER TABLE users ADD COLUMN IF NOT EXISTS notify_document_updates BOOLEAN NOT NULL DEFAULT true;
 ALTER TABLE users ADD COLUMN IF NOT EXISTS avatar_url TEXT;
 ALTER TABLE users ADD COLUMN IF NOT EXISTS avatar_public_id TEXT;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS profile_type TEXT;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS education_level TEXT;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS field_of_study TEXT;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS institution TEXT;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS interests TEXT[] NOT NULL DEFAULT '{}';
+ALTER TABLE users ADD COLUMN IF NOT EXISTS learning_goal TEXT;
 
 CREATE TABLE email_codes (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
