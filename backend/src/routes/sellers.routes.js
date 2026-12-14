@@ -106,6 +106,10 @@ router.post("/apply", authRequired, requireVerified, sellerApplyLimiter, honeypo
        RETURNING user_id, status, msisdn, network, country, kyc_status, approved_at, created_at, updated_at`,
       [req.user.id, msisdn, network, country]
     );
+    // Une demande vendeur, même en attente, transforme le compte déclaré en
+    // compte vendeur : le profil public restera « simple auteur » tant que
+    // l'administration n'a pas approuvé la demande.
+    await query("UPDATE users SET account_type = 'seller' WHERE id = $1 AND account_type <> 'seller'", [req.user.id]);
     res.status(existing.rows.length > 0 ? 200 : 201).json({ seller: result.rows[0] });
   } catch (err) {
     next(err);

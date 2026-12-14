@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { verifyEmail, resendCode } from "../api/auth";
 import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -9,6 +9,7 @@ import { FieldError, Input, Button, SpamProtection, useSpamProtection } from "..
 import { Link } from "react-router-dom";
 import useSeo from "../hooks/useSeo";
 import { applyServerFieldErrors } from "../utils/validation";
+import { SALES_ENABLED } from "../config/features";
 
 export default function VerifyEmail() {
   const { t } = useTranslation();
@@ -19,6 +20,7 @@ export default function VerifyEmail() {
   const [cooldown, setCooldown] = useState(0);
   const [fieldErrors, setFieldErrors] = useState({});
   const spamGuard = useSpamProtection();
+  const justVerifiedRef = useRef(false);
   const location = useLocation();
   const [searchParams] = useSearchParams();
   const queryEmail = searchParams.get("email")?.trim().toLowerCase() || "";
@@ -35,6 +37,7 @@ export default function VerifyEmail() {
 
   useEffect(() => {
     if (authLoading) return;
+    if (justVerifiedRef.current) return;
     if (user?.email_verified) {
       navigate("/");
     } else if (!email) {
@@ -53,9 +56,15 @@ export default function VerifyEmail() {
     setLoading(true);
     try {
       const res = await verifyEmail({ email, code, ...spamGuard.spam });
+      justVerifiedRef.current = true;
       setUser(res.data.user);
-      toast.success(t("auth.verifySuccess"));
-      navigate("/");
+      if (res.data.user?.account_type === "seller" && SALES_ENABLED) {
+        toast.success(t("auth.verifySuccessSeller"));
+        navigate("/vendeur");
+      } else {
+        toast.success(t("auth.verifySuccess"));
+        navigate("/");
+      }
     } catch (err) {
       if (!applyServerFieldErrors(err, setFieldErrors)) {
         toast.error(err.response?.data?.error?.message || t("auth.verifyError"));

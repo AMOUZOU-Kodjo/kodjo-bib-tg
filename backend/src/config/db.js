@@ -31,6 +31,9 @@ export function ensureSecuritySchema() {
   if (!securitySchemaReady) {
     securitySchemaReady = query(`
       ALTER TABLE users ADD COLUMN IF NOT EXISTS token_version INTEGER NOT NULL DEFAULT 0;
+      ALTER TABLE users ADD COLUMN IF NOT EXISTS account_type TEXT NOT NULL DEFAULT 'user';
+      ALTER TABLE users DROP CONSTRAINT IF EXISTS users_account_type_check;
+      ALTER TABLE users ADD CONSTRAINT users_account_type_check CHECK (account_type IN ('user','seller'));
       ALTER TABLE users ADD COLUMN IF NOT EXISTS notify_email BOOLEAN NOT NULL DEFAULT true;
       ALTER TABLE users ADD COLUMN IF NOT EXISTS notify_new_documents BOOLEAN NOT NULL DEFAULT true;
       ALTER TABLE users ADD COLUMN IF NOT EXISTS notify_document_updates BOOLEAN NOT NULL DEFAULT true;

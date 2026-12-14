@@ -8,6 +8,7 @@ CREATE TABLE users (
   email_verified BOOLEAN NOT NULL DEFAULT FALSE,
   credits INTEGER NOT NULL DEFAULT 0 CHECK (credits >= 0),
   role TEXT NOT NULL DEFAULT 'user' CHECK (role IN ('user','admin')),
+  account_type TEXT NOT NULL DEFAULT 'user' CHECK (account_type IN ('user','seller')),
   token_version INTEGER NOT NULL DEFAULT 0,
   notify_email BOOLEAN NOT NULL DEFAULT true,
   notify_new_documents BOOLEAN NOT NULL DEFAULT true,
@@ -23,6 +24,7 @@ CREATE TABLE users (
   created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 ALTER TABLE users ADD COLUMN IF NOT EXISTS token_version INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS account_type TEXT NOT NULL DEFAULT 'user';
 ALTER TABLE users ADD COLUMN IF NOT EXISTS notify_email BOOLEAN NOT NULL DEFAULT true;
 ALTER TABLE users ADD COLUMN IF NOT EXISTS notify_new_documents BOOLEAN NOT NULL DEFAULT true;
 ALTER TABLE users ADD COLUMN IF NOT EXISTS notify_document_updates BOOLEAN NOT NULL DEFAULT true;

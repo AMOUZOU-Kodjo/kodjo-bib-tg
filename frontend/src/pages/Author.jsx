@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import toast from "react-hot-toast";
-import { BadgeCheck, BookOpen, Calendar, FileText, UserCheck, UserPlus } from "lucide-react";
+import { BadgeCheck, BookOpen, Calendar, FileText, Store, UserCheck, UserPlus } from "lucide-react";
 import { getAuthor, getAuthorDocuments, toggleFollow } from "../api/users";
 import { useAuth } from "../context/AuthContext";
 import { DocumentCard } from "../components/documents/DocumentCard";
@@ -111,6 +111,7 @@ export default function Author() {
 
   const docCountLabel = t(author.document_count > 1 ? "author.docCount_plural" : "author.docCount");
   const followerCountLabel = t(author.follower_count > 1 ? "author.followers_plural" : "author.followers");
+  const isSeller = Boolean(author.is_seller);
 
   return (
     <div className="space-y-5">
@@ -131,7 +132,7 @@ export default function Author() {
             </div>
             <div className="min-w-0">
               <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-teal-700 dark:text-teal-300">
-                {t("author.profileLabel")}
+                {isSeller ? t("author.profileLabelSeller") : t("author.profileLabel")}
               </p>
               <h1 className="flex items-center gap-2 truncate text-xl font-bold tracking-tight text-slate-900 dark:text-slate-100 sm:text-2xl">
                 {author.display_name}
@@ -153,6 +154,17 @@ export default function Author() {
                   <Calendar className="h-3.5 w-3.5" aria-hidden="true" />
                   {t("author.memberSince", { date: formatDate(author.created_at) })}
                 </span>
+                {isSeller && (
+                  <>
+                    <span className="text-slate-300 dark:text-slate-600" aria-hidden="true">·</span>
+                    <span className="inline-flex items-center gap-1.5 font-medium text-amber-700 dark:text-amber-300">
+                      <Store className="h-3.5 w-3.5" aria-hidden="true" />
+                      {author.seller_since
+                        ? t("author.sellerSince", { date: formatDate(author.seller_since) })
+                        : t("author.profileLabelSeller")}
+                    </span>
+                  </>
+                )}
               </div>
             </div>
           </div>

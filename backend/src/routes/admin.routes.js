@@ -1115,6 +1115,11 @@ router.patch("/sellers/:id", async (req, res, next) => {
     if (result.rows.length === 0) {
       return res.status(404).json({ error: { code: "NOT_FOUND", message: "Vendeur introuvable" } });
     }
+    // Le type de compte suit la décision réelle : un vendeur approuvé (ou en
+    // cours de validation) est un compte vendeur ; un dossier refusé repasse
+    // en compte lecteur.
+    const nextAccountType = status === "rejected" ? "user" : "seller";
+    await query("UPDATE users SET account_type = $2 WHERE id = $1 AND account_type <> $2", [req.params.id, nextAccountType]);
     await audit(req, "seller.update", "seller", result.rows[0].user_id, { status, verifiedBadge: badge });
     res.json({ seller: result.rows[0] });
   } catch (err) {

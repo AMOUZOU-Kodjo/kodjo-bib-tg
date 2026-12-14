@@ -3,7 +3,7 @@ import { register } from "../api/auth";
 import { useNavigate, Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import toast from "react-hot-toast";
-import { Eye, EyeOff, Lock, Mail, User, UserPlus } from "lucide-react";
+import { Eye, EyeOff, Lock, Mail, User, UserPlus, BookOpen, Store } from "lucide-react";
 import { Spinner, SpamProtection, useSpamProtection } from "../components/ui";
 import { useSiteSettings } from "../context/SiteSettingsContext";
 import AuthLayout, { AuthConsent, authErrorClass, authInputClass, authLabelClass } from "../components/layout/AuthLayout";
@@ -15,6 +15,7 @@ export default function Register() {
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [displayName, setDisplayName] = useState("");
+  const [accountType, setAccountType] = useState("user");
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [consent, setConsent] = useState(false);
@@ -43,7 +44,7 @@ export default function Register() {
     if (Object.keys(nextErrors).length > 0) return;
     setLoading(true);
     try {
-      const res = await register({ email, password, displayName, ...spamGuard.spam });
+      const res = await register({ email, password, displayName, accountType, ...spamGuard.spam });
       const emailSent = res.data.emailSent !== false;
       if (emailSent) {
         toast.success(t("auth.registerSuccess"));
@@ -107,6 +108,63 @@ export default function Register() {
             {formError}
           </div>
         )}
+
+        <fieldset>
+          <legend className={authLabelClass}>{t("auth.accountTypeLabel")}</legend>
+          <div className="mt-1.5 grid grid-cols-1 gap-2 sm:grid-cols-2">
+            {[
+              { value: "user", icon: BookOpen, label: t("auth.accountTypeUser"), desc: t("auth.accountTypeUserDesc") },
+              { value: "seller", icon: Store, label: t("auth.accountTypeSeller"), desc: t("auth.accountTypeSellerDesc") }
+            ].map((option) => {
+              const Icon = option.icon;
+              const selected = accountType === option.value;
+              return (
+                <label
+                  key={option.value}
+                  className={`flex cursor-pointer items-start gap-2.5 rounded-xl border p-3 transition-colors ${
+                    selected
+                      ? "border-teal-600 bg-teal-50/70 ring-1 ring-teal-600/20 dark:border-teal-400 dark:bg-teal-950/30"
+                      : "border-slate-200 bg-white hover:border-slate-300 dark:border-slate-700 dark:bg-slate-900 dark:hover:border-slate-600"
+                  }`}
+                >
+                  <input
+                    type="radio"
+                    name="accountType"
+                    value={option.value}
+                    checked={selected}
+                    onChange={() => {
+                      setAccountType(option.value);
+                      setFieldErrors((x) => ({ ...x, accountType: "" }));
+                      setFormError("");
+                    }}
+                    className="sr-only"
+                  />
+                  <span
+                    className={`mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg ${
+                      selected
+                        ? "bg-teal-700 text-white"
+                        : "bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400"
+                    }`}
+                  >
+                    <Icon className="h-4 w-4" strokeWidth={1.75} />
+                  </span>
+                  <span className="min-w-0">
+                    <span className="block text-sm font-semibold text-slate-900 dark:text-white">{option.label}</span>
+                    <span className="mt-0.5 block text-xs leading-relaxed text-slate-500 dark:text-slate-400">{option.desc}</span>
+                  </span>
+                </label>
+              );
+            })}
+          </div>
+          {fieldErrors.accountType && (
+            <p role="alert" className={authErrorClass}>{fieldErrors.accountType}</p>
+          )}
+          {accountType === "seller" && (
+            <p className="mt-1.5 text-xs leading-relaxed text-slate-500 dark:text-slate-400">
+              {t("auth.accountTypeSellerNote")}
+            </p>
+          )}
+        </fieldset>
 
         <div className="grid gap-3.5 sm:grid-cols-2">
           <div>

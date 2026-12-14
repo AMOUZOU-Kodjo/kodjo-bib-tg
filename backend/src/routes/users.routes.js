@@ -631,7 +631,7 @@ router.patch("/me/recommendation-profile", authRequired, async (req, res, next) 
        WHERE id = $7
        RETURNING id, email, display_name, email_verified, credits + paid_credits AS credits, paid_credits, role,
                  notify_email, notify_new_documents, notify_document_updates, avatar_url, created_at,
-                 profile_type, education_level, field_of_study, institution, interests, learning_goal`,
+                 account_type, profile_type, education_level, field_of_study, institution, interests, learning_goal`,
       [
         values.profileType,
         values.educationLevel,
@@ -659,7 +659,7 @@ router.patch("/me", authRequired, async (req, res, next) => {
     if (hasFieldErrors(fieldErrors)) return validationError(res, fieldErrors);
 
     const up = await query(
-      "UPDATE users SET display_name = $1 WHERE id = $2 RETURNING id, email, display_name, email_verified, credits + paid_credits AS credits, paid_credits, role, token_version, notify_email, notify_new_documents, notify_document_updates, avatar_url, created_at, profile_type, education_level, field_of_study, institution, interests, learning_goal",
+      "UPDATE users SET display_name = $1 WHERE id = $2 RETURNING id, email, display_name, email_verified, credits + paid_credits AS credits, paid_credits, role, token_version, notify_email, notify_new_documents, notify_document_updates, avatar_url, created_at, account_type, profile_type, education_level, field_of_study, institution, interests, learning_goal",
       [displayName, req.user.id]
     );
     const user = up.rows[0];
@@ -694,7 +694,7 @@ router.post("/me/avatar", authRequired, uploadLimiter, uploadAvatarSingle("avata
     const up = await query(
       `UPDATE users SET avatar_url = $1, avatar_public_id = $2 WHERE id = $3
        RETURNING id, email, display_name, email_verified, credits + paid_credits AS credits, paid_credits, role,
-                 notify_email, notify_new_documents, notify_document_updates, avatar_url, created_at, profile_type, education_level, field_of_study, institution, interests, learning_goal`,
+                 notify_email, notify_new_documents, notify_document_updates, avatar_url, created_at, account_type, profile_type, education_level, field_of_study, institution, interests, learning_goal`,
       [uploaded.secure_url, uploaded.public_id, req.user.id]
     );
     const previousAvatar = currentRes.rows[0]?.avatar_public_id;
@@ -714,7 +714,7 @@ router.delete("/me/avatar", authRequired, async (req, res, next) => {
     const up = await query(
       `UPDATE users SET avatar_url = NULL, avatar_public_id = NULL WHERE id = $1
        RETURNING id, email, display_name, email_verified, credits + paid_credits AS credits, paid_credits, role,
-                 notify_email, notify_new_documents, notify_document_updates, avatar_url, created_at, profile_type, education_level, field_of_study, institution, interests, learning_goal`,
+                 notify_email, notify_new_documents, notify_document_updates, avatar_url, created_at, account_type, profile_type, education_level, field_of_study, institution, interests, learning_goal`,
       [req.user.id]
     );
     await deleteAvatar(currentRes.rows[0]?.avatar_public_id);
@@ -751,7 +751,7 @@ router.patch("/me/preferences", authRequired, async (req, res, next) => {
     const up = await query(
       `UPDATE users SET ${updates.join(", ")} WHERE id = $${values.length}
        RETURNING id, email, display_name, email_verified, credits + paid_credits AS credits, paid_credits, role,
-                 notify_email, notify_new_documents, notify_document_updates, avatar_url, created_at, profile_type, education_level, field_of_study, institution, interests, learning_goal`,
+                 notify_email, notify_new_documents, notify_document_updates, avatar_url, created_at, account_type, profile_type, education_level, field_of_study, institution, interests, learning_goal`,
       values
     );
     res.json({ user: up.rows[0] });
@@ -771,7 +771,9 @@ router.get("/:id/public", optionalAuth, async (req, res, next) => {
     await ensureFeatureSchema();
     const userRes = await query(
       `SELECT u.id, u.display_name, u.avatar_url, u.created_at,
-              COALESCE(sp.verified_badge, false) AS verified_badge
+              sp.status AS seller_status,
+              sp.approved_at AS seller_since,
+              COALESCE(sp.verified_badge, false) AS seller_verified
        FROM users u
        LEFT JOIN seller_profiles sp ON sp.user_id = u.id
        WHERE u.id = $1`,
@@ -787,9 +789,19 @@ router.get("/:id/public", optionalAuth, async (req, res, next) => {
         ? query("SELECT 1 FROM follows WHERE follower_id = $1 AND author_id = $2", [req.user.id, req.params.id])
         : Promise.resolve({ rows: [] })
     ]);
+    const row = userRes.rows[0];
+    // Un vendeur est un compte dont la demande a été approuvée par l'admin.
+    // Les demandes en attente ou refusées ne sont jamais exposées publiquement.
+    const isSeller = row.seller_status === "approved";
     res.json({
       author: {
-        ...userRes.rows[0],
+        id: row.id,
+        display_name: row.display_name,
+        avatar_url: row.avatar_url,
+        created_at: row.created_at,
+        is_seller: isSeller,
+        seller_since: isSeller ? row.seller_since : null,
+        verified_badge: isSeller && row.seller_verified,
         document_count: docsRes.rows[0].total,
         follower_count: followersRes.rows[0].total,
         is_following: followingRes.rows.length > 0,

@@ -7,7 +7,7 @@ import {
   Upload, X, Check, History, Copy, Globe2, Link2, Lock,
   RotateCw, Share2, Bookmark, Bell, Trash2, PenLine, Loader2,
   Camera, CheckCircle2, Settings2, Download, ShoppingBag,
-  Store, ChevronDown, ChevronRight, LayoutDashboard, Home, Search, Sparkles
+  Store, ChevronDown, ChevronRight, LayoutDashboard, Home, Search, Sparkles, BookOpen
 } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { useSiteSettings } from "../context/SiteSettingsContext";
@@ -971,6 +971,10 @@ export default function Profile() {
           <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2 py-0.5 font-medium text-slate-600 dark:bg-slate-800 dark:text-slate-300">
             <Shield className="h-3 w-3" />
             {user?.role === "admin" ? t("profile.roleAdmin") : t("profile.roleUser")}
+          </span>
+          <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 font-medium ${user?.account_type === "seller" ? "bg-amber-50 text-amber-700 dark:bg-amber-950/40 dark:text-amber-300" : "bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300"}`}>
+            {user?.account_type === "seller" ? <Store className="h-3 w-3" /> : <BookOpen className="h-3 w-3" />}
+            {user?.account_type === "seller" ? t("profile.accountTypeSeller") : t("profile.accountTypeUser")}
           </span>
           <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 font-medium ${user?.email_verified ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300" : "bg-amber-50 text-amber-700 dark:bg-amber-950/40 dark:text-amber-300"}`}>
             {user?.email_verified ? <CheckCircle2 className="h-3 w-3" /> : <AlertCircle className="h-3 w-3" />}
