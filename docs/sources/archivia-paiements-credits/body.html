@@ -1,0 +1,956 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>ARCHIVIA — Guide des paiements et des crédits</title>
+<style>
+  @font-face{font-family:'Inter';src:url('fonts/Inter-400-latin.woff2') format('woff2');font-weight:100 900;font-style:normal;font-display:block}
+  @font-face{font-family:'Inter';src:url('fonts/Inter-400-latin-ext.woff2') format('woff2');font-weight:100 900;font-style:normal;unicode-range:U+0100-024F,U+0259,U+1E00-1EFF,U+2020,U+20A0-20AB,U+20AD-20CF,U+2113,U+2C60-2C7F,U+A720-A7FF;font-display:block}
+  @font-face{font-family:'Source Serif 4';src:url('fonts/SourceSerif4-600-latin.woff2') format('woff2');font-weight:200 900;font-style:normal;font-display:block}
+  @font-face{font-family:'Source Serif 4';src:url('fonts/SourceSerif4-600-latin-ext.woff2') format('woff2');font-weight:200 900;font-style:normal;unicode-range:U+0100-024F,U+0259,U+1E00-1EFF,U+2020,U+20A0-20AB,U+20AD-20CF,U+2113,U+2C60-2C7F,U+A720-A7FF;font-display:block}
+  @font-face{font-family:'Source Serif 4';src:url('fonts/SourceSerif4-var.ttf') format('truetype');font-weight:200 900;font-style:normal;unicode-range:U+00C0;font-display:block}
+
+  @page{size:A4}
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:'Inter',sans-serif;
+    font-size:9.45pt;
+    line-height:1.56;
+    color:#1b2a25;
+    background:#fff;
+    -webkit-print-color-adjust:exact;
+    print-color-adjust:exact;
+  }
+  p{margin:0 0 2.5mm}
+  strong{font-weight:600;color:#12241f}
+  em{font-style:normal;color:#0d3b36}
+  a{color:#0d3b36;text-decoration:none}
+  ul,ol{margin:1.5mm 0 3mm;padding-left:5mm}
+  li{margin:0 0 1.4mm}
+  li::marker{color:#b98a2f}
+
+  h1{font-family:'Source Serif 4',serif;font-size:26pt;line-height:1.12;font-weight:600;letter-spacing:-.012em;color:#0d3b36;margin:0 0 3.5mm}
+  h2{font-family:'Source Serif 4',serif;font-size:14.6pt;line-height:1.2;font-weight:600;letter-spacing:-.005em;color:#0d3b36;margin:7mm 0 2.6mm;break-after:avoid}
+  h3{font-family:'Inter',sans-serif;font-size:8.2pt;line-height:1.35;font-weight:700;letter-spacing:.11em;text-transform:uppercase;color:#14554d;margin:5mm 0 1.7mm;break-after:avoid}
+  .kicker{margin:0 0 2.4mm;font-size:7.2pt;font-weight:700;letter-spacing:.20em;text-transform:uppercase;color:#b07f2a}
+  .lead{font-size:10.8pt;line-height:1.62;color:#3e4f48;margin-bottom:3.5mm}
+  .small{font-size:8.1pt;line-height:1.5;color:#5d6b64}
+  .muted{color:#5d6b64}
+  .nw{white-space:nowrap}
+  .num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+
+  .part{break-before:page}
+  .part-head{display:flex;gap:7mm;align-items:flex-start;border-top:2pt solid #0d3b36;padding-top:5mm;margin-bottom:6mm}
+  .part-no{flex:0 0 17mm;font-family:'Source Serif 4',serif;font-size:42pt;line-height:.92;font-weight:600;color:#c6a15b}
+  .part-head h1{margin:0 0 2.5mm;max-width:150mm}
+  .part-intro{font-size:9.8pt;line-height:1.6;color:#4b5c54;max-width:150mm;margin:0}
+
+  .grid{display:grid;gap:3mm}
+  .grid-2{grid-template-columns:1fr 1fr}
+  .grid-3{grid-template-columns:1fr 1fr 1fr}
+  .grid-4{grid-template-columns:repeat(4,1fr)}
+  .card{border:.5pt solid #d8e1dc;border-radius:2.2mm;padding:4mm 4.2mm;background:#fff;break-inside:avoid}
+  .card h3{margin-top:0}
+  .card p:last-child{margin-bottom:0}
+  .card .big{font-family:'Source Serif 4',serif;font-size:17pt;line-height:1.1;color:#0d3b36;font-weight:600;margin-bottom:1.6mm}
+  .card .tag{display:inline-block;font-size:6.6pt;font-weight:700;letter-spacing:.10em;text-transform:uppercase;color:#0d3b36;background:#e7efe9;border-radius:10mm;padding:1mm 2.4mm;margin-bottom:2mm}
+
+  table{width:100%;border-collapse:collapse;font-size:8.15pt;line-height:1.42;margin:2.5mm 0 4mm}
+  thead{display:table-header-group}
+  th{text-align:left;font-size:6.8pt;font-weight:700;letter-spacing:.075em;text-transform:uppercase;color:#0d3b36;background:#edf3ef;padding:2.2mm 2.4mm;border-bottom:1pt solid #0d3b36;vertical-align:bottom}
+  td{padding:2.15mm 2.4mm;border-bottom:.4pt solid #dde5e0;vertical-align:top}
+  tbody tr:nth-child(even) td{background:#fafbf9}
+  tr{break-inside:avoid}
+  .table-note{font-size:7.3pt;line-height:1.45;color:#64726b;margin:-1.5mm 0 4mm}
+  table.memo{font-size:7.65pt;line-height:1.34;margin-top:1.5mm}
+  table.memo td{padding:1.32mm 2.4mm}
+  table.memo th{padding:1.8mm 2.4mm}
+
+  .callout{border-left:2.2pt solid #0d3b36;background:#f2f7f4;padding:3.4mm 4mm 2.8mm;margin:4mm 0;break-inside:avoid}
+  .callout.gold{border-left-color:#b07f2a;background:#fbf6e9}
+  .callout.warn{border-left-color:#a9571a;background:#fdf2e6}
+  .callout .label{font-size:6.7pt;font-weight:700;letter-spacing:.15em;text-transform:uppercase;color:#0d3b36;margin-bottom:1.3mm}
+  .callout.gold .label{color:#8a611c}
+  .callout.warn .label{color:#8a4312}
+  .callout p:last-child{margin-bottom:0}
+
+  .figures{display:grid;grid-template-columns:repeat(4,1fr);gap:2.6mm;margin:3mm 0 2mm}
+  .figure{border-top:1.4pt solid #0d3b36;padding-top:2.4mm}
+  .figure .v{font-family:'Source Serif 4',serif;font-size:13.5pt;line-height:1.12;font-weight:600;color:#0d3b36;white-space:nowrap}
+  .figure .l{font-size:6.3pt;line-height:1.4;letter-spacing:.055em;text-transform:uppercase;color:#65726b;margin-top:1mm}
+
+  .toc{margin-top:3.5mm;border-top:.5pt solid #d8e1dc}
+  .toc-row{display:flex;align-items:baseline;gap:3.2mm;padding:2.05mm 0;border-bottom:.4pt solid #e2e8e4;break-inside:avoid}
+  .toc-num{width:8.5mm;flex:0 0 8.5mm;font-family:'Source Serif 4',serif;font-size:12pt;line-height:1;color:#c6a15b;font-weight:600}
+  .toc-main{flex:1;min-width:0}
+  .toc-title{font-size:9.4pt;font-weight:600;color:#12241f;line-height:1.3}
+  .toc-desc{font-size:7.5pt;color:#63716a;line-height:1.3;margin-top:.4mm}
+  .toc-page{width:9mm;flex:0 0 9mm;text-align:right;font-size:9.2pt;font-weight:600;color:#0d3b36;font-variant-numeric:tabular-nums}
+
+  .flow{display:flex;align-items:stretch;gap:0;margin:3.5mm 0 4mm;break-inside:avoid}
+  .flow .node{flex:1;border:.5pt solid #d8e1dc;background:#fbfcfb;padding:3.2mm 3.4mm;min-width:0}
+  .flow .node:first-child{border-radius:2mm 0 0 2mm}
+  .flow .node:last-child{border-radius:0 2mm 2mm 0}
+  .flow .arrow{flex:0 0 7mm;display:flex;align-items:center;justify-content:center;color:#b07f2a;font-size:12pt;font-weight:600}
+  .flow .node .label{font-size:6.4pt;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#b07f2a;margin-bottom:1.2mm}
+  .flow .node .t{font-weight:600; font-size:8.5pt;color:#12241f;line-height:1.3}
+  .flow .node .d{font-size:7.5pt;color:#5d6b64;line-height:1.4;margin-top:1mm}
+
+  .steps{margin:3mm 0 2mm}
+  .step{display:flex;gap:4mm;padding-bottom:3.6mm;break-inside:avoid}
+  .step-no{flex:0 0 7.2mm;height:7.2mm;border-radius:50%;background:#0d3b36;color:#fff;font-size:8pt;font-weight:700;display:flex;align-items:center;justify-content:center;margin-top:.2mm}
+  .step-body{flex:1;min-width:0}
+  .step-body .t{font-size:9.5pt;font-weight:600;color:#12241f;margin-bottom:.8mm}
+  .step-body .d{font-size:8.4pt;line-height:1.5;color:#55645d}
+
+  .kv{margin:2mm 0 4mm;border-top:.5pt solid #d8e1dc}
+  .kv-row{display:flex;justify-content:space-between;gap:6mm;padding:2.1mm 0;border-bottom:.4pt solid #e2e8e4}
+  .kv-row .k{font-size:8.6pt;color:#43534c}
+  .kv-row .v{font-size:8.6pt;font-weight:600;color:#12241f;text-align:right;font-variant-numeric:tabular-nums}
+
+  .note{border:.5pt solid #d8e1dc;background:#fbfcfb;border-radius:2mm;padding:3.2mm 3.6mm;font-size:8pt;line-height:1.5;color:#55645d;margin:3mm 0 4mm;break-inside:avoid}
+  .note strong{color:#12241f}
+
+  .qa{border-top:.5pt solid #d8e1dc;padding-top:3.2mm;margin-top:3.2mm;break-inside:avoid}
+  .qa .q{font-size:9.6pt;font-weight:600;color:#12241f;line-height:1.4;margin-bottom:1.4mm}
+  .qa .q::before{content:"Q";display:inline-flex;align-items:center;justify-content:center;width:4.6mm;height:4.6mm;border-radius:50%;background:#0d3b36;color:#fff;font-size:6.4pt;font-weight:700;margin-right:2.2mm;vertical-align:.25mm}
+  .qa .a{font-size:8.5pt;line-height:1.55;color:#4c5b54;padding-left:6.8mm}
+  .qa .a p{margin-bottom:1.6mm}
+
+  .contact-box{background:#0d3b36;color:#fff;border-radius:2.5mm;padding:5mm 6mm;margin:4mm 0;break-inside:avoid}
+  .contact-box .kicker{color:#d9bc7d;margin-bottom:2.5mm}
+  .contact-box .mail{font-family:'Source Serif 4',serif;font-size:16pt;font-weight:600;line-height:1.2;color:#fff;margin-bottom:2.5mm}
+  .contact-box p{color:rgba(255,255,255,.76);font-size:8.6pt;line-height:1.55;margin-bottom:0}
+  .contact-box .site{margin-top:3mm;font-size:7.4pt;letter-spacing:.12em;text-transform:uppercase;color:#d9bc7d}
+
+  .doc-control{font-size:7.8pt;line-height:1.5;color:#5d6b64;border-top:.5pt solid #d8e1dc;margin-top:6mm;padding-top:3mm}
+  .doc-control .row{display:flex;gap:4mm;padding:1.2mm 0}
+  .doc-control .k{width:30mm;flex:0 0 30mm;color:#7a8781}
+  .doc-control .v{color:#43534c}
+
+  .end-mark{display:flex;align-items:center;gap:3mm;margin-top:8mm;padding-top:4mm;border-top:.5pt solid #d8e1dc;font-size:7.2pt;letter-spacing:.14em;text-transform:uppercase;color:#7a8781}
+  .end-mark svg{width:5.5mm;height:5.5mm}
+</style>
+</head>
+<body>
+
+<!-- ===================== SOMMAIRE ===================== -->
+<section>
+  <p class="kicker">Sommaire</p>
+  <h1>Ce que ce guide couvre</h1>
+  <p class="lead">Ce document décrit le fonctionnement financier d’Archivia : les crédits, les achats, les ventes, la commission, les retraits et les règles de remboursement. Il reprend les paramètres appliqués par la plateforme au 14 décembre 2026.</p>
+
+  <div class="toc">
+    <div class="toc-row"><div class="toc-num">01</div><div class="toc-main"><div class="toc-title">Le modèle économique d’Archivia</div><div class="toc-desc">Gratuit, crédits, commission : qui paie quoi et à quel moment.</div></div><div class="toc-page">@@P01@@</div></div>
+    <div class="toc-row"><div class="toc-num">02</div><div class="toc-main"><div class="toc-title">Comptes et vérification</div><div class="toc-desc">Ce que l’adresse e-mail vérifiée débloque, et pourquoi le profil vendeur est validé.</div></div><div class="toc-page">@@P02@@</div></div>
+    <div class="toc-row"><div class="toc-num">03</div><div class="toc-main"><div class="toc-title">Crédits : le fonctionnement complet</div><div class="toc-desc">Crédits gagnés, crédits payants, ordre d’utilisation et cas de blocage.</div></div><div class="toc-page">@@P03@@</div></div>
+    <div class="toc-row"><div class="toc-num">04</div><div class="toc-main"><div class="toc-title">Acheter des crédits</div><div class="toc-desc">Packs, paiement en ligne, paiement direct et Mobile Money manuel.</div></div><div class="toc-page">@@P04@@</div></div>
+    <div class="toc-row"><div class="toc-num">05</div><div class="toc-main"><div class="toc-title">Acheter un document</div><div class="toc-desc">Prix, frais, licence d’usage et accès au fichier acheté.</div></div><div class="toc-page">@@P05@@</div></div>
+    <div class="toc-row"><div class="toc-num">06</div><div class="toc-main"><div class="toc-title">Vendre et être payé</div><div class="toc-desc">Commission, écritures au ledger, délai de sécurité et retraits.</div></div><div class="toc-page">@@P06@@</div></div>
+    <div class="toc-row"><div class="toc-num">07</div><div class="toc-main"><div class="toc-title">Options et services</div><div class="toc-desc">Mise en avant, badge vérifié et bonus de packs.</div></div><div class="toc-page">@@P07@@</div></div>
+    <div class="toc-row"><div class="toc-num">08</div><div class="toc-main"><div class="toc-title">Sécurité, litiges et remboursements</div><div class="toc-desc">Notifications signées, procédure de litige et cas de remboursement.</div></div><div class="toc-page">@@P08@@</div></div>
+    <div class="toc-row"><div class="toc-num">09</div><div class="toc-main"><div class="toc-title">Récapitulatif des montants</div><div class="toc-desc">Tous les tarifs, seuils et délais sur une seule page.</div></div><div class="toc-page">@@P09@@</div></div>
+    <div class="toc-row"><div class="toc-num">10</div><div class="toc-main"><div class="toc-title">Questions fréquentes</div><div class="toc-desc">Les situations concrètes : solde bloqué, retrait annulé, remboursement.</div></div><div class="toc-page">@@P10@@</div></div>
+  </div>
+
+  <h3 style="margin-top:4.5mm">Repères au 14 décembre 2026</h3>
+  <div class="figures">
+    <div class="figure"><div class="v">10&nbsp;%</div><div class="l">Commission sur une vente</div></div>
+    <div class="figure"><div class="v">3</div><div class="l">Packs de crédits</div></div>
+    <div class="figure"><div class="v">500&nbsp;FCFA</div><div class="l">Prix minimum d’un document payant</div></div>
+    <div class="figure"><div class="v">48&nbsp;h</div><div class="l">Délai avant retrait</div></div>
+  </div>
+  <div class="figures" style="margin-top:1.5mm">
+    <div class="figure"><div class="v">2</div><div class="l">Crédits de bienvenue</div></div>
+    <div class="figure"><div class="v">+2</div><div class="l">Crédits par dépôt public</div></div>
+    <div class="figure"><div class="v">1</div><div class="l">Crédit payant par dépôt privé</div></div>
+    <div class="figure"><div class="v">10</div><div class="l">Crédits pour 30 jours de mise en avant</div></div>
+  </div>
+
+  <div class="note"><strong>Comment lire les montants.</strong> Tous les prix sont exprimés en francs CFA (XOF). Les valeurs de ce guide sont les réglages actifs à la date indiquée. L’administration peut les modifier ; les nouvelles valeurs s’appliquent aux transactions suivantes, jamais aux commandes déjà réglées. En cas d’écart avec le récapitulatif affiché avant un paiement ou avec les CGU, ce récapitulatif et les CGU prévalent.</div>
+</section>
+
+<!-- ===================== PARTIE 01 ===================== -->
+<section class="part">
+  <div class="part-head">
+    <div class="part-no">01</div>
+    <div>
+      <p class="kicker">Partie 01 · Le cadre</p>
+      <h1>Le modèle économique d’Archivia</h1>
+      <p class="part-intro">Trois services coexistent : la bibliothèque, les crédits et la vente de documents. Chacun a sa propre logique de paiement. Les confondre est la première source d’erreur.</p>
+    </div>
+  </div>
+
+  <h2>1.1 Trois services, trois logiques</h2>
+  <div class="grid grid-3">
+    <div class="card">
+      <div class="tag">Bibliothèque</div>
+      <div class="big">Consulter</div>
+      <p>Le catalogue se parcourt librement. Un document public sans prix se télécharge avec <strong>1 crédit</strong>. Un document mis en vente s’achète en <strong>FCFA</strong>, au prix affiché.</p>
+    </div>
+    <div class="card">
+      <div class="tag">Crédits</div>
+      <div class="big">Prépayer</div>
+      <p>Les crédits sont des unités prépayées, sans abonnement. Ils servent aux téléchargements, au dépôt privé et aux options. Ils n’ont pas de valeur monétaire.</p>
+    </div>
+    <div class="card">
+      <div class="tag">Vente</div>
+      <div class="big">Monétiser</div>
+      <p>Un vendeur approuvé fixe son prix, à partir de <strong>500&nbsp;FCFA</strong>. Archivia retient <strong>10&nbsp;%</strong> sur la vente et verse le reste par Mobile Money, après 48&nbsp;h.</p>
+    </div>
+  </div>
+
+  <h2>1.2 Ce qui est gratuit, ce qui est payant</h2>
+  <table>
+    <thead><tr><th style="width:48%">Opération</th><th>Ce que cela coûte</th></tr></thead>
+    <tbody>
+      <tr><td>Créer un compte et consulter le catalogue</td><td>Gratuit</td></tr>
+      <tr><td>Télécharger un document public sans prix</td><td>1 crédit</td></tr>
+      <tr><td>Acheter un document payant</td><td>Prix affiché, plus frais éventuels du prestataire</td></tr>
+      <tr><td>Déposer un document public</td><td>Gratuit, avec <strong>2 crédits gagnés</strong></td></tr>
+      <tr><td>Déposer un document privé</td><td><strong>1 crédit payant</strong>, aucun crédit gagné</td></tr>
+      <tr><td>Mettre un document en avant</td><td>10 crédits pour 30 jours</td></tr>
+      <tr><td>Ouvrir un espace vendeur</td><td>Gratuit, après validation du profil</td></tr>
+      <tr><td>Vendre un document</td><td>Commission de 10&nbsp;% sur la vente</td></tr>
+      <tr><td>Demander un retrait</td><td>Gratuit, dans les limites de 5&nbsp;000 à 500&nbsp;000&nbsp;FCFA</td></tr>
+    </tbody>
+  </table>
+  <p class="table-note">Aucun abonnement n’est requis. La commission n’est due que sur une vente confirmée par le prestataire de paiement.</p>
+
+  <h2>1.3 Qui paie quoi</h2>
+  <div class="flow">
+    <div class="node"><div class="label">Acheteur</div><div class="t">Prix du document</div><div class="d">Le prix fixé par le vendeur, majoré des frais éventuels affichés avant validation.</div></div>
+    <div class="arrow">→</div>
+    <div class="node"><div class="label">Prestataire</div><div class="t">SasPay</div><div class="d">Encaisse le paiement et confirme la transaction par une notification signée.</div></div>
+    <div class="arrow">→</div>
+    <div class="node"><div class="label">Répartition</div><div class="t">90&nbsp;% / 10&nbsp;%</div><div class="d">90&nbsp;% du prix vont au vendeur ; 10&nbsp;% constituent la commission d’Archivia.</div></div>
+  </div>
+  <div class="flow">
+    <div class="node"><div class="label">Acheteur</div><div class="t">Pack de crédits</div><div class="d">Paiement en ligne ou Mobile Money manuel, selon le parcours choisi.</div></div>
+    <div class="arrow">→</div>
+    <div class="node"><div class="label">Solde</div><div class="t">Crédits payants</div><div class="d">Les crédits sont ajoutés au compte après confirmation ou validation.</div></div>
+    <div class="arrow">→</div>
+    <div class="node"><div class="label">Usage</div><div class="t">Services</div><div class="d">Téléchargements, dépôt privé, mise en avant. Jamais l’achat d’un document payant.</div></div>
+  </div>
+  <div class="flow">
+    <div class="node"><div class="label">Vendeur</div><div class="t">Demande de retrait</div><div class="d">Le solde disponible est réservé dès la demande.</div></div>
+    <div class="arrow">→</div>
+    <div class="node"><div class="label">Contrôle</div><div class="t">Vérification</div><div class="d">Archivia vérifie le solde et les coordonnées Mobile Money enregistrées.</div></div>
+    <div class="arrow">→</div>
+    <div class="node"><div class="label">Versement</div><div class="t">Mobile Money</div><div class="d">Le montant est envoyé au numéro du profil vendeur, via SasPay.</div></div>
+  </div>
+
+  <h2>1.4 Devise, arrondis et horodatage</h2>
+  <p>Les prix sont libellés en <strong>francs CFA (XOF)</strong>. Le prix d’un document est un montant entier en FCFA. La commission est calculée sur le prix de vente et arrondie à deux décimales dans les écritures ; l’affichage peut arrondir au franc le plus proche sans modifier le solde réel.</p>
+  <p>Le prix et le taux de commission sont figés au moment de la création de la commande. Une modification ultérieure du barème ne s’applique pas aux ventes déjà réglées.</p>
+
+  <h2>1.5 Ce qu’Archivia n’est pas</h2>
+  <ul>
+    <li><strong>Pas une banque.</strong> Les soldes vendeurs sont des soldes internes en attente de versement ; ils ne produisent pas d’intérêts et ne constituent pas un compte bancaire.</li>
+    <li><strong>Pas une ligne de crédit.</strong> Les crédits doivent être achetés ou gagnés avant d’être utilisés. Aucun découvert n’est autorisé.</li>
+    <li><strong>Pas un placement.</strong> Acheter des crédits ne génère aucun rendement. Les crédits ne peuvent pas être revendus ni convertis en argent.</li>
+  </ul>
+
+  <div class="callout gold">
+    <div class="label">À retenir</div>
+    <p>Un crédit n’est pas un franc. Un franc peut acheter des crédits ; l’inverse n’est pas possible. La commission, elle, est prélevée en francs sur une vente, jamais sur un dépôt de document.</p>
+  </div>
+</section>
+
+<!-- ===================== PARTIE 02 ===================== -->
+<section class="part">
+  <div class="part-head">
+    <div class="part-no">02</div>
+    <div>
+      <p class="kicker">Partie 02 · Accès</p>
+      <h1>Un compte, trois niveaux d’accès</h1>
+      <p class="part-intro">Consulter, télécharger et vendre ne demandent pas les mêmes vérifications. Chaque niveau protège une étape différente du parcours financier.</p>
+    </div>
+  </div>
+
+  <h2>2.1 Créer et activer son compte</h2>
+  <div class="steps">
+    <div class="step"><div class="step-no">1</div><div class="step-body"><div class="t">S’inscrire</div><div class="d">Avec une adresse e-mail et un mot de passe, ou avec un compte Google. Le compte est gratuit.</div></div></div>
+    <div class="step"><div class="step-no">2</div><div class="step-body"><div class="t">Vérifier l’adresse e-mail</div><div class="d">Un code à six chiffres est envoyé. Il confirme que l’adresse appartient bien au titulaire du compte.</div></div></div>
+    <div class="step"><div class="step-no">3</div><div class="step-body"><div class="t">Se connecter</div><div class="d">La session ouvre l’accès aux fonctionnalités autorisées par le niveau de vérification atteint.</div></div></div>
+  </div>
+
+  <h2>2.2 Ce que la vérification débloque</h2>
+  <table>
+    <thead><tr><th style="width:52%">Action</th><th>Compte non vérifié</th><th>Compte vérifié</th></tr></thead>
+    <tbody>
+      <tr><td>Consulter le catalogue</td><td>Oui</td><td>Oui</td></tr>
+      <tr><td>Télécharger un document</td><td>Non</td><td>Oui</td></tr>
+      <tr><td>Déposer un document</td><td>Non</td><td>Oui</td></tr>
+      <tr><td>Payer en ligne un pack de crédits</td><td>Non</td><td>Oui</td></tr>
+      <tr><td>Acheter un document payant</td><td>Non</td><td>Oui</td></tr>
+      <tr><td>Demander un profil vendeur</td><td>Non</td><td>Oui, puis validation</td></tr>
+      <tr><td>Générer un lien de partage</td><td>Non</td><td>Oui</td></tr>
+    </tbody>
+  </table>
+
+  <h2>2.3 Le profil vendeur</h2>
+  <p>Le profil vendeur est distinct du compte. Il permet de recevoir des gains et de demander des retraits. La demande comporte le réseau Mobile Money (T-Money ou Moov), le numéro de retrait et le pays. L’équipe examine la demande avant de l’approuver.</p>
+  <div class="grid grid-2">
+    <div class="card">
+      <h3>Demande approuvée</h3>
+      <p>Le vendeur peut publier des documents payants, suivre ses ventes et demander des retraits sur le numéro enregistré.</p>
+    </div>
+    <div class="card">
+      <h3>Demande refusée ou en attente</h3>
+      <p>Aucun retrait n’est possible. Le vendeur peut corriger ses informations et renvoyer une demande. Un seul profil est actif par compte.</p>
+    </div>
+  </div>
+
+  <h2>2.4 Protéger son compte</h2>
+  <ul>
+    <li>Utiliser un mot de passe unique, différent de celui de la messagerie.</li>
+    <li>Ne jamais communiquer le code reçu par e-mail ou par SMS. Archivia ne le demande jamais.</li>
+    <li>Vérifier l’adresse du site avant de saisir un identifiant ou un paiement.</li>
+    <li>Se déconnecter sur un appareil partagé.</li>
+    <li>Signaler immédiatement une connexion ou un paiement inattendu.</li>
+  </ul>
+
+  <div class="callout warn">
+    <div class="label">Attention</div>
+    <p>Un compte non vérifié peut consulter le catalogue, mais ne peut ni télécharger, ni déposer, ni acheter un document, ni payer en ligne. La vérification n’est pas un simple réglage : elle conditionne les opérations financières.</p>
+  </div>
+</section>
+
+<!-- ===================== PARTIE 03 ===================== -->
+<section class="part">
+  <div class="part-head">
+    <div class="part-no">03</div>
+    <div>
+      <p class="kicker">Partie 03 · Le cœur du système</p>
+      <h1>Deux sortes de crédits, deux usages</h1>
+      <p class="part-intro">Le solde peut contenir des crédits gagnés et des crédits payants. Ils ne sont pas interchangeables pour toutes les opérations. Cette distinction explique la plupart des messages « crédits insuffisants ».</p>
+    </div>
+  </div>
+
+  <h2>3.1 Crédits gagnés et crédits payants</h2>
+  <table>
+    <thead><tr><th style="width:30%">Critère</th><th>Crédits gagnés</th><th>Crédits payants</th></tr></thead>
+    <tbody>
+      <tr><td>Origine</td><td>Bienvenue, dépôt d’un document public</td><td>Achat d’un pack, bonus éventuel</td></tr>
+      <tr><td>Solde interne</td><td><em>credits</em></td><td><em>paid_credits</em></td></tr>
+      <tr><td>Téléchargement d’un document public</td><td>Oui, en priorité</td><td>Oui, après les crédits gagnés</td></tr>
+      <tr><td>Dépôt d’un document privé</td><td><strong>Non</strong></td><td><strong>Oui, 1 crédit</strong></td></tr>
+      <tr><td>Mise en avant</td><td>Oui, après les crédits payants</td><td>Oui, en priorité</td></tr>
+      <tr><td>Achat d’un document payant</td><td>Non</td><td>Non : le paiement se fait en FCFA</td></tr>
+      <tr><td>Conversion en argent</td><td>Non</td><td>Non</td></tr>
+      <tr><td>Expiration</td><td>Tant que le compte est actif</td><td>Tant que le compte est actif</td></tr>
+    </tbody>
+  </table>
+  <p class="table-note">Les crédits gagnés récompensent la publication. Les crédits payants financent les services privés et les options. Aucun des deux ne peut être retiré en argent.</p>
+
+  <h2>3.2 D’où viennent les crédits</h2>
+  <div class="grid grid-3">
+    <div class="card"><div class="tag">Bienvenue</div><div class="big">2 crédits</div><p>Offerts une seule fois à l’ouverture du compte, selon le réglage actuel. Ce sont des crédits gagnés.</p></div>
+    <div class="card"><div class="tag">Publication</div><div class="big">+2 crédits</div><p>Ajoutés après chaque dépôt de document public accepté, y compris si le document est mis en vente.</p></div>
+    <div class="card"><div class="tag">Achat</div><div class="big">10 à 60</div><p>Les packs ajoutent des crédits payants. Un bonus éventuel est ajouté au même solde, avant utilisation.</p></div>
+  </div>
+
+  <h2>3.3 À quoi servent les crédits</h2>
+  <table>
+    <thead><tr><th style="width:38%">Opération</th><th class="num">Coût</th><th>Crédits utilisés</th><th>Rend des crédits</th></tr></thead>
+    <tbody>
+      <tr><td>Télécharger un document public sans prix</td><td class="num">1</td><td>Gagnés d’abord, puis payants</td><td>Non</td></tr>
+      <tr><td>Déposer un document privé</td><td class="num">1</td><td>Payants uniquement</td><td>Non</td></tr>
+      <tr><td>Mettre un document en avant</td><td class="num">10</td><td>Payants d’abord, puis gagnés</td><td>Non</td></tr>
+      <tr><td>Déposer un document public</td><td class="num">0</td><td>Aucun</td><td><strong>+2 gagnés</strong></td></tr>
+      <tr><td>Acheter un document payant</td><td class="num">FCFA</td><td>Aucun</td><td>Non</td></tr>
+      <tr><td>Télécharger à nouveau un document déjà obtenu</td><td class="num">0</td><td>Aucun</td><td>Non</td></tr>
+    </tbody>
+  </table>
+  <p class="table-note">Un document privé n’est pas publié au catalogue. Son auteur y accède sans nouveau crédit ; le crédit payant est consommé au moment du dépôt.</p>
+
+  <h2>3.4 L’ordre d’imputation, en pratique</h2>
+  <p>L’ordre n’est pas le même selon l’opération. C’est ce qui détermine si un solde est suffisant ou non.</p>
+  <div class="grid grid-2">
+    <div class="card">
+      <h3>Téléchargement public</h3>
+      <p><strong>Gagnés → payants.</strong> Un compte avec 2 crédits gagnés et 5 crédits payants télécharge deux documents publics sans toucher aux crédits payants. Le troisième téléchargement entame les crédits payants.</p>
+    </div>
+    <div class="card">
+      <h3>Dépôt privé</h3>
+      <p><strong>Payants uniquement.</strong> Un compte avec 5 crédits gagnés et 0 crédit payant ne peut pas déposer un document privé. Il doit d’abord acheter un pack.</p>
+    </div>
+    <div class="card">
+      <h3>Mise en avant</h3>
+      <p><strong>Payants → gagnés.</strong> Avec 2 crédits gagnés et 10 crédits payants, une mise en avant à 10 crédits consomme les 10 payants et laisse les 2 gagnés.</p>
+    </div>
+    <div class="card">
+      <h3>Dépôt public</h3>
+      <p><strong>Aucun débit.</strong> Le dépôt est gratuit et ajoute 2 crédits gagnés. Le solde augmente, même si le document est ensuite proposé à la vente.</p>
+    </div>
+  </div>
+
+  <h2>3.5 Quatre exemples chiffrés</h2>
+  <table>
+    <thead><tr><th style="width:18%">Situation</th><th>Solde de départ</th><th>Opération</th><th>Résultat</th></tr></thead>
+    <tbody>
+      <tr><td>A</td><td>2 gagnés, 0 payant</td><td>Deux téléchargements publics</td><td>0 gagné, 0 payant. Le troisième est refusé.</td></tr>
+      <tr><td>B</td><td>5 gagnés, 0 payant</td><td>Dépôt privé</td><td>Refusé : il manque 1 crédit payant.</td></tr>
+      <tr><td>C</td><td>5 gagnés, 10 payants</td><td>Achat d’un pack de 10, puis dépôt privé</td><td>5 gagnés, 9 payants. Aucun crédit gagné pour le dépôt privé.</td></tr>
+      <tr><td>D</td><td>0 gagné, 0 payant</td><td>Dépôt public</td><td>2 gagnés, 0 payant.</td></tr>
+    </tbody>
+  </table>
+
+  <h2>3.6 Durée de vie, transfert et remboursement</h2>
+  <ul>
+    <li><strong>Pas d’expiration pendant la vie du compte.</strong> Les crédits restent disponibles tant que le compte est actif. La suppression du compte entraîne leur perte.</li>
+    <li><strong>Personnels et non transférables.</strong> Un crédit ne peut pas être envoyé à un autre compte, revendu ou échangé.</li>
+    <li><strong>Sans valeur monétaire.</strong> Les crédits ne sont pas une monnaie électronique et ne peuvent pas être retirés en argent.</li>
+    <li><strong>Non remboursables une fois utilisés.</strong> Une exception s’applique en cas d’erreur de paiement, de double débit ou de disposition légale contraire.</li>
+  </ul>
+
+  <div class="callout warn">
+    <div class="label">Fraude et abus</div>
+    <p>Les comptes multiples créés pour cumuler les crédits de bienvenue, les fichiers vides ou dupliqués, les fausses transactions et l’automatisation des dépôts peuvent entraîner la suspension du compte et l’annulation des crédits concernés.</p>
+  </div>
+</section>
+
+<!-- ===================== PARTIE 04 ===================== -->
+<section class="part">
+  <div class="part-head">
+    <div class="part-no">04</div>
+    <div>
+      <p class="kicker">Partie 04 · Recharger</p>
+      <h1>Trois façons de payer, un même solde</h1>
+      <p class="part-intro">Un pack s’achète en une fois, sans abonnement ni reconduction. Les trois parcours alimentent le même solde de crédits payants.</p>
+    </div>
+  </div>
+
+  <h2>4.1 Les packs en vigueur</h2>
+  <table>
+    <thead><tr><th>Pack</th><th class="num">Crédits</th><th class="num">Bonus</th><th class="num">Total</th><th class="num">Prix</th><th class="num">Prix par crédit</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Découverte</strong></td><td class="num">10</td><td class="num">0</td><td class="num">10</td><td class="num">500&nbsp;FCFA</td><td class="num">50,00&nbsp;FCFA</td></tr>
+      <tr><td><strong>Confort</strong></td><td class="num">30</td><td class="num">0</td><td class="num">30</td><td class="num">1&nbsp;200&nbsp;FCFA</td><td class="num">40,00&nbsp;FCFA</td></tr>
+      <tr><td><strong>Passion</strong> <span class="small">(meilleur rapport)</span></td><td class="num">60</td><td class="num">0</td><td class="num">60</td><td class="num">2&nbsp;000&nbsp;FCFA</td><td class="num">33,33&nbsp;FCFA</td></tr>
+    </tbody>
+  </table>
+  <p class="table-note">Le bonus est actuellement de 0 sur les trois packs. Si l’administration active un bonus, il est affiché avant paiement et ajouté aux crédits payants.</p>
+
+  <h2>4.2 Les trois moyens de paiement</h2>
+  <div class="grid grid-3">
+    <div class="card">
+      <div class="tag">En ligne</div>
+      <div class="big">SasPay</div>
+      <p>Vous êtes redirigé vers la page de paiement sécurisée du prestataire. Les moyens disponibles y sont indiqués. Les crédits sont ajoutés dès que le prestataire confirme.</p>
+    </div>
+    <div class="card">
+      <div class="tag">Paiement direct</div>
+      <div class="big">SoftPay</div>
+      <p>Vous saisissez votre numéro et votre opérateur. Une demande est envoyée sur le téléphone. Vous confirmez avec le code SMS ou OTP, puis les crédits sont ajoutés.</p>
+    </div>
+    <div class="card">
+      <div class="tag">Manuel</div>
+      <div class="big">Mobile Money</div>
+      <p>Vous payez le montant exact au numéro officiel, puis vous saisissez l’identifiant de transaction. Un administrateur vérifie et ajoute les crédits.</p>
+    </div>
+  </div>
+
+  <div class="callout">
+    <div class="label">Numéros officiels pour le paiement manuel</div>
+    <p><strong>T-Money :</strong> +228 91 03 87 27 &nbsp;·&nbsp; <strong>Moov Money :</strong> +228 99 16 35 62 &nbsp;·&nbsp; <strong>Bénéficiaire :</strong> ARCHIVIA.</p>
+    <p class="small" style="margin-top:1.5mm">Ces numéros sont également affichés sur la page d’achat. N’envoyez jamais un paiement à un autre numéro, même si une personne se présente comme membre de l’équipe.</p>
+  </div>
+
+  <h2>4.3 Le paiement manuel, étape par étape</h2>
+  <div class="steps">
+    <div class="step"><div class="step-no">1</div><div class="step-body"><div class="t">Choisir un pack et un opérateur</div><div class="d">Le récapitulatif affiche le nombre de crédits, le bonus éventuel, le montant exact et la référence de commande.</div></div></div>
+    <div class="step"><div class="step-no">2</div><div class="step-body"><div class="t">Payer le montant exact</div><div class="d">Envoyez le montant au numéro officiel de l’opérateur choisi. Indiquez la référence dans le motif si l’application le permet.</div></div></div>
+    <div class="step"><div class="step-no">3</div><div class="step-body"><div class="t">Conserver l’identifiant de transaction</div><div class="d">Il figure dans le SMS de confirmation de l’opérateur. Sans lui, la vérification n’est pas possible.</div></div></div>
+    <div class="step"><div class="step-no">4</div><div class="step-body"><div class="t">Confirmer sur Archivia</div><div class="d">Saisissez l’identifiant de transaction et le nom utilisé pour le paiement, puis envoyez la commande pour validation.</div></div></div>
+    <div class="step"><div class="step-no">5</div><div class="step-body"><div class="t">Attendre la validation</div><div class="d">La commande passe en validation. Les crédits sont ajoutés après vérification par l’équipe, avec une notification.</div></div></div>
+  </div>
+
+  <h2>4.4 Les statuts d’une commande</h2>
+  <table>
+    <thead><tr><th style="width:24%">Statut</th><th>Signification</th><th>Ce que vous pouvez faire</th></tr></thead>
+    <tbody>
+      <tr><td><strong>À payer</strong></td><td>La commande est créée, le paiement n’a pas encore été envoyé.</td><td>Payer, puis saisir l’identifiant. Annuler si vous renoncez.</td></tr>
+      <tr><td><strong>En validation</strong></td><td>L’identifiant a été soumis, l’équipe vérifie le paiement.</td><td>Attendre la notification. Ne pas créer de commande en double.</td></tr>
+      <tr><td><strong>Paiement en cours</strong></td><td>Le prestataire en ligne traite la transaction.</td><td>Attendre la confirmation automatique.</td></tr>
+      <tr><td><strong>Approuvée</strong></td><td>Le paiement est confirmé, les crédits sont ajoutés.</td><td>Utiliser les crédits. Conserver la référence.</td></tr>
+      <tr><td><strong>Refusée</strong></td><td>Le paiement n’a pas pu être vérifié.</td><td>Vérifier l’identifiant ou contacter l’équipe avec la référence.</td></tr>
+      <tr><td><strong>Annulée</strong></td><td>La commande a été annulée avant paiement.</td><td>Créer une nouvelle commande si nécessaire.</td></tr>
+    </tbody>
+  </table>
+
+  <h2>4.5 Délais, doublons et suivi</h2>
+  <p>Le paiement en ligne est généralement confirmé en quelques instants. Le paiement manuel dépend de la vérification : la page de crédits et les notifications indiquent le changement de statut. Un compte peut avoir au maximum <strong>trois commandes actives</strong> à la fois.</p>
+  <p>Si vous avez payé mais que les crédits n’apparaissent pas, ne créez pas immédiatement une deuxième commande. Vérifiez le statut, puis contactez l’équipe avec la référence, l’identifiant de transaction, le montant, l’opérateur et la date.</p>
+
+  <div class="callout gold">
+    <div class="label">Bon réflexe</div>
+    <p>Conservez la référence <strong>AC-…</strong> et l’identifiant de transaction jusqu’à l’ajout des crédits. Ce sont les deux informations qui permettent de retrouver un paiement.</p>
+  </div>
+</section>
+
+<!-- ===================== PARTIE 05 ===================== -->
+<section class="part">
+  <div class="part-head">
+    <div class="part-no">05</div>
+    <div>
+      <p class="kicker">Partie 05 · Acheter</p>
+      <h1>Payer un document, pas un accès temporaire</h1>
+      <p class="part-intro">Un document payant s’achète en francs CFA. L’achat ouvre un droit d’usage personnel sur le fichier ; il ne s’agit ni d’un abonnement ni d’un transfert de propriété intellectuelle.</p>
+    </div>
+  </div>
+
+  <h2>5.1 Quels documents sont payants</h2>
+  <p>Un document est proposé au paiement lorsqu’il est <strong>public</strong>, que son prix est supérieur à zéro et que la vente est active sur la plateforme. Le prix est fixé par le vendeur, avec un minimum de <strong>500&nbsp;FCFA</strong>. Un document privé n’est pas vendu au catalogue.</p>
+
+  <h2>5.2 Le parcours d’achat</h2>
+  <div class="steps">
+    <div class="step"><div class="step-no">1</div><div class="step-body"><div class="t">Consulter l’aperçu</div><div class="d">Le titre, la description, l’auteur, le prix et un aperçu limité permettent de vérifier le contenu avant de payer.</div></div></div>
+    <div class="step"><div class="step-no">2</div><div class="step-body"><div class="t">Payer</div><div class="d">Le paiement est traité par SasPay. Le montant et les frais éventuels sont affichés avant validation.</div></div></div>
+    <div class="step"><div class="step-no">3</div><div class="step-body"><div class="t">Recevoir la confirmation</div><div class="d">L’accès est ouvert lorsque le prestataire confirme la transaction. Une notification est envoyée.</div></div></div>
+    <div class="step"><div class="step-no">4</div><div class="step-body"><div class="t">Télécharger</div><div class="d">Le document apparaît dans « Mes achats ». Le téléchargement reste disponible sans nouveau paiement.</div></div></div>
+  </div>
+
+  <h2>5.3 Prix, frais et commission</h2>
+  <table>
+    <thead><tr><th style="width:30%">Élément</th><th>Règle appliquée à l’acheteur</th></tr></thead>
+    <tbody>
+      <tr><td>Prix du document</td><td>Fixé par le vendeur, minimum 500&nbsp;FCFA. Il est affiché avant l’achat.</td></tr>
+      <tr><td>Frais du prestataire</td><td>Ajoutés au moment du paiement et affichés avant validation. Ils dépendent du moyen de paiement.</td></tr>
+      <tr><td>Commission Archivia</td><td>Déjà comprise dans le prix : elle est déduite de la part du vendeur, pas ajoutée à la facture de l’acheteur.</td></tr>
+      <tr><td>Total à payer</td><td>Prix du document + frais éventuels du prestataire.</td></tr>
+    </tbody>
+  </table>
+  <p class="table-note">Le prix affiché sur la fiche est celui du vendeur. Le récapitulatif de paiement, seul, indique le montant total effectivement débité.</p>
+
+  <h2>5.4 Ce que l’achat autorise</h2>
+  <div class="grid grid-2">
+    <div class="card">
+      <h3>Autorisé</h3>
+      <ul>
+        <li>Télécharger le fichier pour un usage personnel.</li>
+        <li>Le conserver et le consulter hors ligne.</li>
+        <li>Le citer en indiquant l’auteur et la source.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Interdit sans accord</h3>
+      <ul>
+        <li>Revendre le fichier ou le redistribuer.</li>
+        <li>Le publier sur un autre site ou un réseau social.</li>
+        <li>Le présenter comme votre propre création.</li>
+      </ul>
+    </div>
+  </div>
+
+  <h2>5.5 Téléchargements et conservation</h2>
+  <p>Un document acheté peut être téléchargé à nouveau depuis « Mes achats » sans nouveau débit. Conservez une copie du fichier et la référence de commande : l’accès dépend du compte et de la disponibilité du document sur la plateforme.</p>
+
+  <h2>5.6 Litiges et remboursements</h2>
+  <p>Si le fichier est illisible, ne correspond pas à la description ou si le paiement a été débité sans ouvrir l’accès, contactez l’équipe avec la référence de commande. Chaque situation est examinée avant le versement au vendeur. Un contenu déjà téléchargé n’est en principe pas remboursable, sauf disposition légale impérative ou contenu inaccessible.</p>
+
+  <div class="callout warn">
+    <div class="label">Hors plateforme</div>
+    <p>Une transaction conclue directement avec un vendeur, notamment par WhatsApp, ne passe pas par le paiement intégré. Archivia ne peut pas garantir son traitement, la livraison du fichier ni un remboursement.</p>
+  </div>
+</section>
+
+<!-- ===================== PARTIE 06 ===================== -->
+<section class="part">
+  <div class="part-head">
+    <div class="part-no">06</div>
+    <div>
+      <p class="kicker">Partie 06 · Vendre</p>
+      <h1>De la publication au versement Mobile Money</h1>
+      <p class="part-intro">Vendre suppose un compte vérifié, un profil vendeur approuvé et un document dont vous détenez les droits. Le parcours financier va de la confirmation du paiement au retrait.</p>
+    </div>
+  </div>
+
+  <h2>6.1 Les conditions à remplir</h2>
+  <div class="grid grid-2">
+    <div class="card">
+      <h3>Compte et profil</h3>
+      <ul>
+        <li>Adresse e-mail vérifiée.</li>
+        <li>Profil vendeur approuvé par l’équipe.</li>
+        <li>Numéro Mobile Money valide enregistré.</li>
+        <li>Un seul profil vendeur actif par compte.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Document</h3>
+      <ul>
+        <li>Droits de diffusion détenus.</li>
+        <li>Visibilité publique pour une mise en vente.</li>
+        <li>Prix minimum de 500&nbsp;FCFA.</li>
+        <li>Contenu conforme aux CGU et à la loi.</li>
+      </ul>
+    </div>
+  </div>
+
+  <h2>6.2 Publier et fixer le prix</h2>
+  <p>Le dépôt d’un document public est gratuit et rapporte <strong>2 crédits gagnés</strong>, qu’il soit gratuit ou mis en vente. Le vendeur choisit ensuite son prix, à partir de 500&nbsp;FCFA. Un document privé n’est pas proposé à la vente : il reste réservé à son auteur et à l’administration, sauf partage explicite par lien.</p>
+  <p>Le prix et la commission sont figés au moment de la commande. Une modification du prix ou du taux ne s’applique qu’aux ventes suivantes.</p>
+
+  <h2>6.3 La commission, calculée sur le prix de vente</h2>
+  <div class="callout gold">
+    <div class="label">Formule</div>
+    <p><strong>Part vendeur = prix de vente − (prix de vente × 10&nbsp;%)</strong><br>
+    <strong>Commission Archivia = prix de vente × 10&nbsp;%</strong></p>
+  </div>
+  <table>
+    <thead><tr><th class="num">Prix de vente</th><th class="num">Commission (10&nbsp;%)</th><th class="num">Part vendeur (90&nbsp;%)</th></tr></thead>
+    <tbody>
+      <tr><td class="num">500&nbsp;FCFA</td><td class="num">50&nbsp;FCFA</td><td class="num">450&nbsp;FCFA</td></tr>
+      <tr><td class="num">1&nbsp;000&nbsp;FCFA</td><td class="num">100&nbsp;FCFA</td><td class="num">900&nbsp;FCFA</td></tr>
+      <tr><td class="num">1&nbsp;500&nbsp;FCFA</td><td class="num">150&nbsp;FCFA</td><td class="num">1&nbsp;350&nbsp;FCFA</td></tr>
+      <tr><td class="num">2&nbsp;000&nbsp;FCFA</td><td class="num">200&nbsp;FCFA</td><td class="num">1&nbsp;800&nbsp;FCFA</td></tr>
+      <tr><td class="num">5&nbsp;000&nbsp;FCFA</td><td class="num">500&nbsp;FCFA</td><td class="num">4&nbsp;500&nbsp;FCFA</td></tr>
+      <tr><td class="num">10&nbsp;000&nbsp;FCFA</td><td class="num">1&nbsp;000&nbsp;FCFA</td><td class="num">9&nbsp;000&nbsp;FCFA</td></tr>
+      <tr><td class="num">25&nbsp;000&nbsp;FCFA</td><td class="num">2&nbsp;500&nbsp;FCFA</td><td class="num">22&nbsp;500&nbsp;FCFA</td></tr>
+    </tbody>
+  </table>
+  <p class="table-note">Les frais du prestataire de paiement ne sont pas déduits de la part vendeur. Ils sont ajoutés à l’acheteur ou pris en charge par la plateforme selon le mode configuré, et figurent sur le récapitulatif de paiement.</p>
+
+  <h2>6.4 Ce qui se passe après une vente</h2>
+  <div class="steps">
+    <div class="step"><div class="step-no">1</div><div class="step-body"><div class="t">L’acheteur paie</div><div class="d">Le prix et les frais éventuels sont réglés via SasPay. La commande est créée avec le prix et la commission du moment.</div></div></div>
+    <div class="step"><div class="step-no">2</div><div class="step-body"><div class="t">Le prestataire confirme</div><div class="d">Archivia reçoit une notification signée, vérifie son authenticité et enregistre le paiement une seule fois.</div></div></div>
+    <div class="step"><div class="step-no">3</div><div class="step-body"><div class="t">L’accès est ouvert</div><div class="d">L’acheteur obtient le document dans « Mes achats ». La vente passe au statut approuvé.</div></div></div>
+    <div class="step"><div class="step-no">4</div><div class="step-body"><div class="t">La part vendeur est créditée</div><div class="d">90&nbsp;% du prix sont inscrits au ledger vendeur, avec une date de disponibilité fixée à 48&nbsp;h après la vente.</div></div></div>
+    <div class="step"><div class="step-no">5</div><div class="step-body"><div class="t">Le solde devient retirable</div><div class="d">Après le délai de sécurité, le montant entre dans le solde disponible. Le vendeur peut demander un retrait.</div></div></div>
+    <div class="step"><div class="step-no">6</div><div class="step-body"><div class="t">Le versement est traité</div><div class="d">La demande est vérifiée, puis le montant est envoyé au numéro Mobile Money enregistré.</div></div></div>
+  </div>
+
+  <h2>6.5 Comprendre les trois soldes</h2>
+  <table>
+    <thead><tr><th style="width:26%">Solde</th><th>Définition</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Solde total</strong></td><td>Somme des ventes créditées, diminuée des retraits déjà payés.</td></tr>
+      <tr><td><strong>Solde disponible</strong></td><td>Part des ventes dont le délai de 48&nbsp;h est écoulé, moins les retraits en cours de traitement.</td></tr>
+      <tr><td><strong>En attente de disponibilité</strong></td><td>Ventes récentes encore dans le délai de sécurité. Elles ne peuvent pas être retirées.</td></tr>
+      <tr><td><strong>Réservé</strong></td><td>Montant d’un retrait déjà demandé et non encore payé. Il ne peut pas être redemandé.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ===================== PARTIE 06 (suite) ===================== -->
+<section class="part">
+  <div class="part-head">
+    <div class="part-no">06</div>
+    <div>
+      <p class="kicker">Partie 06 · Suite</p>
+      <h1>Demander un retrait, sans mauvaise surprise</h1>
+      <p class="part-intro">Le retrait transforme un solde vendeur en Mobile Money. Il est réservé dès la demande, contrôlé une dernière fois, puis versé sur le numéro enregistré.</p>
+    </div>
+  </div>
+
+  <h2>6.6 Les limites et les règles</h2>
+  <div class="kv">
+    <div class="kv-row"><div class="k">Montant minimum par demande</div><div class="v">5&nbsp;000&nbsp;FCFA</div></div>
+    <div class="kv-row"><div class="k">Montant maximum par demande</div><div class="v">500&nbsp;000&nbsp;FCFA</div></div>
+    <div class="kv-row"><div class="k">Retraits actifs simultanés</div><div class="v">1</div></div>
+    <div class="kv-row"><div class="k">Délai de disponibilité après une vente</div><div class="v">48&nbsp;h</div></div>
+    <div class="kv-row"><div class="k">Destination</div><div class="v">Numéro Mobile Money du profil vendeur</div></div>
+    <div class="kv-row"><div class="k">Validation</div><div class="v">Contrôle de l’équipe, puis versement</div></div>
+  </div>
+
+  <h2>6.7 Comment demander un retrait</h2>
+  <div class="steps">
+    <div class="step"><div class="step-no">1</div><div class="step-body"><div class="t">Vérifier le solde disponible</div><div class="d">Le tableau de bord distingue le solde total, le solde disponible, les montants en attente de délai et le montant réservé.</div></div></div>
+    <div class="step"><div class="step-no">2</div><div class="step-body"><div class="t">Saisir un montant dans les limites</div><div class="d">Le montant doit être compris entre 5&nbsp;000 et 500&nbsp;000&nbsp;FCFA, et ne pas dépasser le solde disponible.</div></div></div>
+    <div class="step"><div class="step-no">3</div><div class="step-body"><div class="t">Envoyer la demande</div><div class="d">Le montant est immédiatement réservé. Un seul retrait peut être actif à la fois.</div></div></div>
+    <div class="step"><div class="step-no">4</div><div class="step-body"><div class="t">Attendre le contrôle et le versement</div><div class="d">L’équipe vérifie le solde et les coordonnées, puis déclenche le versement. Le statut évolue dans l’espace vendeur.</div></div></div>
+  </div>
+
+  <h2>6.8 Les statuts d’un retrait</h2>
+  <table>
+    <thead><tr><th style="width:24%">Statut</th><th>Signification</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Demandé</strong></td><td>La demande est enregistrée et le montant est réservé.</td></tr>
+      <tr><td><strong>Validé</strong></td><td>L’équipe a approuvé la demande ; le versement est en préparation.</td></tr>
+      <tr><td><strong>En cours</strong></td><td>Le versement est en traitement chez le prestataire.</td></tr>
+      <tr><td><strong>Payé</strong></td><td>Le montant a été envoyé au numéro Mobile Money enregistré.</td></tr>
+      <tr><td><strong>Échoué</strong></td><td>Le versement n’a pas abouti. Le motif est indiqué ; l’équipe peut être contactée.</td></tr>
+      <tr><td><strong>Annulé</strong></td><td>La demande a été annulée, par exemple si le solde n’était plus suffisant.</td></tr>
+    </tbody>
+  </table>
+
+  <h2>6.9 Exemple complet</h2>
+  <div class="note">
+    <p><strong>Vente 1 :</strong> 2&nbsp;000&nbsp;FCFA → commission 200&nbsp;FCFA → part vendeur 1&nbsp;800&nbsp;FCFA.</p>
+    <p><strong>Vente 2 :</strong> 3&nbsp;500&nbsp;FCFA → commission 350&nbsp;FCFA → part vendeur 3&nbsp;150&nbsp;FCFA.</p>
+    <p><strong>Après 48&nbsp;h :</strong> 1&nbsp;800 + 3&nbsp;150 = <strong>4&nbsp;950&nbsp;FCFA</strong> disponibles. Le minimum de retrait étant de 5&nbsp;000&nbsp;FCFA, la demande est encore bloquée.</p>
+    <p><strong>Vente 3 :</strong> 1&nbsp;000&nbsp;FCFA → part vendeur 900&nbsp;FCFA. Le solde disponible atteint <strong>5&nbsp;850&nbsp;FCFA</strong>.</p>
+    <p><strong>Retrait :</strong> une demande de 5&nbsp;000&nbsp;FCFA est possible ; 850&nbsp;FCFA restent disponibles.</p>
+  </div>
+
+  <h2>6.10 Cas particuliers</h2>
+  <ul>
+    <li><strong>Paiement échoué :</strong> la vente n’est pas approuvée et aucun montant n’est crédité au vendeur.</li>
+    <li><strong>Litige ou remboursement :</strong> le versement peut être suspendu le temps de la vérification. Une correction du solde peut être appliquée.</li>
+    <li><strong>Coordonnées incorrectes :</strong> un retrait peut échouer. Le vendeur doit corriger son profil avant une nouvelle demande.</li>
+    <li><strong>Suppression du compte :</strong> demandez le versement de votre solde avant toute suppression. Les données et le solde associés sont perdus.</li>
+    <li><strong>Fiscalité :</strong> les sommes versées sont brutes. Chaque vendeur reste responsable de leur déclaration selon la réglementation applicable.</li>
+  </ul>
+
+  <div class="callout warn">
+    <div class="label">Un seul retrait à la fois</div>
+    <p>Un retrait actif réserve son montant. Une deuxième demande est refusée tant que la première n’est pas payée ou annulée. Cela évite de réserver deux fois le même solde.</p>
+  </div>
+</section>
+
+<!-- ===================== PARTIE 07 ===================== -->
+<section class="part">
+  <div class="part-head">
+    <div class="part-no">07</div>
+    <div>
+      <p class="kicker">Partie 07 · Options</p>
+      <h1>Des options claires, jamais imposées</h1>
+      <p class="part-intro">La mise en avant, le badge vérifié et les bonus sont des choix. Aucun abonnement, aucune reconduction automatique, aucune option activée par défaut.</p>
+    </div>
+  </div>
+
+  <h2>7.1 La mise en avant</h2>
+  <div class="grid grid-2">
+    <div class="card">
+      <div class="tag">Visibilité</div>
+      <div class="big">10 crédits · 30 jours</div>
+      <p>Le document est placé en tête du catalogue et de la page de son auteur pendant la durée indiquée. L’activation est immédiate après débit des crédits.</p>
+    </div>
+    <div class="card">
+      <h3>Règles</h3>
+      <ul>
+        <li>Réservée aux documents dont vous êtes l’auteur.</li>
+        <li>Crédits payants utilisés en priorité, puis crédits gagnés.</li>
+        <li>Prolongeable en repayant le coût indiqué.</li>
+        <li>Non remboursée si le document est retiré avant la fin.</li>
+        <li>Aucune vente garantie : la visibilité ne remplace pas la qualité du document.</li>
+      </ul>
+    </div>
+  </div>
+
+  <h2>7.2 Le badge vendeur vérifié</h2>
+  <div class="grid grid-2">
+    <div class="card">
+      <div class="tag">Confiance</div>
+      <div class="big">Gratuit</div>
+      <p>Le badge distingue les vendeurs dont l’activité et les informations ont été vérifiées. Il est attribué manuellement, sans frais et sans commission supplémentaire.</p>
+    </div>
+    <div class="card">
+      <h3>Attribution et retrait</h3>
+      <ul>
+        <li>Demande examinée par l’équipe.</li>
+        <li>Aucun paiement demandé pour l’obtenir.</li>
+        <li>Peut être retiré en cas de manquement aux règles ou de signalements répétés.</li>
+        <li>Ne modifie ni le prix des documents ni le taux de commission.</li>
+      </ul>
+    </div>
+  </div>
+
+  <h2>7.3 Les bonus de packs</h2>
+  <p>Un pack peut inclure des crédits bonus. Le bonus est indiqué sur la page d’achat avant paiement, ajouté au moment de la confirmation et versé sur le solde de crédits payants. Il suit les mêmes règles d’utilisation que les crédits achetés. À la date de ce guide, les trois packs ont un bonus de 0.</p>
+
+  <h2>7.4 Le dépôt public, seule récompense automatique</h2>
+  <p>Chaque document public accepté ajoute <strong>2 crédits gagnés</strong>. Ce montant est un réglage de la plateforme : il peut évoluer. Le dépôt privé, lui, ne rapporte aucun crédit et coûte 1 crédit payant. Il n’existe pas d’autre récompense automatique liée à la publication.</p>
+
+  <h2>7.5 Ce que les options ne garantissent pas</h2>
+  <ul>
+    <li>Un nombre de vues ou de ventes minimal.</li>
+    <li>Une position permanente dans le catalogue au-delà de la durée payée.</li>
+    <li>Le remboursement des crédits si le document est retiré ou supprimé.</li>
+    <li>Une modification de la commission ou du prix de vente.</li>
+  </ul>
+
+  <div class="callout gold">
+    <div class="label">À retenir</div>
+    <p>Les options se paient en crédits, pas en francs. Elles ne changent ni le prix du document ni la commission. Un document peut être vendu sans aucune option.</p>
+  </div>
+</section>
+
+<!-- ===================== PARTIE 08 ===================== -->
+<section class="part">
+  <div class="part-head">
+    <div class="part-no">08</div>
+    <div>
+      <p class="kicker">Partie 08 · Confiance</p>
+      <h1>Paiements protégés, litiges encadrés</h1>
+      <p class="part-intro">La sécurité repose sur le prestataire de paiement, la signature des notifications et un ledger transactionnel. Elle ne dispense pas de vérifier les informations avant de payer.</p>
+    </div>
+  </div>
+
+  <h2>8.1 Les protections techniques</h2>
+  <div class="grid grid-2">
+    <div class="card">
+      <h3>Côté paiement</h3>
+      <ul>
+        <li>Paiement traité par SasPay, sur une page sécurisée.</li>
+        <li>Aucune donnée de paiement n’est stockée par Archivia.</li>
+        <li>Notifications signées par HMAC-SHA256.</li>
+        <li>Fenêtre anti-rejeu de 5 minutes.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Côté soldes</h3>
+      <ul>
+        <li>Déduplication des notifications de paiement.</li>
+        <li>Écritures dans un ledger vendeur séparé.</li>
+        <li>Vérification du solde sous verrou transactionnel.</li>
+        <li>Réservation du montant dès la demande de retrait.</li>
+      </ul>
+    </div>
+  </div>
+
+  <h2>8.2 En cas de litige</h2>
+  <div class="steps">
+    <div class="step"><div class="step-no">1</div><div class="step-body"><div class="t">Contacter l’équipe avant le versement</div><div class="d">Plus tôt le signalement arrive, plus il est facile de suspendre un retrait ou de vérifier un paiement.</div></div></div>
+    <div class="step"><div class="step-no">2</div><div class="step-body"><div class="t">Fournir les références</div><div class="d">Identifiant de commande ou de retrait, date, montant, opérateur, identifiant de transaction et captures si possible.</div></div></div>
+    <div class="step"><div class="step-no">3</div><div class="step-body"><div class="t">Vérification</div><div class="d">L’équipe compare le paiement, l’accès au document et les écritures du vendeur.</div></div></div>
+    <div class="step"><div class="step-no">4</div><div class="step-body"><div class="t">Décision</div><div class="d">Selon le cas : correction, remboursement, suspension du versement ou rejet motivé.</div></div></div>
+  </div>
+
+  <h2>8.3 Remboursements : les cas prévus</h2>
+  <table>
+    <thead><tr><th style="width:36%">Situation</th><th>Traitement</th></tr></thead>
+    <tbody>
+      <tr><td>Double débit ou erreur de paiement</td><td>Correction ou remboursement après vérification.</td></tr>
+      <tr><td>Paiement débité sans accès ni crédits</td><td>Vérification puis correction ou remboursement.</td></tr>
+      <tr><td>Fichier illisible ou non conforme à la description</td><td>Examen au cas par cas, avant le versement au vendeur.</td></tr>
+      <tr><td>Contenu numérique déjà téléchargé</td><td>En principe non remboursable, sauf disposition légale impérative.</td></tr>
+      <tr><td>Crédits déjà utilisés</td><td>Non remboursables en argent.</td></tr>
+      <tr><td>Droit de rétractation applicable</td><td>Les droits impératifs du consommateur restent applicables.</td></tr>
+    </tbody>
+  </table>
+
+  <h2>8.4 Fraude et comportements interdits</h2>
+  <p>Les fausses transactions, l’achat de ses propres documents, les comptes multiples, la manipulation de crédits, l’usurpation d’identité, les contestations de paiement abusives et la diffusion de contenus sans droits peuvent entraîner la suspension du compte, le gel des fonds le temps de l’enquête et l’annulation des crédits concernés.</p>
+
+  <h2>8.5 Conserver les bonnes preuves</h2>
+  <ul>
+    <li>La référence de commande ou de retrait.</li>
+    <li>L’identifiant de transaction de l’opérateur.</li>
+    <li>La date, le montant et l’opérateur utilisé.</li>
+    <li>La capture du SMS de confirmation ou de la page de statut.</li>
+    <li>L’adresse e-mail du compte concerné.</li>
+  </ul>
+
+  <div class="callout">
+    <div class="label">Phishing et faux support</div>
+    <p>Archivia ne demande jamais votre mot de passe, un code SMS, un code de vérification ou un paiement vers un numéro personnel. En cas de doute, vérifiez l’adresse du site et écrivez à l’adresse de contact officielle.</p>
+  </div>
+</section>
+
+<!-- ===================== PARTIE 09 ===================== -->
+<section class="part">
+  <div class="part-head">
+    <div class="part-no">09</div>
+    <div>
+      <p class="kicker">Partie 09 · Mémo</p>
+      <h1>Tous les montants et délais en une page</h1>
+      <p class="part-intro">Ce tableau reprend les réglages actifs au 14 décembre 2026. Il sert de référence rapide ; le récapitulatif affiché avant chaque paiement reste la source exacte pour une transaction donnée.</p>
+    </div>
+  </div>
+
+  <table class="memo">
+    <thead><tr><th style="width:55%">Élément</th><th>Valeur</th></tr></thead>
+    <tbody>
+      <tr><td>Devise</td><td>Franc CFA (XOF)</td></tr>
+      <tr><td>Commission sur une vente</td><td>10&nbsp;%</td></tr>
+      <tr><td>Part vendeur</td><td>90&nbsp;% du prix de vente</td></tr>
+      <tr><td>Prix minimum d’un document payant</td><td>500&nbsp;FCFA</td></tr>
+      <tr><td>Pack Découverte</td><td>10 crédits · 500&nbsp;FCFA</td></tr>
+      <tr><td>Pack Confort</td><td>30 crédits · 1&nbsp;200&nbsp;FCFA</td></tr>
+      <tr><td>Pack Passion</td><td>60 crédits · 2&nbsp;000&nbsp;FCFA</td></tr>
+      <tr><td>Crédits de bienvenue</td><td>2 crédits gagnés</td></tr>
+      <tr><td>Dépôt d’un document public</td><td>Gratuit · +2 crédits gagnés</td></tr>
+      <tr><td>Dépôt d’un document privé</td><td>1 crédit payant · aucun crédit gagné</td></tr>
+      <tr><td>Téléchargement d’un document public sans prix</td><td>1 crédit</td></tr>
+      <tr><td>Mise en avant</td><td>10 crédits · 30 jours</td></tr>
+      <tr><td>Retrait minimum</td><td>5&nbsp;000&nbsp;FCFA</td></tr>
+      <tr><td>Retrait maximum</td><td>500&nbsp;000&nbsp;FCFA</td></tr>
+      <tr><td>Délai avant disponibilité des gains</td><td>48&nbsp;h</td></tr>
+      <tr><td>Retraits actifs simultanés</td><td>1</td></tr>
+      <tr><td>Commandes de crédits actives</td><td>3 maximum</td></tr>
+      <tr><td>Taille maximale d’un fichier</td><td>20&nbsp;Mo</td></tr>
+      <tr><td>Frais de paiement</td><td>Affichés avant validation</td></tr>
+      <tr><td>Fiscalité des revenus vendeur</td><td>À la charge du vendeur</td></tr>
+    </tbody>
+  </table>
+
+  <div class="callout gold">
+    <div class="label">Ce qui peut changer</div>
+    <p>Les packs, les bonus, le prix minimum, la commission, les seuils de retrait et le délai de disponibilité sont administrés depuis la plateforme. Une modification s’applique aux transactions suivantes. Les commandes déjà réglées conservent le prix et le taux appliqués au moment de leur création.</p>
+  </div>
+</section>
+
+<!-- ===================== PARTIE 10 ===================== -->
+<section class="part">
+  <div class="part-head">
+    <div class="part-no">10</div>
+    <div>
+      <p class="kicker">Partie 10 · Questions fréquentes</p>
+      <h1>Les réponses aux questions courantes</h1>
+      <p class="part-intro">Ces réponses reprennent les règles détaillées dans les parties précédentes. Pour un cas particulier, contactez l’équipe avec les références de la commande ou du retrait.</p>
+    </div>
+  </div>
+
+  <div class="qa"><div class="q">Les crédits expirent-ils ?</div><div class="a"><p>Non. Les crédits restent sur le compte tant qu’il est actif. La suppression du compte entraîne leur perte. Ils ne sont ni échangeables ni remboursables une fois utilisés.</p></div></div>
+  <div class="qa"><div class="q">Puis-je retirer mes crédits en argent ?</div><div class="a"><p>Non. Les crédits n’ont pas de valeur monétaire. Seuls les gains de vente, inscrits dans le solde vendeur, peuvent être retirés en Mobile Money.</p></div></div>
+  <div class="qa"><div class="q">Pourquoi mon dépôt privé est-il refusé alors que j’ai des crédits ?</div><div class="a"><p>Le dépôt privé exige un <strong>crédit payant</strong>. Les crédits gagnés par la bienvenue ou par les dépôts publics ne peuvent pas le payer. Vérifiez le solde de crédits payants et achetez un pack si nécessaire.</p></div></div>
+  <div class="qa"><div class="q">Combien de temps faut-il pour recevoir ses crédits après un paiement manuel ?</div><div class="a"><p>Le délai dépend de la vérification du paiement par l’équipe. La commande passe en « en validation », puis en « approuvée » lorsque l’identifiant est confirmé. Une notification est envoyée à chaque changement.</p></div></div>
+  <div class="qa"><div class="q">Puis-je acheter un document payant avec des crédits ?</div><div class="a"><p>Non. Un document payant s’achète en francs CFA, au prix affiché. Les crédits servent aux téléchargements de documents publics sans prix, au dépôt privé et aux options.</p></div></div>
+  <div class="qa"><div class="q">Le prix affiché inclut-il les frais de paiement ?</div><div class="a"><p>Pas toujours. Le prix du document est celui fixé par le vendeur. Les frais éventuels du prestataire sont ajoutés et affichés sur le récapitulatif avant validation. Le montant total peut donc être supérieur au prix de la fiche.</p></div></div>
+  <div class="qa"><div class="q">Quand mes gains deviennent-ils retirables ?</div><div class="a"><p>Chaque vente crédite la part vendeur avec un délai de sécurité de 48&nbsp;h. Après ce délai, le montant entre dans le solde disponible. Il faut ensuite respecter le minimum de retrait de 5&nbsp;000&nbsp;FCFA.</p></div></div>
+  <div class="qa"><div class="q">Pourquoi mon retrait est-il annulé ?</div><div class="a"><p>Les causes possibles sont un solde devenu insuffisant, des coordonnées Mobile Money incomplètes ou une vérification qui n’a pas abouti. Le motif est indiqué dans l’espace vendeur. Corrigez les informations avant une nouvelle demande.</p></div></div>
+  <div class="qa"><div class="q">Puis-je être remboursé ?</div><div class="a"><p>Un double débit ou un paiement sans accès est corrigé ou remboursé après vérification. Un contenu déjà téléchargé n’est en principe pas remboursable. Un fichier illisible ou non conforme est examiné au cas par cas.</p></div></div>
+  <div class="qa"><div class="q">Que se passe-t-il si une vente est annulée ?</div><div class="a"><p>La vente n’est pas approuvée ou fait l’objet d’une correction. Le montant correspondant peut être retiré du solde vendeur. Un versement déjà demandé peut être suspendu le temps de la vérification.</p></div></div>
+  <div class="qa"><div class="q">Puis-je vendre un document privé ?</div><div class="a"><p>Non. La vente au catalogue concerne les documents publics. Un document privé reste réservé à son auteur et à l’administration, sauf partage explicite par lien. Son dépôt coûte 1 crédit payant.</p></div></div>
+  <div class="qa"><div class="q">Les prix et la commission peuvent-ils changer ?</div><div class="a"><p>Oui. L’administration peut ajuster les packs, le prix minimum, la commission, les seuils de retrait et le délai. Les nouvelles valeurs s’appliquent aux transactions suivantes, jamais aux commandes déjà réglées.</p></div></div>
+  <div class="qa"><div class="q">Comment éviter les fraudes ?</div><div class="a"><p>Payez uniquement aux numéros officiels affichés sur la page d’achat. Ne communiquez jamais un code SMS ou votre mot de passe. Conservez la référence et l’identifiant de transaction. Signalez tout comportement suspect à l’équipe.</p></div></div>
+</section>
+
+<!-- ===================== CONTACT ===================== -->
+<section class="part">
+  <p class="kicker">Contact et mentions</p>
+  <h1>Contacter l’équipe</h1>
+  <p class="lead">Pour une question sur un paiement, un retrait, un document ou un litige, écrivez à l’adresse ci-dessous. Plus votre message contient de références, plus le traitement est rapide.</p>
+
+  <div class="contact-box">
+    <p class="kicker">Assistance Archivia</p>
+    <div class="mail">phipsipy@gmail.com</div>
+    <p>Indiquez l’adresse e-mail du compte, la référence de commande ou de retrait, la date, le montant, l’opérateur et, si possible, une capture du SMS de confirmation.</p>
+    <div class="site">biblio-archivia.me</div>
+  </div>
+
+  <h2>Informations à joindre</h2>
+  <table>
+    <thead><tr><th style="width:40%">Votre demande</th><th>À préciser</th></tr></thead>
+    <tbody>
+      <tr><td>Achat de crédits</td><td>Référence AC-…, identifiant de transaction, opérateur, montant, date.</td></tr>
+      <tr><td>Achat de document</td><td>Identifiant de commande, titre du document, date et montant réglé.</td></tr>
+      <tr><td>Retrait vendeur</td><td>Identifiant du retrait, montant, numéro Mobile Money enregistré, statut affiché.</td></tr>
+      <tr><td>Document illisible</td><td>Titre, format, description du problème, capture si possible.</td></tr>
+      <tr><td>Accès au compte</td><td>Adresse e-mail du compte, date du dernier accès normal, description de l’incident.</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Cadre du document</h2>
+  <p class="small" style="margin-bottom:2mm"><strong>Version 1.0 · 14 décembre 2026.</strong> Périmètre : crédits, achats, ventes, commission, retraits, options et litiges. Sources : paramètres actifs de la plateforme, conditions générales d’utilisation, règles de gestion des crédits et des ventes. Le document est mis à jour à chaque modification des paramètres financiers.</p>
+
+  <div class="note" style="margin-top:5mm"><strong>Portée du document.</strong> Ce guide est informatif. Il ne constitue pas un contrat et ne remplace pas les conditions générales d’utilisation. En cas de contradiction, les CGU et le récapitulatif affiché avant chaque paiement prévalent.</div>
+
+  <div class="end-mark">
+    <svg viewBox="0 0 48 48" aria-hidden="true">
+      <rect x="1" y="1" width="46" height="46" rx="7" fill="none" stroke="#0d3b36" stroke-width="1.2"/>
+      <path d="M13 35V17.5L24 11l11 6.5V35" fill="none" stroke="#0d3b36" stroke-width="1.6" stroke-linejoin="round"/>
+      <path d="M18.5 35V23l5.5-3.2 5.5 3.2v12" fill="none" stroke="#0d3b36" stroke-width="1.1" stroke-linejoin="round"/>
+      <path d="M13 38.5h22" stroke="#b07f2a" stroke-width="1.2"/>
+    </svg>
+    <span>ARCHIVIA · La mémoire numérique de demain</span>
+  </div>
+</section>
+
+</body>
+</html>

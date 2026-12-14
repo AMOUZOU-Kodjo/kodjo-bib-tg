@@ -1,0 +1,17 @@
+{
+  "name": "archivia-paiements-credits",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Sources du guide PDF ARCHIVIA — Paiements, crédits et revenus vendeurs",
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "dependencies": {
+    "@napi-rs/canvas": "^1.2.1",
+    "@pdf-lib/fontkit": "^1.1.1",
+    "pdf-lib": "^1.17.1",
+    "pdfjs-dist": "^6.5.438",
+    "playwright-core": "^1.66.0"
+  }
+}

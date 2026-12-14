@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>ARCHIVIA — Paiements, crédits et revenus vendeurs</title>
+<style>
+  @font-face{font-family:'Inter';src:url('fonts/Inter-400-latin.woff2') format('woff2');font-weight:100 900;font-style:normal;font-display:block}
+  @font-face{font-family:'Inter';src:url('fonts/Inter-400-latin-ext.woff2') format('woff2');font-weight:100 900;font-style:normal;unicode-range:U+0100-024F,U+0259,U+1E00-1EFF,U+2020,U+20A0-20AB,U+20AD-20CF,U+2113,U+2C60-2C7F,U+A720-A7FF;font-display:block}
+  @font-face{font-family:'Source Serif 4';src:url('fonts/SourceSerif4-600-latin.woff2') format('woff2');font-weight:200 900;font-style:normal;font-display:block}
+  @font-face{font-family:'Source Serif 4';src:url('fonts/SourceSerif4-600-latin-ext.woff2') format('woff2');font-weight:200 900;font-style:normal;unicode-range:U+0100-024F,U+0259,U+1E00-1EFF,U+2020,U+20A0-20AB,U+20AD-20CF,U+2113,U+2C60-2C7F,U+A720-A7FF;font-display:block}
+  @font-face{font-family:'Source Serif 4';src:url('fonts/SourceSerif4-var.ttf') format('truetype');font-weight:200 900;font-style:normal;unicode-range:U+00C0;font-display:block}
+
+  @page{size:A4;margin:0}
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;width:210mm;height:297mm;overflow:hidden}
+  body{
+    background:#0c3733;
+    color:#fff;
+    font-family:'Inter',sans-serif;
+    position:relative;
+    overflow:hidden;
+    -webkit-print-color-adjust:exact;
+    print-color-adjust:exact;
+  }
+  .glow{
+    position:absolute;inset:0;
+    background:
+      radial-gradient(120mm 100mm at 88% 8%, rgba(57,121,110,.55), transparent 65%),
+      radial-gradient(90mm 90mm at 8% 92%, rgba(185,138,47,.10), transparent 70%);
+  }
+  .lines{
+    position:absolute;right:-30mm;bottom:-40mm;width:150mm;height:150mm;
+    background:repeating-linear-gradient(90deg, rgba(255,255,255,.055) 0 0.45mm, transparent 0.45mm 6mm);
+    transform:rotate(-14deg);
+    opacity:.75;
+  }
+  .lines2{
+    position:absolute;right:18mm;bottom:18mm;width:85mm;height:85mm;
+    border:.4pt solid rgba(198,161,91,.30);
+    transform:rotate(-14deg);
+  }
+  .frame{
+    position:absolute;inset:10.5mm;
+    border:.55pt solid rgba(198,161,91,.55);
+  }
+  .corner{position:absolute;width:7mm;height:7mm;border-color:#c6a15b;border-style:solid;border-width:0}
+  .corner.tl{top:10.5mm;left:10.5mm;border-top-width:1.2pt;border-left-width:1.2pt}
+  .corner.tr{top:10.5mm;right:10.5mm;border-top-width:1.2pt;border-right-width:1.2pt}
+  .corner.bl{bottom:10.5mm;left:10.5mm;border-bottom-width:1.2pt;border-left-width:1.2pt}
+  .corner.br{bottom:10.5mm;right:10.5mm;border-bottom-width:1.2pt;border-right-width:1.2pt}
+
+  .head{
+    position:absolute;top:22mm;left:22mm;right:22mm;
+    display:flex;align-items:flex-start;justify-content:space-between;
+  }
+  .brand{display:flex;align-items:center;gap:4mm}
+  .brand svg{width:10mm;height:10mm;display:block}
+  .brand .word{
+    font-size:12pt;font-weight:600;letter-spacing:.34em;line-height:1;
+    padding-left:.6mm;
+  }
+  .doc-type{
+    text-align:right;font-size:6.8pt;line-height:1.6;
+    text-transform:uppercase;letter-spacing:.18em;color:#d9bc7d;
+  }
+  .doc-type span{color:rgba(255,255,255,.55);letter-spacing:.13em}
+
+  .main{
+    position:absolute;left:22mm;right:22mm;top:82mm;
+  }
+  .kicker{
+    margin:0 0 5mm;font-size:7.6pt;font-weight:600;
+    text-transform:uppercase;letter-spacing:.30em;color:#d9bc7d;
+  }
+  h1{
+    margin:0;font-family:'Source Serif 4',serif;font-weight:600;
+    font-size:41pt;line-height:1.06;letter-spacing:-.012em;
+    max-width:168mm;
+  }
+  .subtitle{
+    margin:7mm 0 0;max-width:132mm;font-size:11.2pt;line-height:1.62;
+    color:rgba(255,255,255,.79);font-weight:400;
+  }
+  .rule{width:22mm;height:1pt;background:#c6a15b;margin:9mm 0 4.5mm}
+  .scope{
+    margin:0;font-size:7.4pt;letter-spacing:.14em;text-transform:uppercase;
+    color:rgba(255,255,255,.52);
+  }
+
+  .stats{
+    position:absolute;left:22mm;right:22mm;bottom:40mm;
+    display:grid;grid-template-columns:repeat(4,1fr);
+    border-top:.5pt solid rgba(255,255,255,.20);
+    padding-top:6.5mm;
+  }
+  .stat{padding:0 5mm;border-left:.5pt solid rgba(255,255,255,.14)}
+  .stat:first-child{padding-left:0;border-left:0}
+  .stat .v{
+    font-family:'Source Serif 4',serif;font-size:19pt;font-weight:600;
+    line-height:1.1;color:#fff;white-space:nowrap;
+  }
+  .stat .v em{font-style:normal;color:#d9bc7d}
+  .stat .l{
+    margin-top:2mm;font-size:6.7pt;line-height:1.45;letter-spacing:.10em;
+    text-transform:uppercase;color:rgba(255,255,255,.55);
+  }
+
+  .foot{
+    position:absolute;left:22mm;right:22mm;bottom:20mm;
+    display:flex;justify-content:space-between;align-items:baseline;
+    font-size:7pt;letter-spacing:.12em;text-transform:uppercase;
+    color:rgba(255,255,255,.52);
+  }
+  .foot .strong{color:#d9bc7d}
+</style>
+</head>
+<body>
+  <div class="glow"></div>
+  <div class="lines"></div>
+  <div class="lines2"></div>
+  <div class="frame"></div>
+  <div class="corner tl"></div><div class="corner tr"></div>
+  <div class="corner bl"></div><div class="corner br"></div>
+
+  <header class="head">
+    <div class="brand">
+      <svg viewBox="0 0 48 48" aria-hidden="true">
+        <rect x="1" y="1" width="46" height="46" rx="7" fill="none" stroke="#c6a15b" stroke-width="1.2"/>
+        <path d="M13 35V17.5L24 11l11 6.5V35" fill="none" stroke="#ffffff" stroke-width="1.6" stroke-linejoin="round"/>
+        <path d="M18.5 35V23l5.5-3.2 5.5 3.2v12" fill="none" stroke="#ffffff" stroke-width="1.1" stroke-linejoin="round"/>
+        <path d="M13 38.5h22" stroke="#c6a15b" stroke-width="1.2"/>
+      </svg>
+      <span class="word">ARCHIVIA</span>
+    </div>
+    <div class="doc-type">Document officiel<br><span>Édition décembre 2026</span></div>
+  </header>
+
+  <main class="main">
+    <p class="kicker">Guide financier</p>
+    <h1>Paiements, crédits<br>et revenus vendeurs</h1>
+    <p class="subtitle">Règles, tarifs et procédures expliqués, du premier crédit au versement Mobile Money.</p>
+    <div class="rule"></div>
+    <p class="scope">Plateforme Archivia · biblio-archivia.me</p>
+  </main>
+
+  <section class="stats">
+    <div class="stat"><div class="v">10&nbsp;%</div><div class="l">Commission sur une vente réussie</div></div>
+    <div class="stat"><div class="v">500 <em>FCFA</em></div><div class="l">Prix d’entrée d’un pack de crédits</div></div>
+    <div class="stat"><div class="v">1 <em>crédit</em></div><div class="l">Crédit payant pour un dépôt privé</div></div>
+    <div class="stat"><div class="v">48 <em>h</em></div><div class="l">Délai avant retrait des gains</div></div>
+  </section>
+
+  <footer class="foot">
+    <span>Barème en vigueur au 14 décembre 2026</span>
+    <span class="strong">Version 1.0</span>
+  </footer>
+</body>
+</html>
