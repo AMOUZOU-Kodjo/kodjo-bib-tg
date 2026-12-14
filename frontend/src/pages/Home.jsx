@@ -134,12 +134,12 @@ export default function Home() {
   const [statsLoading, setStatsLoading] = useState(true);
   const navigate = useNavigate();
   const { user } = useAuth();
-  const { settings } = useSiteSettings();
+  const siteSettings = useSiteSettings();
+  const { allowRegistrations = true } = siteSettings || {};
   const { documentsVersion } = useLiveVersion();
   const { t, i18n } = useTranslation();
   const { categories: topCategories, loading: categoriesLoading } = useCategories();
-  const welcomeBonus = Number(settings.welcomeBonusCredits || 0);
-  const allowRegistrations = settings.allowRegistrations !== false;
+  const welcomeBonus = Number(siteSettings?.welcomeBonusCredits ?? siteSettings?.creditsInitiaux ?? 0);
 
   useSeo({
     title: t("home.seoTitle"),
