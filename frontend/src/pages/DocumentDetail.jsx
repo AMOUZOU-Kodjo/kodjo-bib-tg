@@ -280,7 +280,13 @@ export default function DocumentDetail() {
     try {
       const res = await downloadDocument(id);
       if (typeof res.data.credits === "number") {
-        setUser((current) => (current ? { ...current, credits: res.data.credits } : current));
+        setUser((current) => (current
+          ? {
+            ...current,
+            credits: res.data.credits,
+            ...(typeof res.data.paid_credits === "number" ? { paid_credits: res.data.paid_credits } : {})
+          }
+          : current));
       }
       const link = document.createElement("a");
       link.href = res.data.url;

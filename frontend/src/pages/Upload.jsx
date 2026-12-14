@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import { uploadDocument, suggestDocumentCategory, checkDocumentDuplicate } from "../api/documents";
 import { generateDescription, suggestMetadata } from "../api/ai";
 import toast from "react-hot-toast";
-import { UploadCloud, FileText, X, CheckCircle2, Globe2, Lock, Lightbulb, Tag, PenLine, ArrowRight, Send, Loader2 } from "lucide-react";
+import { UploadCloud, FileText, X, CheckCircle2, Globe2, Lock, Lightbulb, Tag, PenLine, ArrowRight, ArrowLeft, AlertTriangle, Coins, Send, Loader2 } from "lucide-react";
 import { Input, Button, FieldError, SpamProtection, useSpamProtection } from "../components/ui";
 import { useSiteSettings } from "../context/SiteSettingsContext";
 import { useAuth } from "../context/AuthContext";
@@ -33,8 +33,8 @@ async function hashFile(file) {
 }
 
 export default function Upload({ selling = false }) {
-  const { maxUploadSizeMb, minDocumentPrice } = useSiteSettings();
-  const { setUser } = useAuth();
+  const { maxUploadSizeMb, minDocumentPrice, creditsParUpload } = useSiteSettings();
+  const { user, setUser } = useAuth();
   const { t } = useTranslation();
   useSeo({
     title: t(selling ? "upload.sellSeoTitle" : "upload.seoTitle"),
@@ -48,7 +48,8 @@ export default function Upload({ selling = false }) {
   const [category, setCategory] = useState("");
   const [categoryId, setCategoryId] = useState("");
   const [tags, setTags] = useState("");
-  const [visibility, setVisibility] = useState("public");
+  const [step, setStep] = useState(selling ? "form" : "choice");
+  const [visibility, setVisibility] = useState(selling ? "public" : "");
   const [price, setPrice] = useState("");
   const [sellerWhatsapp, setSellerWhatsapp] = useState("");
   const [loading, setLoading] = useState(false);
@@ -65,6 +66,17 @@ export default function Upload({ selling = false }) {
   const spamGuard = useSpamProtection();
   const inputRef = useRef(null);
   const fileCheckIdRef = useRef(0);
+  const uploadCredits = Math.max(0, Number(creditsParUpload) || 0);
+  const paidCredits = Math.max(0, Number(user?.paid_credits) || 0);
+
+  const chooseVisibility = (next) => {
+    if (next === "private" && paidCredits < 1) {
+      setStep("blocked");
+      return;
+    }
+    setVisibility(next);
+    setStep("form");
+  };
 
   const handleSuggestMetadata = async () => {
     if (!file && !title.trim()) {
@@ -185,6 +197,10 @@ export default function Upload({ selling = false }) {
 
   const submit = async (e) => {
     e.preventDefault();
+    if (!selling && visibility === "private" && paidCredits < 1) {
+      setStep("blocked");
+      return;
+    }
     const tagCount = tags.split(",").map((tag) => tag.trim()).filter(Boolean).length;
     const nextErrors = {};
     if (!file) nextErrors.file = t("upload.toastFileReq");
@@ -226,7 +242,13 @@ export default function Upload({ selling = false }) {
       const { data } = await uploadDocument(formData, setProgress);
       setProgress(100);
       if (typeof data.credits === "number") {
-        setUser((current) => (current ? { ...current, credits: data.credits } : current));
+        setUser((current) => (current
+          ? {
+            ...current,
+            credits: data.credits,
+            ...(typeof data.paidCredits === "number" ? { paid_credits: data.paidCredits } : {})
+          }
+          : current));
       }
       const savedBytes = (data.compression?.originalSize || 0) - (data.compression?.finalSize || 0);
       const savedPercent = data.compression?.originalSize
@@ -268,7 +290,7 @@ export default function Upload({ selling = false }) {
             : t("upload.duplicateBlockedGeneric")
         );
       } else if (apiError?.code === "INSUFFICIENT_CREDITS") {
-        toast.error(t("upload.privateCreditRequired"));
+        setStep("blocked");
       } else if (!applyServerFieldErrors(err, setFieldErrors)) {
         toast.error(apiError?.message || t("upload.toastError"));
       }
@@ -278,6 +300,176 @@ export default function Upload({ selling = false }) {
       setProgress(0);
     }
   };
+
+  if (!selling && step === "choice") {
+    return (
+      <div className="mx-auto max-w-3xl pb-4 sm:pb-8">
+        <div className="mb-6 sm:mb-8">
+          <h1 className="mb-2 text-2xl font-bold text-slate-900 dark:text-slate-100 sm:text-3xl md:text-4xl">
+            {t("upload.chooseTitle")}
+          </h1>
+          <p className="text-sm text-slate-600 dark:text-slate-400 sm:text-base">
+            {t("upload.chooseSubtitle")}
+          </p>
+        </div>
+
+        <div className="grid gap-4 sm:grid-cols-2">
+          <button
+            type="button"
+            onClick={() => chooseVisibility("public")}
+            className="group flex h-full flex-col rounded-2xl border border-slate-200 bg-white p-5 text-left shadow-sm transition-all hover:border-teal-400 hover:shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 dark:border-slate-700 dark:bg-slate-800 dark:hover:border-teal-600"
+          >
+            <span className="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-teal-100 text-teal-700 dark:bg-teal-900/40 dark:text-teal-300">
+              <Globe2 className="h-6 w-6" />
+            </span>
+            <span className="text-lg font-bold text-slate-900 dark:text-slate-100">
+              {t("upload.choosePublicTitle")}
+            </span>
+            <span className="mt-1 text-sm text-slate-600 dark:text-slate-400">
+              {t("upload.choosePublicDesc")}
+            </span>
+            <span className="mt-4 flex flex-col gap-2 text-sm text-slate-600 dark:text-slate-300">
+              <span className="flex items-start gap-2">
+                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-teal-600 dark:text-teal-400" />
+                {t("upload.choosePublicPerk", { count: uploadCredits })}
+              </span>
+              <span className="flex items-start gap-2">
+                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-teal-600 dark:text-teal-400" />
+                {t("upload.publicNote")}
+              </span>
+            </span>
+            <span className="mt-auto inline-flex items-center gap-2 pt-5 text-sm font-semibold text-teal-700 dark:text-teal-300">
+              {t("upload.choosePublicCta")}
+              <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+            </span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => chooseVisibility("private")}
+            className="group flex h-full flex-col rounded-2xl border border-slate-200 bg-white p-5 text-left shadow-sm transition-all hover:border-amber-400 hover:shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 dark:border-slate-700 dark:bg-slate-800 dark:hover:border-amber-600"
+          >
+            <span className="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-amber-100 text-amber-700 dark:bg-amber-500/20 dark:text-amber-300">
+              <Lock className="h-6 w-6" />
+            </span>
+            <span className="text-lg font-bold text-slate-900 dark:text-slate-100">
+              {t("upload.choosePrivateTitle")}
+            </span>
+            <span className="mt-1 text-sm text-slate-600 dark:text-slate-400">
+              {t("upload.choosePrivateDesc")}
+            </span>
+            <span className="mt-4 flex flex-col gap-2 text-sm text-slate-600 dark:text-slate-300">
+              <span className="flex items-start gap-2">
+                <Coins className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" />
+                {t("upload.choosePrivateCost")}
+              </span>
+              <span className="flex items-start gap-2">
+                <Lock className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" />
+                {t("upload.choosePrivateNoReward")}
+              </span>
+            </span>
+            <span className={`mt-4 inline-flex items-center gap-2 rounded-lg px-3 py-2 text-xs font-semibold ${
+              paidCredits < 1
+                ? "bg-amber-50 text-amber-800 dark:bg-amber-500/10 dark:text-amber-300"
+                : "bg-slate-100 text-slate-700 dark:bg-slate-700/60 dark:text-slate-200"
+            }`}>
+              {paidCredits < 1 && <AlertTriangle className="h-4 w-4" />}
+              {paidCredits < 1
+                ? t("upload.choosePrivateInsufficient")
+                : t("upload.choosePrivateBalance", { count: paidCredits })}
+            </span>
+            <span className="mt-auto inline-flex items-center gap-2 pt-5 text-sm font-semibold text-amber-700 dark:text-amber-300">
+              {t("upload.choosePrivateCta")}
+              <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+            </span>
+          </button>
+        </div>
+
+        <p className="mt-4 text-xs text-slate-500 dark:text-slate-400">
+          {t("upload.chooseNote")}
+        </p>
+      </div>
+    );
+  }
+
+  if (!selling && step === "blocked") {
+    return (
+      <div className="mx-auto max-w-2xl pb-4 sm:pb-8">
+        <div className="overflow-hidden rounded-2xl border border-amber-200 bg-white shadow-sm dark:border-amber-500/30 dark:bg-slate-800">
+          <div className="border-b border-amber-100 bg-amber-50/70 p-5 sm:p-6 dark:border-amber-500/20 dark:bg-amber-500/10">
+            <div className="flex items-start gap-4">
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-amber-100 text-amber-700 dark:bg-amber-500/20 dark:text-amber-300">
+                <AlertTriangle className="h-6 w-6" />
+              </div>
+              <div>
+                <h1 className="text-xl font-bold text-slate-900 dark:text-slate-100">
+                  {t("upload.blockedTitle")}
+                </h1>
+                <p className="mt-1 text-sm text-slate-700 dark:text-slate-300">
+                  {t("upload.blockedDesc")}
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div className="p-5 sm:p-6">
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div className="rounded-xl border border-slate-200 bg-slate-50/60 p-4 dark:border-slate-700 dark:bg-slate-900/40">
+                <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+                  {t("upload.blockedAvailable")}
+                </p>
+                <p className="mt-1 text-3xl font-bold text-slate-900 dark:text-slate-100">{paidCredits}</p>
+                <p className="text-xs text-slate-500 dark:text-slate-400">{t("upload.blockedCreditUnit")}</p>
+              </div>
+              <div className="rounded-xl border border-amber-200 bg-amber-50/60 p-4 dark:border-amber-500/30 dark:bg-amber-500/10">
+                <p className="text-xs font-semibold uppercase tracking-wide text-amber-700 dark:text-amber-300">
+                  {t("upload.blockedRequired")}
+                </p>
+                <p className="mt-1 text-3xl font-bold text-amber-800 dark:text-amber-200">1</p>
+                <p className="text-xs text-amber-700 dark:text-amber-300">{t("upload.blockedCreditUnit")}</p>
+              </div>
+            </div>
+
+            <p className="mt-4 text-sm text-slate-600 dark:text-slate-400">
+              {t("upload.blockedHint")}
+            </p>
+
+            <div className="mt-5 flex flex-col gap-2 sm:flex-row">
+              <Link
+                to="/credits"
+                className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-teal-700 px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-teal-800"
+              >
+                <Coins className="h-4 w-4" />
+                {t("upload.blockedBuy")}
+              </Link>
+              <button
+                type="button"
+                onClick={() => chooseVisibility("public")}
+                className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+              >
+                <Globe2 className="h-4 w-4" />
+                {t("upload.blockedPublic")}
+              </button>
+            </div>
+
+            <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
+              <button
+                type="button"
+                onClick={() => setStep("choice")}
+                className="inline-flex items-center gap-1.5 font-medium text-slate-600 transition-colors hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200"
+              >
+                <ArrowLeft className="h-4 w-4" />
+                {t("upload.blockedBack")}
+              </button>
+              <Link to="/offres" className="font-medium text-teal-700 hover:text-teal-800 dark:text-teal-300 dark:hover:text-teal-200">
+                {t("upload.blockedOffers")}
+              </Link>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="max-w-3xl mx-auto pb-4 sm:pb-8">
@@ -546,43 +738,35 @@ export default function Upload({ selling = false }) {
             </div>
 
             {!selling && (
-            <div>
-              <label className="block text-sm font-semibold text-slate-900 dark:text-slate-100 mb-2">{t("upload.visibility")}</label>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <button
-                  type="button"
-                  onClick={() => setVisibility("public")}
-                  aria-pressed={visibility === "public"}
-                  className={`flex items-start gap-3 rounded-xl border p-4 text-left transition-colors ${
-                    visibility === "public"
-                      ? "border-teal-600 bg-teal-50/60 dark:bg-teal-950/40 ring-1 ring-teal-600"
-                      : "border-slate-200 dark:border-slate-700 hover:border-slate-300 dark:hover:border-slate-600"
-                  }`}
-                >
-                  <Globe2 className={`w-5 h-5 mt-0.5 ${visibility === "public" ? "text-teal-700 dark:text-teal-300" : "text-slate-500 dark:text-slate-400"}`} />
-                  <span>
-                    <span className="block text-sm font-semibold text-slate-900 dark:text-slate-100">{t("upload.public")}</span>
-                    <span className="mt-0.5 block text-xs text-slate-500 dark:text-slate-400">{t("upload.publicDesc")}</span>
-                  </span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setVisibility("private")}
-                  aria-pressed={visibility === "private"}
-                  className={`flex items-start gap-3 rounded-xl border p-4 text-left transition-colors ${
+              <div className="flex flex-col gap-3 rounded-xl border border-slate-200 bg-slate-50/70 p-4 sm:flex-row sm:items-center sm:justify-between dark:border-slate-700 dark:bg-slate-900/40">
+                <div className="flex items-start gap-3">
+                  <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${
                     visibility === "private"
-                      ? "border-teal-600 bg-teal-50/60 dark:bg-teal-950/40 ring-1 ring-teal-600"
-                      : "border-slate-200 dark:border-slate-700 hover:border-slate-300 dark:hover:border-slate-600"
-                  }`}
-                >
-                  <Lock className={`w-5 h-5 mt-0.5 ${visibility === "private" ? "text-teal-700 dark:text-teal-300" : "text-slate-500 dark:text-slate-400"}`} />
-                  <span>
-                    <span className="block text-sm font-semibold text-slate-900 dark:text-slate-100">{t("upload.private")}</span>
-                    <span className="mt-0.5 block text-xs text-slate-500 dark:text-slate-400">{t("upload.privateDesc")}</span>
+                      ? "bg-amber-100 text-amber-700 dark:bg-amber-500/20 dark:text-amber-300"
+                      : "bg-teal-100 text-teal-700 dark:bg-teal-900/40 dark:text-teal-300"
+                  }`}>
+                    {visibility === "private" ? <Lock className="h-5 w-5" /> : <Globe2 className="h-5 w-5" />}
                   </span>
+                  <div>
+                    <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+                      {t("upload.chosenVisibility")}
+                    </p>
+                    <p className="mt-0.5 text-sm font-semibold text-slate-900 dark:text-slate-100">
+                      {visibility === "private" ? t("upload.private") : t("upload.public")}
+                    </p>
+                    <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                      {visibility === "private" ? t("upload.privateNote") : t("upload.publicNote")}
+                    </p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setStep("choice")}
+                  className="inline-flex shrink-0 items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+                >
+                  {t("upload.changeVisibility")}
                 </button>
               </div>
-            </div>
             )}
             {selling && (
               <div className="rounded-xl border border-amber-200 bg-amber-50/60 p-4 dark:border-amber-900/50 dark:bg-amber-950/20">

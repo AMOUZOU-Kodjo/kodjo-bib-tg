@@ -587,7 +587,13 @@ export default function Profile() {
       .then((res) => {
         setCredits(res.data.credits || 0);
         setHistory(res.data.history || []);
-        setUser((current) => (current ? { ...current, credits: res.data.credits || 0 } : current));
+        setUser((current) => (current
+          ? {
+            ...current,
+            credits: res.data.credits || 0,
+            ...(typeof res.data.paidCredits === "number" ? { paid_credits: res.data.paidCredits } : {})
+          }
+          : current));
       })
       .catch(() => toast.error(t("profile.loadCreditsError")))
       .finally(() => setCreditsLoading(false));

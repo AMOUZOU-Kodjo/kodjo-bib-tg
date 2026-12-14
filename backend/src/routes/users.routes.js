@@ -156,7 +156,7 @@ router.get("/me/favorites", authRequired, async (req, res, next) => {
 
 router.get("/me/credits", authRequired, async (req, res, next) => {
   try {
-    const userRes = await query("SELECT credits + paid_credits AS credits FROM users WHERE id = $1", [req.user.id]);
+    const userRes = await query("SELECT credits + paid_credits AS credits, paid_credits FROM users WHERE id = $1", [req.user.id]);
     const hist = await query(
       `SELECT ct.id, ct.delta, ct.reason, ct.document_id, ct.created_at, d.title AS document_title
        FROM credit_transactions ct
@@ -166,7 +166,7 @@ router.get("/me/credits", authRequired, async (req, res, next) => {
        LIMIT 50`,
       [req.user.id]
     );
-    res.json({ credits: userRes.rows[0]?.credits || 0, history: hist.rows });
+    res.json({ credits: userRes.rows[0]?.credits || 0, paidCredits: userRes.rows[0]?.paid_credits || 0, history: hist.rows });
   } catch (err) {
     next(err);
   }
@@ -628,7 +628,7 @@ router.patch("/me", authRequired, async (req, res, next) => {
     if (hasFieldErrors(fieldErrors)) return validationError(res, fieldErrors);
 
     const up = await query(
-      "UPDATE users SET display_name = $1 WHERE id = $2 RETURNING id, email, display_name, email_verified, credits, role, token_version, notify_email, notify_new_documents, notify_document_updates, avatar_url, created_at",
+      "UPDATE users SET display_name = $1 WHERE id = $2 RETURNING id, email, display_name, email_verified, credits + paid_credits AS credits, paid_credits, role, token_version, notify_email, notify_new_documents, notify_document_updates, avatar_url, created_at",
       [displayName, req.user.id]
     );
     const user = up.rows[0];
@@ -662,7 +662,7 @@ router.post("/me/avatar", authRequired, uploadLimiter, uploadAvatarSingle("avata
     uploaded = await uploadAvatar(req.file.buffer, req.user.id);
     const up = await query(
       `UPDATE users SET avatar_url = $1, avatar_public_id = $2 WHERE id = $3
-       RETURNING id, email, display_name, email_verified, credits, role,
+       RETURNING id, email, display_name, email_verified, credits + paid_credits AS credits, paid_credits, role,
                  notify_email, notify_new_documents, notify_document_updates, avatar_url, created_at`,
       [uploaded.secure_url, uploaded.public_id, req.user.id]
     );
@@ -682,7 +682,7 @@ router.delete("/me/avatar", authRequired, async (req, res, next) => {
     const currentRes = await query("SELECT avatar_public_id FROM users WHERE id = $1", [req.user.id]);
     const up = await query(
       `UPDATE users SET avatar_url = NULL, avatar_public_id = NULL WHERE id = $1
-       RETURNING id, email, display_name, email_verified, credits, role,
+       RETURNING id, email, display_name, email_verified, credits + paid_credits AS credits, paid_credits, role,
                  notify_email, notify_new_documents, notify_document_updates, avatar_url, created_at`,
       [req.user.id]
     );
@@ -719,7 +719,7 @@ router.patch("/me/preferences", authRequired, async (req, res, next) => {
     values.push(req.user.id);
     const up = await query(
       `UPDATE users SET ${updates.join(", ")} WHERE id = $${values.length}
-       RETURNING id, email, display_name, email_verified, credits, role,
+       RETURNING id, email, display_name, email_verified, credits + paid_credits AS credits, paid_credits, role,
                  notify_email, notify_new_documents, notify_document_updates, avatar_url, created_at`,
       values
     );

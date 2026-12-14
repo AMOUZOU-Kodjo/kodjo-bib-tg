@@ -108,7 +108,13 @@ export default function BuyCredits() {
     const [ordersRes, creditsRes] = await Promise.all([getMyCreditOrders(), getMyCredits()]);
     setOrders(ordersRes.data.orders || []);
     setCredits(creditsRes.data.credits || 0);
-    setUser((current) => (current ? { ...current, credits: creditsRes.data.credits || 0 } : current));
+    setUser((current) => (current
+      ? {
+        ...current,
+        credits: creditsRes.data.credits || 0,
+        ...(typeof creditsRes.data.paidCredits === "number" ? { paid_credits: creditsRes.data.paidCredits } : {})
+      }
+      : current));
     return ordersRes.data.orders || [];
   };
 

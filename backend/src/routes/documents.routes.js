@@ -509,7 +509,9 @@ router.post("/", authRequired, requireVerified, uploadLimiter, uploadSingle("fil
       await addCreditsOnUpload(client, req.user.id, doc.id);
     }
     const balanceRes = await client.query("SELECT credits, paid_credits FROM users WHERE id = $1", [req.user.id]);
-    const credits = (balanceRes.rows[0]?.credits || 0) + (balanceRes.rows[0]?.paid_credits || 0);
+    const remainingEarned = balanceRes.rows[0]?.credits || 0;
+    const remainingPaid = balanceRes.rows[0]?.paid_credits || 0;
+    const credits = remainingEarned + remainingPaid;
     await client.query("COMMIT");
     committed = true;
     notifyDocumentUpload({ documentId: doc.id }).catch((err) => {
@@ -534,6 +536,8 @@ router.post("/", authRequired, requireVerified, uploadLimiter, uploadSingle("fil
       ok: true,
       document: doc,
       credits,
+      paidCredits: remainingPaid,
+      earnedCredits: remainingEarned,
       compression: {
         optimized: optimizedFile.optimized,
         originalSize: optimizedFile.originalSize,
@@ -887,7 +891,7 @@ router.post("/:id/download", authRequired, requireVerified, async (req, res, nex
       );
       const url = await getSignedDownloadUrl(doc.cloudinary_public_id, doc.original_filename, doc.cloudinary_resource_type);
       await client.query("COMMIT");
-      return res.json({ url, credits: userRes.rows[0].credits + userRes.rows[0].paid_credits, charged: false });
+      return res.json({ url, credits: userRes.rows[0].credits + userRes.rows[0].paid_credits, paid_credits: userRes.rows[0].paid_credits, charged: false });
     }
     if (config.salesEnabled && Number(doc.price) > 0) {
       const purchaseRes = await client.query(
@@ -899,7 +903,7 @@ router.post("/:id/download", authRequired, requireVerified, async (req, res, nex
         await client.query("INSERT INTO downloads (user_id, document_id) VALUES ($1, $2) ON CONFLICT (user_id, document_id) DO NOTHING", [req.user.id, req.params.id]);
         await client.query("UPDATE documents SET download_count = download_count + 1 WHERE id = $1", [req.params.id]);
         await client.query("COMMIT");
-        return res.json({ url, credits: userRes.rows[0].credits + userRes.rows[0].paid_credits, charged: false });
+        return res.json({ url, credits: userRes.rows[0].credits + userRes.rows[0].paid_credits, paid_credits: userRes.rows[0].paid_credits, charged: false });
       }
       await client.query("ROLLBACK");
       return res.status(403).json({
@@ -913,7 +917,7 @@ router.post("/:id/download", authRequired, requireVerified, async (req, res, nex
     if (already.rows.length > 0) {
       const url = await getSignedDownloadUrl(doc.cloudinary_public_id, doc.original_filename, doc.cloudinary_resource_type);
       await client.query("COMMIT");
-      return res.json({ url, credits: userRes.rows[0].credits + userRes.rows[0].paid_credits, charged: false });
+      return res.json({ url, credits: userRes.rows[0].credits + userRes.rows[0].paid_credits, paid_credits: userRes.rows[0].paid_credits, charged: false });
     }
     if ((userRes.rows[0].credits + userRes.rows[0].paid_credits) < 1) {
       await client.query("ROLLBACK");
@@ -937,7 +941,7 @@ router.post("/:id/download", authRequired, requireVerified, async (req, res, nex
     await client.query("UPDATE documents SET download_count = download_count + 1 WHERE id = $1", [req.params.id]);
     const url = await getSignedDownloadUrl(doc.cloudinary_public_id, doc.original_filename, doc.cloudinary_resource_type);
     await client.query("COMMIT");
-    res.json({ url, credits: newCredits + newPaid, charged: true });
+    res.json({ url, credits: newCredits + newPaid, paid_credits: newPaid, charged: true });
   } catch (err) {
     await client.query("ROLLBACK");
     next(err);
