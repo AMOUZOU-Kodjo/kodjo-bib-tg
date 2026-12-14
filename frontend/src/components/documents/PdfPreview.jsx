@@ -1,8 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { FileText } from "lucide-react";
-import * as pdfjsLib from "pdfjs-dist";
-import pdfWorker from "pdfjs-dist/build/pdf.worker.min.mjs?url";
+// Build « legacy » : il embarque les polyfills (Promise.withResolvers, Promise.try…)
+// dont pdf.js a besoin. Le build standard casse l'aperçu sur les navigateurs
+// Android/iOS un peu anciens, sans erreur explicite côté utilisateur.
+import * as pdfjsLib from "pdfjs-dist/legacy/build/pdf.mjs";
+import pdfWorker from "pdfjs-dist/legacy/build/pdf.worker.min.mjs?url";
 
 pdfjsLib.GlobalWorkerOptions.workerSrc = pdfWorker;
 
@@ -178,17 +181,26 @@ export default function PdfPreview({ src, title, compact = false }) {
 
   if (error) {
     return (
-      <div className={`flex flex-col items-center justify-center gap-3 rounded-xl border border-slate-200 bg-slate-50 p-6 text-center dark:border-slate-700 dark:bg-slate-900 ${compact ? "h-full min-h-[240px]" : "min-h-[320px]"}`}>
-        <FileText className="h-10 w-10 text-slate-500 dark:text-slate-400" />
-        <p className="text-sm text-slate-600 dark:text-slate-400">{t("document.pdfPreviewError")}</p>
-        <a
-          href={src}
-          target="_blank"
-          rel="noreferrer"
-          className="rounded-lg bg-teal-700 px-4 py-2 text-sm font-medium text-white hover:bg-teal-800"
-        >
-          {t("document.openNewTab")}
-        </a>
+      <div className={`flex flex-col overflow-hidden rounded-xl border border-slate-200 bg-slate-50 dark:border-slate-700 dark:bg-slate-900 ${compact ? "h-full min-h-[240px]" : "min-h-[320px]"}`}>
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 px-4 py-3 dark:border-slate-700">
+          <p className="flex items-center gap-2 text-sm text-slate-600 dark:text-slate-400">
+            <FileText className="h-5 w-5 shrink-0" />
+            {t("document.pdfPreviewError")}
+          </p>
+          <a
+            href={src}
+            target="_blank"
+            rel="noreferrer"
+            className="rounded-lg bg-teal-700 px-4 py-2 text-sm font-medium text-white hover:bg-teal-800"
+          >
+            {t("document.openNewTab")}
+          </a>
+        </div>
+        <iframe
+          src={src}
+          title={title || t("document.previewFrameTitle")}
+          className={`w-full flex-1 border-0 bg-white dark:bg-slate-950 ${compact ? "min-h-[240px]" : "h-[65vh] min-h-[320px]"}`}
+        />
       </div>
     );
   }
