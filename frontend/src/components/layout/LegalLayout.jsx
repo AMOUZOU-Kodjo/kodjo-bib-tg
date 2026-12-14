@@ -60,7 +60,10 @@ export default function LegalLayout({ title, subtitle, description, lastUpdated,
 
   const ids = sections.map((section) => section.id).join(",");
   const hasPlaceholders = sections.some((section) =>
-    section.body?.some((block) => /\[[^\]]+\]/.test(JSON.stringify(block)))
+    section.body?.some((block) => {
+      const texts = [block.p, ...(block.ul || [])].filter(Boolean);
+      return texts.some((text) => /\[[^\]]+\]/.test(String(text)));
+    })
   );
 
   useEffect(() => {

@@ -15,7 +15,7 @@ export default function CGU() {
       subtitle={t("legal.terms.subtitle")}
       description={t("legal.terms.seoDesc")}
       lastUpdated={t("legal.terms.updated")}
-      updatedIso="2026-12-07"
+      updatedIso="2026-12-14"
       sections={sections}
     />
   );

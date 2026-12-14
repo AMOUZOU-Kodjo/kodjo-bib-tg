@@ -17,7 +17,7 @@ export default function Confidentialite() {
       subtitle={t("legal.privacy.intro", { siteName })}
       description={t("legal.privacy.seoDesc")}
       lastUpdated={t("legal.privacy.updated")}
-      updatedIso="2026-12-07"
+      updatedIso="2026-12-14"
       sections={sections}
       showCookieSettings
     />

@@ -904,20 +904,20 @@
     "mentions": {
       "title": "Mentions légales",
       "subtitle": "Qui édite Biblio Archivia, qui héberge le site et comment signaler un contenu.",
-      "updated": "8 décembre 2026",
+      "updated": "14 décembre 2026",
       "sections": [
         {
           "id": "editeur",
           "title": "Éditeur du site",
           "body": [
             {
-              "p": "{{siteName}} (**biblio.archivia.me**) est une bibliothèque en ligne éditée à titre individuel par **AMOUZOU Kodjo**, **créateur indépendant** établi à **Lomé, Togo**."
+              "p": "{{siteName}} (**biblio-archivia.me**) est une bibliothèque en ligne éditée à titre individuel par **AMOUZOU Kodjo**, **créateur indépendant** établi à **Lomé, Togo**."
             },
             {
-              "p": "Le projet est en phase de lancement. Il **n'est pas encore porté par une société** : **aucun numéro SIRET, RCCM ou capital social** ne peut donc être communiqué à ce jour. Cette page **sera mise à jour** dès qu'une structure sera créée."
+              "p": "Le projet est en phase de lancement. Il **n'est pas encore porté par une société** : **aucun numéro RCCM ou équivalent** ne peut donc être communiqué à ce jour. Cette page **sera mise à jour** dès qu'une structure sera créée."
             },
             {
-              "p": "Responsable de la publication** : **AMOUZOU Kodjo**. Contact : **Phipsipy@gmail.com**.**"
+              "p": "**Responsable de la publication** : **AMOUZOU Kodjo**. Contact : **phipsipy@gmail.com**."
             }
           ]
         },
@@ -926,10 +926,13 @@
           "title": "Hébergement",
           "body": [
             {
-              "p": "Le site est hébergé par **Cloudflare**, Inc., **101 Townsend St, San Francisco, CA 94107, États-Unis**."
+              "p": "L'interface du site est hébergée par **Cloudflare Pages** (Cloudflare, Inc., **101 Townsend St, San Francisco, CA 94107, États-Unis**). L'API et les traitements applicatifs sont hébergés par **Render**."
             },
             {
-              "p": "Les données sont réparties entre des prestataires techniques spécialisés : **Neon** pour la base de données, **Cloudinary** et Cloudflare** R2** pour le stockage des fichiers, et **Brevo** pour l'envoi des e-mails transactionnels."
+              "p": "Les données sont réparties entre des prestataires techniques spécialisés : **Neon** pour la base de données, **Cloudinary** et **Cloudflare R2** pour le stockage des fichiers, et **Brevo** pour l'envoi des e-mails transactionnels."
+            },
+            {
+              "p": "Les paiements en ligne sont traités par **SasPay** (saspay.me). Les paiements manuels par Mobile Money sont vérifiés par l'éditeur, via les numéros **T-Money** et **Moov** affichés sur la page d'achat. Les retraits des vendeurs sont versés par Mobile Money, via SasPay."
             },
             {
               "p": "Cette liste **sera mise à jour** si l'infrastructure évolue."
@@ -956,7 +959,7 @@
           "title": "Signaler un contenu",
           "body": [
             {
-              "p": "Si vous êtes titulaire de droits et qu'un document publié sur {{siteName}} porte atteinte à votre œuvre, écrivez à **Phipsipy@gmail.com** avec :"
+              "p": "Si vous êtes titulaire de droits et qu'un document publié sur {{siteName}} porte atteinte à votre œuvre, écrivez à **phipsipy@gmail.com** avec :"
             },
             {
               "ul": [
@@ -990,10 +993,10 @@
           "title": "Droit applicable",
           "body": [
             {
-              "p": "Le site est soumis au droit français, notamment à la loi n° 2004-575 du 21 juin 2004 pour la confiance dans l'économie numérique (LCEN)."
+              "p": "Le site est soumis au droit togolais. Le traitement des données personnelles est encadré par la loi togolaise n° 2019-014 du 29 octobre 2019 relative à la protection des données à caractère personnel, et par la politique de confidentialité."
             },
             {
-              "p": "En cas de litige, une solution amiable est recherchée en priorité par e-mail. À défaut, les juridictions françaises compétentes sont seules saisies."
+              "p": "En cas de litige, une solution amiable est recherchée en priorité par e-mail. À défaut, les juridictions compétentes de Lomé (Togo) sont saisies, sous réserve des règles impératives protégeant les consommateurs dans leur pays de résidence."
             }
           ]
         }
@@ -1004,7 +1007,7 @@
       "eyebrow": "Données personnelles",
       "title": "Politique de confidentialité",
       "intro": "Ici, on explique simplement quelles données {{siteName}} collecte vraiment, pourquoi, combien de temps, et comment demander leur suppression. Pas de jargon inutile, pas de revente de données.",
-      "updated": "8 décembre 2026",
+      "updated": "14 décembre 2026",
       "sections": [
         {
           "id": "responsable",
@@ -1014,7 +1017,7 @@
               "p": "{{siteName}} est éditée à titre individuel par **AMOUZOU Kodjo**, établi à **Lomé, Togo**. C'est lui qui décide comment les données du site sont utilisées."
             },
             {
-              "p": "Pour toute question sur vos données, ou pour demander leur suppression : **Phipsipy@gmail.com**. C'est l'adresse à utiliser pour toutes les demandes liées à la vie privée."
+              "p": "Pour toute question sur vos données, ou pour demander leur suppression : **phipsipy@gmail.com**. C'est l'adresse à utiliser pour toutes les demandes liées à la vie privée."
             }
           ]
         },
@@ -1036,12 +1039,13 @@
                 "**Activité sur la bibliothèque** : favoris, mentions J'aime, commentaires, abonnements à des auteurs, signalements, historique de téléchargements et de lecture.",
                 "**Consultations** : pour les visiteurs non connectés, une empreinte anonyme de l'adresse IP (SHA-256, non réversible) est utilisée pour compter une vue une seule fois par 24 h.",
                 "**Crédits et paiements** : historique des crédits, pack acheté, opérateur mobile money, nom du payeur, numéro de téléphone fourni pour le paiement, identifiant de transaction, montants et statut de la commande.",
+                "**Ventes et retraits (vendeurs)** : ventes, commission, part vendeur, solde, demandes de retrait, opérateur et numéro Mobile Money enregistrés, nom du titulaire, statut et identifiant du versement.",
                 "**Notifications push** : si vous les activez, l'adresse technique de votre navigateur (endpoint) et les clés de chiffrement associées.",
                 "**Données techniques** : adresse IP et journaux de connexion/erreurs générés par l'hébergement, pour la sécurité et le diagnostic."
               ]
             },
             {
-              "p": "En dehors du paiement d'un pack de crédits, le site ne vous demande pas de numéro de téléphone, d'adresse postale ni de pièce d'identité pour utiliser la bibliothèque."
+              "p": "En dehors du paiement d'un pack de crédits et de l'enregistrement d'un moyen de retrait pour les vendeurs, le site ne vous demande pas de numéro de téléphone, d'adresse postale ni de pièce d'identité pour utiliser la bibliothèque."
             }
           ]
         },
@@ -1078,6 +1082,7 @@
                 "Recevoir vos messages et y répondre.",
                 "Envoyer les e-mails nécessaires au service (vérification du compte, réinitialisation du mot de passe, notifications).",
                 "Gérer vos crédits, vos achats et les justificatifs de paiement.",
+                "Traiter les ventes et verser les retraits des vendeurs.",
                 "Vous envoyer des notifications push si vous les avez activées.",
                 "Assurer la sécurité du site, prévenir les abus, compter les consultations et corriger les problèmes techniques.",
                 "Respecter les obligations légales et comptables applicables."
@@ -1115,6 +1120,7 @@
                 "**Messages de contact et échanges** : jusqu'à **12 mois** après le dernier échange, le temps de traiter la demande.",
                 "**Documents déposés** : jusqu'à leur suppression par vous ou par la modération.",
                 "**Commandes de crédits et justificatifs de paiement** : conservés le temps nécessaire à la gestion de la commande et aux obligations comptables applicables (jusqu'à **10 ans**).",
+                "**Ventes et retraits** : jusqu'au versement et pendant les obligations comptables applicables (jusqu'à **10 ans**).",
                 "**Abonnements aux notifications push** : jusqu'à leur désactivation ou la suppression du compte.",
                 "**Journaux techniques** : jusqu'à **12 mois** maximum, selon les besoins de sécurité.",
                 "**Données stockées dans votre navigateur** : jusqu'à ce que vous les effaciez vous-même."
@@ -1138,12 +1144,12 @@
                 "**Neon** : hébergement de la base de données.",
                 "**Brevo** : envoi des e-mails transactionnels (vérification, réinitialisation, contact, notifications).",
                 "**Cloudinary** : stockage de fichiers et d'images si utilisé.",
-                "**SASPay / opérateur mobile money** : uniquement lors de l'achat d'un pack de crédits, pour traiter le paiement.",
+                "**SASPay et opérateurs mobile money** : achats de crédits et versements aux vendeurs (montant, numéro Mobile Money, nom du titulaire, référence de commande).",
                 "**Google** : uniquement si vous choisissez « Continuer avec Google » pour vous connecter."
               ]
             },
             {
-              "p": "Ces prestataires traitent les données uniquement pour fournir le service. Certains peuvent être situés hors de l'Union européenne ; dans ce cas, des garanties appropriées sont utilisées (par exemple les clauses contractuelles types). Les données ne sont jamais revendues."
+              "p": "Ces prestataires traitent les données uniquement pour fournir le service. Certains peuvent être situés hors du Togo ou de l'Union européenne ; dans ce cas, des garanties appropriées sont utilisées (par exemple les clauses contractuelles types). Les données ne sont jamais revendues."
             }
           ]
         },
@@ -1152,19 +1158,19 @@
           "title": "Vos droits et suppression des données",
           "body": [
             {
-              "p": "Vous pouvez demander l'accès, la correction, l'export ou la **suppression** de vos données, ainsi que la limitation du traitement ou une opposition, selon les cas prévus par le RGPD."
+              "p": "Vous pouvez demander l'accès, la correction, l'export ou la **suppression** de vos données, ainsi que la limitation du traitement ou une opposition, selon les règles applicables, notamment la loi togolaise n° 2019-014 du 29 octobre 2019 relative à la protection des données à caractère personnel et, lorsqu'il s'applique, le RGPD."
             },
             {
               "p": "Vous pouvez aussi **supprimer vous-même votre compte** depuis la page Profil, en confirmant avec votre mot de passe : le compte, vos documents, votre avatar et les données associées sont alors supprimés."
             },
             {
-              "p": "Pour exercer vos droits (y compris supprimer votre compte et vos données), écrivez à **Phipsipy@gmail.com** en précisant l'adresse e-mail de votre compte et votre demande. Une réponse vous sera apportée dans un délai d'environ **un mois**."
+              "p": "Pour exercer vos droits (y compris supprimer votre compte et vos données), écrivez à **phipsipy@gmail.com** en précisant l'adresse e-mail de votre compte et votre demande. Une réponse vous sera apportée dans un délai d'environ **un mois**."
             },
             {
               "p": "Vous pouvez aussi supprimer vous-même les données locales de votre navigateur (thème, langue, recherches récentes, favoris d'actualités, choix cookies) via les réglages du navigateur."
             },
             {
-              "p": "Si vous estimez, après nous avoir contactés, que vos droits ne sont pas respectés, vous pouvez déposer une réclamation auprès de la **CNIL** (**cnil.fr**)."
+              "p": "Si vous estimez, après nous avoir contactés, que vos droits ne sont pas respectés, vous pouvez déposer une réclamation auprès de l'autorité de protection des données compétente : au Togo, l'autorité chargée de la protection des données à caractère personnel ; dans l'Union européenne, l'autorité de votre pays de résidence."
             }
           ]
         },
@@ -1195,14 +1201,14 @@
     "terms": {
       "title": "Conditions générales d'utilisation et de vente",
       "subtitle": "Les règles qui encadrent l'usage de la bibliothèque, le dépôt de documents, les crédits et les achats entre membres.",
-      "updated": "8 décembre 2026",
+      "updated": "14 décembre 2026",
       "sections": [
         {
           "id": "objet",
           "title": "Objet du service",
           "body": [
             {
-              "p": "{{siteName}} (**biblio.archivia.me**) est une bibliothèque en ligne qui permet de consulter, déposer, partager et acheter des documents. Le service est édité à titre individuel par **AMOUZOU Kodjo**, établi à **Lomé, Togo**."
+              "p": "{{siteName}} (**biblio-archivia.me**) est une bibliothèque en ligne qui permet de consulter, déposer, partager et acheter des documents. Le service est édité à titre individuel par **AMOUZOU Kodjo**, établi à **Lomé, Togo**."
             },
             {
               "p": "Le projet n'est pas encore constitué en société. Ces conditions couvrent à la fois l'utilisation du site et les ventes réalisées entre membres. Elles seront adaptées si une structure juridique est créée."
@@ -1222,7 +1228,10 @@
                 "**Document** : un fichier, son titre, sa description, sa catégorie et les informations qui l'accompagnent.",
                 "**Document payant** : un document mis en vente par un vendeur à un prix fixé en francs CFA (XOF).",
                 "**Crédits** : des unités internes permettant de télécharger des documents. Elles n'ont pas de valeur monétaire.",
-                "**Vendeur** : un membre dont le profil vendeur a été approuvé et qui met des documents en vente."
+                "**Vendeur** : un membre dont le profil vendeur a été approuvé et qui met des documents en vente.",
+                "**Crédits gagnés** : crédits attribués par la plateforme à la création du compte ou après un dépôt public accepté. Ils servent d'abord aux téléchargements de documents publics gratuits.",
+                "**Crédits payants** : crédits achetés dans un pack. Ils servent aux dépôts privés et aux options, et aux téléchargements lorsque les crédits gagnés sont épuisés.",
+                "**Retrait** : demande de versement, par Mobile Money, du solde issu des ventes d'un vendeur."
               ]
             }
           ]
@@ -1232,7 +1241,7 @@
           "title": "Accès au service et compte",
           "body": [
             {
-              "p": "La consultation du catalogue est ouverte à tous. La création d'un compte, le dépôt, le téléchargement, les favoris et les achats nécessitent une adresse e-mail vérifiée."
+              "p": "La consultation du catalogue est ouverte à tous. La création d'un compte, le dépôt, le téléchargement, les favoris et les achats nécessitent une adresse e-mail vérifiée, confirmée par un code à six chiffres."
             },
             {
               "p": "Vous devez avoir au moins **16 ans** pour créer un compte. Les achats de crédits ou de documents payants sont réservés aux personnes ayant atteint l'âge de la majorité dans leur pays."
@@ -1243,7 +1252,7 @@
                 "Vous fournissez des informations exactes et les maintenez à jour.",
                 "Votre mot de passe est personnel : ne le partagez pas et utilisez-en un solide.",
                 "Vous êtes responsable de l'activité réalisée depuis votre compte, sauf utilisation non autorisée signalée rapidement.",
-                "Vous pouvez supprimer votre compte à tout moment depuis votre profil ou en écrivant à **Phipsipy@gmail.com**."
+                "Vous pouvez supprimer votre compte à tout moment depuis votre profil ou en écrivant à **phipsipy@gmail.com**."
               ]
             },
             {
@@ -1277,7 +1286,7 @@
               "p": "Un membre peut demander à devenir vendeur depuis son espace personnel. L'ouverture de l'espace vendeur est soumise à validation et, si nécessaire, à des vérifications d'identité. Les coordonnées de retrait (opérateur mobile money et numéro) sont fournies à cette occasion."
             },
             {
-              "p": "Une commission est retenue sur chaque vente : le vendeur perçoit le prix diminué de cette commission. Le taux applicable est affiché dans le tableau de bord vendeur. Tout changement de ce taux sera annoncé avant son application."
+              "p": "Une commission de **10 %** est retenue sur chaque vente à la date de mise à jour de ces conditions : le vendeur perçoit **90 %** du prix. Le taux applicable est affiché dans l'espace vendeur avant la mise en vente ; tout changement est annoncé avant application. Le prix d'un document payant est un montant entier d'au moins **500 FCFA**."
             },
             {
               "p": "L'acheteur obtient, après paiement confirmé, un droit d'usage **personnel et non exclusif** sur le document acheté. Ce droit ne permet ni la revente, ni la redistribution, ni la mise à disposition publique du document. Le vendeur reste responsable du contenu qu'il met en vente et du respect des droits de tiers."
@@ -1286,7 +1295,10 @@
               "p": "Certains vendeurs proposent aussi un contact direct via WhatsApp. Une transaction conclue en dehors du paiement intégré se fait sous la responsabilité des parties ; la plateforme ne peut pas garantir son traitement ni les remboursements correspondants."
             },
             {
-              "p": "Le solde des ventes est crédité au vendeur et peut être retiré par mobile money, sous réserve du solde disponible et des vérifications éventuelles. Les délais de versement dépendent de l'opérateur. **Demandez le versement de votre solde avant de supprimer votre compte**, la suppression entraînant la perte des données associées."
+              "p": "Le produit d'une vente est porté au solde du vendeur, puis devient retirable après un délai de sécurité de **48 heures** (délai affiché dans l'espace vendeur). Une demande de retrait est possible à partir de **5 000 FCFA** et dans la limite de **500 000 FCFA** par demande ; une seule demande peut être en cours à la fois. Le montant demandé est réservé dès la demande. Le versement est effectué sur le numéro Mobile Money enregistré dans le profil vendeur, après vérification. Demandez le versement de votre solde avant de supprimer votre compte, la suppression entraînant la perte des données associées."
+            },
+            {
+              "p": "Les crédits gagnés en déposant des documents publics ne sont pas convertibles en argent : seuls les gains de vente peuvent être retirés."
             },
             {
               "p": "La plateforme peut retirer un document payant, suspendre un espace vendeur ou annuler une vente en cas de fraude, de contenu illicite ou de manquement à ces conditions."
@@ -1298,10 +1310,16 @@
           "title": "Crédits et packs de crédits",
           "body": [
             {
-              "p": "La plateforme peut attribuer des crédits lors de la création du compte ou du dépôt d'un document accepté. Un téléchargement consomme un crédit. Les documents publics utilisent d'abord les crédits obtenus par dépôt ; les documents privés utilisent les crédits achetés. Un document déjà téléchargé peut être téléchargé à nouveau sans nouveau débit."
+              "p": "La plateforme attribue actuellement **2 crédits gagnés** à la création du compte et **2 crédits gagnés** par dépôt de document public accepté. Ces montants peuvent évoluer : la valeur affichée dans l'espace personnel fait foi. Un document public gratuit se télécharge avec **1 crédit**, en utilisant d'abord les crédits gagnés puis les crédits payants. Un document payant s'achète en FCFA, sans consommer de crédit. Un document déjà obtenu peut être téléchargé à nouveau sans nouveau débit."
             },
             {
-              "p": "Des packs de crédits peuvent être achetés en francs CFA (XOF) par mobile money. Le nombre de crédits et le prix de chaque pack sont affichés avant le paiement."
+              "p": "Des packs de crédits peuvent être achetés en francs CFA (XOF) par Mobile Money, en ligne ou par paiement manuel validé par l'éditeur. Le nombre de crédits, le bonus éventuel et le prix sont affichés avant le paiement. Vous pouvez avoir au plus **trois commandes de crédits en cours** simultanément."
+            },
+            {
+              "p": "Un document privé coûte **1 crédit payant** au dépôt. Il n'est pas publié au catalogue, ne rapporte aucun crédit et son auteur peut y accéder sans nouveau débit. Tout autre téléchargement coûte **1 crédit payant**."
+            },
+            {
+              "p": "La mise en avant d'un document coûte **10 crédits** pour **30 jours**, prélevés en priorité sur les crédits payants. Les crédits ne sont pas remboursés si le document est retiré ou supprimé avant la fin de la période. Ces montants peuvent évoluer : la valeur affichée avant validation fait foi."
             },
             {
               "ul": [
@@ -1317,13 +1335,16 @@
           "title": "Prix, paiements et remboursements",
           "body": [
             {
-              "p": "Les prix sont indiqués en **francs CFA (XOF)**, toutes taxes applicables comprises lorsqu'elles existent. Le paiement est effectué par mobile money via notre prestataire de paiement. Des frais propres à l'opérateur peuvent s'ajouter ; ils sont affichés avant la validation."
+              "p": "Les prix sont indiqués en francs CFA (XOF), toutes taxes applicables comprises lorsqu'elles existent. Le paiement en ligne est traité par notre prestataire **SasPay** ; un paiement manuel par Mobile Money peut aussi être proposé, avec vérification par l'éditeur. Des frais propres au prestataire ou à l'opérateur peuvent s'ajouter ; ils sont affichés avant la validation."
             },
             {
               "p": "L'accès au document acheté ou l'ajout des crédits intervient après confirmation du paiement par le prestataire. En cas de paiement échoué, aucune somme n'est due et l'accès n'est pas ouvert."
             },
             {
-              "p": "Si un paiement est débité sans que l'accès soit ouvert, ou en cas de double débit, écrivez à **Phipsipy@gmail.com** avec la référence de la commande : la situation est corrigée ou remboursée. Les contenus numériques étant fournis immédiatement, un contenu déjà téléchargé n'est en principe pas remboursable, sauf disposition légale impérative ou contenu inaccessible."
+              "p": "Chaque commande de crédits reçoit une référence (par exemple **AC-…**), à rappeler en cas d'échange avec l'équipe."
+            },
+            {
+              "p": "Si un paiement est débité sans que l'accès soit ouvert, ou en cas de double débit, écrivez à **phipsipy@gmail.com** avec la référence de la commande : la situation est corrigée ou remboursée. Les contenus numériques étant fournis immédiatement, un contenu déjà téléchargé n'est en principe pas remboursable, sauf disposition légale impérative ou contenu inaccessible. Un litige signalé avant le versement au vendeur peut suspendre ce versement le temps de la vérification."
             },
             {
               "p": "Les acheteurs résidant dans l'Union européenne disposent des protections prévues par leur droit national, notamment en matière de droit de rétractation pour les contenus numériques. Ces droits impératifs ne sont pas écartés par ces conditions."
@@ -1352,7 +1373,7 @@
           "title": "Signalement et retrait de contenu",
           "body": [
             {
-              "p": "Si un document porte atteinte à vos droits, écrivez à **Phipsipy@gmail.com** avec le lien concerné, la description de l'œuvre et les éléments justifiant vos droits. Le contenu est examiné et, si le signalement est fondé, retiré ou masqué."
+              "p": "Si un document porte atteinte à vos droits, écrivez à **phipsipy@gmail.com** avec le lien concerné, la description de l'œuvre et les éléments justifiant vos droits. Le contenu est examiné et, si le signalement est fondé, retiré ou masqué."
             },
             {
               "p": "Si vous êtes l'auteur d'un document retiré et contestez ce retrait, vous pouvez répondre par e-mail avec les éléments prouvant vos droits. Les signalements abusifs ou manifestement infondés peuvent entraîner une restriction d'accès au service."

@@ -904,20 +904,20 @@
     "mentions": {
       "title": "Legal notice",
       "subtitle": "Who publishes Biblio Archivia, who hosts the site, and how to report content.",
-      "updated": "December 8, 2026",
+      "updated": "December 14, 2026",
       "sections": [
         {
           "id": "editeur",
           "title": "Publisher",
           "body": [
             {
-              "p": "{{siteName}} (**biblio.archivia.me**) is an online library published by **AMOUZOU Kodjo**, an **independent creator** based in **Lomé, Togo**."
+              "p": "{{siteName}} (**biblio-archivia.me**) is an online library published by **AMOUZOU Kodjo**, an **independent creator** based in **Lomé, Togo**."
             },
             {
-              "p": "The project is in its launch phase. It is **not operated by a company yet**, so **no company registration number or share capital** can be provided at this stage. This page **will be updated** as soon as a legal entity is created."
+              "p": "The project is in its launch phase. It is **not operated by a company yet**, so **no company registration number (RCCM or equivalent) or share capital** can be provided at this stage. This page **will be updated** as soon as a legal entity is created."
             },
             {
-              "p": "Publication manager**: **AMOUZOU Kodjo**. Contact: **Phipsipy@gmail.com**.**"
+              "p": "**Publication manager**: **AMOUZOU Kodjo**. Contact: **phipsipy@gmail.com**."
             }
           ]
         },
@@ -926,10 +926,13 @@
           "title": "Hosting",
           "body": [
             {
-              "p": "The site is hosted by **Cloudflare**, Inc., **101 Townsend St, San Francisco, CA 94107, USA**."
+              "p": "The site front end is hosted by **Cloudflare Pages** (Cloudflare, Inc., **101 Townsend St, San Francisco, CA 94107, USA**). The API and application processes are hosted by **Render**."
             },
             {
-              "p": "Data is handled by specialised technical providers: **Neon** for the database, **Cloudinary** and Cloudflare** R2** for file storage, and **Brevo** for transactional emails."
+              "p": "Data is handled by specialised technical providers: **Neon** for the database, **Cloudinary** and **Cloudflare R2** for file storage, and **Brevo** for transactional emails."
+            },
+            {
+              "p": "Online payments are processed by **SasPay** (saspay.me). Manual Mobile Money payments are verified by the publisher, using the **T-Money** and **Moov** numbers shown on the purchase page. Seller payouts are sent by Mobile Money via SasPay."
             },
             {
               "p": "This list **will be updated** if the infrastructure changes."
@@ -956,7 +959,7 @@
           "title": "Reporting content",
           "body": [
             {
-              "p": "If you hold rights and a document published on {{siteName}} infringes your work, write to **Phipsipy@gmail.com** with:"
+              "p": "If you hold rights and a document published on {{siteName}} infringes your work, write to **phipsipy@gmail.com** with:"
             },
             {
               "ul": [
@@ -990,10 +993,10 @@
           "title": "Applicable law",
           "body": [
             {
-              "p": "The site is governed by French law, in particular Law No. 2004-575 of 21 June 2004 on confidence in the digital economy (LCEN)."
+              "p": "The site is governed by Togolese law. Personal data processing is governed by Togolese Law No. 2019-014 of 29 October 2019 on the protection of personal data, and by the privacy policy."
             },
             {
-              "p": "In the event of a dispute, an amicable solution is sought first by email. Failing that, the competent French courts have sole jurisdiction."
+              "p": "In the event of a dispute, an amicable solution is sought first by email. Failing that, the competent courts of Lomé (Togo) have jurisdiction, subject to mandatory rules protecting consumers in their country of residence."
             }
           ]
         }
@@ -1004,7 +1007,7 @@
       "eyebrow": "Personal data",
       "title": "Privacy policy",
       "intro": "This page explains in plain language what data {{siteName}} actually collects, why, for how long, and how to ask for deletion. No unnecessary jargon, no data resale.",
-      "updated": "8 December 2026",
+      "updated": "December 14, 2026",
       "sections": [
         {
           "id": "controller",
@@ -1014,7 +1017,7 @@
               "p": "{{siteName}} is published individually by **AMOUZOU Kodjo**, based in **Lomé, Togo**. He decides how data on the site is used."
             },
             {
-              "p": "For any question about your data, or to request deletion: **Phipsipy@gmail.com**. This is the address to use for all privacy-related requests."
+              "p": "For any question about your data, or to request deletion: **phipsipy@gmail.com**. This is the address to use for all privacy-related requests."
             }
           ]
         },
@@ -1036,12 +1039,13 @@
                 "**Library activity**: favourites, likes, comments, author follows, reports, and download/reading history.",
                 "**Views**: for signed-out visitors, an anonymous SHA-256 fingerprint of the IP address (non-reversible) is used to count a view only once per 24 hours.",
                 "**Credits and payments**: credit history, purchased pack, mobile money operator, payer name, phone number provided for payment, transaction ID, amounts, and order status.",
+                "**Sales and payouts (sellers)**: sales, commission, seller share, balance, payout requests, registered Mobile Money operator and number, account holder name, payout status and ID.",
                 "**Push notifications**: if you enable them, your browser's technical endpoint and associated encryption keys.",
                 "**Technical data**: IP address and connection/error logs produced by hosting, for security and troubleshooting."
               ]
             },
             {
-              "p": "Except when buying a credit pack, the site does not ask for a phone number, postal address, or identity document to use the library."
+              "p": "Apart from buying a credit pack and registering a payout method as a seller, the site does not ask for a phone number, postal address, or identity document to use the library."
             }
           ]
         },
@@ -1078,6 +1082,7 @@
                 "Receive your messages and reply to them.",
                 "Send service emails (account verification, password reset, notifications).",
                 "Manage your credits, purchases, and payment records.",
+                "Process sales and pay seller payouts.",
                 "Send push notifications if you enabled them.",
                 "Keep the site secure, prevent abuse, count views, and fix technical issues.",
                 "Comply with applicable legal and accounting obligations."
@@ -1115,6 +1120,7 @@
                 "**Contact messages and exchanges**: up to **12 months** after the last exchange, to handle the request.",
                 "**Uploaded documents**: until you delete them or moderation removes them.",
                 "**Credit orders and payment records**: kept as long as needed to manage the order and meet applicable accounting obligations (up to **10 years**).",
+                "**Sales and payouts**: until payment and for applicable accounting obligations (up to **10 years**).",
                 "**Push notification subscriptions**: until disabled or the account is deleted.",
                 "**Technical logs**: up to **12 months** maximum, depending on security needs.",
                 "**Data stored in your browser**: until you clear it yourself."
@@ -1138,12 +1144,12 @@
                 "**Neon**: database hosting.",
                 "**Brevo**: transactional emails (verification, reset, contact, notifications).",
                 "**Cloudinary**: file and image storage when used.",
-                "**SASPay / mobile money operator**: only when buying a credit pack, to process the payment.",
+                "**SASPay and mobile money operators**: credit purchases and seller payouts (amount, Mobile Money number, account holder name, order reference).",
                 "**Google**: only if you choose \"Continue with Google\" to sign in."
               ]
             },
             {
-              "p": "These providers process data only to provide the service. Some may be located outside the EU; where that happens, appropriate safeguards are used (for example standard contractual clauses). Data is never sold."
+              "p": "These providers process data only to provide the service. Some may be located outside Togo or the EU; where that happens, appropriate safeguards are used (for example standard contractual clauses). Data is never sold."
             }
           ]
         },
@@ -1152,19 +1158,19 @@
           "title": "Your rights and data deletion",
           "body": [
             {
-              "p": "You can request access, correction, export, or **deletion** of your data, as well as restriction or objection, as provided by the GDPR."
+              "p": "You can request access, correction, export, or **deletion** of your data, as well as restriction or objection, under the applicable rules, in particular Togolese Law No. 2019-014 of 29 October 2019 on the protection of personal data and, where applicable, the GDPR."
             },
             {
               "p": "You can also **delete your account yourself** from the Profile page by confirming with your password: the account, your documents, your avatar, and related data are then deleted."
             },
             {
-              "p": "To exercise your rights (including deleting your account and data), email **Phipsipy@gmail.com** with your account email address and your request. You will receive a reply within about **one month**."
+              "p": "To exercise your rights (including deleting your account and data), email **phipsipy@gmail.com** with your account email address and your request. You will receive a reply within about **one month**."
             },
             {
               "p": "You can also delete local browser data yourself (theme, language, recent searches, news favourites, cookie choice) through your browser settings."
             },
             {
-              "p": "If you believe, after contacting us, that your rights are not respected, you can file a complaint with the **CNIL** (**cnil.fr**)."
+              "p": "If you believe, after contacting us, that your rights are not respected, you can file a complaint with the competent data protection authority: in Togo, the authority responsible for personal data protection; in the European Union, the authority of your country of residence."
             }
           ]
         },
@@ -1195,14 +1201,14 @@
     "terms": {
       "title": "Terms of use and sale",
       "subtitle": "The rules that govern use of the library, document uploads, credits, and purchases between members.",
-      "updated": "8 December 2026",
+      "updated": "December 14, 2026",
       "sections": [
         {
           "id": "purpose",
           "title": "Purpose of the service",
           "body": [
             {
-              "p": "{{siteName}} (**biblio.archivia.me**) is an online library for viewing, uploading, sharing, and buying documents. The service is published individually by **AMOUZOU Kodjo**, based in **Lomé, Togo**."
+              "p": "{{siteName}} (**biblio-archivia.me**) is an online library for viewing, uploading, sharing, and buying documents. The service is published individually by **AMOUZOU Kodjo**, based in **Lomé, Togo**."
             },
             {
               "p": "The project is not yet incorporated as a company. These terms cover both use of the site and sales between members. They will be adapted if a legal entity is created."
@@ -1222,7 +1228,10 @@
                 "**Document**: a file, its title, description, category, and related information.",
                 "**Paid document**: a document listed for sale by a seller at a price set in CFA francs (XOF).",
                 "**Credits**: internal units used to download documents. They have no monetary value.",
-                "**Seller**: a member whose seller profile has been approved and who lists documents for sale."
+                "**Seller**: a member whose seller profile has been approved and who lists documents for sale.",
+                "**Earned credits**: credits granted by the platform when an account is created or after an accepted public upload. They are used first to download free public documents.",
+                "**Paid credits**: credits purchased in a pack. They are used for private deposits and options, and for downloads once earned credits are exhausted.",
+                "**Payout**: a request to withdraw, by Mobile Money, the balance from a seller's sales."
               ]
             }
           ]
@@ -1232,7 +1241,7 @@
           "title": "Access and account",
           "body": [
             {
-              "p": "Browsing the catalogue is open to everyone. Creating an account, uploading, downloading, favourites, and purchases require a verified email address."
+              "p": "Browsing the catalogue is open to everyone. Creating an account, uploading, downloading, favourites, and purchases require a verified email address, confirmed by a six-digit code."
             },
             {
               "p": "You must be at least **16 years old** to create an account. Purchases of credits or paid documents are reserved for persons who have reached the age of majority in their country."
@@ -1243,7 +1252,7 @@
                 "You provide accurate information and keep it up to date.",
                 "Your password is personal: do not share it and use a strong one.",
                 "You are responsible for activity carried out from your account, unless unauthorised use is reported promptly.",
-                "You can delete your account at any time from your profile or by emailing **Phipsipy@gmail.com**."
+                "You can delete your account at any time from your profile or by emailing **phipsipy@gmail.com**."
               ]
             },
             {
@@ -1277,7 +1286,7 @@
               "p": "A member may apply to become a seller from their personal space. Opening a seller space is subject to approval and, where necessary, identity checks. Payout details (mobile money operator and number) are provided at that time."
             },
             {
-              "p": "A commission is retained on each sale: the seller receives the price minus that commission. The applicable rate is shown in the seller dashboard. Any change to this rate will be announced before it applies."
+              "p": "A commission of **10%** is retained on each sale as of the date these terms were last updated: the seller receives **90%** of the price. The applicable rate is shown in the seller space before listing; any change is announced before it applies. The price of a paid document is a whole amount of at least **500 FCFA**."
             },
             {
               "p": "After confirmed payment, the buyer obtains a **personal, non-exclusive** right to use the purchased document. This right does not allow resale, redistribution, or public availability of the document. The seller remains responsible for the content they list and for respecting third-party rights."
@@ -1286,7 +1295,10 @@
               "p": "Some sellers also offer direct contact via WhatsApp. A transaction concluded outside the integrated payment is at the parties' own risk; the platform cannot guarantee its processing or related refunds."
             },
             {
-              "p": "Sales proceeds are credited to the seller and can be withdrawn by mobile money, subject to available balance and any checks. Payout times depend on the operator. **Request your payout before deleting your account**, as deletion causes the associated data to be lost."
+              "p": "Sales proceeds are added to the seller's balance and become withdrawable after a security delay of **48 hours** (the delay is shown in the seller space). A payout request is possible from **5,000 FCFA** and up to **500,000 FCFA** per request; only one request may be in progress at a time. The requested amount is reserved as soon as the request is made. Payment is sent to the Mobile Money number registered in the seller profile, after verification. **Request your payout before deleting your account**, as deletion causes the associated data to be lost."
+            },
+            {
+              "p": "Credits earned by uploading public documents cannot be converted into money: only sales proceeds can be withdrawn."
             },
             {
               "p": "The platform may remove a paid document, suspend a seller space, or cancel a sale in case of fraud, unlawful content, or breach of these terms."
@@ -1298,10 +1310,16 @@
           "title": "Credits and credit packs",
           "body": [
             {
-              "p": "The platform may grant credits when an account is created or an accepted document is uploaded. A download consumes one credit. Public documents use credits earned from uploads first; private documents use purchased credits. A document already downloaded can be downloaded again without a new charge."
+              "p": "The platform currently grants **2 earned credits** when an account is created and **2 earned credits** for each accepted public document upload. These amounts may change: the value shown in the personal space applies. A free public document costs **1 credit** to download, using earned credits first and then paid credits. A paid document is purchased in FCFA and does not consume credits. A document already obtained can be downloaded again without a new charge."
             },
             {
-              "p": "Credit packs can be purchased in CFA francs (XOF) via mobile money. The number of credits and the price of each pack are displayed before payment."
+              "p": "Credit packs can be purchased in CFA francs (XOF) by Mobile Money, online or through a manual payment verified by the publisher. The number of credits, any bonus, and the price are displayed before payment. You may have at most **three credit orders in progress** at the same time."
+            },
+            {
+              "p": "A private document costs **1 paid credit** to deposit. It is not published in the catalogue, earns no credits, and its author can access it without a new charge. Any other download costs **1 paid credit**."
+            },
+            {
+              "p": "Featuring a document costs **10 credits** for **30 days**, taken from paid credits first. Credits are not refunded if the document is removed or deleted before the period ends. These amounts may change: the value shown before confirmation applies."
             },
             {
               "ul": [
@@ -1317,13 +1335,16 @@
           "title": "Prices, payments, and refunds",
           "body": [
             {
-              "p": "Prices are shown in **CFA francs (XOF)**, including applicable taxes where they exist. Payment is made by mobile money through our payment provider. Operator-specific fees may apply; they are displayed before confirmation."
+              "p": "Prices are shown in **CFA francs (XOF)**, including applicable taxes where they exist. Online payment is processed by our provider **SasPay**; manual Mobile Money payment may also be offered, subject to verification by the publisher. Provider or operator fees may apply; they are displayed before confirmation."
             },
             {
               "p": "Access to a purchased document or the addition of credits occurs after the provider confirms payment. If payment fails, no amount is due and access is not opened."
             },
             {
-              "p": "If a payment is charged without access being opened, or in the event of a duplicate charge, email **Phipsipy@gmail.com** with the order reference: the situation will be corrected or refunded. As digital content is provided immediately, content already downloaded is in principle non-refundable, except where mandatory law provides otherwise or the content is inaccessible."
+              "p": "Each credit order receives a reference (for example **AC-…**), to be quoted in any exchange with the team."
+            },
+            {
+              "p": "If a payment is charged without access being opened, or in the event of a duplicate charge, email **phipsipy@gmail.com** with the order reference: the situation will be corrected or refunded. As digital content is provided immediately, content already downloaded is in principle non-refundable, except where mandatory law provides otherwise or the content is inaccessible. A dispute reported before the seller is paid may suspend that payout while it is reviewed."
             },
             {
               "p": "Buyers residing in the European Union benefit from the protections provided by their national law, including withdrawal rights for digital content. These mandatory rights are not excluded by these terms."
@@ -1352,7 +1373,7 @@
           "title": "Reporting and content removal",
           "body": [
             {
-              "p": "If a document infringes your rights, email **Phipsipy@gmail.com** with the relevant link, a description of the work, and evidence of your rights. The content is reviewed and, if the report is well-founded, removed or hidden."
+              "p": "If a document infringes your rights, email **phipsipy@gmail.com** with the relevant link, a description of the work, and evidence of your rights. The content is reviewed and, if the report is well-founded, removed or hidden."
             },
             {
               "p": "If you are the author of a removed document and dispute the removal, you may reply by email with evidence of your rights. Abusive or manifestly unfounded reports may lead to restricted access to the service."
