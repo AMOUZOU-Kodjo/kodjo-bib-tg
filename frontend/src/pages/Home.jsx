@@ -270,7 +270,7 @@ export default function Home() {
   const PrimaryIcon = primaryCta.icon;
   const hasRecommendations = recommendedDocs.length > 0;
   const feedIsPersonalized = Boolean(user) && hasRecommendations;
-  const feedLoading = Boolean(user)
+  const feedLoading = user
     ? (recommendedLoading || (!hasRecommendations && recentLoading))
     : recentLoading;
   const feedDocs = feedIsPersonalized ? recommendedDocs : recentDocs;
@@ -457,8 +457,8 @@ export default function Home() {
           <Reveal>
             <SectionHeading
               eyebrow={t("home.catalogEyebrow")}
-              title={showPersonalized ? t("home.recommendedTitleUser") : t("home.recentTitle")}
-              description={showPersonalized ? t("home.recommendedDescUser") : t("home.recentDesc")}
+              title={feedIsPersonalized ? t("home.recommendedTitleUser") : t("home.recentTitle")}
+              description={feedIsPersonalized ? t("home.recommendedDescUser") : t("home.recentDesc")}
               action={catalogLink}
             />
           </Reveal>
