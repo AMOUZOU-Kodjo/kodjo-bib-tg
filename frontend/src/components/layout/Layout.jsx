@@ -41,8 +41,10 @@ export default function Layout({ children }) {
 
   return (
     <div
-      className={`flex w-full flex-col overflow-x-clip bg-white text-slate-900 transition-colors dark:bg-slate-900 dark:text-slate-100 ${
-        isAuth || isWorkspace ? "h-[100dvh] overflow-hidden" : "min-h-screen"
+      className={`flex w-full flex-col overflow-x-clip text-slate-900 transition-colors dark:text-slate-100 ${
+        isAuth || isWorkspace
+          ? "h-[100dvh] overflow-hidden bg-white dark:bg-slate-900"
+          : "min-h-screen bg-slate-50 dark:bg-slate-950"
       }`}
     >
       {!hideNavbar && <Navbar />}

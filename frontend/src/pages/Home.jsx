@@ -295,7 +295,7 @@ export default function Home() {
 
   return (
     <div className="pb-10 sm:pb-14">
-      <section className="full-bleed mt-4 border-b border-slate-200 bg-white sm:mt-6 dark:border-slate-800 dark:bg-slate-950">
+      <section className="full-bleed mt-4 border-b border-slate-200/80 bg-slate-50 sm:mt-6 dark:border-slate-800 dark:bg-slate-950">
         <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-14 lg:px-8 lg:py-20">
           <div className="grid gap-8 lg:grid-cols-12 lg:items-center lg:gap-12">
             <RevealGroup className="min-w-0 text-center sm:text-left lg:col-span-7" stagger={0.07}>
@@ -594,7 +594,7 @@ export default function Home() {
 
             <div className="lg:col-span-5">
               <Reveal delay={120}>
-                <div className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-700 dark:bg-slate-900/60 sm:p-6">
+                <div className="rounded-2xl border border-slate-200/80 bg-white p-5 dark:border-slate-700 dark:bg-slate-900/60 sm:p-6">
                   <div className="mb-4 flex items-center justify-between">
                     <h3 className="text-lg font-semibold text-slate-900 dark:text-slate-100">{t("home.categoriesTitle")}</h3>
                     <Layers className="h-5 w-5 text-teal-600 dark:text-teal-300" />
@@ -661,7 +661,7 @@ export default function Home() {
 
         <Reveal>
           <section className="py-16 sm:py-20">
-            <div className="rounded-2xl border border-slate-200 bg-white p-6 dark:border-slate-700 dark:bg-slate-900/60 sm:p-8 lg:p-10">
+            <div className="rounded-2xl border border-slate-200/80 bg-white p-6 dark:border-slate-700 dark:bg-slate-900/60 sm:p-8 lg:p-10">
               <div className="mx-auto max-w-3xl text-center">
                 <h2 className="text-balance text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-100 sm:text-3xl md:text-[2.1rem]">{t("home.finalCtaTitle")}</h2>
                 <p className="mt-4 text-sm leading-relaxed text-slate-600 dark:text-slate-400 sm:text-base">
