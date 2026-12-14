@@ -31,60 +31,7 @@ import useSeo from "../hooks/useSeo";
 import useCategories from "../hooks/useCategories";
 import { SALES_ENABLED } from "../config/features";
 import { formatCategoryName } from "../utils/document";
-
-function RevealGroup({ className = "", stagger = 0.1, children, ...props }) {
-  return (
-    <div
-      className={`reveal-group ${className}`}
-      style={{ "--reveal-stagger": `${stagger}s` }}
-      {...props}
-    >
-      {children}
-    </div>
-  );
-}
-
-const RevealItem = ({ as: Tag = "div", className = "", children, ...props }) => (
-  <Tag className={`reveal ${className}`} {...props}>
-    {children}
-  </Tag>
-);
-
-const Reveal = ({ as: Tag = "div", className = "", delay = 0, children, ...props }) => (
-  <Tag className={`reveal ${className}`} style={delay ? { "--reveal-delay": `${delay}ms` } : undefined} {...props}>
-    {children}
-  </Tag>
-);
-
-function Deferred({ minHeight = 0, rootMargin = "240px 0px", children }) {
-  const [ref, setRef] = useState(null);
-  const [visible, setVisible] = useState(false);
-
-  useEffect(() => {
-    if (visible || !ref) return undefined;
-    if (typeof window === "undefined" || !("IntersectionObserver" in window)) {
-      setVisible(true);
-      return undefined;
-    }
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries.some((entry) => entry.isIntersecting)) {
-          setVisible(true);
-          observer.disconnect();
-        }
-      },
-      { rootMargin }
-    );
-    observer.observe(ref);
-    return () => observer.disconnect();
-  }, [ref, visible, rootMargin]);
-
-  return (
-    <div ref={setRef} style={!visible && minHeight ? { minHeight } : undefined}>
-      {visible ? children : null}
-    </div>
-  );
-}
+import { Deferred, Reveal, RevealGroup, RevealItem } from "../components/ui";
 
 function SectionHeading({ eyebrow, title, description, action }) {
   return (
@@ -452,7 +399,7 @@ export default function Home() {
       </section>
 
       {/* Documents */}
-      <Deferred minHeight={420}>
+      <Deferred>
         <section className="border-t border-slate-200/80 py-14 dark:border-slate-800 sm:py-16">
           <Reveal>
             <SectionHeading
@@ -510,7 +457,7 @@ export default function Home() {
       </Deferred>
 
       {/* Catégories + CTA */}
-      <Deferred minHeight={260}>
+      <Deferred>
         <section className="border-t border-slate-200/80 py-14 dark:border-slate-800 sm:py-16">
           <div className="grid gap-10 lg:grid-cols-12 lg:items-start">
             <div className="lg:col-span-7">
