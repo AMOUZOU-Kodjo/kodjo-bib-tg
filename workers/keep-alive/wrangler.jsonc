@@ -1,0 +1,17 @@
+{
+  // Garde le service web Render éveillé : /api/ping répond sans toucher à la
+  // base Neon (voir backend/src/app.js), donc sans consommer le quota gratuit.
+  "name": "archivia-keep-alive",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-19",
+  "vars": {
+    "PING_URL": "https://archivia.onrender.com/api/ping"
+  },
+  "triggers": {
+    "crons": ["*/5 * * * *"]
+  },
+  "observability": {
+    "enabled": true,
+    "head_sampling_rate": 1
+  }
+}
