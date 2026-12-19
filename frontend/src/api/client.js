@@ -185,7 +185,7 @@ async function dispatch(config) {
       err.message?.includes("timeout") ||
       (!err.response && err.request);
 
-    if (isNetworkOrTimeout && !wakeUpToastId) {
+    if (isNetworkOrTimeout && !wakeUpToastId && !failedConfig.skipWakeupToast) {
       wakeUpToastId = "server-wakeup";
       toast.loading(i18n.t("common.serverWaking"), {
         id: wakeUpToastId,

@@ -16,7 +16,11 @@ export const getDocumentViewFile = (id) => {
 export const fetchDocumentViewBlob = (id) =>
   client.get(`/documents/${id}/view-file`, {
     responseType: "blob",
-    withCredentials: true
+    withCredentials: true,
+    // Un PDF volumineux peut mettre plus de 30 s à traverser le backend.
+    timeout: 120000,
+    // L'aperçu a déjà son propre état de chargement : pas de toast « réveil ».
+    skipWakeupToast: true
   });
 export const checkDocumentDuplicate = (hash) => client.get("/documents/check-duplicate", { params: { hash } });
 export const uploadDocument = (formData, onProgress) =>

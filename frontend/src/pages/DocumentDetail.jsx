@@ -28,6 +28,10 @@ import { useLiveVersion } from "../context/LiveUpdatesContext";
 
 const PdfPreview = lazy(() => import("../components/documents/PdfPreview"));
 
+// Au-delà de cette taille, on évite de télécharger tout le fichier à l'ouverture
+// de la page : l'aperçu est chargé explicitement, avec un délai plus long.
+const LARGE_PREVIEW_BYTES = 20 * 1024 * 1024;
+
 export default function DocumentDetail() {
   const { id } = useParams();
   const location = useLocation();
@@ -205,7 +209,8 @@ export default function DocumentDetail() {
       // n'est exposée. Les autres médias ont besoin d'une URL interne.
       setMediaPreviewUrl(isPdf ? null : URL.createObjectURL(res.data));
     } catch (err) {
-      toast.error(err.response?.data?.error?.message || t("document.previewLoadError"));
+      const timedOut = err.code === "ECONNABORTED" || !err.response;
+      toast.error(timedOut ? t("document.previewTimeout") : err.response?.data?.error?.message || t("document.previewLoadError"));
       setShowPreview(false);
     } finally {
       setPreviewLoading(false);
@@ -266,11 +271,12 @@ export default function DocumentDetail() {
 
   useEffect(() => {
     if (!doc?.id || !user?.email_verified) return;
+    if (Number(doc.size_bytes) > LARGE_PREVIEW_BYTES) return;
     const previewKey = `${doc.id}:${user.id || "anon"}`;
     if (autoPreviewDocRef.current === previewKey) return;
     autoPreviewDocRef.current = previewKey;
     loadPreview();
-  }, [doc?.id, loadPreview, user?.email_verified, user?.id]);
+  }, [doc?.id, doc?.size_bytes, loadPreview, user?.email_verified, user?.id]);
 
   const download = async () => {
     if (isPaid && !doc.isOwner && user?.role !== "admin" && !purchased) {
@@ -469,6 +475,14 @@ export default function DocumentDetail() {
   const isPdfDoc = doc.mime_type === "application/pdf" || doc.original_filename?.toLowerCase().endsWith(".pdf");
   const isPaid = SALES_ENABLED && Number(doc.price) > 0;
   const canDownloadPaid = !isPaid || doc.isOwner || user?.role === "admin" || purchased;
+  const isLargeDoc = Number(doc.size_bytes) > LARGE_PREVIEW_BYTES;
+  const previewLabel = !user
+    ? t("document.loginToPreview")
+    : !user.email_verified
+      ? t("document.verifyEmailBtn")
+      : isLargeDoc
+        ? t("document.loadLargePreview", { size: formatSize(doc.size_bytes) })
+        : t("document.loadPreview");
 
   return (
     <div className="py-6 sm:py-8">
@@ -542,15 +556,7 @@ export default function DocumentDetail() {
               className="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-teal-200 bg-white px-6 py-2.5 font-medium text-teal-700 transition-colors hover:bg-teal-50 disabled:opacity-50 dark:border-teal-800 dark:bg-slate-800 dark:text-teal-300 dark:hover:bg-slate-900"
             >
               <FileText className="h-4 w-4" />
-              {previewLoading
-                ? t("common.loading")
-                : showPreview
-                  ? t("document.refreshPreview")
-                  : user?.email_verified
-                    ? t("document.loadPreview")
-                    : user
-                      ? t("document.verifyEmailBtn")
-                      : t("document.loginToPreview")}
+              {previewLoading ? t("common.loading") : showPreview ? t("document.refreshPreview") : previewLabel}
             </button>
 
             {doc.visibility !== "public" && user?.email_verified && (
@@ -679,6 +685,11 @@ export default function DocumentDetail() {
                 </span>
               )}
             </div>
+            {isLargeDoc && !showPreview && (
+              <p className="mx-5 mt-3 rounded-lg border border-sky-100 bg-sky-50 px-3 py-2 text-xs text-sky-800 dark:border-sky-900/40 dark:bg-sky-950/30 dark:text-sky-200">
+                {t("document.largePreviewHint", { size: formatSize(doc.size_bytes) })}
+              </p>
+            )}
             {showPreview && isPaid && !canDownloadPaid && (
               <p className="mx-5 mt-4 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900 dark:border-amber-900/50 dark:bg-amber-950/30 dark:text-amber-200">
                 {t("document.previewLimited")}
@@ -760,7 +771,7 @@ export default function DocumentDetail() {
                     <span className="pointer-events-none absolute inset-0 flex items-center justify-center">
                       <span className="inline-flex items-center gap-2 rounded-full bg-white/95 px-5 py-3 text-sm font-semibold text-slate-900 shadow-lg transition-transform group-hover:scale-105">
                         <FileText className="h-4 w-4 text-teal-700" />
-                        {user?.email_verified ? t("document.loadPreview") : user ? t("document.verifyEmailBtn") : t("document.loginToPreview")}
+                        {previewLabel}
                       </span>
                     </span>
                   </button>
