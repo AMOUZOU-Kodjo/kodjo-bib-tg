@@ -1,0 +1,111 @@
+name: APK Android (Capacitor)
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: android-apk
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Préparer le SDK Android
+        run: |
+          SDKMANAGER="${ANDROID_HOME:-$ANDROID_SDK_ROOT}/cmdline-tools/latest/bin/sdkmanager"
+          if [ ! -x "$SDKMANAGER" ]; then SDKMANAGER=sdkmanager; fi
+          yes | "$SDKMANAGER" --licenses > /dev/null
+          "$SDKMANAGER" "platforms;android-37" "build-tools;37.0.0"
+          echo "${ANDROID_HOME:-$ANDROID_SDK_ROOT}/build-tools/37.0.0" >> "$GITHUB_PATH"
+
+      - name: Installer les dépendances
+        working-directory: frontend
+        run: npm ci
+
+      - name: Construire le site
+        working-directory: frontend
+        env:
+          VITE_API_URL: https://archivia.onrender.com/api
+          VITE_SALES_ENABLED: "true"
+        run: npm run build
+
+      - name: Synchroniser Capacitor
+        working-directory: frontend
+        run: |
+          chmod +x android/gradlew
+          npx cap sync android
+
+      - name: Fixer la version de l'APK
+        working-directory: frontend
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          sed -i "s/versionCode .*/versionCode ${{ github.run_number }}/" android/app/build.gradle
+          sed -i "s/versionName .*/versionName \"$VERSION\"/" android/app/build.gradle
+
+      - name: Installer le keystore
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          if [ -z "$ANDROID_KEYSTORE_BASE64" ]; then
+            echo "::error::Le secret ANDROID_KEYSTORE_BASE64 est absent. Lancez d'abord le workflow 'Clé de signature Android (une fois)'."
+            exit 1
+          fi
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > frontend/android/app/archivia.jks
+
+      - name: Compiler et signer l'APK
+        working-directory: frontend
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          if [ -z "$KEYSTORE_PASSWORD" ]; then
+            echo "::error::Le secret ANDROID_KEYSTORE_PASSWORD est absent."
+            exit 1
+          fi
+          npx cap build android \
+            --keystorepath app/archivia.jks \
+            --keystorepass "$KEYSTORE_PASSWORD" \
+            --keystorealias archivia \
+            --keystorealiaspass "$KEYSTORE_PASSWORD" \
+            --androidreleasetype APK \
+            --signing-type apksigner
+
+      - name: Publier l'APK dans une Release
+        run: |
+          APK=$(find frontend/android -type f -name 'app-release-signed.apk' | head -1)
+          if [ -z "$APK" ]; then
+            echo "::error::APK signé introuvable."
+            exit 1
+          fi
+          cp "$APK" archivia.apk
+
+      - name: Publier l'APK dans la Release apk-latest
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          NOTES="APK Android signé, généré depuis main. Téléchargez archivia.apk puis autorisez les sources inconnues sur votre téléphone."
+          if gh release view apk-latest > /dev/null 2>&1; then
+            gh release upload apk-latest archivia.apk --clobber
+          else
+            gh release create apk-latest archivia.apk \
+              --title "Archivia — APK Android" \
+              --notes "$NOTES"
+          fi

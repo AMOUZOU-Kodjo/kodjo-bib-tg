@@ -1,0 +1,17 @@
+{
+  "appId": "com.archivia.biblio",
+  "appName": "Archivia",
+  "webDir": "dist",
+  "loggingBehavior": "none",
+  "android": {
+    "buildOptions": {
+      "releaseType": "APK",
+      "signingType": "apksigner"
+    }
+  },
+  "server": {
+    "url": "https://biblio-archivia.me",
+    "allowNavigation": ["biblio-archivia.me", "www.biblio-archivia.me"],
+    "cleartext": false
+  }
+}
