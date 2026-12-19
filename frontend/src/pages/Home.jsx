@@ -17,9 +17,9 @@ import {
   UserPlus,
   Wallet
 } from "lucide-react";
-import hero640 from "../assets/hero-640.webp";
-import hero960 from "../assets/hero-960.webp";
-import hero1280 from "../assets/hero-1280.webp";
+import heroLibrary768 from "../assets/hero-library-768.webp";
+import heroLibrary1280 from "../assets/hero-library-1280.webp";
+import heroLibrary1920 from "../assets/hero-library-1920.webp";
 import { prefetchHandlers } from "../utils/prefetch";
 import { getDocuments, getDocumentStats, getRecommendedDocuments } from "../api/documents";
 import { DocumentCard } from "../components/documents/DocumentCard";
@@ -238,116 +238,120 @@ export default function Home() {
   return (
     <div className="pb-12 sm:pb-16">
       {/* Hero */}
-      <section className="full-bleed mt-4 border-b border-slate-200/80 bg-slate-50 dark:border-slate-800 dark:bg-slate-950 sm:mt-6">
-        <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-14 lg:px-8 lg:py-16">
-          <div className="grid gap-10 lg:grid-cols-12 lg:items-center lg:gap-12">
-            <RevealGroup className="min-w-0 lg:col-span-7" stagger={0.07}>
-              <RevealItem>
-                <p className="inline-flex items-center gap-2 rounded-full border border-teal-200/80 bg-white px-3 py-1 text-xs font-semibold text-teal-800 shadow-sm dark:border-teal-800/60 dark:bg-slate-900 dark:text-teal-300">
-                  <span className="h-1.5 w-1.5 rounded-full bg-teal-500" />
-                  {t("home.eyebrow")}
-                </p>
-              </RevealItem>
-              <RevealItem>
-                <h1 className="mt-5 text-balance text-3xl font-bold tracking-tight text-slate-900 dark:text-slate-100 sm:text-4xl lg:text-[2.75rem] lg:leading-[1.15]">
-                  {t("home.heroTitle")}{" "}
-                  <span className="text-teal-700 dark:text-teal-400">{t("home.heroAccent")}</span>
-                </h1>
-              </RevealItem>
-              <RevealItem>
-                <p className="mt-5 max-w-2xl text-pretty text-base leading-relaxed text-slate-600 dark:text-slate-300 sm:text-lg">
-                  {t("home.heroDesc")}
-                </p>
-              </RevealItem>
+      <section className="mt-4 sm:mt-6">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="relative min-h-[420px] overflow-hidden rounded-2xl border border-slate-200/70 shadow-sm sm:min-h-[480px] sm:rounded-3xl lg:min-h-[560px]">
+            <div className="absolute inset-0">
+              <img
+                src={heroLibrary1280}
+                srcSet={`${heroLibrary768} 768w, ${heroLibrary1280} 1280w, ${heroLibrary1920} 1920w`}
+                sizes="(min-width: 1280px) 1216px, calc(100vw - 2rem)"
+                alt={t("home.heroAlt")}
+                width={1920}
+                height={1282}
+                decoding="async"
+                fetchPriority="high"
+                className="h-full w-full object-cover object-center"
+              />
+              <div className="absolute inset-0 bg-gradient-to-r from-slate-950/85 via-slate-950/65 to-slate-900/25" />
+              <div className="absolute inset-0 bg-gradient-to-t from-slate-950/55 via-slate-950/10 to-transparent" />
+            </div>
 
-              <RevealItem className="mt-7">
-                <form onSubmit={submitSearch} role="search" className="max-w-2xl">
-                  <label htmlFor="home-search" className="sr-only">
-                    {t("home.searchAria")}
-                  </label>
-                  <div className="flex flex-col gap-2 sm:flex-row">
-                    <div className="relative min-w-0 flex-1">
-                      <Search className="pointer-events-none absolute left-3.5 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400" />
-                      <input
-                        id="home-search"
-                        type="search"
-                        enterKeyHint="search"
-                        spellCheck={false}
-                        value={query}
-                        onChange={(e) => setQuery(e.target.value)}
-                        placeholder={t("home.searchPlaceholder")}
-                        className="h-12 w-full rounded-xl border border-slate-300 bg-white py-3 pl-11 pr-4 text-base text-slate-900 shadow-sm outline-none transition placeholder:text-slate-400 hover:border-slate-400 focus:border-teal-500 focus:ring-4 focus:ring-teal-500/10 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-500 dark:hover:border-slate-600 dark:focus:border-teal-500 dark:focus:ring-teal-500/15"
-                      />
+            <div className="relative px-5 py-10 sm:px-8 sm:py-14 lg:px-12 lg:py-16">
+              <RevealGroup className="max-w-2xl" stagger={0.07}>
+                <RevealItem>
+                  <p className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-xs font-semibold tracking-wide text-white backdrop-blur-sm">
+                    <span className="h-1.5 w-1.5 rounded-full bg-teal-400" />
+                    {t("home.eyebrow")}
+                  </p>
+                </RevealItem>
+                <RevealItem>
+                  <h1 className="mt-5 text-balance text-3xl font-bold tracking-tight text-white sm:text-4xl lg:text-[3rem] lg:leading-[1.12]">
+                    {t("home.heroTitle")}{" "}
+                    <span className="text-teal-300">{t("home.heroAccent")}</span>
+                  </h1>
+                </RevealItem>
+                <RevealItem>
+                  <p className="mt-5 max-w-xl text-pretty text-base leading-relaxed text-slate-100/90 sm:text-lg">
+                    {t("home.heroDesc")}
+                  </p>
+                </RevealItem>
+
+                <RevealItem className="mt-7">
+                  <form onSubmit={submitSearch} role="search" className="max-w-xl">
+                    <label htmlFor="home-search" className="sr-only">
+                      {t("home.searchAria")}
+                    </label>
+                    <div className="flex flex-col gap-2 sm:flex-row">
+                      <div className="relative min-w-0 flex-1">
+                        <Search className="pointer-events-none absolute left-3.5 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400" />
+                        <input
+                          id="home-search"
+                          type="search"
+                          enterKeyHint="search"
+                          spellCheck={false}
+                          value={query}
+                          onChange={(e) => setQuery(e.target.value)}
+                          placeholder={t("home.searchPlaceholder")}
+                          className="h-12 w-full rounded-xl border border-white/20 bg-white py-3 pl-11 pr-4 text-base text-slate-900 shadow-sm outline-none transition placeholder:text-slate-400 hover:border-white/40 focus:border-teal-400 focus:ring-4 focus:ring-teal-400/20"
+                        />
+                      </div>
+                      <button
+                        type="submit"
+                        className="inline-flex h-12 shrink-0 items-center justify-center rounded-xl bg-teal-600 px-6 text-sm font-semibold text-white shadow-sm transition hover:bg-teal-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-400 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-900 active:bg-teal-700"
+                      >
+                        {t("home.searchBtn")}
+                      </button>
                     </div>
-                    <button
-                      type="submit"
-                      className="inline-flex h-12 shrink-0 items-center justify-center rounded-xl bg-teal-700 px-6 text-sm font-semibold text-white shadow-sm transition hover:bg-teal-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:ring-offset-2 active:bg-teal-900 dark:bg-teal-600 dark:hover:bg-teal-500 dark:focus-visible:ring-offset-slate-950"
+                  </form>
+                </RevealItem>
+
+                <RevealItem className="mt-6">
+                  <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+                    <Link
+                      to={primaryCta.to}
+                      className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-white px-5 py-2.5 text-sm font-semibold text-slate-900 shadow-sm transition hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-slate-900"
                     >
-                      {t("home.searchBtn")}
-                    </button>
+                      <PrimaryIcon className="h-4 w-4" />
+                      {primaryCta.label}
+                    </Link>
+                    <Link
+                      to={secondaryCta.to}
+                      className="group inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl px-2 py-2.5 text-sm font-semibold text-white transition hover:text-teal-200"
+                    >
+                      {secondaryCta.label}
+                      <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5" />
+                    </Link>
                   </div>
-                </form>
-              </RevealItem>
+                </RevealItem>
 
-              <RevealItem className="mt-6">
-                <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-                  <Link
-                    to={primaryCta.to}
-                    className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-slate-900 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-900 focus-visible:ring-offset-2 dark:bg-white dark:text-slate-900 dark:hover:bg-slate-100 dark:focus-visible:ring-white dark:focus-visible:ring-offset-slate-950"
-                  >
-                    <PrimaryIcon className="h-4 w-4" />
-                    {primaryCta.label}
-                  </Link>
-                  <Link
-                    to={secondaryCta.to}
-                    className="group inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl px-2 py-2.5 text-sm font-semibold text-slate-700 transition hover:text-teal-700 dark:text-slate-200 dark:hover:text-teal-400"
-                  >
-                    {secondaryCta.label}
-                    <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5" />
-                  </Link>
+                <RevealItem className="mt-8">
+                  <ul className="flex flex-wrap gap-x-5 gap-y-2">
+                    {trustItems.map(({ icon: Icon, label }) => (
+                      <li key={label} className="inline-flex items-center gap-2 text-sm text-slate-100/90">
+                        <Icon className="h-4 w-4 text-teal-300" strokeWidth={1.75} />
+                        <span>{label}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </RevealItem>
+              </RevealGroup>
+
+              <div className="mt-10 grid max-w-xl grid-cols-3 gap-3 sm:gap-4">
+                <div className="rounded-xl border border-white/15 bg-white/10 px-4 py-3 backdrop-blur-sm">
+                  <p className="text-2xl font-bold tracking-tight text-white sm:text-3xl">{formatStat(stats?.total ?? stats?.public)}</p>
+                  <p className="mt-1 text-xs font-medium text-slate-200/90 sm:text-sm">{t("home.statsDocuments")}</p>
                 </div>
-              </RevealItem>
-
-              <RevealItem className="mt-8">
-                <ul className="flex flex-wrap gap-x-5 gap-y-2">
-                  {trustItems.map(({ icon: Icon, label }) => (
-                    <li key={label} className="inline-flex items-center gap-2 text-sm text-slate-600 dark:text-slate-400">
-                      <Icon className="h-4 w-4 text-teal-700 dark:text-teal-400" strokeWidth={1.75} />
-                      <span>{label}</span>
-                    </li>
-                  ))}
-                </ul>
-              </RevealItem>
-            </RevealGroup>
-
-            <Reveal className="relative mx-auto w-full max-w-xl lg:col-span-5 lg:max-w-none" delay={120}>
-              <div className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
-                <div className="aspect-[4/3]">
-                  <img
-                    src={hero960}
-                    srcSet={`${hero640} 640w, ${hero960} 960w, ${hero1280} 1280w`}
-                    sizes="(min-width: 1024px) 40vw, (min-width: 640px) 90vw, 100vw"
-                    alt={t("home.heroAlt")}
-                    width={1280}
-                    height={853}
-                    decoding="async"
-                    fetchPriority="high"
-                    className="h-full w-full object-cover"
-                  />
+                <div className="rounded-xl border border-white/15 bg-white/10 px-4 py-3 backdrop-blur-sm">
+                  <p className="text-2xl font-bold tracking-tight text-white sm:text-3xl">{formatStat(stats?.categories)}</p>
+                  <p className="mt-1 text-xs font-medium text-slate-200/90 sm:text-sm">{t("home.statsCategories")}</p>
                 </div>
-                <div className="grid grid-cols-3 divide-x divide-slate-200 border-t border-slate-200 bg-white dark:divide-slate-800 dark:border-slate-800 dark:bg-slate-900">
-                  <div className="px-4 py-4 sm:px-5">
-                    <Stat value={formatStat(stats?.total ?? stats?.public)} label={t("home.statsDocuments")} />
-                  </div>
-                  <div className="px-4 py-4 sm:px-5">
-                    <Stat value={formatStat(stats?.categories)} label={t("home.statsCategories")} />
-                  </div>
-                  <div className="px-4 py-4 sm:px-5">
-                    <Stat value={formatStat(stats?.members)} label={t("home.statsMembers")} />
-                  </div>
+                <div className="rounded-xl border border-white/15 bg-white/10 px-4 py-3 backdrop-blur-sm">
+                  <p className="text-2xl font-bold tracking-tight text-white sm:text-3xl">{formatStat(stats?.members)}</p>
+                  <p className="mt-1 text-xs font-medium text-slate-200/90 sm:text-sm">{t("home.statsMembers")}</p>
                 </div>
               </div>
-            </Reveal>
+            </div>
           </div>
         </div>
       </section>

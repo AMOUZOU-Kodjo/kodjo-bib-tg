@@ -371,7 +371,7 @@ export default function Documents({ forSale = false }) {
       </div>
 
       {loading ? (
-        <div className="grid grid-cols-1 gap-4 min-[360px]:grid-cols-2 sm:grid-cols-3 sm:gap-5 lg:grid-cols-4 xl:grid-cols-6">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6">
           {Array.from({ length: Math.min(documentsPerPage, 24) }).map((_, index) => <SkeletonCard key={index} />)}
         </div>
       ) : error ? (
@@ -397,7 +397,7 @@ export default function Documents({ forSale = false }) {
       ) : (
         <>
           <section>
-            <div className="grid grid-cols-1 gap-4 min-[360px]:grid-cols-2 sm:grid-cols-3 sm:gap-5 lg:grid-cols-4 xl:grid-cols-6">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6">
               {docs.map((doc) => <DocumentCard key={doc.id} doc={doc} />)}
             </div>
           </section>
