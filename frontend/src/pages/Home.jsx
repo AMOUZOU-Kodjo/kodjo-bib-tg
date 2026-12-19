@@ -240,7 +240,7 @@ export default function Home() {
       {/* Hero */}
       <section className="mt-4 sm:mt-6">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="relative min-h-[420px] overflow-hidden rounded-2xl border border-slate-200/70 shadow-sm sm:min-h-[480px] sm:rounded-3xl lg:min-h-[560px]">
+          <div className="relative min-h-[280px] overflow-hidden rounded-2xl border border-slate-200/70 shadow-sm sm:min-h-[320px] sm:rounded-3xl lg:min-h-[373px]">
             <div className="absolute inset-0">
               <img
                 src={heroLibrary1280}
