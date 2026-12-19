@@ -16,6 +16,9 @@ import {
 import heroLibrary768 from "../assets/hero-library-768.webp";
 import heroLibrary1280 from "../assets/hero-library-1280.webp";
 import heroLibrary1920 from "../assets/hero-library-1920.webp";
+import hero640 from "../assets/hero-640.webp";
+import hero960 from "../assets/hero-960.webp";
+import hero1280 from "../assets/hero-1280.webp";
 import { prefetchHandlers } from "../utils/prefetch";
 import { getDocuments, getRecommendedDocuments } from "../api/documents";
 import { DocumentCard } from "../components/documents/DocumentCard";
@@ -189,27 +192,53 @@ export default function Home() {
     <div className="pb-12 sm:pb-16">
       {/* Hero */}
       <section className="full-bleed mt-3 border-y border-slate-200/70 sm:mt-4">
-        <div className="relative min-h-[220px] overflow-hidden sm:min-h-[260px] lg:min-h-[300px]">
-          <div className="absolute inset-0">
-            <img
-              src={heroLibrary1280}
-              srcSet={`${heroLibrary768} 768w, ${heroLibrary1280} 1280w, ${heroLibrary1920} 1920w`}
-              sizes="100vw"
-              alt={t("home.heroAlt")}
-              width={1920}
-              height={1282}
-              decoding="async"
-              fetchPriority="high"
-              className="h-full w-full object-cover object-[center_35%]"
-            />
-            <div className="absolute inset-0 bg-gradient-to-r from-slate-950/85 via-slate-950/60 to-slate-900/20" />
-            <div className="absolute inset-0 bg-gradient-to-t from-slate-950/45 via-slate-950/10 to-transparent" />
+        <div className="relative min-h-[220px] overflow-hidden bg-slate-950 sm:min-h-[260px] lg:min-h-[300px]">
+          <div className="absolute inset-0 grid grid-cols-1 lg:grid-cols-2">
+            <div className="relative min-h-[220px] sm:min-h-[260px] lg:min-h-[300px]">
+              <img
+                src={heroLibrary1280}
+                srcSet={`${heroLibrary768} 768w, ${heroLibrary1280} 1280w, ${heroLibrary1920} 1920w`}
+                sizes="(min-width: 1024px) 50vw, 100vw"
+                alt={t("home.heroAlt")}
+                width={1920}
+                height={1282}
+                decoding="async"
+                fetchPriority="high"
+                className="h-full w-full object-cover object-[center_35%]"
+              />
+            </div>
+            <div className="relative hidden lg:block">
+              <img
+                src={hero960}
+                srcSet={`${hero640} 640w, ${hero960} 960w, ${hero1280} 1280w`}
+                sizes="50vw"
+                alt=""
+                aria-hidden="true"
+                width={1600}
+                height={1067}
+                loading="lazy"
+                decoding="async"
+                className="h-full w-full object-cover object-center"
+              />
+              <div className="absolute inset-0 bg-slate-950/25" />
+            </div>
           </div>
+
+          {/* Split + overlays for a clean, readable composition */}
+          <div className="absolute inset-y-0 left-0 w-full bg-gradient-to-r from-slate-950/90 via-slate-950/72 to-slate-950/20 lg:w-[62%] lg:from-slate-950/92 lg:via-slate-950/75 lg:to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-t from-slate-950/45 via-slate-950/10 to-transparent" />
+          <div className="absolute inset-y-0 left-1/2 hidden w-px bg-white/15 lg:block" />
 
           <div className="relative mx-auto flex max-w-7xl items-center px-4 py-8 sm:px-6 sm:py-10 lg:px-8 lg:py-12">
             <RevealGroup className="max-w-2xl" stagger={0.07}>
               <RevealItem>
-                <h1 className="text-balance text-3xl font-bold tracking-tight text-white sm:text-4xl lg:text-[3rem] lg:leading-[1.12]">
+                <p className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-100 backdrop-blur-sm">
+                  <span className="h-1.5 w-1.5 rounded-full bg-teal-400" />
+                  {t("home.eyebrow")}
+                </p>
+              </RevealItem>
+              <RevealItem>
+                <h1 className="mt-4 text-balance text-3xl font-bold tracking-tight text-white sm:text-4xl lg:text-[3rem] lg:leading-[1.12]">
                   {t("home.heroTitle")}{" "}
                   <span className="text-teal-300">{t("home.heroAccent")}</span>
                 </h1>
