@@ -261,8 +261,11 @@ export default function Home() {
             >
               {/* Main diagonal cut */}
               <line x1="57" y1="0" x2="50" y2="100" stroke="rgba(255,255,255,0.92)" strokeWidth="3mm" vectorEffect="non-scaling-stroke" />
-              {/* Secondary cut: fixed start, joins middle of main cut, stops at intersection */}
-              <line x1="46" y1="0" x2="53.5" y2="50" stroke="rgba(255,255,255,0.92)" strokeWidth="3mm" vectorEffect="non-scaling-stroke" />
+              {/* Big "B" centered on the middle, from top to bottom */}
+              <g stroke="rgba(255,255,255,0.92)" strokeWidth="3mm" vectorEffect="non-scaling-stroke" fill="none" strokeLinejoin="miter" strokeLinecap="square">
+                <polyline points="41,4 41,96 53,96 59,86 59,60 53,50 41,50" />
+                <polyline points="41,4 51,4 57,14 57,38 51,50" />
+              </g>
             </svg>
 
             {/* Stats overlay on the right image (no background) */}
