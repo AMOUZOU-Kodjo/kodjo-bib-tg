@@ -236,12 +236,12 @@ export default function Home() {
             {/* Semi-diagonal cut on the left image: secant to the first cut, stops at the intersection */}
             <div
               className="pointer-events-none absolute inset-0 hidden lg:block"
-              style={{ clipPath: "polygon(28% 0, 53.36% 52%, 52.9% 52%, 28% 0.8%)", background: "rgba(255,255,255,0.28)" }}
+              style={{ clipPath: "polygon(40% 0, 55.15% 27.4%, 54.7% 27.5%, 40% 0.9%)", background: "rgba(255,255,255,0.28)" }}
               aria-hidden="true"
             />
             <div
               className="pointer-events-none absolute inset-0 hidden lg:block"
-              style={{ clipPath: "polygon(0 0, 28% 0, 53.36% 52%, 0 52%)", background: "linear-gradient(135deg, rgba(15,23,42,0.18) 0%, rgba(15,23,42,0.0) 70%)" }}
+              style={{ clipPath: "polygon(0 0, 40% 0, 55.15% 27.4%, 0 27.4%)", background: "linear-gradient(135deg, rgba(15,23,42,0.16) 0%, rgba(15,23,42,0.0) 72%)" }}
               aria-hidden="true"
             />
           </div>
