@@ -232,6 +232,18 @@ export default function Home() {
               style={{ clipPath: "polygon(14% 0, calc(14% + 2px) 0, 2px 100%, 0% 100%)", background: "rgba(255,255,255,0.35)" }}
               aria-hidden="true"
             />
+
+            {/* Semi-diagonal cut on the left image: secant to the first cut, stops at the intersection */}
+            <div
+              className="pointer-events-none absolute inset-0 hidden lg:block"
+              style={{ clipPath: "polygon(28% 0, 53.36% 52%, 52.9% 52%, 28% 0.8%)", background: "rgba(255,255,255,0.28)" }}
+              aria-hidden="true"
+            />
+            <div
+              className="pointer-events-none absolute inset-0 hidden lg:block"
+              style={{ clipPath: "polygon(0 0, 28% 0, 53.36% 52%, 0 52%)", background: "linear-gradient(135deg, rgba(15,23,42,0.18) 0%, rgba(15,23,42,0.0) 70%)" }}
+              aria-hidden="true"
+            />
           </div>
 
           {/* Overlays: clean editorial contrast for readable content */}
