@@ -66,7 +66,7 @@ export default function Home() {
   const siteSettings = useSiteSettings();
   const { allowRegistrations = true } = siteSettings || {};
   const { documentsVersion } = useLiveVersion();
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const { categories: topCategories, loading: categoriesLoading } = useCategories();
   const welcomeBonus = Number(siteSettings?.welcomeBonusCredits ?? siteSettings?.creditsInitiaux ?? 0);
 
