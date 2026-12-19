@@ -226,19 +226,18 @@ export default function Home() {
               />
               <div className="absolute inset-0 bg-gradient-to-l from-slate-950/20 to-transparent" />
             </div>
-            {/* Fine edge along the diagonal cut */}
-            <div
-              className="pointer-events-none absolute inset-y-0 right-0 hidden lg:block lg:w-1/2"
-              style={{ clipPath: "polygon(14% 0, calc(14% + 2px) 0, 2px 100%, 0% 100%)", background: "rgba(255,255,255,0.35)" }}
+            {/* Cut lines (>= 3mm wide) */}
+            <svg
+              className="pointer-events-none absolute inset-0 hidden h-full w-full lg:block"
+              viewBox="0 0 100 100"
+              preserveAspectRatio="none"
               aria-hidden="true"
-            />
-
-            {/* Semi-diagonal cut on the left image: fixed start, joins middle of main cut, stops at intersection */}
-            <div
-              className="pointer-events-none absolute inset-0 hidden lg:block"
-              style={{ clipPath: "polygon(46% 0, 53.5% 50%, 53.1% 50%, 46% 0.6%)", background: "rgba(255,255,255,0.35)" }}
-              aria-hidden="true"
-            />
+            >
+              {/* Main diagonal cut */}
+              <line x1="57" y1="0" x2="50" y2="100" stroke="rgba(255,255,255,0.92)" strokeWidth="3mm" vectorEffect="non-scaling-stroke" />
+              {/* Secondary cut: fixed start, joins middle of main cut, stops at intersection */}
+              <line x1="46" y1="0" x2="53.5" y2="50" stroke="rgba(255,255,255,0.92)" strokeWidth="3mm" vectorEffect="non-scaling-stroke" />
+            </svg>
           </div>
 
           {/* Overlays: clean editorial contrast for readable content */}
