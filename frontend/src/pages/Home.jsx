@@ -233,17 +233,17 @@ export default function Home() {
               aria-hidden="true"
             />
 
-            {/* Semi-diagonal cut on the left image: secant to the first cut, stops at the intersection */}
+            {/* Semi-diagonal cut on the left image: 45° from top horizontal, secant to first cut, stops at intersection */}
             <div
               className="pointer-events-none absolute inset-0 hidden lg:block"
-              style={{ clipPath: "polygon(40% 0, 55.15% 27.4%, 54.7% 27.5%, 40% 0.9%)", background: "rgba(255,255,255,0.28)" }}
+              style={{ clipPath: "polygon(0 0, 57.2% 0, 50% 100%, 0 100%)" }}
               aria-hidden="true"
-            />
-            <div
-              className="pointer-events-none absolute inset-0 hidden lg:block"
-              style={{ clipPath: "polygon(0 0, 40% 0, 55.15% 27.4%, 0 27.4%)", background: "linear-gradient(135deg, rgba(15,23,42,0.16) 0%, rgba(15,23,42,0.0) 72%)" }}
-              aria-hidden="true"
-            />
+            >
+              <span
+                className="absolute top-0 h-px origin-top-left bg-white/35"
+                style={{ left: "43%", width: "200vmax", transform: "rotate(45deg)" }}
+              />
+            </div>
           </div>
 
           {/* Overlays: clean editorial contrast for readable content */}
