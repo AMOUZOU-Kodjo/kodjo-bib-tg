@@ -20,7 +20,7 @@ import hero640 from "../assets/hero-640.webp";
 import hero960 from "../assets/hero-960.webp";
 import hero1280 from "../assets/hero-1280.webp";
 import { prefetchHandlers } from "../utils/prefetch";
-import { getDocuments, getRecommendedDocuments } from "../api/documents";
+import { getDocuments, getDocumentStats, getRecommendedDocuments } from "../api/documents";
 import { DocumentCard } from "../components/documents/DocumentCard";
 import { useAuth } from "../context/AuthContext";
 import { useSiteSettings } from "../context/SiteSettingsContext";
@@ -65,6 +65,8 @@ export default function Home() {
   const [recommendedDocs, setRecommendedDocs] = useState([]);
   const [recentLoading, setRecentLoading] = useState(true);
   const [recommendedLoading, setRecommendedLoading] = useState(true);
+  const [stats, setStats] = useState(null);
+  const [statsLoading, setStatsLoading] = useState(true);
   const navigate = useNavigate();
   const { user } = useAuth();
   const siteSettings = useSiteSettings();
@@ -115,6 +117,30 @@ export default function Home() {
       active = false;
     };
   }, [documentsVersion, user?.id]);
+
+  useEffect(() => {
+    let active = true;
+    setStatsLoading(true);
+    getDocumentStats()
+      .then((res) => {
+        if (active) setStats(res.data || null);
+      })
+      .catch(() => {
+        if (active) setStats(null);
+      })
+      .finally(() => {
+        if (active) setStatsLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [documentsVersion]);
+
+  const formatStat = (value) => {
+    if (statsLoading) return "…";
+    if (typeof value !== "number") return "—";
+    return value.toLocaleString("fr-FR");
+  };
 
   const submitSearch = (e) => {
     e.preventDefault();
@@ -238,6 +264,27 @@ export default function Home() {
               {/* Secondary cut: fixed start, joins middle of main cut, stops at intersection */}
               <line x1="46" y1="0" x2="53.5" y2="50" stroke="rgba(255,255,255,0.92)" strokeWidth="3mm" vectorEffect="non-scaling-stroke" />
             </svg>
+
+            {/* Stats overlay on the right image (no background) */}
+            <div className="pointer-events-none absolute inset-y-0 right-0 z-10 hidden w-1/2 items-end justify-end p-8 lg:flex xl:p-10">
+              <div className="pointer-events-auto text-right text-white drop-shadow-[0_2px_10px_rgba(0,0,0,0.65)]">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-white/80">Archivia en chiffres</p>
+                <div className="mt-4 space-y-4">
+                  <div>
+                    <p className="text-3xl font-semibold leading-none tracking-tight">{formatStat(stats?.total ?? stats?.public)}</p>
+                    <p className="mt-1 text-sm text-white/85">{t("home.statsDocuments")}</p>
+                  </div>
+                  <div>
+                    <p className="text-3xl font-semibold leading-none tracking-tight">{formatStat(stats?.categories)}</p>
+                    <p className="mt-1 text-sm text-white/85">{t("home.statsCategories")}</p>
+                  </div>
+                  <div>
+                    <p className="text-3xl font-semibold leading-none tracking-tight">{formatStat(stats?.members)}</p>
+                    <p className="mt-1 text-sm text-white/85">{t("home.statsMembers")}</p>
+                  </div>
+                </div>
+              </div>
+            </div>
           </div>
 
           {/* Overlays: clean editorial contrast for readable content */}
