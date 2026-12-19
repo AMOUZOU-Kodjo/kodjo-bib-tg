@@ -9,7 +9,7 @@ import {
 import { summarizeDocument, translateText } from "../api/ai";
 import { useAuth } from "../context/AuthContext";
 import toast from "react-hot-toast";
-import { FileText, Heart, Eye, Download, Calendar, User, Share2, Mail, Lock, Shield, Bookmark, Flag, AlignLeft, Loader2, Languages, MessageCircle, CreditCard } from "lucide-react";
+import { FileText, Heart, Eye, Download, Calendar, User, Share2, Mail, Lock, Shield, Bookmark, AlignLeft, Loader2, Languages, MessageCircle, CreditCard, ChevronRight, ChevronDown, Tag } from "lucide-react";
 import { formatSize, formatDate } from "../utils/format";
 import { ReadingProgress } from "../components/ui";
 import ContactModal from "../components/contact/ContactModal";
@@ -46,6 +46,7 @@ export default function DocumentDetail() {
   const [shareOpen, setShareOpen] = useState(false);
   const [shareExpiry, setShareExpiry] = useState("30d");
   const [thumbnailFailed, setThumbnailFailed] = useState(false);
+  const [descriptionExpanded, setDescriptionExpanded] = useState(false);
   const [creditsOpen, setCreditsOpen] = useState(false);
   const creditsDialogRef = useDialog(() => setCreditsOpen(false), creditsOpen);
   const [summary, setSummary] = useState("");
@@ -125,6 +126,7 @@ export default function DocumentDetail() {
     setPreviewLoading(false);
     autoPreviewDocRef.current = null;
     setThumbnailFailed(false);
+    setDescriptionExpanded(false);
     setShareOpen(false);
     setReportOpen(false);
     setCreditsOpen(false);
@@ -138,9 +140,9 @@ export default function DocumentDetail() {
     getDocument(id)
       .then((res) => {
         setDoc(res.data.document);
-        getDocumentRecommendations(id, { limit: 3 })
+        getDocumentRecommendations(id, { limit: 5 })
           .then((r) => {
-            setRelated((r.data.documents || []).filter((d) => d.id !== id).slice(0, 3));
+            setRelated((r.data.documents || []).filter((d) => d.id !== id).slice(0, 5));
           })
           .catch(() => setRelated([]));
       })
@@ -432,8 +434,35 @@ export default function DocumentDetail() {
   const hasPreviewContent = showPreview && Boolean(previewBlob || previewMediaUrl);
   const previewSrc = showPreview ? previewMediaUrl : null;
 
-  if (loading) return <div className="text-center py-12">{t("common.loading")}</div>;
-  if (!doc) return <div className="text-center py-12">{t("document.notFound")}</div>;
+  if (loading) {
+    return (
+      <div className="py-8" aria-busy="true" aria-label={t("common.loading")}>
+        <div className="animate-pulse">
+          <div className="h-4 w-64 max-w-full rounded bg-slate-200 dark:bg-slate-700" />
+          <div className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-[300px_minmax(0,1fr)] lg:gap-8">
+            <div className="h-72 rounded-2xl bg-slate-200 dark:bg-slate-700" />
+            <div className="space-y-4">
+              <div className="h-10 w-3/4 rounded-lg bg-slate-200 dark:bg-slate-700" />
+              <div className="h-64 rounded-2xl bg-slate-200 dark:bg-slate-700" />
+              <div className="h-40 rounded-2xl bg-slate-200 dark:bg-slate-700" />
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+  if (!doc) {
+    return (
+      <div className="mx-auto max-w-xl py-20 text-center">
+        <FileText className="mx-auto h-12 w-12 text-slate-300 dark:text-slate-600" aria-hidden="true" />
+        <h1 className="mt-4 text-xl font-semibold text-slate-900 dark:text-slate-100">{t("document.notFound")}</h1>
+        <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">{t("document.notFoundToast")}</p>
+        <Link to="/documents" className="mt-6 inline-flex min-h-11 items-center justify-center rounded-xl bg-teal-700 px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-teal-800">
+          {t("document.backToCatalog")}
+        </Link>
+      </div>
+    );
+  }
 
   const isAdmin = user?.role === "admin" && !doc.isOwner;
   const showViewCount = doc.visibility !== "private" && !doc.isOwner;
@@ -442,207 +471,188 @@ export default function DocumentDetail() {
   const canDownloadPaid = !isPaid || doc.isOwner || user?.role === "admin" || purchased;
 
   return (
-    <div>
+    <div className="py-6 sm:py-8">
       <ReadingProgress />
 
-      <div className="mb-10 grid grid-cols-1 gap-6 lg:grid-cols-[320px_minmax(0,1fr)] lg:gap-8">
-        <aside>
-          <div className="mx-auto mb-4 w-full max-w-[240px] overflow-hidden rounded-2xl border border-slate-100 dark:border-slate-700 bg-white dark:bg-slate-800 shadow-sm sm:max-w-[280px] lg:max-w-none">
-            <div className="relative aspect-[3/4] bg-slate-100 dark:bg-slate-800">
-              {doc.thumbnail && !thumbnailFailed ? (
-                <img
-                  src={doc.thumbnail}
-                  alt={t("document.thumbnailAlt", { title: displayTitle })}
-                  width="480"
-                  height="640"
-                  className="w-full h-full object-cover object-top"
-                  decoding="async"
-                  onError={() => setThumbnailFailed(true)}
-                />
-              ) : (
-                <div className="absolute inset-0 flex flex-col items-center justify-center text-center px-6 bg-gradient-to-br from-slate-50 dark:from-slate-900 via-white dark:via-slate-800 to-teal-50 dark:to-slate-900">
-                  <div className="w-14 h-14 rounded-full bg-white dark:bg-slate-800 shadow-sm flex items-center justify-center mb-4">
-                    <FileText className="w-7 h-7 text-teal-700 dark:text-teal-300" />
-                  </div>
-                  <p className="text-sm font-semibold text-slate-800 dark:text-slate-200 line-clamp-4 px-2">{displayTitle}</p>
-                  <p className="mt-4 text-[11px] uppercase tracking-widest text-slate-500 dark:text-slate-400">{doc.original_filename?.split('.').pop() || "DOC"}</p>
-                </div>
+      <nav aria-label={t("legal.breadcrumb")} className="mb-6 flex flex-wrap items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400 sm:text-sm">
+        <Link to="/" className="inline-flex min-h-11 items-center py-1 transition-colors hover:text-slate-900 dark:hover:text-slate-200">{t("nav.home")}</Link>
+        <ChevronRight className="h-3.5 w-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+        <Link to="/documents" className="inline-flex min-h-11 items-center py-1 transition-colors hover:text-slate-900 dark:hover:text-slate-200">{t("nav.catalog")}</Link>
+        {doc.category && (
+          <>
+            <ChevronRight className="h-3.5 w-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+            <Link to={`/documents?category=${encodeURIComponent(doc.category_slug || doc.category)}`} className="inline-flex min-h-11 items-center py-1 transition-colors hover:text-slate-900 dark:hover:text-slate-200">{formatCategoryName(doc.category, t)}</Link>
+          </>
+        )}
+        <ChevronRight className="h-3.5 w-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+        <span className="line-clamp-1 font-medium text-slate-900 dark:text-slate-200">{displayTitle}</span>
+      </nav>
+
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[300px_minmax(0,1fr)] lg:gap-8">
+        <aside className="order-2 lg:order-1">
+          <div className="space-y-3 rounded-2xl border border-slate-100 bg-white p-4 shadow-sm dark:border-slate-700 dark:bg-slate-800 sm:p-5 lg:sticky lg:top-24">
+            {canDownloadPaid ? (
+              <button onClick={download} className="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-teal-700 px-6 py-3 font-semibold text-white transition-colors hover:bg-teal-800">
+                <Download className="h-5 w-5" />
+                {user ? t("common.download") : t("document.loginToDownload")}
+              </button>
+            ) : isPaid && user && !user?.email_verified ? (
+              <div className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-center text-sm text-amber-900 dark:border-amber-900/50 dark:bg-amber-950/30 dark:text-amber-200">
+                {t("document.verifyEmail")}
+              </div>
+            ) : isPaid ? (
+              <button
+                onClick={async () => {
+                  setPurchasing(true);
+                  try {
+                    const res = await purchaseDocument(id, { method: "checkout" });
+                    if (res.data.checkoutUrl) window.location.assign(res.data.checkoutUrl);
+                    else toast.success(t("creditsPage.checkoutReady"));
+                  } catch (err) {
+                    toast.error(err.response?.data?.error?.message || t("creditsPage.checkoutError"));
+                  } finally {
+                    setPurchasing(false);
+                  }
+                }}
+                disabled={purchasing}
+                className="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-teal-700 px-6 py-3 font-semibold text-white transition-colors hover:bg-teal-800 disabled:opacity-50"
+              >
+                <CreditCard className="h-5 w-5" />
+                {purchasing ? t("common.loading") : `${t("document.order")} · ${Number(doc.price).toLocaleString("fr-FR")} FCFA`}
+              </button>
+            ) : doc.seller_whatsapp ? (
+              <a
+                href={`https://wa.me/${String(doc.seller_whatsapp).replace(/[^0-9]/g, "")}?text=${encodeURIComponent(`Bonjour, je suis intéressé par "${displayTitle}" au prix de ${Number(doc.price).toLocaleString("fr-FR")} FCFA.\nAperçu: ${getPublicShareUrl(doc.id)}`)}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#0b7a52] px-6 py-3 font-semibold text-white transition-colors hover:bg-[#096b48]"
+              >
+                <MessageCircle className="h-5 w-5" />
+                {t("document.order")}
+              </a>
+            ) : (
+              <div className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-center text-sm text-amber-900 dark:border-amber-900/50 dark:bg-amber-950/30 dark:text-amber-200">
+                {t("document.paidDownloadBlocked")}
+              </div>
+            )}
+
+            <button
+              onClick={previewAction}
+              disabled={previewLoading}
+              className="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-teal-200 bg-white px-6 py-2.5 font-medium text-teal-700 transition-colors hover:bg-teal-50 disabled:opacity-50 dark:border-teal-800 dark:bg-slate-800 dark:text-teal-300 dark:hover:bg-slate-900"
+            >
+              <FileText className="h-4 w-4" />
+              {previewLoading
+                ? t("common.loading")
+                : showPreview
+                  ? t("document.refreshPreview")
+                  : user?.email_verified
+                    ? t("document.loadPreview")
+                    : user
+                      ? t("document.verifyEmailBtn")
+                      : t("document.loginToPreview")}
+            </button>
+
+            {doc.visibility !== "public" && user?.email_verified && (
+              <label className="block">
+                <span className="mb-1 block text-xs font-medium text-slate-600 dark:text-slate-300">{t("document.shareExpiry")}</span>
+                <select
+                  value={shareExpiry}
+                  onChange={(event) => setShareExpiry(event.target.value)}
+                  className="min-h-11 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                >
+                  <option value="24h">{t("document.expiry24h")}</option>
+                  <option value="7d">{t("document.expiry7d")}</option>
+                  <option value="30d">{t("document.expiry30d")}</option>
+                </select>
+                <span className="mt-1 block text-[11px] text-slate-500 dark:text-slate-400">{t("document.shareExpiryHint")}</span>
+              </label>
+            )}
+
+            <div className="grid grid-cols-3 gap-2 border-t border-slate-100 pt-3 dark:border-slate-700">
+              <button
+                type="button"
+                onClick={like}
+                aria-pressed={Boolean(doc.likedByMe)}
+                className={`flex min-h-11 flex-col items-center justify-center gap-1 rounded-xl border px-2 py-2 text-xs font-medium transition-colors ${
+                  doc.likedByMe
+                    ? "border-red-200 bg-red-50 text-red-600 dark:border-red-900 dark:bg-red-950/40 dark:text-red-300"
+                    : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-900"
+                }`}
+              >
+                <Heart className={`h-4 w-4 ${doc.likedByMe ? "fill-current" : ""}`} />
+                <span>{t("document.actionLike")}{doc.like_count > 0 ? ` ${doc.like_count}` : ""}</span>
+              </button>
+              <button
+                type="button"
+                onClick={share}
+                disabled={doc.visibility !== "public" && !user?.email_verified}
+                className="flex min-h-11 flex-col items-center justify-center gap-1 rounded-xl border border-slate-200 bg-white px-2 py-2 text-xs font-medium text-slate-600 transition-colors hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-900"
+              >
+                <Share2 className="h-4 w-4" />
+                <span>{t("document.actionShare")}</span>
+              </button>
+              <button
+                type="button"
+                onClick={favorite}
+                className={`flex min-h-11 flex-col items-center justify-center gap-1 rounded-xl border px-2 py-2 text-xs font-medium transition-colors ${
+                  doc.favoritedByMe
+                    ? "border-amber-200 bg-amber-50 text-amber-800 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-200"
+                    : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-900"
+                }`}
+              >
+                <Bookmark className={`h-4 w-4 ${doc.favoritedByMe ? "fill-current" : ""}`} />
+                <span>{t("document.actionFavorite")}</span>
+              </button>
+            </div>
+
+            {!doc.isOwner && (
+              <button onClick={openContact} className="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-teal-200 bg-white px-6 py-2.5 font-medium text-teal-700 transition-colors hover:bg-teal-50 dark:border-teal-800 dark:bg-slate-800 dark:text-teal-300 dark:hover:bg-slate-900">
+                <Mail className="h-4 w-4" />
+                {t("document.contactAuthor")}
+              </button>
+            )}
+
+            <div className="flex flex-col items-center gap-1.5 pt-1">
+              {doc.visibility === "public" && (
+                <button type="button" onClick={() => setShareOpen(true)} className="text-xs text-slate-500 underline-offset-2 transition-colors hover:text-teal-700 hover:underline dark:text-slate-400">
+                  {t("document.shareOnSocial")}
+                </button>
               )}
-              <span className={`absolute top-4 left-4 px-3 py-1 rounded-full text-xs font-medium text-white ${isPaid ? "bg-amber-700" : "bg-teal-700"}`}>
-                {isPaid ? `${t("document.forSale")} · ${Number(doc.price).toLocaleString("fr-FR")} FCFA` : t("document.free")}
-              </span>
+              {(doc.isOwner || user?.role === "admin") && (
+                <WhatsAppPublishButton doc={doc} className="flex w-full items-center justify-center gap-2 rounded-xl text-xs font-medium text-emerald-700 transition-colors disabled:cursor-not-allowed disabled:opacity-50 dark:text-emerald-300" />
+              )}
+              {!doc.isOwner && (
+                <button type="button" onClick={openReport} className="text-xs text-slate-400 transition-colors hover:text-red-600 dark:text-slate-500">
+                  {t("document.reportDocument")}
+                </button>
+              )}
             </div>
           </div>
-          {showViewCount && (
-            <div className="flex items-center justify-center gap-4 text-sm text-slate-600 dark:text-slate-400 mb-4">
-              <span className="inline-flex items-center gap-2">
-                <Eye className="w-4 h-4" />
-                <span>{t("document.views", { count: doc.view_count || 0 })}</span>
-              </span>
-              <span className="inline-flex items-center gap-2">
-                <Download className="w-4 h-4" />
-                <span>{t("document.downloadCount", { count: doc.download_count || 0 })}</span>
-              </span>
-            </div>
-          )}
-          {canDownloadPaid ? (
-            <button onClick={download} className="w-full flex items-center justify-center gap-2 bg-teal-700 text-white px-6 py-3 rounded-xl font-medium hover:bg-teal-800 transition-colors mb-3">
-              <Download className="w-5 h-5" />
-              {user ? t("common.download") : t("document.loginToDownload")}
-            </button>
-          ) : isPaid && user && !user?.email_verified ? (
-            <div className="mb-3 rounded-xl border border-amber-200 bg-amber-50 p-3 text-center text-sm text-amber-900 dark:border-amber-900/50 dark:bg-amber-950/30 dark:text-amber-200">
-              {t("document.verifyEmail")}
-            </div>
-          ) : isPaid && user ? (
-            <button
-              onClick={async () => {
-                setPurchasing(true);
-                try {
-                  const res = await purchaseDocument(id, { method: "checkout" });
-                  if (res.data.checkoutUrl) window.location.assign(res.data.checkoutUrl);
-                  else toast.success(t("creditsPage.checkoutReady"));
-                } catch (err) {
-                  toast.error(err.response?.data?.error?.message || t("creditsPage.checkoutError"));
-                } finally {
-                  setPurchasing(false);
-                }
-              }}
-              disabled={purchasing}
-              className="w-full flex items-center justify-center gap-2 bg-teal-700 text-white px-6 py-3 rounded-xl font-medium hover:bg-teal-800 transition-colors mb-3 disabled:opacity-50"
-            >
-              <CreditCard className="w-5 h-5" />
-              {purchasing ? t("common.loading") : `${t("document.order")} · ${Number(doc.price).toLocaleString("fr-FR")} FCFA`}
-            </button>
-          ) : isPaid && !user ? (
-            <button
-              onClick={() => promptLogin(t("document.loginToDownload"))}
-              className="w-full flex items-center justify-center gap-2 bg-teal-700 text-white px-6 py-3 rounded-xl font-medium hover:bg-teal-800 transition-colors mb-3"
-            >
-              <CreditCard className="w-5 h-5" />
-              {t("document.order")} · {Number(doc.price).toLocaleString("fr-FR")} FCFA
-            </button>
-          ) : doc.seller_whatsapp ? (
-            <a
-              href={`https://wa.me/${String(doc.seller_whatsapp).replace(/[^0-9]/g, "")}?text=${encodeURIComponent(`Bonjour, je suis intéressé par "${displayTitle}" au prix de ${Number(doc.price).toLocaleString("fr-FR")} FCFA.\nAperçu: ${getPublicShareUrl(doc.id)}`)}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="w-full flex items-center justify-center gap-2 bg-[#0b7a52] text-white px-6 py-3 rounded-xl font-semibold hover:bg-[#096b48] transition-colors mb-3"
-            >
-              <MessageCircle className="w-5 h-5" />
-              {t("document.order")}
-            </a>
-          ) : (
-            <div className="mb-3 rounded-xl border border-amber-200 bg-amber-50 p-3 text-center text-sm text-amber-900 dark:border-amber-900/50 dark:bg-amber-950/30 dark:text-amber-200">
-              {t("document.paidDownloadBlocked")}
-            </div>
-          )}
-          <button
-            onClick={previewAction}
-            disabled={previewLoading}
-            className="w-full flex min-h-11 items-center justify-center gap-2 bg-white dark:bg-slate-800 text-teal-700 dark:text-teal-300 px-6 py-2.5 rounded-xl font-medium hover:bg-teal-50 dark:hover:bg-slate-900 border border-teal-200 dark:border-teal-800 transition-colors mb-3 disabled:opacity-50"
-          >
-            <FileText className="w-4 h-4" />
-            {previewLoading
-              ? t("common.loading")
-              : showPreview
-                ? t("document.refreshPreview")
-                : user?.email_verified
-                  ? t("document.loadPreview")
-                  : user
-                    ? t("document.verifyEmailBtn")
-                    : t("document.loginToPreview")}
-          </button>
-          {doc.visibility !== "public" && user?.email_verified && (
-            <label className="block mb-3">
-              <span className="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">
-                {t("document.shareExpiry")}
-              </span>
-              <select
-                value={shareExpiry}
-                onChange={(event) => setShareExpiry(event.target.value)}
-                className="w-full min-h-11 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 px-3 py-2 text-sm"
-              >
-                <option value="24h">{t("document.expiry24h")}</option>
-                <option value="7d">{t("document.expiry7d")}</option>
-                <option value="30d">{t("document.expiry30d")}</option>
-              </select>
-              <span className="block text-[11px] text-slate-500 dark:text-slate-400 mt-1">
-                {t("document.shareExpiryHint")}
-              </span>
-            </label>
-          )}
-          <button
-            onClick={share}
-            disabled={doc.visibility !== "public" && !user?.email_verified}
-            className="w-full flex min-h-11 items-center justify-center gap-2 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 px-6 py-2.5 rounded-xl font-medium hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors mb-3 disabled:opacity-50 disabled:cursor-not-allowed"
-          >
-            <Share2 className="w-4 h-4" />
-            {doc.visibility !== "public" && user && !user.email_verified
-              ? t("document.verifyToShare")
-              : t("document.shareLink")}
-          </button>
-          {doc.visibility === "public" && (
-            <button
-              onClick={() => setShareOpen(true)}
-              className="w-full flex min-h-11 items-center justify-center gap-2 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 px-6 py-2.5 rounded-xl font-medium hover:bg-slate-50 dark:hover:bg-slate-900 border border-slate-200 dark:border-slate-700 transition-colors mb-3"
-            >
-              <Share2 className="w-4 h-4" />
-              {t("document.shareOnSocial")}
-            </button>
-          )}
-          <button
-            onClick={favorite}
-            className={`w-full flex min-h-11 items-center justify-center gap-2 px-6 py-2.5 rounded-xl font-medium transition-colors mb-3 ${
-              doc.favoritedByMe
-                ? "bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-200 border border-amber-200 dark:border-amber-900 hover:bg-amber-100 dark:hover:bg-amber-900/40"
-                : "bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-900"
-            }`}
-          >
-            <Bookmark className={`w-4 h-4 ${doc.favoritedByMe ? "fill-current" : ""}`} />
-            {doc.favoritedByMe ? t("document.inReadingList") : t("document.addToReadingList")}
-          </button>
-          {(doc.isOwner || user?.role === "admin") && (
-            <WhatsAppPublishButton doc={doc} className="mb-3 flex w-full items-center justify-center gap-2 rounded-xl border border-[#25D366] bg-white px-6 py-2.5 font-medium text-emerald-700 transition-colors hover:bg-[#25D366]/10 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-slate-800 dark:text-emerald-300" />
-          )}
-            {!doc.isOwner && (
-            <button onClick={openContact} className="w-full flex min-h-11 items-center justify-center gap-2 bg-white dark:bg-slate-800 text-teal-700 dark:text-teal-300 px-6 py-2.5 rounded-xl font-medium hover:bg-teal-50 dark:hover:bg-teal-950/40 border border-teal-200 dark:border-teal-800 transition-colors">
-              <Mail className="w-4 h-4" />
-              {t("document.contactAuthor")}
-            </button>
-          )}
-          {!doc.isOwner && (
-            <button onClick={openReport} className="mt-2 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl px-6 py-2 text-sm font-medium text-slate-500 dark:text-slate-400 transition-colors hover:bg-red-50 dark:hover:bg-red-950/40 hover:text-red-600">
-              <Flag className="w-4 h-4" />
-              {t("document.reportDocument")}
-            </button>
-          )}
         </aside>
 
-        <main className="min-w-0">
-          <header className="mb-6">
-            <h1 className="mb-3 text-xl font-bold text-slate-900 dark:text-slate-100 sm:text-2xl md:text-3xl lg:text-4xl">{displayTitle}</h1>
-            <div className="mb-4 flex flex-wrap items-center gap-3">
-              <p className="text-base text-slate-600 dark:text-slate-400 sm:text-lg">
+        <main className="order-1 min-w-0 lg:order-2">
+          <header className="mb-5">
+            <h1 className="text-balance text-2xl font-bold leading-tight text-slate-900 dark:text-slate-100 sm:text-3xl lg:text-4xl">{displayTitle}</h1>
+            <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
+              <p className="text-sm text-slate-600 dark:text-slate-400">
                 {t("document.by")}{" "}
-                <Link to={`/authors/${doc.owner_id}`} className="font-medium text-teal-700 dark:text-teal-300 hover:underline">
-                  {doc.author_name}
-                </Link>
+                <Link to={`/authors/${doc.owner_id}`} className="font-medium text-teal-700 hover:underline dark:text-teal-300">{doc.author_name}</Link>
               </p>
               {doc.visibility === "private" && (
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-900 px-3 py-1 text-xs font-medium text-white">
-                  <Lock className="w-3 h-3" />
+                  <Lock className="h-3 w-3" />
                   {t("document.privateDoc")}
                 </span>
               )}
               {isAdmin && (
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-blue-50 dark:bg-blue-950/40 px-3 py-1 text-xs font-medium text-blue-700 dark:text-blue-300 border border-blue-200">
-                  <Shield className="w-3 h-3" />
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-blue-200 bg-blue-50 px-3 py-1 text-xs font-medium text-blue-700 dark:border-blue-900/50 dark:bg-blue-950/40 dark:text-blue-300">
+                  <Shield className="h-3 w-3" />
                   {t("document.adminView")}
                 </span>
               )}
             </div>
-            <div className="flex flex-wrap items-center gap-3">
+            <div className="mt-4 flex flex-wrap items-center gap-2">
               {doc.category && (
                 <Link to={`/documents?category=${encodeURIComponent(doc.category_slug || doc.category)}`} className={`inline-flex min-h-11 items-center rounded-full px-3.5 py-1 text-sm text-white ${getCategoryColor(doc.category)}`}>
                   {formatCategoryName(doc.category, t)}
@@ -652,17 +662,118 @@ export default function DocumentDetail() {
                 <Link
                   key={tag}
                   to={`/documents?tag=${encodeURIComponent(tag)}`}
-                  className="inline-flex min-h-11 items-center rounded-full border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3.5 py-1 text-sm text-slate-700 dark:text-slate-300 transition-colors hover:bg-slate-50 dark:hover:bg-slate-900 hover:text-teal-700 dark:hover:text-teal-300"
+                  className="inline-flex min-h-11 items-center rounded-full border border-slate-200 bg-white px-3.5 py-1 text-sm text-slate-700 transition-colors hover:bg-slate-50 hover:text-teal-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-900 dark:hover:text-teal-300"
                 >
                   #{tag}
                 </Link>
               ))}
-              <button onClick={like} className={`inline-flex min-h-11 items-center gap-2 rounded-full border px-3.5 py-1 text-sm transition-colors ${doc.likedByMe ? "bg-red-50 dark:bg-red-950/40 text-red-600 border-red-200 dark:border-red-900" : "bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-900"}`}>
-                <Heart className={`w-4 h-4 ${doc.likedByMe ? "fill-current" : ""}`} />
-                {doc.like_count || 0}
-              </button>
             </div>
           </header>
+
+          <section className="mb-6 overflow-hidden rounded-2xl border border-slate-100 bg-white shadow-sm dark:border-slate-700 dark:bg-slate-800">
+            <div className="flex flex-wrap items-center justify-between gap-2 px-5 pt-5 sm:px-6 sm:pt-6">
+              <h2 className="text-lg font-bold text-slate-900 dark:text-slate-100 sm:text-xl">{t("document.previewTitle")}</h2>
+              {doc.size_bytes && (
+                <span className="text-xs text-slate-500 dark:text-slate-400">
+                  {formatSize(doc.size_bytes)} · {doc.mime_type?.split("/")[1]?.toUpperCase() || "DOC"}
+                </span>
+              )}
+            </div>
+            {showPreview && isPaid && !canDownloadPaid && (
+              <p className="mx-5 mt-4 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900 dark:border-amber-900/50 dark:bg-amber-950/30 dark:text-amber-200">
+                {t("document.previewLimited")}
+              </p>
+            )}
+            <div className="p-5 sm:p-6">
+              <div className={hasPreviewContent && isPdfDoc ? "relative" : "relative overflow-hidden rounded-xl border border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-800"}>
+                {showPreview ? (
+                  <>
+                    {!hasPreviewContent && !simplePreviewDoc && doc.thumbnail && (
+                      <img
+                        src={doc.thumbnail}
+                        alt={t("document.thumbnailAlt", { title: displayTitle })}
+                        width="480"
+                        height="640"
+                        className="h-[65vh] min-h-[380px] w-full object-cover object-top md:h-[900px]"
+                      />
+                    )}
+                    {simplePreviewDoc ? (
+                      <SimplePreview doc={doc} enabled={showPreview} />
+                    ) : hasPreviewContent ? (
+                      isPdfDoc ? (
+                        <Suspense fallback={(
+                          <div className="flex min-h-[320px] flex-col items-center justify-center gap-2 rounded-xl border border-slate-200 bg-slate-50 text-sm text-slate-600 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-400">
+                            <div className="h-7 w-7 animate-spin rounded-full border-2 border-teal-600 border-t-transparent" />
+                            {t("document.loadingFullPreview")}
+                          </div>
+                        )}>
+                          <PdfPreview file={previewBlob} title={displayTitle} />
+                        </Suspense>
+                      ) : doc.mime_type?.startsWith("image/") ? (
+                        <img
+                          src={previewSrc}
+                          alt={t("document.thumbnailAlt", { title: displayTitle })}
+                          className="max-h-[75vh] w-full bg-slate-50 object-contain md:max-h-[900px]"
+                        />
+                      ) : (
+                        <object
+                          data={previewSrc}
+                          type={doc.mime_type || "application/octet-stream"}
+                          className="h-[65vh] min-h-[380px] w-full md:h-[900px]"
+                          aria-label={displayTitle}
+                        >
+                          <div className="flex h-full flex-col items-center justify-center gap-3 p-6 text-center">
+                            <FileText className="h-10 w-10 text-slate-500 dark:text-slate-400" />
+                            <p className="text-sm text-slate-600 dark:text-slate-400">{t("document.previewFrameError")}</p>
+                          </div>
+                        </object>
+                      )
+                    ) : null}
+                  </>
+                ) : (
+                  <button type="button" onClick={previewAction} disabled={previewLoading} className="group relative block w-full text-left">
+                    {doc.thumbnail && !thumbnailFailed ? (
+                      <img
+                        src={doc.thumbnail}
+                        alt={t("document.thumbnailAlt", { title: displayTitle })}
+                        width="480"
+                        height="640"
+                        className="aspect-[16/10] w-full object-cover object-top transition-transform duration-300 group-hover:scale-[1.01]"
+                        decoding="async"
+                        onError={() => setThumbnailFailed(true)}
+                      />
+                    ) : (
+                      <div className="flex aspect-[16/10] flex-col items-center justify-center gap-3 bg-gradient-to-br from-slate-50 to-teal-50 text-slate-500 dark:from-slate-800 dark:to-slate-900 dark:text-slate-400">
+                        <FileText className="h-12 w-12" />
+                        <span className="text-sm">{t("document.clickToPreview")}</span>
+                      </div>
+                    )}
+                    <span className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent" />
+                    {doc.category && (
+                      <span className={`pointer-events-none absolute left-4 top-4 rounded-full px-3 py-1 text-xs font-medium text-white shadow-sm ${getCategoryColor(doc.category)}`}>
+                        {formatCategoryName(doc.category, t)}
+                      </span>
+                    )}
+                    <span className="pointer-events-none absolute right-4 top-4 rounded-full bg-white/95 px-3 py-1 text-xs font-semibold text-slate-900 shadow-sm">
+                      {isPaid ? `${Number(doc.price).toLocaleString("fr-FR")} FCFA` : t("document.free")}
+                    </span>
+                    <span className="pointer-events-none absolute inset-0 flex items-center justify-center">
+                      <span className="inline-flex items-center gap-2 rounded-full bg-white/95 px-5 py-3 text-sm font-semibold text-slate-900 shadow-lg transition-transform group-hover:scale-105">
+                        <FileText className="h-4 w-4 text-teal-700" />
+                        {user?.email_verified ? t("document.loadPreview") : user ? t("document.verifyEmailBtn") : t("document.loginToPreview")}
+                      </span>
+                    </span>
+                  </button>
+                )}
+                {previewLoading && (
+                  <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-white/80 text-sm text-slate-600 dark:bg-slate-800/80 dark:text-slate-400" aria-live="polite">
+                    <div className="h-7 w-7 animate-spin rounded-full border-2 border-teal-600 border-t-transparent" />
+                    {t("document.loadingFullPreview")}
+                  </div>
+                )}
+              </div>
+            </div>
+          </section>
 
           <section className="mb-6 rounded-2xl border border-slate-100 dark:border-slate-700 bg-white dark:bg-slate-800 p-5 shadow-sm sm:p-6">
             <h2 className="mb-4 text-lg font-bold text-slate-900 dark:text-slate-100 sm:text-xl">{t("document.info")}</h2>
@@ -689,22 +800,46 @@ export default function DocumentDetail() {
               </div>
               <div className="flex min-w-0 items-center gap-3">
                 <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-emerald-50 dark:bg-emerald-950/40">
-                  <Download className="w-5 h-5 text-emerald-700 dark:text-emerald-300" />
+                  <Tag className="h-5 w-5 text-emerald-700 dark:text-emerald-300" />
                 </div>
                 <div className="min-w-0">
                   <p className="text-sm text-slate-500 dark:text-slate-400">{t("document.availability")}</p>
-                  <p className="font-medium text-slate-900 dark:text-slate-100">{t("document.free")}</p>
+                  <p className="font-medium text-slate-900 dark:text-slate-100">
+                    {isPaid ? `${t("document.forSale")} · ${Number(doc.price).toLocaleString("fr-FR")} FCFA` : t("document.free")}
+                  </p>
                 </div>
               </div>
               <div className="flex min-w-0 items-center gap-3">
                 <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-amber-50 dark:bg-amber-950/40">
-                  <Calendar className="w-5 h-5 text-amber-700 dark:text-amber-300" />
+                  <Calendar className="h-5 w-5 text-amber-700 dark:text-amber-300" />
                 </div>
                 <div className="min-w-0">
                   <p className="text-sm text-slate-500 dark:text-slate-400">{t("document.added")}</p>
                   <p className="font-medium text-slate-900 dark:text-slate-100">{formatDate(doc.created_at)}</p>
                 </div>
               </div>
+              {showViewCount && (
+                <>
+                  <div className="flex min-w-0 items-center gap-3">
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-sky-50 dark:bg-sky-950/40">
+                      <Eye className="h-5 w-5 text-sky-700 dark:text-sky-300" />
+                    </div>
+                    <div className="min-w-0">
+                      <p className="text-sm text-slate-500 dark:text-slate-400">{t("document.viewsLabel")}</p>
+                      <p className="font-medium text-slate-900 dark:text-slate-100">{doc.view_count || 0}</p>
+                    </div>
+                  </div>
+                  <div className="flex min-w-0 items-center gap-3">
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-teal-50 dark:bg-teal-950/40">
+                      <Download className="h-5 w-5 text-teal-700 dark:text-teal-300" />
+                    </div>
+                    <div className="min-w-0">
+                      <p className="text-sm text-slate-500 dark:text-slate-400">{t("document.downloadsLabel")}</p>
+                      <p className="font-medium text-slate-900 dark:text-slate-100">{doc.download_count || 0}</p>
+                    </div>
+                  </div>
+                </>
+              )}
             </div>
           </section>
 
@@ -766,89 +901,25 @@ export default function DocumentDetail() {
                 </div>
               )}
               {doc.description ? (
-                <p className="text-slate-700 dark:text-slate-300 leading-relaxed whitespace-pre-wrap">{doc.description}</p>
+                <div>
+                  <p className={`whitespace-pre-wrap leading-relaxed text-slate-700 dark:text-slate-300 ${descriptionExpanded ? "" : "line-clamp-5"}`}>{doc.description}</p>
+                  {(doc.description || "").length > 350 && (
+                    <button
+                      type="button"
+                      onClick={() => setDescriptionExpanded((value) => !value)}
+                      className="mt-2 inline-flex min-h-11 items-center gap-1 text-sm font-medium text-teal-700 transition-colors hover:underline dark:text-teal-300"
+                      aria-expanded={descriptionExpanded}
+                    >
+                      {descriptionExpanded ? t("document.readLess") : t("document.readMore")}
+                      <ChevronDown className={`h-4 w-4 transition-transform ${descriptionExpanded ? "rotate-180" : ""}`} aria-hidden="true" />
+                    </button>
+                  )}
+                </div>
               ) : !summary && !summaryLoading ? (
                 <p className="text-sm text-slate-500 dark:text-slate-400">{t("document.noDescription")}</p>
               ) : null}
             </section>
           )}
-
-          <section className="min-w-0 rounded-2xl border border-slate-100 dark:border-slate-700 bg-white dark:bg-slate-800 p-5 shadow-sm sm:p-6">
-            <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-              <h2 className="text-lg font-bold text-slate-900 dark:text-slate-100 sm:text-xl">{t("document.previewTitle")}</h2>
-            </div>
-            {showPreview && isPaid && !canDownloadPaid && (
-              <p className="mb-3 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900 dark:border-amber-900/50 dark:bg-amber-950/30 dark:text-amber-200">
-                {t("document.previewLimited")}
-              </p>
-            )}
-            {showPreview ? (
-              <div className={hasPreviewContent && isPdfDoc ? "relative" : "relative overflow-hidden rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800"}>
-                {!hasPreviewContent && !simplePreviewDoc && doc.thumbnail && (
-                  <img
-                    src={doc.thumbnail}
-                    alt={t("document.thumbnailAlt", { title: displayTitle })}
-                    width="480"
-                    height="640"
-                    className="h-[65vh] min-h-[380px] w-full object-cover object-top md:h-[900px]"
-                  />
-                )}
-                {simplePreviewDoc ? (
-                  <SimplePreview doc={doc} enabled={showPreview} />
-                ) : hasPreviewContent ? (
-                  isPdfDoc ? (
-                    <Suspense fallback={(
-                      <div className="flex min-h-[320px] flex-col items-center justify-center gap-2 rounded-xl border border-slate-200 bg-slate-50 text-sm text-slate-600 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-400">
-                        <div className="h-7 w-7 animate-spin rounded-full border-2 border-teal-600 border-t-transparent" />
-                        {t("document.loadingFullPreview")}
-                      </div>
-                    )}>
-                      <PdfPreview file={previewBlob} title={displayTitle} />
-                    </Suspense>
-                  ) : doc.mime_type?.startsWith("image/") ? (
-                    <img
-                      src={previewSrc}
-                      alt={t("document.thumbnailAlt", { title: displayTitle })}
-                      className="max-h-[75vh] w-full bg-slate-50 object-contain md:max-h-[900px]"
-                    />
-                  ) : (
-                    <object
-                      data={previewSrc}
-                      type={doc.mime_type || "application/octet-stream"}
-                      className="h-[65vh] min-h-[380px] w-full md:h-[900px]"
-                      aria-label={displayTitle}
-                    >
-                      <div className="flex h-full flex-col items-center justify-center gap-3 p-6 text-center">
-                        <FileText className="h-10 w-10 text-slate-500 dark:text-slate-400" />
-                        <p className="text-sm text-slate-600 dark:text-slate-400">
-                          {t("document.previewFrameError")}
-                        </p>
-                      </div>
-                    </object>
-                  )
-                ) : null}
-                {previewLoading && (
-                  <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-white/80 dark:bg-slate-800/80 text-sm text-slate-600 dark:text-slate-400" aria-live="polite">
-                    <div className="h-7 w-7 animate-spin rounded-full border-2 border-teal-600 border-t-transparent" />
-                    {t("document.loadingFullPreview")}
-                  </div>
-                )}
-              </div>
-            ) : (
-              <div className="relative aspect-[16/10] rounded-xl overflow-hidden bg-gradient-to-br from-slate-100 dark:from-slate-800 to-slate-50 dark:to-slate-900 border border-slate-100 dark:border-slate-700">
-                <div className="absolute inset-0 flex flex-col items-center justify-center text-center px-6">
-                  <FileText className="w-12 h-12 text-slate-500 dark:text-slate-400 mb-3" />
-                  <p className="text-slate-600 dark:text-slate-400 mb-4">{user?.email_verified ? t("document.clickToPreview") : t("document.verifyToPreviewOnline")}</p>
-                  <button onClick={previewAction} disabled={previewLoading} className="inline-flex min-h-11 items-center rounded-lg border border-teal-200 bg-white px-4 py-2 text-teal-700 shadow-sm transition-colors hover:bg-teal-50 disabled:opacity-50 dark:border-teal-800 dark:bg-slate-800 dark:text-teal-300 dark:hover:bg-slate-900">
-                    {previewLoading ? t("common.loading") : user?.email_verified ? t("document.loadPreview") : user ? t("document.verifyEmailBtn") : t("document.loginToPreview")}
-                  </button>
-                </div>
-              </div>
-            )}
-            {doc.size_bytes && (
-              <p className="text-sm text-slate-500 dark:text-slate-400 mt-3">{t("document.fileMeta", { size: formatSize(doc.size_bytes), format: doc.mime_type?.split("/")[1]?.toUpperCase() || "-" })}</p>
-            )}
-          </section>
 
           <div className="mt-6">
             <CommentsSection
@@ -930,7 +1001,7 @@ export default function DocumentDetail() {
       {related.length > 0 && (
         <section>
           <h2 className="mb-5 text-lg font-bold text-slate-900 dark:text-slate-100 sm:text-xl md:text-2xl">{t("document.recommendedForYou")}</h2>
-          <div className="grid grid-cols-1 gap-4 min-[360px]:grid-cols-2 sm:gap-5 lg:grid-cols-3">
+          <div className="mt-5 grid grid-cols-1 gap-4 min-[360px]:grid-cols-2 sm:gap-5 lg:grid-cols-5">
             {related.map((item) => (
               <DocumentCard key={item.id} doc={item} />
             ))}
