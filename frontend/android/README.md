@@ -4,6 +4,8 @@ L'APK est généré par GitHub Actions avec Capacitor. Il ouvre `https://biblio-
 
 Identifiant Android : `com.archivia.biblio`.
 
+La WebView autorise explicitement les cookies tiers : l'API étant sur `archivia.onrender.com`, le cookie de session JWT est considéré comme tiers depuis `biblio-archivia.me`. Sans ce réglage, la connexion réussissait mais les routes protégées redirigeaient vers `/login` et les données ne chargeaient pas.
+
 ## 1. Configurer la signature (une seule fois)
 
 1. Dans le dépôt GitHub : **Settings → Secrets and variables → Actions → New repository secret**.
