@@ -233,7 +233,7 @@ export default function Home() {
               aria-hidden="true"
             />
 
-            {/* Semi-diagonal cut on the left image: 45° from top horizontal, secant to first cut, stops at intersection */}
+            {/* Semi-diagonal cut on the left image: 45° from top horizontal, secant to first cut, stops at middle intersection */}
             <div
               className="pointer-events-none absolute inset-0 hidden lg:block"
               style={{ clipPath: "polygon(0 0, 57.2% 0, 50% 100%, 0 100%)" }}
@@ -241,7 +241,7 @@ export default function Home() {
             >
               <span
                 className="absolute top-0 h-px origin-top-left bg-white/35"
-                style={{ left: "43%", width: "200vmax", transform: "rotate(45deg)" }}
+                style={{ left: "46%", width: "200vmax", transform: "rotate(45deg)" }}
               />
             </div>
           </div>
