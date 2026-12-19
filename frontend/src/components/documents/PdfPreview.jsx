@@ -107,9 +107,8 @@ function PageCanvas({ pdf, pageNumber, width, ratio, rootRef }) {
   );
 }
 
-export default function PdfPreview({ src, title, compact = false }) {
+export default function PdfPreview({ file, src, title, compact = false }) {
   const { t } = useTranslation();
-  const wrapperRef = useRef(null);
   const scrollRef = useRef(null);
   const [pdf, setPdf] = useState(null);
   const [numPages, setNumPages] = useState(0);
@@ -117,37 +116,57 @@ export default function PdfPreview({ src, title, compact = false }) {
   const [width, setWidth] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
+  const [fallbackUrl, setFallbackUrl] = useState(null);
 
   useEffect(() => {
     let cancelled = false;
-    const loadingTask = pdfjsLib.getDocument({ url: src });
+    let loadingTask = null;
+    let createdUrl = null;
     setLoading(true);
     setError(false);
+    setFallbackUrl(null);
     setPdf(null);
     setNumPages(0);
 
-    loadingTask.promise
-      .then((loadedPdf) => {
+    const load = async () => {
+      try {
+        // On passe les octets directement à pdf.js : pas d'URL de fichier
+        // exposée au navigateur, et aucun problème de fetch sur un blob.
+        const options = file
+          ? { data: new Uint8Array(await file.arrayBuffer()) }
+          : { url: src };
+        if (cancelled) return;
+        loadingTask = pdfjsLib.getDocument(options);
+        const loadedPdf = await loadingTask.promise;
         if (cancelled) {
           loadedPdf.destroy().catch(() => {});
           return;
         }
         setPdf(loadedPdf);
         setNumPages(loadedPdf.numPages);
-        setLoading(false);
-      })
-      .catch((err) => {
+      } catch (err) {
         if (cancelled) return;
         console.error("Impossible de charger l'aperçu PDF:", err.message);
-        setError(true);
-        setLoading(false);
-      });
+        if (file) {
+          // Dernier recours : lecteur PDF intégré au navigateur, sans lien
+          // d'ouverture ou de téléchargement proposé par l'interface.
+          createdUrl = URL.createObjectURL(file);
+          setFallbackUrl(createdUrl);
+        } else {
+          setError(true);
+        }
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    };
+    load();
 
     return () => {
       cancelled = true;
-      loadingTask.destroy().catch(() => {});
+      loadingTask?.destroy().catch(() => {});
+      if (createdUrl) URL.revokeObjectURL(createdUrl);
     };
-  }, [src]);
+  }, [file, src]);
 
   useEffect(() => {
     if (!pdf) return undefined;
@@ -179,35 +198,30 @@ export default function PdfPreview({ src, title, compact = false }) {
     pdf?.destroy().catch(() => {});
   }, [pdf]);
 
+  if (fallbackUrl) {
+    return (
+      <div className={`min-w-0 overflow-hidden rounded-xl border border-slate-200 bg-slate-50 dark:border-slate-700 dark:bg-slate-950 ${compact ? "h-full" : ""}`}>
+        <iframe
+          src={fallbackUrl}
+          title={title || t("document.previewFrameTitle")}
+          className={`w-full border-0 bg-white dark:bg-slate-950 ${compact ? "h-full min-h-[240px]" : "h-[65vh] min-h-[320px]"}`}
+        />
+      </div>
+    );
+  }
+
   if (error) {
     return (
-      <div className={`flex flex-col overflow-hidden rounded-xl border border-slate-200 bg-slate-50 dark:border-slate-700 dark:bg-slate-900 ${compact ? "h-full min-h-[240px]" : "min-h-[320px]"}`}>
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 px-4 py-3 dark:border-slate-700">
-          <p className="flex items-center gap-2 text-sm text-slate-600 dark:text-slate-400">
-            <FileText className="h-5 w-5 shrink-0" />
-            {t("document.pdfPreviewError")}
-          </p>
-          <a
-            href={src}
-            target="_blank"
-            rel="noreferrer"
-            className="rounded-lg bg-teal-700 px-4 py-2 text-sm font-medium text-white hover:bg-teal-800"
-          >
-            {t("document.openNewTab")}
-          </a>
-        </div>
-        <iframe
-          src={src}
-          title={title || t("document.previewFrameTitle")}
-          className={`w-full flex-1 border-0 bg-white dark:bg-slate-950 ${compact ? "min-h-[240px]" : "h-[65vh] min-h-[320px]"}`}
-        />
+      <div className={`flex min-h-[240px] flex-col items-center justify-center gap-3 rounded-xl border border-slate-200 bg-slate-50 px-6 text-center text-sm text-slate-600 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-400 ${compact ? "h-full" : "min-h-[320px]"}`}>
+        <FileText className="h-8 w-8 shrink-0" />
+        <p>{t("document.pdfPreviewError")}</p>
       </div>
     );
   }
 
   return (
     <div className={`min-w-0 overflow-hidden rounded-xl border border-slate-200 bg-slate-50 dark:border-slate-700 dark:bg-slate-950 ${compact ? "h-full" : ""}`}>
-      <div ref={wrapperRef} className={`min-w-0 ${compact ? "h-full w-full" : "w-full"}`}>
+      <div className={`min-w-0 ${compact ? "h-full w-full" : "w-full"}`}>
         <div
           ref={scrollRef}
           className={`relative w-full min-w-0 overscroll-contain overflow-auto ${compact ? "h-full min-h-[240px]" : "max-h-[65vh] min-h-[320px] md:max-h-[900px]"}`}

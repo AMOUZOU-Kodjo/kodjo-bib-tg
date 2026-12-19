@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { AlertCircle, Download, FileText, Loader2 } from "lucide-react";
-import { getDocumentPreviewContent, getDocumentViewFile } from "../../api/documents";
+import { AlertCircle, FileText, Loader2 } from "lucide-react";
+import { getDocumentPreviewContent } from "../../api/documents";
 
 const SIMPLE_MIME_TYPES = new Set([
   "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
@@ -121,15 +121,6 @@ export default function SimplePreview({ doc, enabled = true, compact = false }) 
       <div className="flex h-full min-h-[240px] flex-col items-center justify-center gap-3 px-6 text-center text-sm text-slate-600 dark:text-slate-400">
         <AlertCircle className="h-8 w-8 text-amber-600 dark:text-amber-400" />
         <p>{error}</p>
-        <a
-          href={getDocumentViewFile(doc.id)}
-          target="_blank"
-          rel="noreferrer"
-          className="inline-flex items-center gap-1.5 rounded-lg bg-teal-700 px-4 py-2 text-sm font-medium text-white hover:bg-teal-800"
-        >
-          <Download className="h-4 w-4" />
-          {t("common.download")}
-        </a>
       </div>
     );
   }

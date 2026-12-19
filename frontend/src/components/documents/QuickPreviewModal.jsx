@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { Download, ExternalLink, FileText, Lock, X } from "lucide-react";
+import { ExternalLink, FileText, Lock, X } from "lucide-react";
 import { fetchDocumentViewBlob } from "../../api/documents";
 import { useAuth } from "../../context/AuthContext";
 import { formatCategoryName, formatDocumentTitle, getCategoryColor } from "../../utils/document";
@@ -10,10 +10,10 @@ import PdfPreview from "./PdfPreview";
 import SimplePreview, { supportsSimplePreview } from "./SimplePreview";
 import useDialog from "../../hooks/useDialog";
 
-function PreviewContent({ mimeType, url, title, compact }) {
+function PreviewContent({ mimeType, file, url, title, compact }) {
   const { t } = useTranslation();
   if (mimeType === "application/pdf") {
-    return <PdfPreview src={url} title={title} compact={compact} />;
+    return <PdfPreview file={file} title={title} compact={compact} />;
   }
   if (mimeType?.startsWith("image/")) {
     return <img src={url} alt={t("document.thumbnailAlt", { title })} className="h-full w-full object-contain" />;
@@ -36,7 +36,9 @@ export default function QuickPreviewModal({ doc, onClose }) {
   const { t } = useTranslation();
   const title = formatDocumentTitle(doc.title, t);
   const { user } = useAuth();
-  const [blobUrl, setBlobUrl] = useState(null);
+  const [previewBlob, setPreviewBlob] = useState(null);
+  const [mediaUrl, setMediaUrl] = useState(null);
+  const mediaUrlRef = useRef(null);
   const [loading, setLoading] = useState(false);
   const [slow, setSlow] = useState(false);
   const [error, setError] = useState(false);
@@ -48,8 +50,12 @@ export default function QuickPreviewModal({ doc, onClose }) {
   useEffect(() => {
     if (!canFetchFull || simplePreview) return;
     let active = true;
-    let url = null;
-    setBlobUrl(null);
+    if (mediaUrlRef.current) {
+      URL.revokeObjectURL(mediaUrlRef.current);
+      mediaUrlRef.current = null;
+    }
+    setMediaUrl(null);
+    setPreviewBlob(null);
     setLoading(true);
     setSlow(false);
     setError(false);
@@ -61,8 +67,11 @@ export default function QuickPreviewModal({ doc, onClose }) {
     fetchDocumentViewBlob(doc.id)
       .then((response) => {
         if (!active) return;
-        url = URL.createObjectURL(response.data);
-        setBlobUrl(url);
+        setPreviewBlob(response.data);
+        if (doc.mime_type !== "application/pdf") {
+          mediaUrlRef.current = URL.createObjectURL(response.data);
+          setMediaUrl(mediaUrlRef.current);
+        }
         setSlow(false);
         setError(false);
       })
@@ -76,9 +85,12 @@ export default function QuickPreviewModal({ doc, onClose }) {
     return () => {
       active = false;
       clearTimeout(slowTimer);
-      if (url) URL.revokeObjectURL(url);
+      if (mediaUrlRef.current) {
+        URL.revokeObjectURL(mediaUrlRef.current);
+        mediaUrlRef.current = null;
+      }
     };
-  }, [doc.id, canFetchFull, simplePreview]);
+  }, [doc.id, doc.mime_type, canFetchFull, simplePreview]);
 
   return (
     <div className="fixed inset-0 z-[70] flex items-center justify-center overflow-hidden p-3 sm:p-6">
@@ -132,9 +144,9 @@ export default function QuickPreviewModal({ doc, onClose }) {
             <div className="h-[58vh] max-h-[640px] min-h-0 min-w-0">
               <SimplePreview doc={doc} enabled={canFetchFull} compact />
             </div>
-          ) : blobUrl ? (
+          ) : previewBlob ? (
             <div className="h-[58vh] max-h-[640px] min-h-0 min-w-0">
-              <PreviewContent mimeType={doc.mime_type} url={blobUrl} title={title} compact />
+              <PreviewContent mimeType={doc.mime_type} file={previewBlob} url={mediaUrl} title={title} compact />
             </div>
           ) : (
             <div className="relative h-[46vh] max-h-[520px] min-h-[220px]">
@@ -215,18 +227,10 @@ export default function QuickPreviewModal({ doc, onClose }) {
             <Link
               to={`/documents/${doc.id}`}
               onClick={onClose}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-teal-700 px-3 py-2 text-sm font-semibold text-white transition-colors hover:bg-teal-800"
             >
               <ExternalLink className="h-4 w-4" />
               {t("document.fullDetails")}
-            </Link>
-            <Link
-              to={`/documents/${doc.id}`}
-              onClick={onClose}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-teal-700 px-3 py-2 text-sm font-semibold text-white transition-colors hover:bg-teal-800"
-            >
-              <Download className="h-4 w-4" />
-              {t("common.open")}
             </Link>
           </div>
         </footer>

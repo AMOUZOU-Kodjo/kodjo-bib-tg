@@ -3,13 +3,13 @@ import { useParams, Link, useLocation, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import {
   getDocument, getDocumentRecommendations, viewDocument, downloadDocument, likeDocument,
-  getDocumentViewFile, fetchDocumentViewBlob, getDocumentShareLink, createDocumentShareLink,
+  fetchDocumentViewBlob, getDocumentShareLink, createDocumentShareLink,
   toggleFavorite, purchaseDocument, getDocumentPurchaseStatus
 } from "../api/documents";
 import { summarizeDocument, translateText } from "../api/ai";
 import { useAuth } from "../context/AuthContext";
 import toast from "react-hot-toast";
-import { FileText, Heart, Eye, Download, Calendar, User, Share2, Maximize2, Mail, Lock, Shield, Bookmark, Flag, AlignLeft, Loader2, Languages, MessageCircle, CreditCard } from "lucide-react";
+import { FileText, Heart, Eye, Download, Calendar, User, Share2, Mail, Lock, Shield, Bookmark, Flag, AlignLeft, Loader2, Languages, MessageCircle, CreditCard } from "lucide-react";
 import { formatSize, formatDate } from "../utils/format";
 import { ReadingProgress } from "../components/ui";
 import ContactModal from "../components/contact/ContactModal";
@@ -38,7 +38,9 @@ export default function DocumentDetail() {
   const [related, setRelated] = useState([]);
   const [showPreview, setShowPreview] = useState(false);
   const [previewLoading, setPreviewLoading] = useState(false);
-  const [previewBlobUrl, setPreviewBlobUrl] = useState(null);
+  const [previewBlob, setPreviewBlob] = useState(null);
+  const [previewMediaUrl, setPreviewMediaUrl] = useState(null);
+  const previewMediaUrlRef = useRef(null);
   const [contactOpen, setContactOpen] = useState(false);
   const [reportOpen, setReportOpen] = useState(false);
   const [shareOpen, setShareOpen] = useState(false);
@@ -58,6 +60,12 @@ export default function DocumentDetail() {
   const documentsVersion = useLiveVersion("documents");
   const { user, setUser } = useAuth();
   const simplePreviewDoc = supportsSimplePreview(doc?.mime_type, doc?.original_filename);
+
+  const setMediaPreviewUrl = useCallback((url) => {
+    if (previewMediaUrlRef.current) URL.revokeObjectURL(previewMediaUrlRef.current);
+    previewMediaUrlRef.current = url;
+    setPreviewMediaUrl(url);
+  }, []);
 
   const seoOrigin = typeof window !== "undefined" ? window.location.origin : "https://biblio-archivia.me";
   const displayTitle = doc ? formatDocumentTitle(doc.title, t) : "";
@@ -125,10 +133,8 @@ export default function DocumentDetail() {
     setTranslation("");
     setTranslationLang("");
     setTranslationLoading(false);
-    if (previewBlobUrl) {
-      URL.revokeObjectURL(previewBlobUrl);
-      setPreviewBlobUrl(null);
-    }
+    setPreviewBlob(null);
+    setMediaPreviewUrl(null);
     getDocument(id)
       .then((res) => {
         setDoc(res.data.document);
@@ -141,7 +147,7 @@ export default function DocumentDetail() {
       .catch(() => toast.error(t("document.notFoundToast")))
       .finally(() => setLoading(false));
     viewDocument(id).catch(() => {});
-  }, [id]);
+  }, [id, setMediaPreviewUrl]);
 
   useEffect(() => {
     if (liveVersionRef.current === documentsVersion) return undefined;
@@ -157,11 +163,9 @@ export default function DocumentDetail() {
     };
   }, [id, documentsVersion]);
 
-  useEffect(() => {
-    return () => {
-      if (previewBlobUrl) URL.revokeObjectURL(previewBlobUrl);
-    };
-  }, [previewBlobUrl]);
+  useEffect(() => () => {
+    if (previewMediaUrlRef.current) URL.revokeObjectURL(previewMediaUrlRef.current);
+  }, []);
 
   useEffect(() => {
     if (!previewLoading) return;
@@ -188,23 +192,23 @@ export default function DocumentDetail() {
       setShowPreview(true);
       return;
     }
-    if (previewBlobUrl) {
-      URL.revokeObjectURL(previewBlobUrl);
-      setPreviewBlobUrl(null);
-    }
+    setPreviewBlob(null);
     setPreviewLoading(true);
     setShowPreview(true);
     try {
       const res = await fetchDocumentViewBlob(id);
-      const blobUrl = URL.createObjectURL(res.data);
-      setPreviewBlobUrl(blobUrl);
+      setPreviewBlob(res.data);
+      const isPdf = doc?.mime_type === "application/pdf" || doc?.original_filename?.toLowerCase().endsWith(".pdf");
+      // Les PDF sont lus directement depuis les octets : aucune URL de fichier
+      // n'est exposée. Les autres médias ont besoin d'une URL interne.
+      setMediaPreviewUrl(isPdf ? null : URL.createObjectURL(res.data));
     } catch (err) {
       toast.error(err.response?.data?.error?.message || t("document.previewLoadError"));
       setShowPreview(false);
     } finally {
       setPreviewLoading(false);
     }
-  }, [id, previewBlobUrl, promptLogin, simplePreviewDoc, t, user]);
+  }, [doc?.mime_type, doc?.original_filename, id, promptLogin, setMediaPreviewUrl, simplePreviewDoc, t, user]);
 
   const previewAction = () => {
     if (!user) {
@@ -425,7 +429,8 @@ export default function DocumentDetail() {
     setContactOpen(true);
   };
 
-  const previewSrc = showPreview ? previewBlobUrl : null;
+  const hasPreviewContent = showPreview && Boolean(previewBlob || previewMediaUrl);
+  const previewSrc = showPreview ? previewMediaUrl : null;
 
   if (loading) return <div className="text-center py-12">{t("common.loading")}</div>;
   if (!doc) return <div className="text-center py-12">{t("document.notFound")}</div>;
@@ -771,12 +776,6 @@ export default function DocumentDetail() {
           <section className="min-w-0 rounded-2xl border border-slate-100 dark:border-slate-700 bg-white dark:bg-slate-800 p-5 shadow-sm sm:p-6">
             <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
               <h2 className="text-lg font-bold text-slate-900 dark:text-slate-100 sm:text-xl">{t("document.previewTitle")}</h2>
-              {showPreview && (
-                <a href={previewSrc || getDocumentViewFile(id)} target="_blank" rel="noreferrer" className="flex items-center gap-1 text-sm font-medium text-teal-700 dark:text-teal-300 hover:underline">
-                  <Maximize2 className="w-4 h-4" />
-                  {t("document.fullScreen")}
-                </a>
-              )}
             </div>
             {showPreview && isPaid && !canDownloadPaid && (
               <p className="mb-3 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900 dark:border-amber-900/50 dark:bg-amber-950/30 dark:text-amber-200">
@@ -784,8 +783,8 @@ export default function DocumentDetail() {
               </p>
             )}
             {showPreview ? (
-              <div className={previewSrc && isPdfDoc ? "relative" : "relative overflow-hidden rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800"}>
-                {!previewSrc && !simplePreviewDoc && doc.thumbnail && (
+              <div className={hasPreviewContent && isPdfDoc ? "relative" : "relative overflow-hidden rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800"}>
+                {!hasPreviewContent && !simplePreviewDoc && doc.thumbnail && (
                   <img
                     src={doc.thumbnail}
                     alt={t("document.thumbnailAlt", { title: displayTitle })}
@@ -796,7 +795,7 @@ export default function DocumentDetail() {
                 )}
                 {simplePreviewDoc ? (
                   <SimplePreview doc={doc} enabled={showPreview} />
-                ) : previewSrc ? (
+                ) : hasPreviewContent ? (
                   isPdfDoc ? (
                     <Suspense fallback={(
                       <div className="flex min-h-[320px] flex-col items-center justify-center gap-2 rounded-xl border border-slate-200 bg-slate-50 text-sm text-slate-600 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-400">
@@ -804,7 +803,7 @@ export default function DocumentDetail() {
                         {t("document.loadingFullPreview")}
                       </div>
                     )}>
-                      <PdfPreview src={previewSrc} title={displayTitle} />
+                      <PdfPreview file={previewBlob} title={displayTitle} />
                     </Suspense>
                   ) : doc.mime_type?.startsWith("image/") ? (
                     <img
@@ -824,14 +823,6 @@ export default function DocumentDetail() {
                         <p className="text-sm text-slate-600 dark:text-slate-400">
                           {t("document.previewFrameError")}
                         </p>
-                        <a
-                          href={previewSrc}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="rounded-lg bg-teal-700 px-4 py-2 text-sm font-medium text-white hover:bg-teal-800"
-                        >
-                          {t("document.openNewTab")}
-                        </a>
                       </div>
                     </object>
                   )
