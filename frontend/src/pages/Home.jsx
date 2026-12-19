@@ -238,27 +238,26 @@ export default function Home() {
   return (
     <div className="pb-12 sm:pb-16">
       {/* Hero */}
-      <section className="mt-4 sm:mt-6">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="relative min-h-[280px] overflow-hidden rounded-2xl border border-slate-200/70 shadow-sm sm:min-h-[320px] sm:rounded-3xl lg:min-h-[373px]">
-            <div className="absolute inset-0">
-              <img
-                src={heroLibrary1280}
-                srcSet={`${heroLibrary768} 768w, ${heroLibrary1280} 1280w, ${heroLibrary1920} 1920w`}
-                sizes="(min-width: 1280px) 1216px, calc(100vw - 2rem)"
-                alt={t("home.heroAlt")}
-                width={1920}
-                height={1282}
-                decoding="async"
-                fetchPriority="high"
-                className="h-full w-full object-cover object-center"
-              />
-              <div className="absolute inset-0 bg-gradient-to-r from-slate-950/85 via-slate-950/65 to-slate-900/25" />
-              <div className="absolute inset-0 bg-gradient-to-t from-slate-950/55 via-slate-950/10 to-transparent" />
-            </div>
+      <section className="full-bleed mt-3 border-y border-slate-200/70 sm:mt-4">
+        <div className="relative min-h-[220px] overflow-hidden sm:min-h-[260px] lg:min-h-[300px]">
+          <div className="absolute inset-0">
+            <img
+              src={heroLibrary1280}
+              srcSet={`${heroLibrary768} 768w, ${heroLibrary1280} 1280w, ${heroLibrary1920} 1920w`}
+              sizes="100vw"
+              alt={t("home.heroAlt")}
+              width={1920}
+              height={1282}
+              decoding="async"
+              fetchPriority="high"
+              className="h-full w-full object-cover object-[center_35%]"
+            />
+            <div className="absolute inset-0 bg-gradient-to-r from-slate-950/85 via-slate-950/60 to-slate-900/20" />
+            <div className="absolute inset-0 bg-gradient-to-t from-slate-950/45 via-slate-950/10 to-transparent" />
+          </div>
 
-            <div className="relative px-5 py-10 sm:px-8 sm:py-14 lg:px-12 lg:py-16">
-              <RevealGroup className="max-w-2xl" stagger={0.07}>
+          <div className="relative mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-10 lg:px-8 lg:py-12">
+            <RevealGroup className="max-w-2xl" stagger={0.07}>
                 <RevealItem>
                   <p className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-xs font-semibold tracking-wide text-white backdrop-blur-sm">
                     <span className="h-1.5 w-1.5 rounded-full bg-teal-400" />
@@ -337,23 +336,22 @@ export default function Home() {
                 </RevealItem>
               </RevealGroup>
 
-              <div className="mt-10 grid max-w-xl grid-cols-3 gap-3 sm:gap-4">
-                <div className="rounded-xl border border-white/15 bg-white/10 px-4 py-3 backdrop-blur-sm">
-                  <p className="text-2xl font-bold tracking-tight text-white sm:text-3xl">{formatStat(stats?.total ?? stats?.public)}</p>
-                  <p className="mt-1 text-xs font-medium text-slate-200/90 sm:text-sm">{t("home.statsDocuments")}</p>
+              <div className="mt-8 grid max-w-lg grid-cols-3 gap-2 sm:gap-3">
+                <div className="rounded-xl border border-white/15 bg-white/10 px-3 py-2.5 backdrop-blur-sm sm:px-4 sm:py-3">
+                  <p className="text-xl font-bold tracking-tight text-white sm:text-2xl">{formatStat(stats?.total ?? stats?.public)}</p>
+                  <p className="mt-0.5 text-[11px] font-medium text-slate-200/90 sm:text-xs">{t("home.statsDocuments")}</p>
                 </div>
-                <div className="rounded-xl border border-white/15 bg-white/10 px-4 py-3 backdrop-blur-sm">
-                  <p className="text-2xl font-bold tracking-tight text-white sm:text-3xl">{formatStat(stats?.categories)}</p>
-                  <p className="mt-1 text-xs font-medium text-slate-200/90 sm:text-sm">{t("home.statsCategories")}</p>
+                <div className="rounded-xl border border-white/15 bg-white/10 px-3 py-2.5 backdrop-blur-sm sm:px-4 sm:py-3">
+                  <p className="text-xl font-bold tracking-tight text-white sm:text-2xl">{formatStat(stats?.categories)}</p>
+                  <p className="mt-0.5 text-[11px] font-medium text-slate-200/90 sm:text-xs">{t("home.statsCategories")}</p>
                 </div>
-                <div className="rounded-xl border border-white/15 bg-white/10 px-4 py-3 backdrop-blur-sm">
-                  <p className="text-2xl font-bold tracking-tight text-white sm:text-3xl">{formatStat(stats?.members)}</p>
-                  <p className="mt-1 text-xs font-medium text-slate-200/90 sm:text-sm">{t("home.statsMembers")}</p>
+                <div className="rounded-xl border border-white/15 bg-white/10 px-3 py-2.5 backdrop-blur-sm sm:px-4 sm:py-3">
+                  <p className="text-xl font-bold tracking-tight text-white sm:text-2xl">{formatStat(stats?.members)}</p>
+                  <p className="mt-0.5 text-[11px] font-medium text-slate-200/90 sm:text-xs">{t("home.statsMembers")}</p>
                 </div>
               </div>
             </div>
           </div>
-        </div>
       </section>
 
       {/* Valeur / bénéfices + fonctionnement */}
