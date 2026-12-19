@@ -193,26 +193,29 @@ export default function Home() {
       {/* Hero */}
       <section className="full-bleed mt-3 sm:mt-4">
         <div className="relative isolate overflow-hidden bg-slate-900">
-          <div className="absolute inset-0 grid grid-cols-1 lg:grid-cols-12">
-            <div className="relative min-h-[240px] sm:min-h-[280px] lg:col-span-7 lg:min-h-[320px]">
-              <img
-                src={heroLibrary1280}
-                srcSet={`${heroLibrary768} 768w, ${heroLibrary1280} 1280w, ${heroLibrary1920} 1920w`}
-                sizes="(min-width: 1024px) 58vw, 100vw"
-                alt={t("home.heroAlt")}
-                width={1920}
-                height={1282}
-                decoding="async"
-                fetchPriority="high"
-                className="h-full w-full object-cover object-[center_35%] saturate-[0.9] brightness-[0.82]"
-              />
-              <div className="absolute inset-0 bg-slate-950/20" />
-            </div>
-            <div className="relative hidden border-l border-white/10 lg:col-span-5 lg:block">
+          <div className="absolute inset-0">
+            <img
+              src={heroLibrary1280}
+              srcSet={`${heroLibrary768} 768w, ${heroLibrary1280} 1280w, ${heroLibrary1920} 1920w`}
+              sizes="100vw"
+              alt={t("home.heroAlt")}
+              width={1920}
+              height={1282}
+              decoding="async"
+              fetchPriority="high"
+              className="h-full w-full object-cover object-[center_35%] saturate-[0.9] brightness-[0.82]"
+            />
+            <div className="absolute inset-0 bg-slate-950/15 lg:bg-slate-950/10" />
+
+            {/* Diagonal cut: second image on desktop */}
+            <div
+              className="absolute inset-y-0 right-0 hidden lg:block lg:w-[46%]"
+              style={{ clipPath: "polygon(16% 0, 100% 0, 100% 100%, 0% 100%)" }}
+            >
               <img
                 src={hero960}
                 srcSet={`${hero640} 640w, ${hero960} 960w, ${hero1280} 1280w`}
-                sizes="42vw"
+                sizes="46vw"
                 alt=""
                 aria-hidden="true"
                 width={1600}
@@ -221,8 +224,14 @@ export default function Home() {
                 decoding="async"
                 className="h-full w-full object-cover object-center saturate-[0.75] brightness-[0.72]"
               />
-              <div className="absolute inset-0 bg-gradient-to-l from-slate-950/35 to-slate-950/10" />
+              <div className="absolute inset-0 bg-gradient-to-l from-slate-950/20 to-transparent" />
             </div>
+            {/* Fine edge along the diagonal cut */}
+            <div
+              className="pointer-events-none absolute inset-y-0 right-0 hidden lg:block lg:w-[46%]"
+              style={{ clipPath: "polygon(16% 0, calc(16% + 2px) 0, 2px 100%, 0% 100%)", background: "rgba(255,255,255,0.35)" }}
+              aria-hidden="true"
+            />
           </div>
 
           {/* Overlays: clean editorial contrast for readable content */}
