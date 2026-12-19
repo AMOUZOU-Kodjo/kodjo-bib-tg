@@ -207,15 +207,15 @@ export default function Home() {
             />
             <div className="absolute inset-0 bg-slate-950/15 lg:bg-slate-950/10" />
 
-            {/* Diagonal cut: second image on desktop */}
+            {/* Diagonal cut: second image on desktop (50/50 split) */}
             <div
-              className="absolute inset-y-0 right-0 hidden lg:block lg:w-[46%]"
-              style={{ clipPath: "polygon(16% 0, 100% 0, 100% 100%, 0% 100%)" }}
+              className="absolute inset-y-0 right-0 hidden lg:block lg:w-1/2"
+              style={{ clipPath: "polygon(14% 0, 100% 0, 100% 100%, 0% 100%)" }}
             >
               <img
                 src={hero960}
                 srcSet={`${hero640} 640w, ${hero960} 960w, ${hero1280} 1280w`}
-                sizes="46vw"
+                sizes="50vw"
                 alt=""
                 aria-hidden="true"
                 width={1600}
@@ -228,8 +228,8 @@ export default function Home() {
             </div>
             {/* Fine edge along the diagonal cut */}
             <div
-              className="pointer-events-none absolute inset-y-0 right-0 hidden lg:block lg:w-[46%]"
-              style={{ clipPath: "polygon(16% 0, calc(16% + 2px) 0, 2px 100%, 0% 100%)", background: "rgba(255,255,255,0.35)" }}
+              className="pointer-events-none absolute inset-y-0 right-0 hidden lg:block lg:w-1/2"
+              style={{ clipPath: "polygon(14% 0, calc(14% + 2px) 0, 2px 100%, 0% 100%)", background: "rgba(255,255,255,0.35)" }}
               aria-hidden="true"
             />
           </div>
