@@ -36,7 +36,9 @@ export const STANDALONE_PREFIXES = ["/share"];
 export const FOOTERLESS_PREFIXES = [
   ...FOCUS_ROUTES,
   ...STANDALONE_PREFIXES,
-  ...APP_PREFIXES
+  ...APP_PREFIXES,
+  "/documents",
+  "/en-vente"
 ];
 
 // La barre de catégories n'aide pas sur les parcours compte, paiement,

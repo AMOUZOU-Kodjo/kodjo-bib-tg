@@ -3,13 +3,11 @@ import { Link, useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { ensureLocale } from "../../i18n";
 import { useAuth } from "../../context/AuthContext";
-import { useTheme } from "../../context/ThemeContext";
 import { useSiteSettings } from "../../context/SiteSettingsContext";
 import { SALES_ENABLED } from "../../config/features";
 import {
   Upload, User, LogIn, UserPlus, BookOpen, Menu, X, Search, Newspaper, ShoppingBag, Languages, Tag
 } from "lucide-react";
-import { Moon, Sun } from "lucide-react";
 
 const desktopLink =
   "inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-100 hover:text-slate-900 dark:text-slate-200 dark:hover:bg-slate-800 dark:hover:text-white";
@@ -21,7 +19,7 @@ const mobileAccentLink =
 export default function Navbar() {
   const { user } = useAuth();
   const { siteName, siteTagline, allowRegistrations } = useSiteSettings();
-  const { theme, toggleTheme } = useTheme();
+  // const { theme, toggleTheme } = useTheme();
   const { t, i18n } = useTranslation();
   const location = useLocation();
   const [menuOpen, setMenuOpen] = useState(false);
@@ -137,15 +135,7 @@ export default function Navbar() {
               <Languages className="h-4 w-4" />
               <span>{currentLang.toUpperCase()}</span>
             </button>
-            <button
-              type="button"
-              onClick={toggleTheme}
-              className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-slate-700 transition-colors hover:bg-slate-100 hover:text-slate-900 dark:text-slate-200 dark:hover:bg-slate-800 dark:hover:text-white"
-              aria-label={theme === "dark" ? t("common.activateLightTheme") : t("common.activateDarkTheme")}
-              title={theme === "dark" ? t("common.lightTheme") : t("common.darkTheme")}
-            >
-              {theme === "dark" ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
-            </button>
+
             <button
               type="button"
               onClick={() => setMenuOpen((open) => !open)}

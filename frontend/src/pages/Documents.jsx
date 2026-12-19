@@ -6,14 +6,15 @@ import { getDocuments } from "../api/documents";
 import { enhanceSearch } from "../api/ai";
 import { DocumentCard } from "../components/documents/DocumentCard";
 import { Search, SearchCheck, FileText, Tag, Loader2, X, AlertCircle } from "lucide-react";
-import { Input, SkeletonCard, EmptyState, Pagination, Reveal } from "../components/ui";
+import { Input, SkeletonCard, EmptyState, Pagination } from "../components/ui";
 import { formatCategoryName } from "../utils/document";
 import { findCategoryByName, findCategoryBySlug } from "../utils/categories";
 import useCategories from "../hooks/useCategories";
 import useSeo from "../hooks/useSeo";
 import { useLiveVersion } from "../context/LiveUpdatesContext";
 
-const CATALOG_DOCUMENTS_PER_PAGE = 12;
+const CATALOG_DOCUMENTS_PER_PAGE_DESKTOP = 50;
+const CATALOG_DOCUMENTS_PER_PAGE_MOBILE = 24;
 const RECENT_SEARCHES_KEY = "archivia-recent-searches";
 const MAX_RECENT_SEARCHES = 5;
 
@@ -24,6 +25,22 @@ function readRecentSearches() {
   } catch {
     return [];
   }
+}
+
+function useDocumentsPerPage() {
+  const getValue = () =>
+    typeof window !== "undefined" && window.matchMedia("(min-width: 1024px)").matches
+      ? CATALOG_DOCUMENTS_PER_PAGE_DESKTOP
+      : CATALOG_DOCUMENTS_PER_PAGE_MOBILE;
+  const [perPage, setPerPage] = useState(getValue);
+  useEffect(() => {
+    const mql = window.matchMedia("(min-width: 1024px)");
+    const onChange = () => setPerPage(mql.matches ? CATALOG_DOCUMENTS_PER_PAGE_DESKTOP : CATALOG_DOCUMENTS_PER_PAGE_MOBILE);
+    onChange();
+    mql.addEventListener("change", onChange);
+    return () => mql.removeEventListener("change", onChange);
+  }, []);
+  return perPage;
 }
 
 export default function Documents({ forSale = false }) {
@@ -48,6 +65,7 @@ export default function Documents({ forSale = false }) {
   const [enhancing, setEnhancing] = useState(false);
   const [recentSearches, setRecentSearches] = useState(readRecentSearches);
   const documentsVersion = useLiveVersion(["documents"]);
+  const documentsPerPage = useDocumentsPerPage();
 
   const rememberSearch = useCallback((term) => {
     const value = term.trim();
@@ -101,7 +119,7 @@ export default function Documents({ forSale = false }) {
   useEffect(() => {
     setLoading(true);
     setError("");
-    getDocuments({ q: qParam || undefined, category: categoryParam || undefined, tag: tagParam || undefined, sort, page, limit: CATALOG_DOCUMENTS_PER_PAGE, forSale: forSale ? true : undefined })
+    getDocuments({ q: qParam || undefined, category: categoryParam || undefined, tag: tagParam || undefined, sort, page, limit: documentsPerPage, forSale: forSale ? true : undefined })
       .then((res) => {
         setDocs(res.data.documents || []);
         if (res.data.total !== undefined) setTotal(res.data.total);
@@ -112,7 +130,7 @@ export default function Documents({ forSale = false }) {
         setError(err.response?.data?.error?.message || t("common.error"));
       })
       .finally(() => setLoading(false));
-  }, [qParam, categoryParam, tagParam, sort, page, documentsVersion, forSale, reloadKey]);
+  }, [qParam, categoryParam, tagParam, sort, page, documentsPerPage, documentsVersion, forSale, reloadKey]);
 
   const applySearchParam = (next) => {
     const trimmed = search.trim();
@@ -206,9 +224,7 @@ export default function Documents({ forSale = false }) {
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
-  const featured = useMemo(() => (page === 1 ? docs.slice(0, 6) : []), [docs, page]);
-  const list = useMemo(() => (page === 1 ? docs.slice(6) : docs), [docs, page]);
-  const totalPages = Math.max(1, Math.ceil(total / CATALOG_DOCUMENTS_PER_PAGE));
+  const totalPages = Math.max(1, Math.ceil(total / documentsPerPage));
   const selectedCategory = useMemo(
     () => findCategoryBySlug(categories, categoryParam) || findCategoryByName(categories, categoryParam),
     [categories, categoryParam]
@@ -356,7 +372,7 @@ export default function Documents({ forSale = false }) {
 
       {loading ? (
         <div className="grid grid-cols-1 gap-4 min-[360px]:grid-cols-2 sm:grid-cols-3 sm:gap-5 lg:grid-cols-4 xl:grid-cols-6">
-          {Array.from({ length: 12 }).map((_, index) => <SkeletonCard key={index} />)}
+          {Array.from({ length: Math.min(documentsPerPage, 24) }).map((_, index) => <SkeletonCard key={index} />)}
         </div>
       ) : error ? (
         <div className="rounded-2xl border border-red-100 bg-red-50/60 px-5 py-10 text-center dark:border-red-900/40 dark:bg-red-950/20">
@@ -380,29 +396,11 @@ export default function Documents({ forSale = false }) {
         />
       ) : (
         <>
-          {page === 1 && featured.length > 0 && (
-            <Reveal>
-              <section className="mb-10">
-                <div className="mb-4 flex items-center justify-between">
-                  <h2 className="text-xl font-bold text-slate-900 dark:text-slate-100 sm:text-2xl">{t("documents.featured")}</h2>
-                </div>
-                <div className="grid grid-cols-1 gap-4 min-[360px]:grid-cols-2 sm:grid-cols-3 sm:gap-5 lg:grid-cols-4 xl:grid-cols-6">
-                  {featured.map((doc) => <DocumentCard key={doc.id} doc={doc} />)}
-                </div>
-              </section>
-            </Reveal>
-          )}
-
-          {list.length > 0 && (
-            <section>
-              <div className="mb-4 flex items-center justify-between">
-                <h2 className="text-xl font-bold text-slate-900 dark:text-slate-100 sm:text-2xl">{t("documents.results")}</h2>
-              </div>
-              <div className="grid grid-cols-1 gap-4 min-[360px]:grid-cols-2 sm:grid-cols-3 sm:gap-5 lg:grid-cols-4 xl:grid-cols-6">
-                {list.map((doc) => <DocumentCard key={doc.id} doc={doc} />)}
-              </div>
-            </section>
-          )}
+          <section>
+            <div className="grid grid-cols-1 gap-4 min-[360px]:grid-cols-2 sm:grid-cols-3 sm:gap-5 lg:grid-cols-4 xl:grid-cols-6">
+              {docs.map((doc) => <DocumentCard key={doc.id} doc={doc} />)}
+            </div>
+          </section>
 
           <Pagination page={page} totalPages={totalPages} onPageChange={goToPage} />
         </>
