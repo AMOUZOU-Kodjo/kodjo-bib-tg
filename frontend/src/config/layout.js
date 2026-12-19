@@ -54,6 +54,7 @@ export const CATEGORYLESS_PREFIXES = [
 // Pages de détail ou de lecture : la barre de catégories est redondante avec
 // le fil d'Ariane/le bouton retour et mange de la hauteur utile sur mobile.
 export const CATEGORYLESS_EXACT_ROUTES = [
+  "/actualites",
   "/actualites/article",
   "/actualites/article-utilisateur",
   "/contact",
