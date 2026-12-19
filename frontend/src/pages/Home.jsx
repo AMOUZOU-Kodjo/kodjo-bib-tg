@@ -85,7 +85,7 @@ export default function Home() {
   useEffect(() => {
     let active = true;
     setRecentLoading(true);
-    getDocuments({ sort: "recent", limit: 8 })
+    getDocuments({ sort: "recent", limit: 10 })
       .then((res) => {
         if (active) setRecentDocs(res.data?.documents || []);
       })
@@ -103,7 +103,7 @@ export default function Home() {
   useEffect(() => {
     let active = true;
     setRecommendedLoading(true);
-    getRecommendedDocuments({ limit: 8 })
+    getRecommendedDocuments({ limit: 10 })
       .then((res) => {
         if (active) setRecommendedDocs(res.data?.documents || []);
       })
@@ -413,10 +413,10 @@ export default function Home() {
           </Reveal>
 
           {feedLoading ? (
-            <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              {Array.from({ length: 8 }).map((_, i) => (
+            <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
+              {Array.from({ length: 10 }).map((_, i) => (
                 <div key={i} className="overflow-hidden rounded-xl border border-slate-200/80 bg-white dark:border-slate-800 dark:bg-slate-900">
-                  <Skeleton className="aspect-[4/3] w-full rounded-none" />
+                  <Skeleton className="h-56 w-full rounded-none md:h-72" />
                   <div className="space-y-3 p-4">
                     <Skeleton className="h-4 w-4/5" />
                     <Skeleton className="h-3 w-2/5" />
@@ -439,11 +439,11 @@ export default function Home() {
               </Link>
             </div>
           ) : (
-            <RevealGroup className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4" stagger={0.06}>
+            <RevealGroup className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5" stagger={0.06}>
               {feedDocs.map((doc) => (
                 <RevealItem key={doc.id} className="h-full">
                   <div className="h-full" {...prefetchHandlers(doc.id)}>
-                    <DocumentCard doc={doc} />
+                    <DocumentCard doc={doc} tall />
                   </div>
                 </RevealItem>
               ))}

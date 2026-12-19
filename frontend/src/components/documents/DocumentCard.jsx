@@ -8,7 +8,7 @@ import { getPublicShareUrl } from "../../api/share";
 import { prefetchHandlers } from "../../utils/prefetch";
 import { SALES_ENABLED } from "../../config/features";
 
-export function DocumentCard({ doc, onEdit, onDelete, onShare, deleting = false }) {
+export function DocumentCard({ doc, onEdit, onDelete, onShare, deleting = false, tall = false }) {
   const { t } = useTranslation();
   const title = formatDocumentTitle(doc.title, t);
   const [thumbnailFailed, setThumbnailFailed] = useState(false);
@@ -27,7 +27,7 @@ export function DocumentCard({ doc, onEdit, onDelete, onShare, deleting = false 
   const detailPath = `/documents/${doc.id}`;
 
   return (
-    <article className="group relative h-44 md:h-52 overflow-hidden rounded-2xl ring-1 ring-slate-200 transition-colors hover:ring-slate-300 dark:ring-slate-700 dark:hover:ring-slate-600">
+    <article className={`group relative overflow-hidden rounded-2xl ring-1 ring-slate-200 transition-colors hover:ring-slate-300 dark:ring-slate-700 dark:hover:ring-slate-600 ${tall ? "h-56 md:h-72" : "h-44 md:h-52"}`}>
       <Link to={detailPath} className="block h-full" {...prefetchHandlers(detailPath)}>
         {showThumbnail ? (
           <img
