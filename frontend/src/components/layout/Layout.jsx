@@ -9,6 +9,7 @@ import {
   AUTH_ROUTES,
   FOCUS_ROUTES,
   FOOTERLESS_PREFIXES,
+  isCategoryless,
   isSelfShellRoute,
   isWorkspaceRoute,
   matchesPath
@@ -58,7 +59,7 @@ export default function Layout({ children }) {
             hideNavbar ? "" : "pt-[65px] sm:pt-[69px] lg:pt-[65px]"
           }`}
         >
-          <CategoryBar />
+          {!isCategoryless(location.pathname) && <CategoryBar />}
           <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
             {children}
           </div>

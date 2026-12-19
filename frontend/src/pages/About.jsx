@@ -27,12 +27,12 @@ export default function About() {
   ];
 
   return (
-    <div className="mx-auto max-w-5xl py-10 sm:py-14">
+    <div className="mx-auto max-w-5xl py-8 sm:py-14">
       <Reveal className="text-center sm:text-left">
         <p className="text-xs font-semibold uppercase tracking-[0.18em] text-teal-700 dark:text-teal-400">
           {t("about.eyebrow")}
         </p>
-        <h1 className="mx-auto mt-3 max-w-3xl text-balance text-3xl font-semibold leading-[1.15] tracking-tight text-slate-900 sm:mx-0 sm:text-4xl md:text-5xl dark:text-white">
+        <h1 className="mx-auto mt-2 max-w-3xl text-balance text-2xl font-semibold leading-[1.15] tracking-tight text-slate-900 sm:mx-0 sm:mt-3 sm:text-4xl md:text-5xl dark:text-white">
           {t("about.heading")}
         </h1>
         <p className="mx-auto mt-4 max-w-2xl text-sm leading-relaxed text-slate-600 sm:mx-0 sm:text-base dark:text-slate-400">
@@ -40,7 +40,7 @@ export default function About() {
         </p>
       </Reveal>
 
-      <section className="mt-12 grid gap-10 border-t border-slate-200 pt-10 dark:border-slate-800 lg:grid-cols-12 lg:items-start lg:gap-12">
+      <section className="mt-8 grid gap-8 border-t border-slate-200 pt-8 sm:mt-12 sm:gap-10 sm:pt-10 dark:border-slate-800 lg:grid-cols-12 lg:items-start lg:gap-12">
         <Reveal className="lg:col-span-4" delay={60}>
           <div className="photo-orbit mx-auto aspect-square w-full max-w-[280px] sm:max-w-[320px] lg:mx-0">
             <div aria-hidden="true" className="photo-orbit-glow pointer-events-none absolute -inset-10 rounded-full" />

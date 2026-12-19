@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 
 export { Pagination } from "./Pagination";
+export { default as PageBackLink } from "./PageBackLink";
 export { default as FieldError } from "./FieldError";
 export { default as SpamProtection, useSpamProtection } from "./SpamProtection";
 

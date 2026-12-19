@@ -291,7 +291,7 @@ export default function Home() {
           <div className="absolute inset-0 bg-gradient-to-r from-slate-950/88 via-slate-950/62 to-slate-950/10 lg:via-slate-950/45 lg:to-transparent" />
           <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-slate-950/40 to-transparent" />
 
-          <div className="relative mx-auto flex min-h-[240px] max-w-7xl items-end px-4 py-8 sm:min-h-[280px] sm:px-6 sm:py-10 lg:min-h-[320px] lg:px-8 lg:py-10">
+          <div className="relative mx-auto flex min-h-[220px] max-w-7xl items-end px-4 py-6 sm:min-h-[280px] sm:px-6 sm:py-10 lg:min-h-[320px] lg:px-8 lg:py-10">
             <RevealGroup className="w-full max-w-2xl" stagger={0.07}>
               <RevealItem>
                 <p className="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.22em] text-teal-200/95">
@@ -300,18 +300,18 @@ export default function Home() {
                 </p>
               </RevealItem>
               <RevealItem>
-                <h1 className="mt-4 max-w-3xl text-balance text-3xl font-semibold tracking-tight text-white sm:text-4xl lg:text-[2.85rem] lg:leading-[1.1]">
+                <h1 className="mt-3 max-w-3xl text-balance text-2xl font-semibold tracking-tight text-white sm:mt-4 sm:text-4xl lg:text-[2.85rem] lg:leading-[1.1]">
                   {t("home.heroTitle")}{" "}
                   <span className="text-teal-300">{t("home.heroAccent")}</span>
                 </h1>
               </RevealItem>
               <RevealItem>
-                <p className="mt-3 max-w-xl text-pretty text-sm leading-relaxed text-slate-200/90 sm:text-base">
+                <p className="mt-2 max-w-xl text-pretty text-sm leading-relaxed text-slate-200/90 sm:mt-3 sm:text-base">
                   {t("home.heroDesc")}
                 </p>
               </RevealItem>
 
-              <RevealItem className="mt-6">
+              <RevealItem className="mt-4 sm:mt-6">
                 <form onSubmit={submitSearch} role="search" className="max-w-xl">
                   <label htmlFor="home-search" className="sr-only">
                     {t("home.searchAria")}

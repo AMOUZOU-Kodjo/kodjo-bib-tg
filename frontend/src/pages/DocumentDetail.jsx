@@ -11,7 +11,7 @@ import { useAuth } from "../context/AuthContext";
 import toast from "react-hot-toast";
 import { FileText, Heart, Eye, Download, Calendar, User, Share2, Mail, Lock, Shield, Bookmark, AlignLeft, Loader2, Languages, MessageCircle, CreditCard, ChevronRight, ChevronDown, Tag } from "lucide-react";
 import { formatSize, formatDate } from "../utils/format";
-import { ReadingProgress } from "../components/ui";
+import { PageBackLink, ReadingProgress } from "../components/ui";
 import ContactModal from "../components/contact/ContactModal";
 import CommentsSection from "../components/comments/CommentsSection";
 import { DocumentCard } from "../components/documents/DocumentCard";
@@ -485,10 +485,12 @@ export default function DocumentDetail() {
         : t("document.loadPreview");
 
   return (
-    <div className="py-6 sm:py-8">
+    <div className="py-4 sm:py-8">
       <ReadingProgress />
 
-      <nav aria-label={t("legal.breadcrumb")} className="mb-6 flex flex-wrap items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400 sm:text-sm">
+      <PageBackLink to="/documents" label={t("document.backToCatalog")} className="mb-3 sm:hidden" />
+
+      <nav aria-label={t("legal.breadcrumb")} className="mb-4 hidden flex-wrap items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400 sm:mb-6 sm:flex sm:text-sm">
         <Link to="/" className="inline-flex min-h-11 items-center py-1 transition-colors hover:text-slate-900 dark:hover:text-slate-200">{t("nav.home")}</Link>
         <ChevronRight className="h-3.5 w-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
         <Link to="/documents" className="inline-flex min-h-11 items-center py-1 transition-colors hover:text-slate-900 dark:hover:text-slate-200">{t("nav.catalog")}</Link>
@@ -639,7 +641,7 @@ export default function DocumentDetail() {
 
         <main className="order-1 min-w-0 lg:order-2">
           <header className="mb-5">
-            <h1 className="text-balance text-2xl font-bold leading-tight text-slate-900 dark:text-slate-100 sm:text-3xl lg:text-4xl">{displayTitle}</h1>
+            <h1 className="text-balance text-xl font-bold leading-tight text-slate-900 dark:text-slate-100 sm:text-3xl lg:text-4xl">{displayTitle}</h1>
             <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
               <p className="text-sm text-slate-600 dark:text-slate-400">
                 {t("document.by")}{" "}

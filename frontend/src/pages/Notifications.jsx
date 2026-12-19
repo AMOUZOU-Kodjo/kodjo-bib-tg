@@ -76,10 +76,10 @@ export default function Notifications() {
 
   return (
     <div className="mx-auto max-w-3xl">
-      <header className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <header className="mb-4 flex flex-col gap-2 sm:mb-6 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="flex items-center gap-2 text-2xl font-bold text-slate-900 dark:text-slate-100 sm:text-3xl">
-            <Bell className="h-6 w-6 text-teal-700 dark:text-teal-300" />
+          <h1 className="flex items-center gap-2 text-xl font-bold text-slate-900 dark:text-slate-100 sm:text-3xl">
+            <Bell className="h-5 w-5 text-teal-700 sm:h-6 sm:w-6 dark:text-teal-300" />
             {t("notifications.title")}
           </h1>
           <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">

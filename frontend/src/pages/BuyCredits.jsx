@@ -14,7 +14,7 @@ import {
   Smartphone,
   XCircle
 } from "lucide-react";
-import { Card, Button, Input, FieldError } from "../components/ui";
+import { Card, Button, Input, FieldError, PageBackLink } from "../components/ui";
 import { useAuth } from "../context/AuthContext";
 import { useSiteSettings } from "../context/SiteSettingsContext";
 import {
@@ -434,13 +434,14 @@ export default function BuyCredits() {
 
   return (
     <div className="mx-auto max-w-5xl">
-      <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+      <PageBackLink to="/profile" label={t("creditsPage.backToProfile")} className="mb-3" />
+      <div className="mb-6 flex flex-col gap-4 sm:mb-8 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="flex items-center gap-2.5 text-2xl font-bold text-slate-900 dark:text-slate-100 sm:text-3xl">
-            <Coins className="h-7 w-7 text-amber-500" />
+          <h1 className="flex items-center gap-2.5 text-xl font-bold text-slate-900 dark:text-slate-100 sm:text-3xl">
+            <Coins className="h-6 w-6 text-amber-500 sm:h-7 sm:w-7" />
             {t("creditsPage.title")}
           </h1>
-          <p className="mt-2 max-w-2xl text-sm text-slate-600 dark:text-slate-400 sm:text-base">
+          <p className="mt-1.5 max-w-2xl text-sm text-slate-600 dark:text-slate-400 sm:mt-2 sm:text-base">
             {t("creditsPage.subtitle")}
           </p>
         </div>

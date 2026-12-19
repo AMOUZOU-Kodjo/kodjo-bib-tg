@@ -5,7 +5,7 @@ import { uploadDocument, suggestDocumentCategory, checkDocumentDuplicate } from 
 import { generateDescription, suggestMetadata } from "../api/ai";
 import toast from "react-hot-toast";
 import { UploadCloud, FileText, X, CheckCircle2, Globe2, Lock, Lightbulb, Tag, PenLine, ArrowRight, ArrowLeft, AlertTriangle, Coins, Send, Loader2 } from "lucide-react";
-import { Input, Button, FieldError, SpamProtection, useSpamProtection } from "../components/ui";
+import { Input, Button, FieldError, PageBackLink, SpamProtection, useSpamProtection } from "../components/ui";
 import { useSiteSettings } from "../context/SiteSettingsContext";
 import { useAuth } from "../context/AuthContext";
 import WhatsAppPublishButton from "../components/documents/WhatsAppPublishButton";
@@ -472,10 +472,15 @@ export default function Upload({ selling = false }) {
   }
 
   return (
-    <div className="max-w-3xl mx-auto pb-4 sm:pb-8">
-      <div className="mb-6 flex flex-col gap-3 sm:mb-8 sm:flex-row sm:items-start sm:justify-between">
+    <div className="mx-auto max-w-3xl pb-4 sm:pb-8">
+      <PageBackLink
+        to={selling ? "/vendeur" : "/profile"}
+        label={selling ? t("seller.title") : t("nav.myProfile")}
+        className="mb-3"
+      />
+      <div className="mb-5 flex flex-col gap-3 sm:mb-8 sm:flex-row sm:items-start sm:justify-between">
         <div>
-          <h1 className="mb-2 text-2xl font-bold text-slate-900 dark:text-slate-100 sm:text-3xl md:text-4xl">{selling ? t("upload.sellTitle") : t("upload.title")}</h1>
+          <h1 className="mb-1.5 text-xl font-bold text-slate-900 dark:text-slate-100 sm:text-3xl md:text-4xl">{selling ? t("upload.sellTitle") : t("upload.title")}</h1>
           <p className="text-sm text-slate-600 dark:text-slate-400 sm:text-base">{selling ? t("upload.sellSubtitle") : t("upload.subtitle")}</p>
         </div>
         {selling && (

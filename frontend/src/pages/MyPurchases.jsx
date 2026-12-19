@@ -88,13 +88,13 @@ export default function MyPurchases() {
   };
 
   return (
-    <div className="space-y-6">
-      <header className="space-y-2">
+    <div className="space-y-4">
+      <header className="space-y-1">
         <div className="flex items-center gap-2">
           <Receipt className="h-5 w-5 text-teal-600 dark:text-teal-400" />
-          <h1 className="text-2xl font-bold text-slate-900 dark:text-slate-100 sm:text-3xl">{t("purchases.title")}</h1>
+          <h1 className="text-xl font-bold text-slate-900 dark:text-slate-100 sm:text-3xl">{t("purchases.title")}</h1>
         </div>
-        <p className="text-sm text-slate-600 dark:text-slate-400">
+        <p className="text-xs text-slate-600 dark:text-slate-400 sm:text-sm">
           {t("purchases.desc")}
         </p>
       </header>

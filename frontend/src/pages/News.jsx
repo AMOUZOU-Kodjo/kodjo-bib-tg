@@ -292,13 +292,13 @@ export default function News() {
 
   return (
     <div>
-      <div className="mb-6 pt-1 sm:mb-8">
+      <div className="mb-4 pt-1 sm:mb-8">
         <p className="text-xs font-semibold uppercase tracking-[0.18em] text-teal-700 dark:text-teal-400">
           {t("news.badge")}
         </p>
         <div className="mt-3 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div className="max-w-2xl">
-            <h1 className="text-3xl font-semibold tracking-tight text-slate-900 dark:text-slate-100 sm:text-4xl">
+            <h1 className="text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-100 sm:text-4xl">
               {t("news.title")}
             </h1>
             <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-400 sm:text-base">

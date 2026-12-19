@@ -1,9 +1,10 @@
 import { useEffect, useState } from "react";
-import { Link, useLocation, useSearchParams } from "react-router-dom";
+import { useLocation, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { ArrowLeft, CalendarDays, Copy, ExternalLink, Loader2, MessageCircle, Newspaper } from "lucide-react";
+import { CalendarDays, Copy, ExternalLink, Loader2, MessageCircle, Newspaper } from "lucide-react";
 import { getNewsArticle } from "../api/news";
 import useSeo from "../hooks/useSeo";
+import { PageBackLink } from "../components/ui";
 
 function formatNewsDate(value, locale = "fr") {
   if (!value) return "";
@@ -80,11 +81,8 @@ export default function NewsArticle() {
   const showImage = Boolean(image) && !imageFailed;
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
-      <Link to="/actualites" className="inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-teal-700 hover:underline dark:text-teal-300">
-        <ArrowLeft className="h-4 w-4" />
-        {t("news.back")}
-      </Link>
+    <div className="mx-auto max-w-6xl px-4 py-4 sm:px-6 sm:py-10 lg:px-8">
+      <PageBackLink to="/actualites" label={t("news.back")} />
 
       {loading ? (
         <div className="mt-6 space-y-4">
@@ -120,7 +118,7 @@ export default function NewsArticle() {
             )}
           </div>
 
-          <h1 className="text-2xl font-bold leading-tight text-slate-900 dark:text-slate-100 sm:text-3xl">
+          <h1 className="text-xl font-bold leading-tight text-slate-900 dark:text-slate-100 sm:text-3xl">
             {article.title}
           </h1>
 

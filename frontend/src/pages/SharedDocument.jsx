@@ -9,7 +9,7 @@ import { useAuth } from "../context/AuthContext";
 import { formatSize, formatDate } from "../utils/format";
 import { getCategoryColor, formatCategoryName, formatDocumentTitle } from "../utils/document";
 import { DocumentCard } from "../components/documents/DocumentCard";
-import { Spinner } from "../components/ui";
+import { PageBackLink, Spinner } from "../components/ui";
 import useSeo from "../hooks/useSeo";
 
 export default function SharedDocument() {
@@ -134,9 +134,7 @@ export default function SharedDocument() {
         </div>
         <h1 className="text-xl font-bold text-slate-900 dark:text-slate-100 mb-2">{t("share.unavailable")}</h1>
         <p className="text-slate-600 dark:text-slate-400 mb-6">{error || t("share.expired")}</p>
-        <Link to="/" className="inline-flex items-center gap-2 bg-teal-700 text-white px-4 py-2.5 rounded-lg text-sm font-medium hover:bg-teal-800">
-          {t("share.backHome")}
-        </Link>
+        <PageBackLink to="/" label={t("share.backHome")} className="mx-auto justify-center" />
       </div>
     );
   }
@@ -145,8 +143,9 @@ export default function SharedDocument() {
   const canPreview = doc.mime_type === "application/pdf" || doc.mime_type?.startsWith("image/");
 
   return (
-    <div className="max-w-5xl mx-auto">
-      <div className="inline-flex items-center gap-2 rounded-full bg-slate-900 text-white px-3 py-1 text-xs font-medium mb-5">
+    <div className="mx-auto max-w-5xl">
+      <PageBackLink to="/" label={t("share.backHome")} className="mb-3" />
+      <div className="mx-auto mb-4 flex w-fit items-center gap-2 rounded-full bg-slate-900 px-3 py-1 text-xs font-medium text-white sm:mx-0">
         <Lock className="w-3.5 h-3.5" />
         {t("share.badge")}
       </div>

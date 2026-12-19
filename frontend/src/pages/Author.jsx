@@ -6,7 +6,7 @@ import { BadgeCheck, BookOpen, Calendar, FileText, Store, UserCheck, UserPlus } 
 import { getAuthor, getAuthorDocuments, toggleFollow } from "../api/users";
 import { useAuth } from "../context/AuthContext";
 import { DocumentCard } from "../components/documents/DocumentCard";
-import { EmptyState, Pagination, SkeletonCard } from "../components/ui";
+import { EmptyState, PageBackLink, Pagination, SkeletonCard } from "../components/ui";
 import { formatDate } from "../utils/format";
 import { DOCUMENTS_PER_PAGE } from "../utils/pagination";
 import useSeo from "../hooks/useSeo";
@@ -114,7 +114,8 @@ export default function Author() {
   const isSeller = Boolean(author.is_seller);
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-4">
+      <PageBackLink to="/documents" label={t("document.backToCatalog")} />
       <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-700 dark:bg-slate-800">
         <div className="h-1 bg-gradient-to-r from-teal-700 via-emerald-600 to-teal-600" aria-hidden="true" />
         <div className="flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
@@ -134,7 +135,7 @@ export default function Author() {
               <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-teal-700 dark:text-teal-300">
                 {isSeller ? t("author.profileLabelSeller") : t("author.profileLabel")}
               </p>
-              <h1 className="flex items-center gap-2 truncate text-xl font-bold tracking-tight text-slate-900 dark:text-slate-100 sm:text-2xl">
+              <h1 className="flex items-center gap-2 truncate text-lg font-bold tracking-tight text-slate-900 dark:text-slate-100 sm:text-2xl">
                 {author.display_name}
                 {author.verified_badge && (
                   <BadgeCheck className="h-5 w-5 shrink-0 text-teal-600 dark:text-teal-400" aria-label={t("document.verifiedAuthor")} title={t("document.verifiedAuthor")} />

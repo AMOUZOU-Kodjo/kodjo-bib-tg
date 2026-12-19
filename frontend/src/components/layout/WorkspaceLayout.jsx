@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { Menu, X, LogOut, ChevronLeft, ChevronRight } from "lucide-react";
+import { Menu, X, LogOut, ChevronLeft, ChevronRight, Home } from "lucide-react";
 import NotificationBell from "../notifications/NotificationBell";
 
 function SidebarPanel({ identity, identityCompact, groups, activeId, onSelect, onLogout, version, topLink, topLinks = [], footerAction, footerActionCollapsed, onClose, closeLabel, logoutLabel, collapsed = false, onToggleCollapse, collapseLabel, expandLabel }) {
@@ -224,6 +224,22 @@ export default function WorkspaceLayout({
   };
 
   const hasHeader = Boolean(header?.eyebrow || header?.title || header?.description || header?.actions);
+  const mobileTopLinks = [...(topLink ? [topLink] : []), ...topLinks]
+    .filter((link) => link?.href)
+    .map((link) => {
+      const LinkIcon = link.icon || Home;
+      return (
+        <Link
+          key={`${link.href}-${link.label || ""}`}
+          to={link.href}
+          aria-label={link.label}
+          title={link.label}
+          className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 transition-colors hover:bg-slate-50 lg:hidden dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700"
+        >
+          <LinkIcon className="h-4 w-4" aria-hidden="true" />
+        </Link>
+      );
+    });
 
   return (
     <div className="flex h-full w-full overflow-hidden bg-white text-slate-900 dark:bg-slate-900 dark:text-slate-100">
@@ -260,8 +276,8 @@ export default function WorkspaceLayout({
           <header
             className={
               hasHeader
-                ? "sticky top-0 z-30 border-b border-slate-200/70 bg-[#F5F5F5]/85 px-4 py-3 backdrop-blur-md dark:border-slate-800 dark:bg-slate-950/85 sm:px-6"
-                : "sticky top-0 z-30 border-b border-slate-200/70 bg-[#F5F5F5]/85 px-3 py-2 backdrop-blur-md lg:hidden dark:border-slate-800 dark:bg-slate-950/85"
+                ? "sticky top-0 z-30 border-b border-slate-200/70 bg-[#F5F5F5]/85 px-3 py-2.5 backdrop-blur-md dark:border-slate-800 dark:bg-slate-950/85 sm:px-6"
+                : "sticky top-0 z-30 border-b border-slate-200/70 bg-[#F5F5F5]/85 px-3 py-1.5 backdrop-blur-md lg:hidden dark:border-slate-800 dark:bg-slate-950/85"
             }
           >
             {hasHeader ? (
@@ -275,6 +291,7 @@ export default function WorkspaceLayout({
                   >
                     <Menu className="h-4 w-4" />
                   </button>
+                  {mobileTopLinks}
                   <div className="min-w-0">
                     {header.eyebrow && (
                       <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-teal-700 dark:text-teal-300">
@@ -299,6 +316,7 @@ export default function WorkspaceLayout({
               </div>
             ) : (
               <div className="flex items-center gap-2.5">
+                {mobileTopLinks}
                 <button
                   type="button"
                   onClick={() => setDrawerOpen(true)}
@@ -310,7 +328,7 @@ export default function WorkspaceLayout({
               </div>
             )}
           </header>
-          <div className="p-4 sm:p-6">{children}</div>
+          <div className="p-3 sm:p-5">{children}</div>
         </div>
       </div>
     </div>

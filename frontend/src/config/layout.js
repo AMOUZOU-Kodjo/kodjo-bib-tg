@@ -51,9 +51,32 @@ export const CATEGORYLESS_PREFIXES = [
   ...APP_PREFIXES
 ];
 
+// Pages de détail ou de lecture : la barre de catégories est redondante avec
+// le fil d'Ariane/le bouton retour et mange de la hauteur utile sur mobile.
+export const CATEGORYLESS_EXACT_ROUTES = [
+  "/actualites/article",
+  "/actualites/article-utilisateur",
+  "/contact",
+  "/a-propos",
+  "/offres",
+  "/mentions-legales",
+  "/confidentialite",
+  "/cgu"
+];
+
+export const CATEGORYLESS_DETAIL_PREFIXES = ["/documents/", "/authors/"];
+
 export function matchesPath(pathname, prefixes) {
   return prefixes.some(
     (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`)
+  );
+}
+
+export function isCategoryless(pathname) {
+  return (
+    matchesPath(pathname, CATEGORYLESS_PREFIXES) ||
+    CATEGORYLESS_EXACT_ROUTES.includes(pathname) ||
+    CATEGORYLESS_DETAIL_PREFIXES.some((prefix) => pathname.startsWith(prefix))
   );
 }
 

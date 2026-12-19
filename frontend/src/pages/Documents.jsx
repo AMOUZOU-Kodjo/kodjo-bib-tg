@@ -238,11 +238,11 @@ export default function Documents({ forSale = false }) {
 
   return (
     <div>
-      <div className="mb-6 pt-1 sm:mb-8">
+      <div className="mb-4 pt-1 sm:mb-8">
         <p className="text-xs font-semibold uppercase tracking-[0.18em] text-teal-700 dark:text-teal-400">
           {forSale ? t("nav.onSale") : t("footer.catalog")}
         </p>
-        <h1 className="mt-3 text-3xl font-semibold tracking-tight text-slate-900 dark:text-slate-100 sm:text-4xl">
+        <h1 className="mt-2 text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-100 sm:mt-3 sm:text-4xl">
           {forSale ? t("documents.onSaleTitle") : t("documents.title")}
         </h1>
         <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-400 sm:text-base">

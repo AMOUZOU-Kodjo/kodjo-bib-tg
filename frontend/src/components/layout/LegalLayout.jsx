@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { ArrowUpRight, ChevronRight, Clock3, Cookie, Mail } from "lucide-react";
 import { useSiteSettings } from "../../context/SiteSettingsContext";
 import useSeo from "../../hooks/useSeo";
+import { PageBackLink } from "../ui";
 
 function renderText(value, siteName) {
   const text = String(value).replaceAll("{{siteName}}", `**${siteName}**`);
@@ -89,25 +90,42 @@ export default function LegalLayout({ title, subtitle, description, lastUpdated,
   }, [ids]);
 
   return (
-    <div className="mx-auto max-w-5xl py-10 sm:py-14">
-      <nav aria-label={t("legal.breadcrumb")} className="flex flex-wrap items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400 sm:text-sm">
+    <div className="mx-auto max-w-5xl py-8 sm:py-14">
+      <PageBackLink to="/" className="mb-3 sm:hidden" />
+      <nav aria-label={t("legal.breadcrumb")} className="hidden flex-wrap items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400 sm:flex sm:text-sm">
         <Link to="/" className="inline-flex min-h-11 items-center py-1 transition-colors hover:text-slate-900 dark:hover:text-slate-200">{t("legal.home")}</Link>
         <ChevronRight className="h-3.5 w-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
         <span className="text-slate-900 dark:text-slate-200">{title}</span>
       </nav>
 
-      <header className="mt-6 max-w-3xl">
+      <header className="mt-4 max-w-3xl sm:mt-6">
         <p className="text-xs font-semibold uppercase tracking-[0.18em] text-teal-700 dark:text-teal-400">{t("legal.eyebrow")}</p>
-        <h1 className="mt-3 text-balance text-3xl font-semibold leading-[1.15] tracking-tight text-slate-900 sm:text-4xl dark:text-white">{title}</h1>
-        {subtitle && <p className="mt-3 max-w-prose text-sm leading-relaxed text-slate-600 dark:text-slate-400 sm:text-base">{subtitle}</p>}
-        <p className="mt-5 inline-flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
+        <h1 className="mt-2 text-balance text-2xl font-semibold leading-[1.15] tracking-tight text-slate-900 sm:mt-3 sm:text-4xl dark:text-white">{title}</h1>
+        {subtitle && <p className="mt-2 max-w-prose text-sm leading-relaxed text-slate-600 dark:text-slate-400 sm:mt-3 sm:text-base">{subtitle}</p>}
+        <p className="mt-4 inline-flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400 sm:mt-5">
           <Clock3 className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
           {t("legal.updatedAt")} <time dateTime={updatedIso}>{lastUpdated}</time>
         </p>
       </header>
 
-      <div className="mt-10 grid gap-10 lg:grid-cols-12 lg:gap-12">
-        <aside className="lg:col-span-3">
+      <details className="mb-5 rounded-xl border border-slate-200 bg-white p-3 dark:border-slate-800 dark:bg-slate-900/60 lg:hidden">
+        <summary className="cursor-pointer text-xs font-semibold uppercase tracking-[0.14em] text-slate-500 dark:text-slate-400">{t("legal.toc")}</summary>
+        <ul className="mt-3 flex flex-wrap gap-2">
+          {sections.map((section) => (
+            <li key={section.id}>
+              <a
+                href={`#${section.id}`}
+                className="inline-flex min-h-11 items-center rounded-lg bg-slate-100 px-3 py-2 text-xs font-medium text-slate-700 dark:bg-slate-800 dark:text-slate-200"
+              >
+                {section.title}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </details>
+
+      <div className="mt-6 grid gap-8 sm:mt-10 sm:gap-10 lg:grid-cols-12 lg:gap-12">
+        <aside className="hidden lg:col-span-3 lg:block">
           <nav aria-label={t("legal.toc")} className="lg:sticky lg:top-32">
             <p className="text-xs font-semibold uppercase tracking-[0.16em] text-slate-500 dark:text-slate-400">{t("legal.toc")}</p>
             <ul className="mt-3 border-l border-slate-200 dark:border-slate-800">
@@ -136,12 +154,12 @@ export default function LegalLayout({ title, subtitle, description, lastUpdated,
         </aside>
 
         <div className="min-w-0 lg:col-span-9">
-          <article className="max-w-3xl space-y-10">
+          <article className="max-w-3xl space-y-8 sm:space-y-10">
             {sections.map((section) => (
               <section
                 key={section.id}
                 id={section.id}
-                className="scroll-mt-32 border-t border-slate-200 pt-8 first:border-t-0 first:pt-0 dark:border-slate-800"
+                className="scroll-mt-32 border-t border-slate-200 pt-6 first:border-t-0 first:pt-0 sm:pt-8 dark:border-slate-800"
               >
                 <h2 className="text-lg font-semibold tracking-tight text-slate-900 sm:text-xl dark:text-white">{section.title}</h2>
                 <div className="mt-3 space-y-3">
@@ -153,7 +171,7 @@ export default function LegalLayout({ title, subtitle, description, lastUpdated,
             ))}
           </article>
 
-          <div className="mt-12 max-w-3xl rounded-2xl border border-slate-200 bg-slate-50 p-6 dark:border-slate-800 dark:bg-slate-900/60 sm:p-8">
+          <div className="mt-10 max-w-3xl rounded-2xl border border-slate-200 bg-slate-50 p-5 dark:border-slate-800 dark:bg-slate-900/60 sm:mt-12 sm:p-8">
             <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">{t("legal.contactTitle")}</h2>
             <p className="mt-2 max-w-prose text-sm leading-relaxed text-slate-600 dark:text-slate-400">{t("legal.contactText")}</p>
             <div className="mt-5 flex flex-wrap items-center gap-3">

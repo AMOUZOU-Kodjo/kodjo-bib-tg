@@ -10,7 +10,7 @@ import { useAuth } from "../context/AuthContext";
 import { useSiteSettings } from "../context/SiteSettingsContext";
 import { sendSupportMessage } from "../api/contact";
 import useSeo from "../hooks/useSeo";
-import { FieldError, SpamProtection, useSpamProtection } from "../components/ui";
+import { FieldError, PageBackLink, SpamProtection, useSpamProtection } from "../components/ui";
 import { applyServerFieldErrors, isEmail } from "../utils/validation";
 
 const initialForm = { name: "", email: "", subject: "", message: "" };
@@ -112,7 +112,8 @@ export default function Contact() {
 
   return (
     <div className="font-ui max-w-6xl mx-auto">
-      <nav className="mb-5 flex flex-wrap items-center gap-2 text-xs text-slate-500 dark:text-slate-400 sm:text-sm">
+      <PageBackLink to="/" className="mb-3 sm:hidden" />
+      <nav className="mb-5 hidden flex-wrap items-center gap-2 text-xs text-slate-500 dark:text-slate-400 sm:flex sm:text-sm">
         <Link to="/" className="inline-flex min-h-11 items-center py-1 hover:text-teal-700 dark:hover:text-teal-300">{t("contact.breadcrumbHome")}</Link>
         <ChevronRight className="w-4 h-4" />
         <span className="text-slate-900 dark:text-slate-100">{t("contact.breadcrumb")}</span>
@@ -124,13 +125,13 @@ export default function Contact() {
         <div className="absolute -bottom-32 -left-20 h-72 w-72 rounded-full bg-emerald-400/10 blur-3xl" />
 
         <div className="relative grid grid-cols-1 lg:grid-cols-[1fr_1.02fr]">
-          <div className="flex flex-col p-5 sm:p-10 lg:p-12">
+          <div className="flex flex-col p-4 sm:p-10 lg:p-12">
             <span className="inline-flex w-fit items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3.5 py-1.5 text-xs font-semibold uppercase tracking-[0.18em] text-teal-200 backdrop-blur">
               <span className="h-1.5 w-1.5 rounded-full bg-teal-300" />
               {t("contact.badge")}
             </span>
 
-            <h1 className="font-display mt-5 text-3xl sm:text-4xl lg:text-[42px] font-semibold leading-tight text-white">
+            <h1 className="font-display mt-4 text-2xl font-semibold leading-tight text-white sm:mt-5 sm:text-4xl lg:text-[42px]">
               {t("contact.title")}<br />
               <span className="text-teal-300">{t("contact.titleAccent")}</span>
             </h1>

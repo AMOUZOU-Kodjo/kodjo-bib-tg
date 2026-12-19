@@ -192,22 +192,22 @@ export default function Offers() {
   const faqKeys = [1, 2, 3, 4, 5, 6, 7];
 
   return (
-    <div className="mx-auto max-w-6xl py-8 sm:py-12">
+    <div className="mx-auto max-w-6xl py-6 sm:py-12">
       {/* Hero */}
-      <section className="relative overflow-hidden rounded-3xl border border-slate-200 bg-gradient-to-br from-white via-teal-50/60 to-sky-50/70 px-5 py-10 shadow-sm sm:px-10 sm:py-14 dark:border-slate-700 dark:from-slate-900 dark:via-slate-900 dark:to-teal-950/40">
+      <section className="relative overflow-hidden rounded-3xl border border-slate-200 bg-gradient-to-br from-white via-teal-50/60 to-sky-50/70 px-4 py-8 shadow-sm sm:px-10 sm:py-14 dark:border-slate-700 dark:from-slate-900 dark:via-slate-900 dark:to-teal-950/40">
         <div className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-teal-200/40 blur-3xl dark:bg-teal-500/10" aria-hidden="true" />
-        <div className="relative max-w-3xl">
-          <p className="inline-flex items-center gap-2 rounded-full border border-teal-200 bg-white/80 px-3 py-1 text-xs font-semibold uppercase tracking-[0.14em] text-teal-800 dark:border-teal-500/30 dark:bg-teal-500/10 dark:text-teal-200">
+        <div className="relative mx-auto max-w-3xl text-center sm:mx-0 sm:text-left">
+          <p className="mx-auto inline-flex items-center gap-2 rounded-full border border-teal-200 bg-white/80 px-3 py-1 text-xs font-semibold uppercase tracking-[0.14em] text-teal-800 sm:mx-0 dark:border-teal-500/30 dark:bg-teal-500/10 dark:text-teal-200">
             <Tag className="h-3.5 w-3.5" aria-hidden="true" />
             {t("offers.eyebrow")}
           </p>
-          <h1 className="mt-4 text-balance text-3xl font-semibold leading-[1.1] tracking-tight text-slate-900 sm:text-4xl lg:text-[2.75rem] dark:text-white">
+          <h1 className="mt-3 text-balance text-2xl font-semibold leading-[1.1] tracking-tight text-slate-900 sm:mt-4 sm:text-4xl lg:text-[2.75rem] dark:text-white">
             {t("offers.title")}
           </h1>
-          <p className="mt-4 max-w-2xl text-sm leading-relaxed text-slate-600 sm:text-base dark:text-slate-300">
+          <p className="mx-auto mt-3 max-w-2xl text-sm leading-relaxed text-slate-600 sm:mx-0 sm:mt-4 sm:text-base dark:text-slate-300">
             {t("offers.subtitle")}
           </p>
-          <div className="mt-7 flex flex-wrap gap-3">
+          <div className="mt-5 flex flex-wrap justify-center gap-2.5 sm:mt-7 sm:justify-start sm:gap-3">
             <Link
               to="/documents"
               className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-teal-700 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-teal-800 active:scale-[0.98]"
@@ -232,7 +232,7 @@ export default function Offers() {
               {t("offers.ctaCredits")}
             </Link>
           </div>
-          <p className="mt-5 flex items-start gap-2 text-xs leading-relaxed text-slate-500 dark:text-slate-400">
+          <p className="mx-auto mt-4 flex w-fit items-start justify-center gap-2 text-xs leading-relaxed text-slate-500 sm:mx-0 sm:mt-5 sm:justify-start dark:text-slate-400">
             <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
             <span>{t("offers.updatedAt")}</span>
           </p>

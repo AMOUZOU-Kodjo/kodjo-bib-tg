@@ -1,9 +1,10 @@
 import { useEffect, useState } from "react";
-import { useSearchParams, Link } from "react-router-dom";
+import { useSearchParams } from "react-router-dom";
 import { MessageCircle, Copy } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import client from "../api/client";
 import useSeo from "../hooks/useSeo";
+import { PageBackLink } from "../components/ui";
 
 export default function UserArticle() {
   const { t, i18n } = useTranslation();
@@ -51,14 +52,14 @@ export default function UserArticle() {
   if (error || !article) return (
     <div className="mx-auto max-w-3xl px-4 py-10">
       <div className="rounded-2xl border border-red-200 bg-red-50 p-6 text-sm text-red-700">{error || t("news.articleError")}</div>
-      <Link to="/actualites" className="mt-4 inline-block text-teal-700 hover:underline dark:text-teal-300">{t("news.back")}</Link>
+      <PageBackLink to="/actualites" label={t("news.back")} className="mt-3" />
     </div>
   );
 
   return (
-    <div className="mx-auto max-w-3xl px-4 py-8 sm:px-6">
-      <Link to="/actualites" className="mb-4 inline-flex items-center gap-1.5 text-sm text-teal-700 hover:underline dark:text-teal-300">← {t("news.back")}</Link>
-      <h1 className="mb-2 text-2xl font-bold text-slate-900 dark:text-slate-100 sm:text-3xl">{article.title}</h1>
+    <div className="mx-auto max-w-3xl px-4 py-4 sm:px-6 sm:py-8">
+      <PageBackLink to="/actualites" label={t("news.back")} className="mb-3" />
+      <h1 className="mb-2 text-xl font-bold text-slate-900 dark:text-slate-100 sm:text-3xl">{article.title}</h1>
       <p className="mb-6 text-xs text-slate-500 dark:text-slate-400">
         {article.author} · {article.publishedAt ? new Date(article.publishedAt).toLocaleDateString(i18n.resolvedLanguage === "en" ? "en-GB" : "fr-FR", { day: "numeric", month: "long", year: "numeric" }) : ""}
       </p>
