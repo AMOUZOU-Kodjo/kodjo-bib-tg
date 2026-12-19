@@ -191,60 +191,60 @@ export default function Home() {
   return (
     <div className="pb-12 sm:pb-16">
       {/* Hero */}
-      <section className="full-bleed mt-3 border-y border-slate-200/70 sm:mt-4">
-        <div className="relative min-h-[220px] overflow-hidden bg-slate-950 sm:min-h-[260px] lg:min-h-[300px]">
-          <div className="absolute inset-0 grid grid-cols-1 lg:grid-cols-2">
-            <div className="relative min-h-[220px] sm:min-h-[260px] lg:min-h-[300px]">
+      <section className="full-bleed mt-3 sm:mt-4">
+        <div className="relative isolate overflow-hidden bg-slate-900">
+          <div className="absolute inset-0 grid grid-cols-1 lg:grid-cols-12">
+            <div className="relative min-h-[240px] sm:min-h-[280px] lg:col-span-7 lg:min-h-[320px]">
               <img
                 src={heroLibrary1280}
                 srcSet={`${heroLibrary768} 768w, ${heroLibrary1280} 1280w, ${heroLibrary1920} 1920w`}
-                sizes="(min-width: 1024px) 50vw, 100vw"
+                sizes="(min-width: 1024px) 58vw, 100vw"
                 alt={t("home.heroAlt")}
                 width={1920}
                 height={1282}
                 decoding="async"
                 fetchPriority="high"
-                className="h-full w-full object-cover object-[center_35%]"
+                className="h-full w-full object-cover object-[center_35%] saturate-[0.9] brightness-[0.82]"
               />
+              <div className="absolute inset-0 bg-slate-950/20" />
             </div>
-            <div className="relative hidden lg:block">
+            <div className="relative hidden border-l border-white/10 lg:col-span-5 lg:block">
               <img
                 src={hero960}
                 srcSet={`${hero640} 640w, ${hero960} 960w, ${hero1280} 1280w`}
-                sizes="50vw"
+                sizes="42vw"
                 alt=""
                 aria-hidden="true"
                 width={1600}
                 height={1067}
                 loading="lazy"
                 decoding="async"
-                className="h-full w-full object-cover object-center"
+                className="h-full w-full object-cover object-center saturate-[0.75] brightness-[0.72]"
               />
-              <div className="absolute inset-0 bg-slate-950/25" />
+              <div className="absolute inset-0 bg-gradient-to-l from-slate-950/35 to-slate-950/10" />
             </div>
           </div>
 
-          {/* Split + overlays for a clean, readable composition */}
-          <div className="absolute inset-y-0 left-0 w-full bg-gradient-to-r from-slate-950/90 via-slate-950/72 to-slate-950/20 lg:w-[62%] lg:from-slate-950/92 lg:via-slate-950/75 lg:to-transparent" />
-          <div className="absolute inset-0 bg-gradient-to-t from-slate-950/45 via-slate-950/10 to-transparent" />
-          <div className="absolute inset-y-0 left-1/2 hidden w-px bg-white/15 lg:block" />
+          {/* Overlays: clean editorial contrast for readable content */}
+          <div className="absolute inset-0 bg-gradient-to-r from-slate-950/88 via-slate-950/62 to-slate-950/10 lg:via-slate-950/45 lg:to-transparent" />
+          <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-slate-950/40 to-transparent" />
 
-          <div className="relative mx-auto flex max-w-7xl items-center px-4 py-8 sm:px-6 sm:py-10 lg:px-8 lg:py-12">
-            <RevealGroup className="max-w-2xl" stagger={0.07}>
+          <div className="relative mx-auto flex min-h-[240px] max-w-7xl items-end px-4 py-8 sm:min-h-[280px] sm:px-6 sm:py-10 lg:min-h-[320px] lg:px-8 lg:py-10">
+            <RevealGroup className="w-full max-w-2xl" stagger={0.07}>
               <RevealItem>
-                <p className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-100 backdrop-blur-sm">
-                  <span className="h-1.5 w-1.5 rounded-full bg-teal-400" />
+                <p className="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.22em] text-teal-200/95">
+                  <span className="h-px w-6 bg-teal-300/80" />
                   {t("home.eyebrow")}
                 </p>
               </RevealItem>
               <RevealItem>
-                <h1 className="mt-4 text-balance text-3xl font-bold tracking-tight text-white sm:text-4xl lg:text-[3rem] lg:leading-[1.12]">
+                <h1 className="mt-4 max-w-3xl text-balance text-3xl font-semibold tracking-tight text-white sm:text-4xl lg:text-[2.85rem] lg:leading-[1.1]">
                   {t("home.heroTitle")}{" "}
                   <span className="text-teal-300">{t("home.heroAccent")}</span>
                 </h1>
               </RevealItem>
               <RevealItem>
-                <p className="mt-4 max-w-xl text-pretty text-base leading-relaxed text-slate-100/90 sm:text-lg">
+                <p className="mt-3 max-w-xl text-pretty text-sm leading-relaxed text-slate-200/90 sm:text-base">
                   {t("home.heroDesc")}
                 </p>
               </RevealItem>
@@ -265,12 +265,12 @@ export default function Home() {
                         value={query}
                         onChange={(e) => setQuery(e.target.value)}
                         placeholder={t("home.searchPlaceholder")}
-                        className="h-12 w-full rounded-xl border border-white/20 bg-white py-3 pl-11 pr-4 text-base text-slate-900 shadow-sm outline-none transition placeholder:text-slate-400 hover:border-white/40 focus:border-teal-400 focus:ring-4 focus:ring-teal-400/20"
+                        className="h-11 w-full rounded-lg border border-white/20 bg-white/96 py-2.5 pl-11 pr-4 text-base text-slate-900 shadow-sm outline-none transition placeholder:text-slate-400 hover:bg-white focus:border-teal-400 focus:ring-4 focus:ring-teal-400/20"
                       />
                     </div>
                     <button
                       type="submit"
-                      className="inline-flex h-12 shrink-0 items-center justify-center rounded-xl bg-teal-600 px-6 text-sm font-semibold text-white shadow-sm transition hover:bg-teal-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-400 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-900 active:bg-teal-700"
+                      className="inline-flex h-11 shrink-0 items-center justify-center rounded-lg bg-teal-600 px-5 text-sm font-semibold text-white shadow-sm transition hover:bg-teal-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-400 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-900"
                     >
                       {t("home.searchBtn")}
                     </button>
@@ -278,13 +278,13 @@ export default function Home() {
                 </form>
               </RevealItem>
 
-              <RevealItem className="mt-5">
+              <RevealItem className="mt-4">
                 <Link
                   to={primaryCta.to}
-                  className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-white px-5 py-2.5 text-sm font-semibold text-slate-900 shadow-sm transition hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-slate-900"
+                  className="inline-flex items-center gap-2 text-sm font-semibold text-white/95 transition hover:text-teal-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-400 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-900"
                 >
                   <PrimaryIcon className="h-4 w-4" />
-                  {primaryCta.label}
+                  <span className="underline decoration-white/30 underline-offset-4 hover:decoration-teal-200/70">{primaryCta.label}</span>
                 </Link>
               </RevealItem>
             </RevealGroup>
