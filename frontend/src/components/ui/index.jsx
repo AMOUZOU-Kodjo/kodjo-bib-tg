@@ -62,7 +62,7 @@ export function Skeleton({ className = "" }) {
 
 export function SkeletonCard() {
   return (
-    <div className="h-64 md:h-72 overflow-hidden rounded-2xl shadow-sm bg-slate-100 dark:bg-slate-800">
+    <div className="h-56 md:h-72 overflow-hidden rounded-2xl shadow-sm bg-slate-100 dark:bg-slate-800">
       <Skeleton className="h-full w-full rounded-none" />
     </div>
   );

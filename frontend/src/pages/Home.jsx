@@ -443,7 +443,7 @@ export default function Home() {
               {feedDocs.map((doc) => (
                 <RevealItem key={doc.id} className="h-full">
                   <div className="h-full" {...prefetchHandlers(doc.id)}>
-                    <DocumentCard doc={doc} tall />
+                    <DocumentCard doc={doc} />
                   </div>
                 </RevealItem>
               ))}
