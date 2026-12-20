@@ -252,8 +252,6 @@ export function ensureFeatureSchema() {
       );
       CREATE INDEX IF NOT EXISTS idx_push_subscriptions_user ON push_subscriptions (user_id);
 
-      // Tokens FCM des applications natives (APK Capacitor). Un même compte
-      // peut avoir plusieurs appareils ; le token est la clé de déduplication.
       CREATE TABLE IF NOT EXISTS device_push_tokens (
         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
         user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
