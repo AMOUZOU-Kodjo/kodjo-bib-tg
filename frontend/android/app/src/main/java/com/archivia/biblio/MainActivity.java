@@ -22,15 +22,6 @@ public class MainActivity extends BridgeActivity {
             WebView webView = getBridge().getWebView();
             if (webView != null) {
                 cookies.setAcceptThirdPartyCookies(webView, true);
-                // L'APK charge le site distant : l'échelle WebView doit suivre la
-                // densité de l'appareil comme dans un navigateur mobile, sans zoom
-                // forcé qui rend l'interface trop grande sur certains écrans.
-                webView.getSettings().setUseWideViewPort(true);
-                webView.getSettings().setLoadWithOverviewMode(true);
-                webView.getSettings().setSupportZoom(false);
-                webView.getSettings().setBuiltInZoomControls(false);
-                webView.getSettings().setDisplayZoomControls(false);
-                webView.setInitialScale(0);
             }
         }
         cookies.flush();
