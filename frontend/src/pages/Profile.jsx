@@ -599,7 +599,7 @@ export default function Profile() {
 
   useEffect(() => {
     if (!user) return;
-    const supported = !nativePush && import.meta.env.PROD && "serviceWorker" in navigator && "PushManager" in window && "Notification" in navigator;
+    const supported = !nativePush && import.meta.env.PROD && "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
     setPushSupported(supported);
     if (!supported) return;
     let active = true;
