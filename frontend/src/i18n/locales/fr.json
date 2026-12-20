@@ -840,6 +840,7 @@
     "unread_other": "{{count}} notifications non lues",
     "allRead": "Tout est à jour.",
     "markAll": "Tout marquer comme lu",
+    "preferences": "Préférences de notification",
     "readAll": "Tout lire",
     "loadError": "Impossible de charger vos notifications",
     "markError": "Impossible de marquer les notifications comme lues",

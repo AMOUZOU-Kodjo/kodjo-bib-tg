@@ -53,6 +53,12 @@ function isValidPushEndpoint(value) {
   }
 }
 
+// Clé publique VAPID : information publique, nécessaire au navigateur pour
+// créer un abonnement Web Push. Placée avant le middleware d'authentification.
+router.get("/push/public-key", (req, res) => {
+  res.json({ enabled: isPushConfigured(), publicKey: getPushPublicKey() });
+});
+
 router.use(authRequired);
 
 router.get("/", async (req, res, next) => {
@@ -137,10 +143,6 @@ router.get("/:id", async (req, res, next) => {
   } catch (err) {
     next(err);
   }
-});
-
-router.get("/push/public-key", (req, res) => {
-  res.json({ enabled: isPushConfigured(), publicKey: getPushPublicKey() });
 });
 
 // Enregistrement d'un token FCM pour les notifications natives (APK Android).

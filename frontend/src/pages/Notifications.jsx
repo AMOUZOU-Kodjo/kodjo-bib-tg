@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import toast from "react-hot-toast";
-import { Bell, CheckCheck, FileText, MessageCircle, UserPlus, Flag, Inbox, ChevronRight, Paperclip, ShoppingBag, Wallet } from "lucide-react";
+import { Bell, CheckCheck, FileText, MessageCircle, UserPlus, Flag, Inbox, ChevronRight, Paperclip, ShoppingBag, Wallet, Settings2 } from "lucide-react";
 import { getNotifications, markAllNotificationsRead, markNotificationRead } from "../api/notifications";
 import { formatDate } from "../utils/format";
 import { Skeleton, EmptyState, Pagination } from "../components/ui";
@@ -89,15 +89,24 @@ export default function Notifications() {
             {unread > 0 ? t("notifications.unread", { count: unread }) : t("notifications.allRead")}
           </p>
         </div>
-        {unread > 0 && (
-          <button
-            onClick={readAll}
+        <div className="flex flex-wrap items-center gap-2">
+          <Link
+            to="/profile?tab=settings"
             className="inline-flex items-center justify-center gap-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3.5 py-2 text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-900"
           >
-            <CheckCheck className="h-4 w-4" />
-            {t("notifications.markAll")}
-          </button>
-        )}
+            <Settings2 className="h-4 w-4" />
+            {t("notifications.preferences")}
+          </Link>
+          {unread > 0 && (
+            <button
+              onClick={readAll}
+              className="inline-flex items-center justify-center gap-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3.5 py-2 text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-900"
+            >
+              <CheckCheck className="h-4 w-4" />
+              {t("notifications.markAll")}
+            </button>
+          )}
+        </div>
       </header>
 
       {loading ? (

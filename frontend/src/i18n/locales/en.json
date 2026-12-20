@@ -840,6 +840,7 @@
     "unread_other": "{{count}} unread notifications",
     "allRead": "You're all caught up.",
     "markAll": "Mark all as read",
+    "preferences": "Notification settings",
     "readAll": "Read all",
     "loadError": "Could not load your notifications",
     "markError": "Could not mark notifications as read",

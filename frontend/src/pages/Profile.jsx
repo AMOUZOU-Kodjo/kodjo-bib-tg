@@ -40,7 +40,14 @@ import { logout, getMySessions, logoutOtherSessions } from "../api/auth";
 import { APP_VERSION } from "../config/version";
 import { buildWorkspaceGroups } from "../config/workspaceNav";
 
-const PROFILE_TAB_IDS = ["overview", "documents", "favorites", "settings", "notifications", "credits", "danger", ...(SALES_ENABLED ? ["seller"] : [])];
+const PROFILE_TAB_IDS = ["overview", "documents", "favorites", "settings", "credits", "danger", ...(SALES_ENABLED ? ["seller"] : [])];
+
+// Les préférences de notification sont gérées dans Paramètres. Les anciens
+// liens `?tab=notifications` continuent donc à ouvrir cet onglet.
+function resolveProfileTab(tab) {
+  const requested = tab === "notifications" ? "settings" : tab;
+  return PROFILE_TAB_IDS.includes(requested) ? requested : "overview";
+}
 
 function EditDocumentModal({ doc, onClose, onSaved }) {
   const { t } = useTranslation();
@@ -530,10 +537,7 @@ export default function Profile() {
   const [trashOpen, setTrashOpen] = useState(false);
   const [trashBusy, setTrashBusy] = useState(null);
   const [searchParams, setSearchParams] = useSearchParams();
-  const [activeTab, setActiveTab] = useState(() => {
-    const tab = searchParams.get("tab");
-    return PROFILE_TAB_IDS.includes(tab) ? tab : "overview";
-  });
+  const [activeTab, setActiveTab] = useState(() => resolveProfileTab(searchParams.get("tab")));
   const avatarInputRef = useRef(null);
 
   const hasRecoProfile = Boolean(
@@ -555,8 +559,7 @@ export default function Profile() {
   }, [user?.display_name]);
 
   useEffect(() => {
-    const tab = searchParams.get("tab") || "overview";
-    const next = PROFILE_TAB_IDS.includes(tab) ? tab : "overview";
+    const next = resolveProfileTab(searchParams.get("tab"));
     setActiveTab((current) => (current === next ? current : next));
   }, [searchParams]);
 
@@ -1021,7 +1024,6 @@ export default function Profile() {
     documents: { title: t("profile.myDocs"), description: t("profile.docsTotal", { count: docs.length }) },
     favorites: { title: t("profile.readingList"), description: t("profile.favoritesCount", { count: favoritesTotal }) },
     settings: { title: t("profile.accountSettings"), description: t("profile.accountSettingsDesc") },
-    notifications: { title: t("profile.notifications"), description: t("profile.notifyIntro") },
     credits: { title: t("profile.credits"), description: t("profile.creditsSummary", { count: creditsParUpload }) },
     seller: { title: t("profile.sellerCardTitle"), description: t("profile.sellerCardDesc") },
     danger: { title: t("profile.dangerZone"), description: t("profile.deleteAccountDesc") }
@@ -1572,6 +1574,69 @@ export default function Profile() {
 
             <RecommendationProfileForm />
 
+            <div className="mt-5 pt-5 border-t border-slate-100 dark:border-slate-700">
+              <div className="mb-4">
+                <h3 className="flex items-center gap-2 font-bold text-slate-900 dark:text-slate-100">
+                  <Bell className="h-4 w-4 text-teal-700 dark:text-teal-300" />
+                  {t("profile.notifications")}
+                </h3>
+                <p className="mt-1 text-xs leading-relaxed text-slate-500 dark:text-slate-400">
+                  {t("profile.notifyIntro")}
+                </p>
+              </div>
+              <div className="space-y-2.5">
+                <PreferenceToggle
+                  label={t("profile.receiveEmails")}
+                  description={t("profile.notifyAllDesc")}
+                  checked={prefs.notify_email}
+                  onChange={(value) => setPrefs((current) => ({ ...current, notify_email: value }))}
+                />
+                <PreferenceToggle
+                  label={t("profile.notifyNewDocs")}
+                  description={t("profile.notifyNewDocsDesc")}
+                  checked={prefs.notify_new_documents}
+                  disabled={!prefs.notify_email}
+                  onChange={(value) => setPrefs((current) => ({ ...current, notify_new_documents: value }))}
+                />
+                <PreferenceToggle
+                  label={t("profile.notifyPrivate")}
+                  description={t("profile.notifyPrivateDesc")}
+                  checked={prefs.notify_document_updates}
+                  disabled={!prefs.notify_email}
+                  onChange={(value) => setPrefs((current) => ({ ...current, notify_document_updates: value }))}
+                />
+                {nativePush && (
+                  <div className="rounded-lg border border-teal-100 bg-teal-50 dark:border-teal-900/40 dark:bg-teal-900/20 px-3 py-2.5 text-sm text-teal-900 dark:text-teal-100">
+                    {t("profile.nativePushInfo")}
+                  </div>
+                )}
+                {!nativePush && pushSupported && (
+                  <>
+                    {!pushConfig.enabled && (
+                      <p className="text-xs leading-relaxed text-amber-700 dark:text-amber-300">
+                        {t("profile.pushNotConfigured")}
+                      </p>
+                    )}
+                    <PreferenceToggle
+                      label={t("profile.pushNotifications")}
+                      description={t("profile.pushDescription")}
+                      checked={pushEnabled}
+                      disabled={pushBusy}
+                      onChange={togglePush}
+                    />
+                  </>
+                )}
+              </div>
+              <button
+                type="button"
+                onClick={savePreferences}
+                disabled={savingPrefs || !prefsChanged}
+                className="mt-4 w-full rounded-lg bg-teal-700 px-3 py-2 text-sm font-medium text-white hover:bg-teal-800 disabled:opacity-40"
+              >
+                {savingPrefs ? t("common.loading") : t("profile.savePrefs")}
+              </button>
+            </div>
+
             {!user?.email_verified && (
               <div className="mt-5 p-4 bg-amber-50 dark:bg-amber-950/40 border border-amber-100 rounded-xl">
                 <div className="flex items-start gap-2 mb-3">
@@ -1583,64 +1648,6 @@ export default function Profile() {
                 </Link>
               </div>
             )}
-          </section>
-          )}
-
-          {activeTab === "notifications" && (
-          <section className="bg-white dark:bg-slate-800 rounded-2xl border border-slate-100 dark:border-slate-700 shadow-sm p-5 sm:p-6">
-            <div className="mb-4">
-              <h2 className="flex items-center gap-2 font-bold text-slate-900 dark:text-slate-100">
-                <Bell className="h-4 w-4 text-teal-700 dark:text-teal-300" />
-                {t("profile.notifications")}
-              </h2>
-              <p className="mt-1 text-xs leading-relaxed text-slate-500 dark:text-slate-400">
-                {t("profile.notifyIntro")}
-              </p>
-            </div>
-            <div className="space-y-2.5">
-              <PreferenceToggle
-                label={t("profile.receiveEmails")}
-                description={t("profile.notifyAllDesc")}
-                checked={prefs.notify_email}
-                onChange={(value) => setPrefs((current) => ({ ...current, notify_email: value }))}
-              />
-              <PreferenceToggle
-                label={t("profile.notifyNewDocs")}
-                description={t("profile.notifyNewDocsDesc")}
-                checked={prefs.notify_new_documents}
-                disabled={!prefs.notify_email}
-                onChange={(value) => setPrefs((current) => ({ ...current, notify_new_documents: value }))}
-              />
-              <PreferenceToggle
-                label={t("profile.notifyPrivate")}
-                description={t("profile.notifyPrivateDesc")}
-                checked={prefs.notify_document_updates}
-                disabled={!prefs.notify_email}
-                onChange={(value) => setPrefs((current) => ({ ...current, notify_document_updates: value }))}
-              />
-              {nativePush && (
-                <div className="rounded-lg border border-teal-100 bg-teal-50 dark:border-teal-900/40 dark:bg-teal-900/20 px-3 py-2.5 text-sm text-teal-900 dark:text-teal-100">
-                  {t("profile.nativePushInfo")}
-                </div>
-              )}
-              {!nativePush && pushSupported && pushConfig.enabled && (
-                <PreferenceToggle
-                  label={t("profile.pushNotifications")}
-                  description={t("profile.pushDescription")}
-                  checked={pushEnabled}
-                  disabled={pushBusy}
-                  onChange={togglePush}
-                />
-              )}
-            </div>
-            <button
-              type="button"
-              onClick={savePreferences}
-              disabled={savingPrefs || !prefsChanged}
-              className="mt-4 w-full rounded-lg bg-teal-700 px-3 py-2 text-sm font-medium text-white hover:bg-teal-800 disabled:opacity-40"
-            >
-              {savingPrefs ? t("common.loading") : t("profile.savePrefs")}
-            </button>
           </section>
           )}
 
