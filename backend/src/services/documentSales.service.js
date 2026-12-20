@@ -1,6 +1,29 @@
 import { query, pool } from "../config/db.js";
 import { config } from "../config/env.js";
 import { getSettings } from "./settings.service.js";
+import { createNotification } from "./notificationCenter.service.js";
+
+function notifyPurchaseOutcome(order, documentTitle) {
+  const amount = Number(order.seller_share_xof || 0).toFixed(0);
+  return Promise.allSettled([
+    createNotification({
+      userId: order.buyer_id,
+      type: "document_purchase",
+      title: "Achat confirmé",
+      message: `Votre achat de « ${documentTitle} » est confirmé.`,
+      link: `/documents/${order.document_id}`,
+      documentId: order.document_id
+    }),
+    createNotification({
+      userId: order.seller_id,
+      type: "document_sale",
+      title: "Nouvelle vente",
+      message: `« ${documentTitle} » a été acheté (${amount} XOF crédités).`,
+      link: "/seller",
+      documentId: order.document_id
+    })
+  ]);
+}
 
 export function computeShares(amount, commissionRate = config.commissionRate) {
   const rate = Number.isFinite(Number(commissionRate))
@@ -104,7 +127,8 @@ export async function settleDocumentPayment({ orderId, payment }) {
     }
 
     if (status === "SUCCESS") {
-      if (order.status === "approved") {
+      const alreadyProcessed = order.status === "approved";
+      if (alreadyProcessed) {
         await client.query("COMMIT");
         return { order, alreadyProcessed: true };
       }
@@ -143,6 +167,11 @@ export async function settleDocumentPayment({ orderId, payment }) {
         [order.id, payment?.chargedAmount, payment?.netAmount, payment?.feeAmount]
       );
       await client.query("COMMIT");
+
+      const docRes = await query("SELECT title FROM documents WHERE id = $1", [order.document_id]);
+      notifyPurchaseOutcome(order, docRes.rows[0]?.title || "Document").catch((err) => {
+        console.error("Échec de la notification d'achat:", err.message);
+      });
       return { order: updatedOrder.rows[0] };
     }
 

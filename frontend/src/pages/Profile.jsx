@@ -18,6 +18,7 @@ import { getSellerDashboard } from "../api/sellers";
 import { SALES_ENABLED } from "../config/features";
 import { formatDocumentTitle } from "../utils/document";
 import { getPushConfig, subscribePush, unsubscribePush } from "../api/notifications";
+import { isNativePushAvailable } from "../push/nativePush";
 import {
   updateDocument, deleteDocument, getDocumentShareLink,
   createDocumentShareLink, disableDocumentShare, restoreDocument, deleteDocumentPermanently
@@ -482,6 +483,7 @@ function PreferenceToggle({ label, description, checked, onChange, disabled = fa
 
 export default function Profile() {
   const { t } = useTranslation();
+  const nativePush = isNativePushAvailable();
   const confirm = useConfirm();
   const { user, setUser } = useAuth();
   const { creditsParUpload } = useSiteSettings();
@@ -594,7 +596,7 @@ export default function Profile() {
 
   useEffect(() => {
     if (!user) return;
-    const supported = import.meta.env.PROD && "serviceWorker" in navigator && "PushManager" in window && "Notification" in navigator;
+    const supported = !nativePush && import.meta.env.PROD && "serviceWorker" in navigator && "PushManager" in window && "Notification" in navigator;
     setPushSupported(supported);
     if (!supported) return;
     let active = true;
@@ -612,7 +614,7 @@ export default function Profile() {
     return () => {
       active = false;
     };
-  }, [user]);
+  }, [user, nativePush]);
 
   useEffect(() => {
     getMyDocuments()
@@ -1616,7 +1618,12 @@ export default function Profile() {
                 disabled={!prefs.notify_email}
                 onChange={(value) => setPrefs((current) => ({ ...current, notify_document_updates: value }))}
               />
-              {pushSupported && pushConfig.enabled && (
+              {nativePush && (
+                <div className="rounded-lg border border-teal-100 bg-teal-50 dark:border-teal-900/40 dark:bg-teal-900/20 px-3 py-2.5 text-sm text-teal-900 dark:text-teal-100">
+                  {t("profile.nativePushInfo")}
+                </div>
+              )}
+              {!nativePush && pushSupported && pushConfig.enabled && (
                 <PreferenceToggle
                   label={t("profile.pushNotifications")}
                   description={t("profile.pushDescription")}

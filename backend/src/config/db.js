@@ -252,6 +252,18 @@ export function ensureFeatureSchema() {
       );
       CREATE INDEX IF NOT EXISTS idx_push_subscriptions_user ON push_subscriptions (user_id);
 
+      // Tokens FCM des applications natives (APK Capacitor). Un même compte
+      // peut avoir plusieurs appareils ; le token est la clé de déduplication.
+      CREATE TABLE IF NOT EXISTS device_push_tokens (
+        id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+        user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        platform TEXT NOT NULL DEFAULT 'android',
+        token TEXT NOT NULL UNIQUE,
+        last_seen_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+        created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+      );
+      CREATE INDEX IF NOT EXISTS idx_device_push_tokens_user ON device_push_tokens (user_id);
+
       CREATE TABLE IF NOT EXISTS admin_audit_log (
         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
         admin_id UUID REFERENCES users(id) ON DELETE SET NULL,

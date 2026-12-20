@@ -44,6 +44,39 @@ jobs:
           VITE_SALES_ENABLED: "true"
         run: npm run build
 
+      - name: Configurer Firebase pour les notifications natives
+        env:
+          ANDROID_GOOGLE_SERVICES_JSON_BASE64: ${{ secrets.ANDROID_GOOGLE_SERVICES_JSON_BASE64 }}
+        run: |
+          if [ -n "$ANDROID_GOOGLE_SERVICES_JSON_BASE64" ]; then
+            printf '%s' "$ANDROID_GOOGLE_SERVICES_JSON_BASE64" | base64 --decode > frontend/android/app/google-services.json
+          else
+            echo "::warning::ANDROID_GOOGLE_SERVICES_JSON_BASE64 absent : l'APK sera construit sans configuration FCM réelle."
+            cat > frontend/android/app/google-services.json <<'JSON'
+          {
+            "project_info": {
+              "project_number": "000000000000",
+              "project_id": "archivia-placeholder",
+              "firebase_url": "https://archivia-placeholder.firebaseio.com",
+              "storage_bucket": "archivia-placeholder.appspot.com"
+            },
+            "client": [
+              {
+                "client_info": {
+                  "mobilesdk_app_id": "1:000000000000:android:0000000000000000000000",
+                  "android_client_info": { "package_name": "com.archivia.biblio" }
+                },
+                "api_key": [
+                  { "current_key": "AIzaSyPLACEHOLDERPLACEHOLDERPLACEHOLDER" }
+                ],
+                "services": { "appinvite_service": { "other_platform_oauth_client": [] } }
+              }
+            ],
+            "configuration_version": "1"
+          }
+          JSON
+          fi
+
       - name: Synchroniser Capacitor
         working-directory: frontend
         run: |

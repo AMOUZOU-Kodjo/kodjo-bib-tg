@@ -7,3 +7,5 @@ export const markAllNotificationsRead = () => client.post("/notifications/read-a
 export const getPushConfig = () => client.get("/notifications/push/public-key");
 export const subscribePush = (data) => client.post("/notifications/push/subscribe", data);
 export const unsubscribePush = (data) => client.delete("/notifications/push/subscribe", { data });
+export const registerDevicePushToken = (data) => client.post("/notifications/push/device", data);
+export const unregisterDevicePushToken = (data) => client.delete("/notifications/push/device", { data });

@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import toast from "react-hot-toast";
-import { Bell, CheckCheck, FileText, MessageCircle, UserPlus, Flag, Inbox, ChevronRight, Paperclip } from "lucide-react";
+import { Bell, CheckCheck, FileText, MessageCircle, UserPlus, Flag, Inbox, ChevronRight, Paperclip, ShoppingBag, Wallet } from "lucide-react";
 import { getNotifications, markAllNotificationsRead, markNotificationRead } from "../api/notifications";
 import { formatDate } from "../utils/format";
 import { Skeleton, EmptyState, Pagination } from "../components/ui";
@@ -13,7 +13,10 @@ const TYPE_ICONS = {
   new_document: FileText,
   new_comment: MessageCircle,
   new_follower: UserPlus,
-  report_update: Flag
+  report_update: Flag,
+  document_purchase: ShoppingBag,
+  document_sale: ShoppingBag,
+  payout_update: Wallet
 };
 
 const PAGE_SIZE = 20;

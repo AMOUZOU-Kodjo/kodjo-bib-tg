@@ -57,6 +57,13 @@ export const config = {
     privateKey: process.env.VAPID_PRIVATE_KEY,
     subject: process.env.VAPID_SUBJECT || "https://biblio-archivia.me"
   },
+  // FCM natif pour l'APK Capacitor. Le compte de service reste côté serveur :
+  // jamais exposé au frontend ni embarqué dans l'APK.
+  fcm: {
+    projectId: process.env.FCM_PROJECT_ID || "",
+    serviceAccountJson: process.env.FIREBASE_SERVICE_ACCOUNT_JSON || "",
+    serviceAccountBase64: process.env.FIREBASE_SERVICE_ACCOUNT_BASE64 || ""
+  },
   contactEmail: process.env.CONTACT_EMAIL || process.env.BREVO_SENDER_EMAIL || null,
   turnstile: {
     secretKey: process.env.TURNSTILE_SECRET_KEY || "",

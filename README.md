@@ -99,6 +99,9 @@ Voir `backend/.env.example`.
 | `PUBLIC_BROWSING` | `false` pour exiger une connexion partout |
 | `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `ADMIN_NAME` | Utilisés uniquement par `npm run seed:admin` |
 | `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` | Push PWA optionnel |
+| `FIREBASE_SERVICE_ACCOUNT_BASE64` (ou `FIREBASE_SERVICE_ACCOUNT_JSON`) | Compte de service FCM pour les notifications natives Android (secret serveur, jamais côté client) |
+| `FCM_PROJECT_ID` | Project ID Firebase, optionnel si présent dans le compte de service |
+| `ANDROID_GOOGLE_SERVICES_JSON_BASE64` (GitHub Actions) | Configuration Firebase injectée lors du build APK |
 | `TELEGRAM_*` | Publication Telegram optionnelle |
 | `TELEGRAM_ADMIN_CHAT_ID` | Chat privé ou groupe recevant les nouvelles commandes de crédits |
 | `SASPAY_API_KEY`, `SASPAY_WEBHOOK_SECRET` | Encaissement et vérification des webhooks SasPay (requis pour les paiements) |

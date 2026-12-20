@@ -13,5 +13,10 @@
     "url": "https://biblio-archivia.me",
     "allowNavigation": ["biblio-archivia.me", "www.biblio-archivia.me"],
     "cleartext": false
+  },
+  "plugins": {
+    "PushNotifications": {
+      "presentationOptions": ["alert", "sound"]
+    }
   }
 }

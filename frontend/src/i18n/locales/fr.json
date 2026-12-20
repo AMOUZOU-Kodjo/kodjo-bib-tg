@@ -1108,7 +1108,7 @@
                 "**Consultations** : pour les visiteurs non connectés, une empreinte anonyme de l'adresse IP (SHA-256, non réversible) est utilisée pour compter une vue une seule fois par 24 h.",
                 "**Crédits et paiements** : historique des crédits, pack acheté, opérateur mobile money, nom du payeur, numéro de téléphone fourni pour le paiement, identifiant de transaction, montants et statut de la commande.",
                 "**Ventes et retraits (vendeurs)** : ventes, commission, part vendeur, solde, demandes de retrait, opérateur et numéro Mobile Money enregistrés, nom du titulaire, statut et identifiant du versement.",
-                "**Notifications push** : si vous les activez, l'adresse technique de votre navigateur (endpoint) et les clés de chiffrement associées.",
+                "**Notifications push** : si vous les activez, l'adresse technique de votre navigateur (endpoint) et les clés de chiffrement associées. Dans l'application Android, un identifiant de notification (token FCM) est enregistré pour vous envoyer des alertes même lorsque l'application est fermée.",
                 "**Données techniques** : adresse IP et journaux de connexion/erreurs générés par l'hébergement, pour la sécurité et le diagnostic."
               ]
             },
@@ -1189,7 +1189,7 @@
                 "**Documents déposés** : jusqu'à leur suppression par vous ou par la modération.",
                 "**Commandes de crédits et justificatifs de paiement** : conservés le temps nécessaire à la gestion de la commande et aux obligations comptables applicables (jusqu'à **10 ans**).",
                 "**Ventes et retraits** : jusqu'au versement et pendant les obligations comptables applicables (jusqu'à **10 ans**).",
-                "**Abonnements aux notifications push** : jusqu'à leur désactivation ou la suppression du compte.",
+                "**Abonnements aux notifications push et tokens FCM** : jusqu'à leur désactivation, la déconnexion de l'appareil ou la suppression du compte.",
                 "**Journaux techniques** : jusqu'à **12 mois** maximum, selon les besoins de sécurité.",
                 "**Données stockées dans votre navigateur** : jusqu'à ce que vous les effaciez vous-même."
               ]
@@ -2171,6 +2171,7 @@
     "verifyEmail": "Vérifier mon e-mail",
     "notifications": "Notifications",
     "pushDescription": "Recevoir des alertes même lorsque l'application est fermée.",
+    "nativePushInfo": "Les notifications système de l'application Android sont activées automatiquement pour ce compte.",
     "creditsSummary_one": "1 dépôt public = {{count}} crédit, 1 téléchargement = 1 crédit. Un dépôt privé coûte 1 crédit payant.",
     "creditsSummary_other": "1 dépôt public = {{count}} crédits, 1 téléchargement = 1 crédit. Un dépôt privé coûte 1 crédit payant.",
     "seoDesc": "Gérez vos informations, vos documents, vos notifications, votre liste de lecture et vos crédits.",

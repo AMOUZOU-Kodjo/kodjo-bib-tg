@@ -2,6 +2,7 @@ import webpush from "web-push";
 import { query } from "../config/db.js";
 import { config } from "../config/env.js";
 import { publishLiveEvent } from "./liveUpdates.service.js";
+import { sendFcmToUser, sendFcmToUsers } from "./fcm.service.js";
 
 let pushReady = false;
 if (config.push.publicKey && config.push.privateKey) {
@@ -61,18 +62,25 @@ async function sendPushToSubscriptions(subscriptions, payload) {
 }
 
 export async function sendPushToUser(userId, payload) {
-  if (!pushReady) return;
-  const subs = await query("SELECT endpoint, p256dh, auth FROM push_subscriptions WHERE user_id = $1", [userId]);
-  await sendPushToSubscriptions(subs.rows, payload);
+  const tasks = [sendFcmToUser(userId, payload)];
+  if (pushReady) {
+    const subs = await query("SELECT endpoint, p256dh, auth FROM push_subscriptions WHERE user_id = $1", [userId]);
+    tasks.push(sendPushToSubscriptions(subs.rows, payload));
+  }
+  await Promise.allSettled(tasks);
 }
 
 async function sendPushToUsers(userIds, payload) {
-  if (!pushReady || userIds.length === 0) return;
-  const subs = await query(
-    "SELECT endpoint, p256dh, auth FROM push_subscriptions WHERE user_id = ANY($1::uuid[])",
-    [userIds]
-  );
-  await sendPushToSubscriptions(subs.rows, payload);
+  if (userIds.length === 0) return;
+  const tasks = [sendFcmToUsers(userIds, payload)];
+  if (pushReady) {
+    const subs = await query(
+      "SELECT endpoint, p256dh, auth FROM push_subscriptions WHERE user_id = ANY($1::uuid[])",
+      [userIds]
+    );
+    tasks.push(sendPushToSubscriptions(subs.rows, payload));
+  }
+  await Promise.allSettled(tasks);
 }
 
 export async function createNotification({
@@ -103,7 +111,13 @@ export async function createNotification({
     ]
   );
   publishLiveEvent("notifications", { notificationId: res.rows[0].id }, { userId });
-  sendPushToUser(userId, { title: res.rows[0].title, body: res.rows[0].message, url: link || "/" }).catch((err) => {
+  sendPushToUser(userId, {
+    title: res.rows[0].title,
+    body: res.rows[0].message,
+    url: link || "/",
+    notificationId: res.rows[0].id,
+    type
+  }).catch((err) => {
     console.error("Échec du push de notification:", err.message);
   });
   return res.rows[0];
@@ -140,7 +154,8 @@ export async function notifyFollowersNewDocument({ documentId }) {
   await sendPushToUsers(userIds, {
     title: `Nouveau document de ${doc.author_name}`,
     body: doc.title,
-    url: `/documents/${doc.id}`
+    url: `/documents/${doc.id}`,
+    type: "new_document"
   });
 }
 

@@ -38,6 +38,23 @@ async function audit(req, action, targetType, targetId = null, details = null) {
   }
 }
 
+function notifyPayoutStatus(userId, status, amount, reason = "") {
+  const value = Number(amount || 0).toFixed(0);
+  const messages = {
+    cancelled: `Votre retrait de ${value} XOF a été annulé${reason ? ` : ${reason}` : "."}`,
+    paid: `Votre retrait de ${value} XOF a été versé.`,
+    failed: `Votre retrait de ${value} XOF a échoué${reason ? ` : ${reason}` : "."}`
+  };
+  const message = messages[status] || `Votre retrait de ${value} XOF est passé en ${status}.`;
+  createNotification({
+    userId,
+    type: "payout_update",
+    title: status === "paid" ? "Retrait versé" : "Mise à jour de votre retrait",
+    message,
+    link: "/seller"
+  }).catch((err) => console.error("Échec de la notification de retrait:", err.message));
+}
+
 router.use(authRequired, requireAdmin);
 
 // Site settings
@@ -1300,6 +1317,7 @@ router.patch("/seller-payouts/:id", async (req, res, next) => {
         [req.params.id]
       );
       await audit(req, "seller_payout.cancel", "seller_payout", payout.id, { amount: payout.amount });
+      notifyPayoutStatus(payout.seller_id, "cancelled", payout.amount);
       return res.json({ payout: result.rows[0] });
     }
 
@@ -1350,6 +1368,7 @@ router.patch("/seller-payouts/:id", async (req, res, next) => {
 
     if (!funded) {
       await audit(req, "seller_payout.cancel", "seller_payout", payout.id, { amount: payout.amount, reason: "insufficient_balance" });
+      notifyPayoutStatus(payout.seller_id, "cancelled", payout.amount, "Solde insuffisant");
       return res.status(409).json({
         error: { code: "INSUFFICIENT_BALANCE", message: "Solde insuffisant pour ce retrait : il a été annulé" }
       });
@@ -1386,6 +1405,7 @@ router.patch("/seller-payouts/:id", async (req, res, next) => {
             [req.params.id]
           );
           await client.query("COMMIT");
+          notifyPayoutStatus(payout.seller_id, "paid", payout.amount);
         } catch (err) {
           await client.query("ROLLBACK");
           throw err;
@@ -1397,12 +1417,14 @@ router.patch("/seller-payouts/:id", async (req, res, next) => {
           "UPDATE seller_payouts SET status = 'failed', failure_reason = $2 WHERE id = $1",
           [req.params.id, verified?.status || "UNKNOWN"]
         );
+        notifyPayoutStatus(payout.seller_id, "failed", payout.amount, verified?.status || "Statut inconnu");
       }
     } catch (err) {
       await query(
         "UPDATE seller_payouts SET status = 'failed', failure_reason = $2 WHERE id = $1",
         [req.params.id, err.message || "Erreur SasPay"]
       );
+      notifyPayoutStatus(payout.seller_id, "failed", payout.amount, err.message || "Erreur SasPay");
     }
 
     const updated = await query("SELECT * FROM seller_payouts WHERE id = $1", [req.params.id]);

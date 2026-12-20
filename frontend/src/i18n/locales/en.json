@@ -1108,7 +1108,7 @@
                 "**Views**: for signed-out visitors, an anonymous SHA-256 fingerprint of the IP address (non-reversible) is used to count a view only once per 24 hours.",
                 "**Credits and payments**: credit history, purchased pack, mobile money operator, payer name, phone number provided for payment, transaction ID, amounts, and order status.",
                 "**Sales and payouts (sellers)**: sales, commission, seller share, balance, payout requests, registered Mobile Money operator and number, account holder name, payout status and ID.",
-                "**Push notifications**: if you enable them, your browser's technical endpoint and associated encryption keys.",
+                "**Push notifications**: if you enable them, your browser's technical endpoint and associated encryption keys. In the Android app, a notification identifier (FCM token) is registered to send you alerts even when the app is closed.",
                 "**Technical data**: IP address and connection/error logs produced by hosting, for security and troubleshooting."
               ]
             },
@@ -1189,7 +1189,7 @@
                 "**Uploaded documents**: until you delete them or moderation removes them.",
                 "**Credit orders and payment records**: kept as long as needed to manage the order and meet applicable accounting obligations (up to **10 years**).",
                 "**Sales and payouts**: until payment and for applicable accounting obligations (up to **10 years**).",
-                "**Push notification subscriptions**: until disabled or the account is deleted.",
+                "**Push notification subscriptions and FCM tokens**: until disabled, the device is signed out, or the account is deleted.",
                 "**Technical logs**: up to **12 months** maximum, depending on security needs.",
                 "**Data stored in your browser**: until you clear it yourself."
               ]
@@ -2171,6 +2171,7 @@
     "verifyEmail": "Verify my email",
     "notifications": "Notifications",
     "pushDescription": "Receive alerts even when the app is closed.",
+    "nativePushInfo": "Android system notifications are enabled automatically for this account.",
     "creditsSummary_one": "1 public upload = {{count}} credit, 1 download = 1 credit. A private deposit costs 1 paid credit.",
     "creditsSummary_other": "1 public upload = {{count}} credits, 1 download = 1 credit. A private deposit costs 1 paid credit.",
     "seoDesc": "Manage your information, documents, notifications, reading list, and credits.",

@@ -143,6 +143,43 @@ router.get("/push/public-key", (req, res) => {
   res.json({ enabled: isPushConfigured(), publicKey: getPushPublicKey() });
 });
 
+// Enregistrement d'un token FCM pour les notifications natives (APK Android).
+// Le token est upserté : un appareil qui change de compte est réassigné.
+router.post("/push/device", async (req, res, next) => {
+  try {
+    const token = String(req.body?.token || "").trim();
+    const platform = String(req.body?.platform || "android").trim().toLowerCase();
+    if (!token || token.length > 4096 || platform.length > 32) {
+      return res.status(400).json({ error: { code: "INVALID_TOKEN", message: "Token de notification invalide" } });
+    }
+    const result = await query(
+      `INSERT INTO device_push_tokens (user_id, platform, token, last_seen_at)
+       VALUES ($1, $2, $3, now())
+       ON CONFLICT (token) DO UPDATE
+       SET user_id = EXCLUDED.user_id,
+           platform = EXCLUDED.platform,
+           last_seen_at = now()
+       RETURNING id`,
+      [req.user.id, platform, token]
+    );
+    res.json({ ok: true, id: result.rows[0].id });
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.delete("/push/device", async (req, res, next) => {
+  try {
+    const token = String(req.body?.token || "").trim();
+    const result = token
+      ? await query("DELETE FROM device_push_tokens WHERE token = $1 AND user_id = $2", [token, req.user.id])
+      : await query("DELETE FROM device_push_tokens WHERE user_id = $1", [req.user.id]);
+    res.json({ ok: true, removed: result.rowCount });
+  } catch (err) {
+    next(err);
+  }
+});
+
 router.post("/push/subscribe", async (req, res, next) => {
   try {
     const endpoint = String(req.body?.endpoint || "").trim();

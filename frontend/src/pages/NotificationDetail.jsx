@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { ArrowLeft, Bell, CheckCheck, Download, ExternalLink, FileText, Flag, Image as ImageIcon, MessageCircle, Paperclip, UserPlus } from "lucide-react";
+import { ArrowLeft, Bell, CheckCheck, Download, ExternalLink, FileText, Flag, Image as ImageIcon, MessageCircle, Paperclip, ShoppingBag, UserPlus, Wallet } from "lucide-react";
 import { getNotification, markNotificationRead } from "../api/notifications";
 import { formatDate, formatSize } from "../utils/format";
 import { EmptyState, Spinner } from "../components/ui";
@@ -14,7 +14,10 @@ const TYPE_ICONS = {
   report_update: Flag,
   credit_order: CheckCheck,
   credit_order_update: CheckCheck,
-  admin_broadcast: Bell
+  admin_broadcast: Bell,
+  document_purchase: ShoppingBag,
+  document_sale: ShoppingBag,
+  payout_update: Wallet
 };
 
 export default function NotificationDetail() {
