@@ -1,7 +1,7 @@
 {
   "appId": "com.archivia.biblio",
   "appName": "Archivia",
-  "webDir": "dist",
+  "webDir": "android-shell",
   "loggingBehavior": "none",
   "android": {
     "buildOptions": {
@@ -11,12 +11,18 @@
   },
   "server": {
     "url": "https://biblio-archivia.me",
-    "allowNavigation": ["biblio-archivia.me", "www.biblio-archivia.me"],
+    "allowNavigation": [
+      "biblio-archivia.me",
+      "www.biblio-archivia.me"
+    ],
     "cleartext": false
   },
   "plugins": {
     "PushNotifications": {
-      "presentationOptions": ["alert", "sound"]
+      "presentationOptions": [
+        "alert",
+        "sound"
+      ]
     }
   }
 }
